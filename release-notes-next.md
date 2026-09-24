@@ -43,6 +43,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed the Support Gamma example producing NaNs from negative float input: it now applies the gamma to a value's magnitude and keeps its sign.
 - Fixed the Support Retimer example asking for source frames around the output time rather than the retimed source time it then fetches.
 - Fixed the Test example failing `kOfxImageEffectActionGetClipPreferences` with `kOfxStatErrBadHandle` because it required `inArgs`, which the spec passes as NULL for that action; it now answers `kOfxStatReplyDefault`, since it sets no preferences.
+- Fixed the ChoiceParams example answering `kOfxImageEffectActionGetClipPreferences` with `kOfxStatOK` when it set nothing; it now answers `kOfxStatReplyDefault` unless the host supports multiple clip depths.
 
 ## Documentation Improvements
 
