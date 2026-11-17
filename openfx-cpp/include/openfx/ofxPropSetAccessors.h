@@ -1332,6 +1332,10 @@ public:
         return props_.get<PropId::OfxParamHostPropSupportsCustomInteract>(0, error_if_missing);
     }
 
+    bool interactHostPropSupportsKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractHostPropSupportsKeyModifiers>(0, error_if_missing);
+    }
+
     bool paramHostPropSupportsStringAnimation(bool error_if_missing = true) const {
         return props_.get<PropId::OfxParamHostPropSupportsStringAnimation>(0, error_if_missing);
     }
@@ -1435,6 +1439,10 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
     }
 
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
+    }
+
 };
 
 // Property set accessor for: InteractActionGainFocus_InArgs
@@ -1460,6 +1468,10 @@ public:
 
     std::array<double, 2> renderScale() const {
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    }
+
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
     }
 
 };
@@ -1489,6 +1501,10 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
     }
 
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
+    }
+
 };
 
 // Property set accessor for: InteractActionKeyRepeat_InArgs
@@ -1514,6 +1530,10 @@ public:
 
     std::array<double, 2> renderScale() const {
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    }
+
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
     }
 
 };
@@ -1543,6 +1563,10 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
     }
 
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
+    }
+
 };
 
 // Property set accessor for: InteractActionLoseFocus_InArgs
@@ -1568,6 +1592,10 @@ public:
 
     std::array<double, 2> renderScale() const {
         return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    }
+
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
     }
 
 };
@@ -1609,6 +1637,10 @@ public:
         return props_.get<PropId::OfxInteractPropPenPressure>(0, error_if_missing);
     }
 
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
+    }
+
 };
 
 // Property set accessor for: InteractActionPenMotion_InArgs
@@ -1648,6 +1680,10 @@ public:
         return props_.get<PropId::OfxInteractPropPenPressure>(0, error_if_missing);
     }
 
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
+    }
+
 };
 
 // Property set accessor for: InteractActionPenUp_InArgs
@@ -1685,6 +1721,10 @@ public:
 
     double interactPropPenPressure(bool error_if_missing = true) const {
         return props_.get<PropId::OfxInteractPropPenPressure>(0, error_if_missing);
+    }
+
+    int interactPropKeyModifiers(bool error_if_missing = false) const {
+        return props_.get<PropId::OfxInteractPropKeyModifiers>(0, error_if_missing);
     }
 
 };

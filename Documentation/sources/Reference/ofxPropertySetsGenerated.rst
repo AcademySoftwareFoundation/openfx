@@ -222,6 +222,7 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxImageEffectPropSupportsOverlays <prop_OfxImageEffectPropSupportsOverlays>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropSupportsOverlays`)
 - :ref:`OfxImageEffectPropSupportsTiles <prop_OfxImageEffectPropSupportsTiles>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropSupportsTiles`)
 - :ref:`OfxImageEffectPropTemporalClipAccess <prop_OfxImageEffectPropTemporalClipAccess>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropTemporalClipAccess`)
+- :ref:`OfxInteractHostPropSupportsKeyModifiers <prop_OfxInteractHostPropSupportsKeyModifiers>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxInteractHostPropSupportsKeyModifiers`)
 - :ref:`OfxParamHostPropMaxPages <prop_OfxParamHostPropMaxPages>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamHostPropMaxPages`)
 - :ref:`OfxParamHostPropMaxParameters <prop_OfxParamHostPropMaxParameters>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamHostPropMaxParameters`)
 - :ref:`OfxParamHostPropPageRowColumnCount <prop_OfxParamHostPropPageRowColumnCount>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamHostPropPageRowColumnCount`)
@@ -1369,6 +1370,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
 
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
+
 .. _action_OfxInteractActionGainFocus:
 
 **OfxInteractActionGainFocus**
@@ -1385,6 +1388,8 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (:c:macro:`kOfxPropTime`)
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
+
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
 
 .. _action_OfxInteractActionKeyDown:
 
@@ -1403,6 +1408,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
 
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
+
 .. _action_OfxInteractActionKeyRepeat:
 
 **OfxInteractActionKeyRepeat**
@@ -1419,6 +1426,8 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (:c:macro:`kOfxPropTime`)
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
+
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
 
 .. _action_OfxInteractActionKeyUp:
 
@@ -1437,6 +1446,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
 
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
+
 .. _action_OfxInteractActionLoseFocus:
 
 **OfxInteractActionLoseFocus**
@@ -1453,6 +1464,8 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (:c:macro:`kOfxPropTime`)
 
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
+
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
 
 .. _action_OfxInteractActionPenDown:
 
@@ -1477,6 +1490,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxInteractPropPenPressure <prop_OfxInteractPropPenPressure>` - Type: double, Dimension: 1 (:c:macro:`kOfxInteractPropPenPressure`)
 
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
+
 .. _action_OfxInteractActionPenMotion:
 
 **OfxInteractActionPenMotion**
@@ -1500,6 +1515,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxInteractPropPenPressure <prop_OfxInteractPropPenPressure>` - Type: double, Dimension: 1 (:c:macro:`kOfxInteractPropPenPressure`)
 
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
+
 .. _action_OfxInteractActionPenUp:
 
 **OfxInteractActionPenUp**
@@ -1522,6 +1539,8 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxInteractPropPenViewportPosition <prop_OfxInteractPropPenViewportPosition>` - Type: int, Dimension: 2 (:c:macro:`kOfxInteractPropPenViewportPosition`)
 
 - :ref:`OfxInteractPropPenPressure <prop_OfxInteractPropPenPressure>` - Type: double, Dimension: 1 (:c:macro:`kOfxInteractPropPenPressure`)
+
+- :ref:`OfxInteractPropKeyModifiers <prop_OfxInteractPropKeyModifiers>` - Type: int, Dimension: 1 (:c:macro:`kOfxInteractPropKeyModifiers`) (optional: the host may not set it)
 
 .. _action_kOfxActionOpenGLContextDetached:
 

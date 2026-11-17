@@ -133,6 +133,147 @@ This is used to indicate the status of the 'pen' in an interact. If a pen has on
  */
 #define kOfxInteractPropHasAlpha "OfxInteractPropHasAlpha"
 
+/** @brief Indicates whether the host passes the state of the keyboard modifiers to the interact actions
+
+   - Valid Values - This must be one of
+       - 0 the host does not set ::kOfxInteractPropKeyModifiers
+       - 1 the host sets ::kOfxInteractPropKeyModifiers in the inArgs of all the
+           interact actions listed there, for all the interacts it creates: image
+           effect overlays and, if it supports them, parameter interacts
+
+This is a property of the host descriptor. Hosts that predate it don't set it:
+a plug-in must treat a missing property as 0.
+
+A host that sets ::kOfxInteractPropKeyModifiers in the interact actions must
+set this property to 1.
+
+The two properties have different roles:
+  - In an interact action, a plug-in detects the modifiers by the presence of
+    ::kOfxInteractPropKeyModifiers in the inArgs of that action, not by this
+    property.
+  - This property is for the describe and create instance actions, before any
+    interact exists: for example, to choose between a modifier-based and a
+    button-based way of switching a tool, or to word the hints of a parameter
+    ("Shift+drag to constrain") only when the host passes the modifiers.
+
+   @version added in version 1.6.
+   @propdef
+   type: bool
+   dimension: 1
+   introduced: "1.6"
+*/
+#define kOfxInteractHostPropSupportsKeyModifiers "OfxInteractHostPropSupportsKeyModifiers"
+
+/** @brief The state of the keyboard modifiers (Shift, Control, Alt, Meta) during an interact action
+
+   - Valid Values - a bitwise OR of ::kOfxKeyModifierShift, ::kOfxKeyModifierControl,
+     ::kOfxKeyModifierAlt and ::kOfxKeyModifierMeta, or 0 if no modifier is down.
+     The other bits are reserved: hosts must set them to 0, and plug-ins must ignore them.
+
+The host sets this read-only property in the inArgs of the following actions:
+::kOfxInteractActionDraw, ::kOfxInteractActionPenMotion,
+::kOfxInteractActionPenDown, ::kOfxInteractActionPenUp,
+::kOfxInteractActionKeyDown, ::kOfxInteractActionKeyUp,
+::kOfxInteractActionKeyRepeat, ::kOfxInteractActionGainFocus and
+::kOfxInteractActionLoseFocus. It does so for image effect overlay interacts
+(::kOfxImageEffectPluginPropOverlayInteractV1 and
+::kOfxImageEffectPluginPropOverlayInteractV2) and for parameter interacts
+(::kOfxParamPropInteractV1).
+
+Without this property, a plug-in that needs the modifiers (for example, to
+constrain a drag with Shift) has to track the key down and key up actions of the
+modifier keys. That misses the modifiers that were pressed or released while
+the interact did not have the input focus, since the host only sends key actions
+to the interact that has the focus.
+
+Meaning of the bits: each bit stands for a logical modifier key, and has the
+meaning of the host's key symbols (see ofxKeySyms.h). It is set while a key
+that the host would report in ::kOfxPropKeySym with one of the key symbols of
+that modifier is down (whether or not the host sends key actions for modifier
+keys):
+  - ::kOfxKeyModifierShift: Shift, reported as kOfxKey_Shift_L or kOfxKey_Shift_R
+  - ::kOfxKeyModifierControl: Control, reported as kOfxKey_Control_L or kOfxKey_Control_R
+  - ::kOfxKeyModifierAlt: Alt (Option on macOS), reported as kOfxKey_Alt_L or kOfxKey_Alt_R
+  - ::kOfxKeyModifierMeta: Meta, reported as kOfxKey_Meta_L or kOfxKey_Meta_R
+
+So a bit means the same keys as the key symbols a plug-in would otherwise
+track. Which physical key a host reports with which key symbol is up to the
+host, but a host must set the bits consistently with the key symbols it
+reports. For example, on macOS, hosts built with Qt, by default (unless
+Qt::AA_MacDontSwapCtrlAndMeta is set), report the Command key as
+kOfxKey_Control_L/R and the Control key as kOfxKey_Meta_L/R, so for them
+::kOfxKeyModifierControl is set while Command is down. No other key sets a bit:
+not the lock keys (kOfxKey_Caps_Lock, kOfxKey_Shift_Lock, kOfxKey_Num_Lock), nor
+the keys reported as kOfxKey_Super_L/R or kOfxKey_Hyper_L/R, nor any other key
+(e.g. kOfxKey_Mode_switch or kOfxKey_ISO_Level3_Shift).
+
+Value in each action:
+  - In the pen actions, it is the state at the time of the pen event.
+  - In ::kOfxInteractActionKeyDown, ::kOfxInteractActionKeyUp and
+    ::kOfxInteractActionKeyRepeat, it is the state after the event. So on the
+    key down of kOfxKey_Shift_L, ::kOfxKeyModifierShift is set, and on its key up
+    it is cleared (unless kOfxKey_Shift_R is still down).
+  - In ::kOfxInteractActionDraw, ::kOfxInteractActionGainFocus and
+    ::kOfxInteractActionLoseFocus, which have no input event, it is the current
+    state as known by the host (for example, queried from the windowing system).
+
+Hosts are not required to redraw interacts when only the state of the
+modifiers changes. A plug-in whose drawing depends on the modifiers (e.g. a
+hint shown while Shift is held) should request a redraw
+(OfxInteractSuiteV1::interactRedraw) from its key actions for the modifier keys.
+
+Negotiation and compatibility: a host that doesn't support this property
+doesn't set it, so it is missing from the inArgs and propGetInt returns
+::kOfxStatErrUnknown. A plug-in must check that status in each action and, if
+the property is missing, fall back to tracking the modifier key symbols from the
+key actions it gets, and reset the tracked state on
+::kOfxInteractActionLoseFocus, as plug-ins did before this property existed.
+(Accessors that return a default value when a property is missing, such as the
+generated openfx-cpp ones, return 0, which can't be told from "no modifier":
+use the status of propGetInt for that.) Plug-ins that ignore this property are
+not affected by it: hosts still send the key actions of the modifier keys.
+
+A host that supports it sets it in all the actions and interacts listed above,
+and sets ::kOfxInteractHostPropSupportsKeyModifiers to 1 on the host descriptor.
+
+   @version added in version 1.6.
+   @propdef
+   type: int
+   dimension: 1
+   introduced: "1.6"
+*/
+#define kOfxInteractPropKeyModifiers "OfxInteractPropKeyModifiers"
+
+/** @brief Bit of ::kOfxInteractPropKeyModifiers, set while a Shift key (reported as kOfxKey_Shift_L or kOfxKey_Shift_R) is down
+
+   @version added in version 1.6.
+*/
+#define kOfxKeyModifierShift   0x1
+
+/** @brief Bit of ::kOfxInteractPropKeyModifiers, set while a Control key (reported as kOfxKey_Control_L or kOfxKey_Control_R) is down
+
+For example, hosts built with Qt report the Command key on macOS as
+kOfxKey_Control_L/R by default.
+
+   @version added in version 1.6.
+*/
+#define kOfxKeyModifierControl 0x2
+
+/** @brief Bit of ::kOfxInteractPropKeyModifiers, set while an Alt key (Option on macOS; reported as kOfxKey_Alt_L or kOfxKey_Alt_R) is down
+
+   @version added in version 1.6.
+*/
+#define kOfxKeyModifierAlt     0x4
+
+/** @brief Bit of ::kOfxInteractPropKeyModifiers, set while a Meta key (reported as kOfxKey_Meta_L or kOfxKey_Meta_R) is down
+
+For example, hosts built with Qt report the Control key on macOS as
+kOfxKey_Meta_L/R by default.
+
+   @version added in version 1.6.
+*/
+#define kOfxKeyModifierMeta    0x8
+
 /*@}*/
 /*@}*/
 
@@ -252,6 +393,7 @@ These are the list of actions passed to an interact's entry point function. For 
      - \ref kOfxInteractPropBackgroundColour the background colour of the application behind the current view
      - \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -274,6 +416,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropBackgroundColour
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionDraw "OfxInteractActionDraw"
@@ -295,6 +438,7 @@ These are the list of actions passed to an interact's entry point function. For 
      - \ref kOfxInteractPropPenPosition position of the pen in,
      - \ref kOfxInteractPropPenViewportPosition position of the pen in,
      - \ref kOfxInteractPropPenPressure the pressure of the pen,
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -323,6 +467,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropPenPosition
       - OfxInteractPropPenViewportPosition
       - OfxInteractPropPenPressure
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionPenMotion "OfxInteractActionPenMotion"
@@ -344,6 +489,7 @@ These are the list of actions passed to an interact's entry point function. For 
      - \ref kOfxInteractPropPenPosition position of the pen in
      - \ref kOfxInteractPropPenViewportPosition position of the pen in
      - \ref kOfxInteractPropPenPressure the pressure of the pen
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -373,6 +519,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropPenPosition
       - OfxInteractPropPenViewportPosition
       - OfxInteractPropPenPressure
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionPenDown   "OfxInteractActionPenDown"
@@ -393,6 +540,7 @@ These are the list of actions passed to an interact's entry point function. For 
  - \ref kOfxInteractPropPenPosition position of the pen in
  - \ref kOfxInteractPropPenViewportPosition position of the pen in
  - \ref kOfxInteractPropPenPressure the pressure of the pen
+ - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -421,6 +569,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropPenPosition
       - OfxInteractPropPenViewportPosition
       - OfxInteractPropPenPressure
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionPenUp     "OfxInteractActionPenUp"
@@ -439,6 +588,7 @@ These are the list of actions passed to an interact's entry point function. For 
      keys have no UTF8 encoding, in which case this is ""
      -  \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -464,6 +614,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - kOfxPropKeyString
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionKeyDown   "OfxInteractActionKeyDown"
@@ -481,6 +632,7 @@ These are the list of actions passed to an interact's entry point function. For 
      keys have no UTF8 encoding, in which case this is ""
      -  \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -506,6 +658,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - kOfxPropKeyString
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionKeyUp     "OfxInteractActionKeyUp"
@@ -523,6 +676,7 @@ These are the list of actions passed to an interact's entry point function. For 
      keys have no UTF8 encoding, in which case this is ""
      -  \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -548,6 +702,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - kOfxPropKeyString
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionKeyRepeat     "OfxInteractActionKeyRepeat"
@@ -563,6 +718,7 @@ These are the list of actions passed to an interact's entry point function. For 
      - \ref kOfxInteractPropBackgroundColour the background colour of the application behind the current view
      - \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -582,6 +738,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropBackgroundColour
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionGainFocus "OfxInteractActionGainFocus"
@@ -597,6 +754,7 @@ These are the list of actions passed to an interact's entry point function. For 
      - \ref kOfxInteractPropBackgroundColour the background colour of the application behind the current view
      - \ref kOfxPropTime the effect time at which changed occurred
      - \ref kOfxImageEffectPropRenderScale the render scale applied to any image fetched
+     - \ref kOfxInteractPropKeyModifiers the state of the keyboard modifiers, if the host passes it (version 1.6, see \ref kOfxInteractHostPropSupportsKeyModifiers)
 
  @param  outArgs is redundant and is set to NULL
 
@@ -616,6 +774,7 @@ These are the list of actions passed to an interact's entry point function. For 
       - OfxInteractPropBackgroundColour
       - OfxPropTime
       - OfxImageEffectPropRenderScale
+      - OfxInteractPropKeyModifiers | host_optional=true
     outArgs:
 */
 #define kOfxInteractActionLoseFocus "OfxInteractActionLoseFocus"
