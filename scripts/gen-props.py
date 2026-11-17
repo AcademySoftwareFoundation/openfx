@@ -15,7 +15,7 @@ import argparse
 import yaml
 import logging
 from pathlib import Path
-from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers
+from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers, action_prop_names
 
 # Set up basic configuration for logging
 logging.basicConfig(
@@ -1182,12 +1182,15 @@ def main(args):
 
     # All data is now extracted from inline blocks in headers
     props_by_set = expand_set_props(get_propsets_from_headers(include_dir))
-    props_by_action = get_actions_from_headers(include_dir)
+    # Action args may carry options ("Name | host_optional=true"): the accessors honour them,
+    # everything else uses the bare property names.
+    props_by_action_with_options = get_actions_from_headers(include_dir)
+    props_by_action = action_prop_names(props_by_action_with_options)
     props_metadata = get_properties_from_headers(include_dir)
     value_to_cname = get_string_defines(include_dir)
 
     # Convert action argument property sets to the same format as regular property sets
-    action_propsets = actions_to_propsets(props_by_action)
+    action_propsets = actions_to_propsets(props_by_action_with_options)
 
     # Merge action property sets with regular property sets for accessor generation
     all_propsets = {**props_by_set, **action_propsets}
