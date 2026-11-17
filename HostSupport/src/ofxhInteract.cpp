@@ -257,6 +257,18 @@ namespace OFX {
         _argProperties.setPointerProperty(kOfxPropInstanceData, _properties.getPointerProperty(kOfxPropInstanceData));
         _argProperties.setDoubleProperty(kOfxPropTime,time);
         _argProperties.setDoublePropertyN(kOfxImageEffectPropRenderScale, &renderScale.x, 2);
+        // OFX 1.6: plug-ins detect the keyboard modifiers by the presence of the property, so it
+        // is only declared if the host application passes them. This can't be decided in the
+        // constructor, where supportsKeyModifiers() isn't the derived class's yet.
+        if (!_argProperties.fetchProperty(kOfxInteractPropKeyModifiers) &&
+            supportsKeyModifiers() &&
+            ImageEffect::gImageEffectHost &&
+            ImageEffect::gImageEffectHost->getProperties().getIntProperty(kOfxInteractHostPropSupportsKeyModifiers) != 0) {
+          _argProperties.addProperty(new Property::Int(kOfxInteractPropKeyModifiers, 1, true, 0)); // read only for the plug-in
+        }
+        if (_argProperties.fetchProperty(kOfxInteractPropKeyModifiers)) {
+          _argProperties.setIntProperty(kOfxInteractPropKeyModifiers, getKeyModifiers());
+        }
       }
                
       void Instance::setPenArgProps(const OfxPointD &penPos,

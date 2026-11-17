@@ -266,6 +266,29 @@ namespace OFX {
         //    renderScale       - the render scale
         virtual OfxStatus loseFocusAction(OfxTime  time, 
                                           const OfxPointD &renderScale);
+
+        /// Keyboard modifiers (OFX 1.6, see kOfxInteractPropKeyModifiers).
+        ///
+        /// kOfxInteractPropKeyModifiers is declared in the inArgs of the interact actions of this
+        /// instance (overlay or parameter interact) only if the host application sets
+        /// kOfxInteractHostPropSupportsKeyModifiers to 1 on its image effect host descriptor AND
+        /// supportsKeyModifiers() returns true. It is then set from getKeyModifiers() before each
+        /// of these actions. Otherwise it is not declared, and plug-ins track the modifier keys
+        /// themselves. Requiring the override means that an interact class that doesn't implement
+        /// getKeyModifiers() makes plug-ins fall back to tracking, instead of silently reporting
+        /// "no modifier".
+        ///
+        /// A host application that sets kOfxInteractHostPropSupportsKeyModifiers to 1 should override
+        /// both functions in all its interacts. Not overriding them is safe: the plug-ins of that
+        /// interact then get no property and fall back to tracking the modifier keys.
+        virtual bool supportsKeyModifiers() const { return false; }
+
+        /// The state of the keyboard modifiers, a bitmask of kOfxKeyModifierShift,
+        /// kOfxKeyModifierControl, kOfxKeyModifierAlt and kOfxKeyModifierMeta, consistent with the
+        /// key symbols the host passes to keyDownAction(), keyUpAction() and keyRepeatAction() (in
+        /// the key actions of a modifier key, the state after the event). Only called if
+        /// supportsKeyModifiers() returns true. The default returns 0.
+        virtual int getKeyModifiers() const { return 0; }
       };
 
     } // Interact 

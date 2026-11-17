@@ -2696,6 +2696,11 @@ namespace OFX {
         { kOfxImageEffectPropSetableFrameRate, Property::eInt, 1, true, "0" },
         { kOfxImageEffectPropSetableFielding, Property::eInt, 1, true, "0"  },
         { kOfxParamHostPropSupportsCustomInteract, Property::eInt, 1, true, "0" },
+        // OFX 1.6. A host application that sets this to 1 should override
+        // Interact::Instance::supportsKeyModifiers() and getKeyModifiers() in all its interacts
+        // (overlay and parameter interacts); the interacts that don't get no property, and their
+        // plug-ins fall back to tracking the modifier keys
+        { kOfxInteractHostPropSupportsKeyModifiers, Property::eInt, 1, true, "0" },
         { kOfxParamHostPropSupportsStringAnimation, Property::eInt, 1, true, "0" },
         { kOfxParamHostPropSupportsChoiceAnimation, Property::eInt, 1, true, "0"  },
         { kOfxParamHostPropSupportsBooleanAnimation, Property::eInt, 1, true, "0" },

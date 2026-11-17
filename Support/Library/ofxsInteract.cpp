@@ -59,6 +59,7 @@ namespace OFX {
   Interact::Interact(OfxInteractHandle handle)
     : _interactHandle(handle)
     , _effect(0)
+    , _modifierKeysDown(0)
   {
     // get the properties set on this handle
     OfxPropertySetHandle propHandle;
@@ -76,6 +77,95 @@ namespace OFX {
   /** @brief ctor */
   Interact::~Interact()
   {
+  }
+
+  // Keyboard modifiers (kOfxInteractPropKeyModifiers, OFX 1.6). Main thread only, like the
+  // interact actions that update them, so no locking.
+  namespace {
+    // the key symbols of each modifier, in the order of the bits of Interact::_modifierKeysDown
+    struct ModifierKeys {
+      int modifier;  // the kOfxKeyModifier* bit
+      int keySym[2]; // left and right keys
+    };
+    const ModifierKeys gModifierKeys[] = {
+      { kOfxKeyModifierShift,   { kOfxKey_Shift_L,   kOfxKey_Shift_R } },
+      { kOfxKeyModifierControl, { kOfxKey_Control_L, kOfxKey_Control_R } },
+      { kOfxKeyModifierAlt,     { kOfxKey_Alt_L,     kOfxKey_Alt_R } },
+      { kOfxKeyModifierMeta,    { kOfxKey_Meta_L,    kOfxKey_Meta_R } },
+    };
+    const int gNModifierKeys = (int)(sizeof(gModifierKeys) / sizeof(gModifierKeys[0]));
+
+    /** @brief fetch kOfxInteractPropKeyModifiers from the inArgs, without logging an error if the host didn't set it */
+    bool fetchKeyModifiers(const PropertySet &props, int *modifiers)
+    {
+      if (!props.propSetHandle()) {
+        return false;
+      }
+      return OFX::Private::gPropSuite->propGetInt(props.propSetHandle(), kOfxInteractPropKeyModifiers, 0, modifiers) == kOfxStatOK;
+    }
+  }
+
+  int Interact::getKeyModifiers() const
+  {
+    int modifiers = 0;
+    for (int i = 0; i < gNModifierKeys; ++i) {
+      if ( _modifierKeysDown & (3 << (2 * i)) ) {
+        modifiers |= gModifierKeys[i].modifier;
+      }
+    }
+    return modifiers;
+  }
+
+  namespace Private {
+    void updateKeyModifiers(Interact &interact, const std::string &action, const PropertySet &inArgs)
+    {
+      bool updated = false; // did this action tell us the modifiers?
+      int modifiers = 0;
+      if ( fetchKeyModifiers(inArgs, &modifiers) ) {
+        // The state given by the host. Keep the keys that are down consistent with it, so that
+        // tracking starts from it if a later action doesn't have the property. The side of the
+        // modifier is unknown: if neither side is down yet, record the left key.
+        for (int i = 0; i < gNModifierKeys; ++i) {
+          const int sides = 3 << (2 * i);
+          if ( !(modifiers & gModifierKeys[i].modifier) ) {
+            interact._modifierKeysDown &= ~sides;
+          } else if ( !(interact._modifierKeysDown & sides) ) {
+            interact._modifierKeysDown |= 1 << (2 * i);
+          }
+        }
+        updated = true;
+      } else if (action == kOfxInteractActionLoseFocus) {
+        // the key up actions of the keys released after this are not sent to this interact
+        interact._modifierKeysDown = 0;
+        updated = true;
+      } else if (action == kOfxInteractActionKeyDown ||
+                 action == kOfxInteractActionKeyRepeat ||
+                 action == kOfxInteractActionKeyUp) {
+        // track the modifier keys; each side separately, so that releasing one Shift key while
+        // the other one is down keeps Shift, and auto-repeat can't miscount
+        const bool down = (action != kOfxInteractActionKeyUp);
+        const int keySym = inArgs.propGetInt(kOfxPropKeySym, 0, false);
+        for (int i = 0; i < gNModifierKeys; ++i) {
+          for (int side = 0; side < 2; ++side) {
+            if (keySym == gModifierKeys[i].keySym[side]) {
+              const int bit = 1 << (2 * i + side);
+              if (down) {
+                interact._modifierKeysDown |= bit;
+              } else {
+                interact._modifierKeysDown &= ~bit;
+              }
+            }
+          }
+        }
+        updated = true;
+      }
+      // draw, pen and gainFocus actions without the property don't change the effect's state
+      // (e.g. the draw of an interact in another view, which never got the key actions)
+      ImageEffect *effect = interact.getEffect();
+      if (updated && effect) {
+        effect->_keyModifiers = interact.getKeyModifiers();
+      }
+    }
   }
 
   /** @brief The bitdepth of each component in the openGL frame buffer */
@@ -292,9 +382,15 @@ namespace OFX {
   ////////////////////////////////////////////////////////////////////////////////
   /** @brief ctor */
   InteractArgs::InteractArgs(const PropertySet &props)
+    : keyModifiers(0)
+    , hasKeyModifiers(false)
   {
     time          = props.propGetDouble(kOfxPropTime);
     renderScale   = getRenderScale(props);
+    // OFX 1.6; the interact dispatch then sets keyModifiers from Interact::getKeyModifiers()
+    int modifiers = 0;
+    hasKeyModifiers = fetchKeyModifiers(props, &modifiers);
+    keyModifiers = hasKeyModifiers ? modifiers : 0;
   }
 
   /** @brief ctor */
@@ -425,6 +521,26 @@ namespace OFX {
       if(!interact)
         return stat;
 
+      // Keyboard modifiers (OFX 1.6): before the nine interact actions (not destroy), update the
+      // state of the interact and of its effect, from kOfxInteractPropKeyModifiers if the host
+      // passed it, else from the modifier key actions. Each interact (overlay or parameter
+      // interact) tracks the key actions it gets itself.
+      const bool isInteractAction =
+           ( action == kOfxInteractActionDraw ||
+             action == kOfxInteractActionPenMotion ||
+             action == kOfxInteractActionPenDown ||
+             action == kOfxInteractActionPenUp ||
+             action == kOfxInteractActionKeyDown ||
+             action == kOfxInteractActionKeyUp ||
+             action == kOfxInteractActionKeyRepeat ||
+             action == kOfxInteractActionGainFocus ||
+             action == kOfxInteractActionLoseFocus );
+      int keyModifiers = 0;
+      if (isInteractAction && inArgs.propSetHandle()) {
+        updateKeyModifiers(*interact, action, inArgs);
+        keyModifiers = interact->getKeyModifiers();
+      }
+
       if(action == kOfxActionDestroyInstance) {
         delete interact;
         stat = kOfxStatOK;
@@ -432,6 +548,7 @@ namespace OFX {
       else if(action ==   kOfxInteractActionDraw) {
         // make the draw args
         DrawArgs drawArgs(inArgs);
+        drawArgs.keyModifiers = keyModifiers;
         if(interact->draw(drawArgs))
           stat = kOfxStatOK;
       }
@@ -439,47 +556,55 @@ namespace OFX {
 
         // make the draw args
         PenArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->penMotion(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionPenDown) {
         // make the draw args
         PenArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->penDown(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionPenUp) {
         // make the draw args
         PenArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->penUp(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionKeyDown) {
         // make the draw args
         KeyArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->keyDown(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionKeyUp) {
         // make the draw args
         KeyArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->keyUp(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionKeyRepeat) {
         // make the draw args
         KeyArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         if(interact->keyRepeat(args))
           stat = kOfxStatOK;
       }
       else if(action ==   kOfxInteractActionGainFocus) {
         // make the draw args
         FocusArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         interact->gainFocus(args);
       }
       else if(action ==   kOfxInteractActionLoseFocus) {
         // make the draw args
         FocusArgs args(inArgs);
+        args.keyModifiers = keyModifiers;
         interact->loseFocus(args);
       }
 
