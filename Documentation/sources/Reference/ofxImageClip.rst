@@ -48,6 +48,11 @@ is known as the *rowbytes* of an image. Rowbytes can be negative,
 allowing for compositing systems with a native top to bottom scanline
 order to trivially support bottom to top images.
 
+Images rendered on the GPU (CUDA memory, Metal and OpenCL buffers, OpenCL
+images, Metal textures and OpenGL textures) are bottom to top as well: the
+bottom row comes first, and Y increases upwards. Their rowbytes, when they
+have any, is positive.
+
 Clips and images also have a *pixel aspect ratio*, this is how much an
 actual addressable pixel must be stretched by in X to be square. For
 example PAL SD images have a pixel aspect ratio of 1.06666.

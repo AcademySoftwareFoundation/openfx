@@ -1546,6 +1546,16 @@ This property contains one of:
   - an id<MTLTexture>, if the Render action arguments includes kOfxImageEffectPropMetalTextureEnabled=1
   - a cl_mem, if the Render action arguments includes kOfxImageEffectPropOpenCLEnabled=1
 
+Whatever the memory, images are stored bottom-up: row 0, the row at the
+pointer (CPU or CUDA memory) or at the start of the buffer (Metal or OpenCL
+buffer), is the bottom row of the image, at y1 of ::kOfxImagePropBounds, and
+positive Y points upwards. Row n starts at row 0 plus n *
+::kOfxImagePropRowBytes bytes (before row 0 in memory when row bytes are
+negative, which only CPU images may be). OpenCL Images
+(::kOfxImageEffectPropOpenCLImage) and Metal textures
+(::kOfxImageEffectPropMetalTextureEnabled) have the same orientation: their
+origin is the bottom left pixel, with y increasing upwards.
+
 See \ref kOfxImageEffectPropCudaEnabled, \ref kOfxImageEffectPropMetalEnabled, \ref kOfxImageEffectPropMetalTextureEnabled and \ref kOfxImageEffectPropOpenCLEnabled
     
     @propdef
@@ -1908,6 +1918,8 @@ typedef struct OfxImageEffectSuiteV1 {
  If the \e region parameter is not set to NULL, then it will be clipped to the clip's Region of Definition for the given time. The returned image will be \em at \em least as big as this region. If the region parameter is not set, then the region fetched will be at least the Region of Interest the effect has previously specified, clipped the clip's Region of Definition.
 
 If clipGetImage is called twice with the same parameters, then two separate image handles will be returned, each of which must be release. The underlying implementation could share image data pointers and use reference counting to maintain them.
+
+Outside the render actions, for example in ::kOfxActionInstanceChanged, the image data is in CPU memory, also for a plug-in that sets ::kOfxImageEffectPropCPURenderSupported to "false": see ::kOfxImagePropData.
 
 \pre
  - clip was returned by clipGetHandle
