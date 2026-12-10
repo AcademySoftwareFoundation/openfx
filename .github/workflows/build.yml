@@ -402,8 +402,11 @@ jobs:
           MATRIX_OSTYPE: ${{ matrix.ostype }}
           MATRIX_EXTRA_CXX_FLAGS: ${{ matrix.extra_cmake_cxx_flags }}
         run: |
+          # The openfx-cpp headers go under the install prefix; the plugins go
+          # to PLUGIN_INSTALLDIR, which is absolute and ignores the prefix.
           CMAKE_DEFINES=(-DBUILD_EXAMPLE_PLUGINS=TRUE \
-              -DPLUGIN_INSTALLDIR=$(pwd)/build/Install)
+              -DPLUGIN_INSTALLDIR=$(pwd)/build/Install \
+              -DCMAKE_INSTALL_PREFIX=$(pwd)/build/InstallPrefix)
           if [[ "$MATRIX_OPENGL" != false ]] ; then
              echo "OPENGL_BUILD=" >> $GITHUB_ENV
              CMAKE_DEFINES+=(-DOFX_SUPPORTS_OPENGLRENDER=TRUE)
@@ -607,3 +610,100 @@ jobs:
             openfx-${{ env.RELEASE_NAME }}.tar.gz.sigstore.json \
             openfx_plugins-${{ env.RELEASE_NAME }}.tar.gz \
             openfx_plugins-${{ env.RELEASE_NAME }}.tar.gz.sigstore.json
+
+  # The openfx-cpp C++ bindings, their test host and the plugins written with
+  # the bindings. These are built with CMake and tested with CTest, then built
+  # and tested again with pcons (pcons-build.py). The job above also builds
+  # them, but only this job runs the tests.
+  openfx-cpp:
+    name: 'openfx-cpp <${{ matrix.os }}>'
+    if: |
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          clean: true
+
+      - name: Fix PATH for local tools
+        run: echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Set up uv
+        run: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+      # uv rather than pip: macOS runners' Homebrew Python refuses pip installs
+      # (PEP 668), and this job has no setup-python step for pip to use instead.
+      - name: Install Conan
+        run: uv tool install conan==2.30.0
+
+      - name: Set up conan
+        run: |
+          cp .github/conan/settings_user.yml "$(conan config home)/settings_user.yml"
+          conan profile detect
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@8b297075da4cd2a5f1fd21fe011b499edf06e9d2 # v4
+
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        uses: ConorMacBride/install-package@3e7ad059e07782ee54fa35f827df52aae0626f30 # v1
+        with:
+          apt: libgl-dev libgl1-mesa-dev clang-tidy llvm
+
+      - name: Install dependencies
+        run: |
+          conan install -s build_type=Release -pr:b=default --build=missing . -c tools.cmake.cmaketoolchain:generator=Ninja -o build_examples=True
+
+      - name: Configure project with cmake
+        run: |
+          cmake --preset conan-release -G Ninja -DBUILD_EXAMPLE_PLUGINS=TRUE \
+              -DPLUGIN_INSTALLDIR=$(pwd)/build/Install
+
+      - name: Build with cmake
+        run: cmake --build build/Release --parallel
+
+      - name: Run the tests with ctest
+        run: ctest --test-dir build/Release --output-on-failure
+
+      - name: Build the host, the bindings' tests and the plugin bundles with pcons
+        run: uvx pcons BUILD_PLUGINS=1
+
+      - name: Run the tests with pcons
+        run: uvx pcons -B build/pcons/release test
+
+      # clang-tidy's findings are reported, not fatal. A separate build dir
+      # keeps the compile commands apart from those of the release build above.
+      - name: clang-tidy the test host
+        if: runner.os == 'Linux'
+        run: uvx pcons -B build/pcons/tidy CLANG_TIDY=1 ofxtesthost
+
+      # Coverage is a report, not a gate: the summary goes on the run's
+      # summary page and the full report is an artifact.
+      - name: Measure the tests' coverage
+        if: runner.os == 'Linux'
+        run: |
+          uvx pcons -B build/pcons/coverage COVERAGE=1 BUILD_PLUGINS=1
+          uvx pcons -B build/pcons/coverage test
+          uvx pcons -B build/pcons/coverage run coverage | tee coverage-summary.txt
+          {
+            echo '### openfx-cpp test coverage'
+            echo '```'
+            cat coverage-summary.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: openfx-cpp-coverage
+          path: build/pcons/coverage/coverage
