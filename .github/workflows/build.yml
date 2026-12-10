@@ -169,7 +169,9 @@ jobs:
             release_prefix: linux-ubuntu
             ostype: linux
             aswfdockerbuild: false
-            os: ubuntu-latest
+            # Pin to 24.04; NVIDIA's apt repository has no CUDA 12.6 for the
+            # Ubuntu 26.04 that ubuntu-latest now gives.
+            os: ubuntu-24.04
             has_cmake_presets: true
             buildtype: Release
             conan_version: 2.30.0
