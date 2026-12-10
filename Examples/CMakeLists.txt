@@ -31,9 +31,9 @@ target_link_libraries(example-Custom PRIVATE opengl::opengl)
 target_link_libraries(example-ColourSpace PRIVATE cimg::cimg)
 target_link_libraries(example-ColourSpace PRIVATE spdlog::spdlog_header_only)
 
-# A plugin written on the openfx-cpp bindings, at C++20 for std::span.
+# Plugins written with the openfx-cpp bindings, built at C++20 for std::span.
 if(cxx_std_20 IN_LIST CMAKE_CXX_COMPILE_FEATURES)
-	foreach(PLUGIN IN ITEMS CppGain)
+	foreach(PLUGIN IN ITEMS CppGain TestProps)
 		file(GLOB_RECURSE PLUGIN_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/${PLUGIN}/*.cpp")
 		set(TGT example-${PLUGIN})
 		add_ofx_plugin(${TGT} ${PLUGIN})
@@ -48,6 +48,11 @@ if(cxx_std_20 IN_LIST CMAKE_CXX_COMPILE_FEATURES)
 			PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 		target_link_libraries(example-CppGain PRIVATE "-framework Metal" "-framework Foundation")
 	endif()
+	# TestProps also compiles the host-specific-props example header, and reads
+	# the test configuration through TestHost/include/ofxtest.
+	target_include_directories(example-TestProps PRIVATE
+		"${PROJECT_SOURCE_DIR}/openfx-cpp/examples/host-specific-props"
+		"${PROJECT_SOURCE_DIR}/TestHost/include")
 else()
-	message(STATUS "Examples: the compiler has no C++20, skipping CppGain")
+	message(STATUS "Examples: the compiler has no C++20, skipping CppGain and TestProps")
 endif()
