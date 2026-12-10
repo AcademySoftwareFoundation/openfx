@@ -14,7 +14,7 @@ import argparse
 import logging
 from pathlib import Path
 from collections import defaultdict
-from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers
+from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers, action_prop_name, action_prop_is_optional
 
 # Set up basic configuration for logging
 logging.basicConfig(
@@ -250,7 +250,9 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
             has_args = True
             action_section.append(f"**Input Arguments**\n\n")
             
-            for prop in action_data[action_name]['inArgs']:
+            for entry in action_data[action_name]['inArgs']:
+                prop = action_prop_name(entry)
+                optional_str = " (optional: the host may not set it)" if action_prop_is_optional(entry) else ""
                 metadata = props_metadata.get(prop)
                 if not metadata:
                     action_section.append(f"- ``{prop}`` - (No metadata available)\n")
@@ -273,7 +275,7 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
                 cname = get_cname(prop, props_metadata)
 
                 # Write property entry with link to full definition and Doxygen reference
-                action_section.append(f"- :ref:`{prop} <prop_{prop}>` - Type: {type_str}, Dimension: {dim_str} (:c:macro:`{cname}`)\n")
+                action_section.append(f"- :ref:`{prop} <prop_{prop}>` - Type: {type_str}, Dimension: {dim_str} (:c:macro:`{cname}`){optional_str}\n")
                 
                 action_section.append("\n")
         
@@ -282,7 +284,8 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
             has_args = True
             action_section.append(f"**Output Arguments**\n\n")
             
-            for prop in action_data[action_name]['outArgs']:
+            for entry in action_data[action_name]['outArgs']:
+                prop = action_prop_name(entry)
                 metadata = props_metadata.get(prop)
                 if not metadata:
                     action_section.append(f"- ``{prop}`` - (No metadata available)\n")

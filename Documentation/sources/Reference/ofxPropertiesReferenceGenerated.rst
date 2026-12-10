@@ -317,6 +317,18 @@ Integer (Boolean) Properties
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropTemporalClipAccess`.
 
+.. _prop_OfxInteractHostPropSupportsKeyModifiers:
+
+**OfxInteractHostPropSupportsKeyModifiers**
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- **C #define**: :c:macro:`kOfxInteractHostPropSupportsKeyModifiers`
+- **Type**: bool
+- **Dimension**: 1
+- **Used in Property Sets**: :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Introduced in**: version 1.6
+- **Doc**: For detailed doc, see :c:macro:`kOfxInteractHostPropSupportsKeyModifiers`.
+
 .. _prop_OfxInteractPropHasAlpha:
 
 **OfxInteractPropHasAlpha**
@@ -1530,6 +1542,17 @@ Integer Properties
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`InteractDescriptor <propset_InteractDescriptor>` (host), :ref:`InteractInstance <propset_InteractInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropBitDepth`.
+
+.. _prop_OfxInteractPropKeyModifiers:
+
+**OfxInteractPropKeyModifiers**
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- **C #define**: :c:macro:`kOfxInteractPropKeyModifiers`
+- **Type**: int
+- **Dimension**: 1
+- **Introduced in**: version 1.6
+- **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropKeyModifiers`.
 
 .. _prop_OfxInteractPropPenViewportPosition:
 

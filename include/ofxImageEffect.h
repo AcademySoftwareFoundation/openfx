@@ -2112,6 +2112,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropSetableFrameRate
       - OfxImageEffectPropSetableFielding
       - OfxParamHostPropSupportsCustomInteract
+      - OfxInteractHostPropSupportsKeyModifiers | host_optional=true
       - OfxParamHostPropSupportsStringAnimation
       - OfxParamHostPropSupportsChoiceAnimation
       - OfxParamHostPropSupportsBooleanAnimation
