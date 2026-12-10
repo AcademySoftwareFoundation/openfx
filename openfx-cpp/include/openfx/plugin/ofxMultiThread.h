@@ -1,0 +1,180 @@
+// Copyright OpenFX and contributors to the OpenFX project.
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+// Plugin-side wrappers over OfxMultiThreadSuiteV1: the CPU count, the SMP
+// entry point as a callable, and an RAII mutex.
+
+#include <ofxCore.h>
+#include <ofxMultiThread.h>
+
+#include <atomic>
+#include <exception>
+#include <functional>
+#include <utility>
+
+#include "openfx/ofxExceptions.h"
+#include "openfx/ofxSuites.h"
+
+namespace openfx::plugin {
+
+namespace detail {
+
+inline const OfxMultiThreadSuiteV1* requireThreadSuite(const SuiteContainer& suites) {
+  const auto* suite = suites.get<OfxMultiThreadSuiteV1>();
+  if (!suite)
+    throw SuiteNotFoundException(kOfxStatErrMissingHostFeature, kOfxMultiThreadSuite);
+  return suite;
+}
+
+// The customArg that multiThread passes to the host. It holds the callable and
+// the first exception that any worker threw, since an exception must not cross
+// the C boundary. The first worker to fail claims the flag and is the only one
+// to write the error. The error is read only after the host's multiThread has
+// joined every worker.
+struct ThreadTask {
+  const std::function<void(unsigned, unsigned)>* func;
+  std::atomic<bool> failed{false};
+  std::exception_ptr error;
+};
+
+// The thread function that the host calls from C. Everything in the catch
+// handler is noexcept, so the handler cannot throw past this function either.
+inline void threadTrampoline(unsigned threadIndex, unsigned threadMax,
+                             void* customArg) noexcept {
+  auto* task = static_cast<ThreadTask*>(customArg);
+  try {
+    (*task->func)(threadIndex, threadMax);
+  } catch (...) {
+    if (!task->failed.exchange(true))
+      task->error = std::current_exception();
+  }
+}
+
+}  // namespace detail
+
+// The number of CPUs the host will let this plugin use.
+inline unsigned numCPUs(const SuiteContainer& suites) {
+  unsigned n = 1;
+  const auto* suite = detail::requireThreadSuite(suites);
+  OfxStatus status = suite->multiThreadNumCPUs(&n);
+  if (status != kOfxStatOK)
+    throw OfxException(status, "multiThreadNumCPUs");
+  return n;
+}
+
+// The index of the calling thread within a multiThread call, or 0 outside one.
+inline unsigned threadIndex(const SuiteContainer& suites) {
+  unsigned index = 0;
+  const auto* suite = detail::requireThreadSuite(suites);
+  OfxStatus status = suite->multiThreadIndex(&index);
+  if (status != kOfxStatOK)
+    throw OfxException(status, "multiThreadIndex");
+  return index;
+}
+
+// True if the caller is one of the threads the host spawned for multiThread.
+inline bool isSpawnedThread(const SuiteContainer& suites) {
+  return detail::requireThreadSuite(suites)->multiThreadIsSpawnedThread() != 0;
+}
+
+// Run `func(index, count)` on `nThreads` threads and wait for them all.
+// nThreads == 0 means one thread per CPU. An exception from any thread is
+// rethrown here once all the threads have finished.
+inline void multiThread(const SuiteContainer& suites, unsigned nThreads,
+                        const std::function<void(unsigned index, unsigned count)>& func) {
+  const auto* suite = detail::requireThreadSuite(suites);
+  if (nThreads == 0)
+    nThreads = numCPUs(suites);
+
+  detail::ThreadTask task;
+  task.func = &func;
+  OfxStatus status = suite->multiThread(detail::threadTrampoline, nThreads, &task);
+  if (task.error)
+    std::rethrow_exception(task.error);
+  if (status != kOfxStatOK)
+    throw OfxException(status, "multiThread");
+}
+
+// A host mutex, which is destroyed with mutexDestroy along with the Mutex. A
+// Mutex can be used with std::lock_guard, std::unique_lock and std::scoped_lock.
+// It can adopt a mutex that C code created, and can give the handle back with
+// release().
+class Mutex {
+ public:
+  // Create a mutex with mutexCreate. `lockCount` is the number of times the
+  // mutex starts out locked.
+  explicit Mutex(const SuiteContainer& suites, int lockCount = 0)
+      : threadSuite_(detail::requireThreadSuite(suites)) {
+    OfxStatus status = threadSuite_->mutexCreate(&mutex_, lockCount);
+    if (status != kOfxStatOK)
+      throw OfxException(status, "mutexCreate");
+  }
+
+  // Adopt a mutex that C code created with mutexCreate. From then on the Mutex
+  // destroys that mutex.
+  Mutex(OfxMutexHandle mutex, const OfxMultiThreadSuiteV1* threadSuite) noexcept
+      : threadSuite_(threadSuite), mutex_(mutex) {}
+
+  ~Mutex() { reset(); }
+
+  Mutex(const Mutex&) = delete;
+  Mutex& operator=(const Mutex&) = delete;
+
+  Mutex(Mutex&& other) noexcept
+      : threadSuite_(other.threadSuite_), mutex_(std::exchange(other.mutex_, nullptr)) {}
+
+  Mutex& operator=(Mutex&& other) noexcept {
+    if (this != &other) {
+      reset();
+      threadSuite_ = other.threadSuite_;
+      mutex_ = std::exchange(other.mutex_, nullptr);
+    }
+    return *this;
+  }
+
+  // Destroy the mutex now, leaving this Mutex empty.
+  void reset() noexcept {
+    if (mutex_)
+      threadSuite_->mutexDestroy(std::exchange(mutex_, nullptr));
+  }
+
+  // Hand the mutex to C code, leaving this Mutex empty. The C code must then
+  // destroy the mutex with mutexDestroy.
+  [[nodiscard]] OfxMutexHandle release() noexcept {
+    return std::exchange(mutex_, nullptr);
+  }
+
+  void lock() {
+    OfxStatus status = threadSuite_->mutexLock(mutex_);
+    if (status != kOfxStatOK)
+      throw OfxException(status, "mutexLock");
+  }
+
+  // Never throws, because the destructors of std::lock_guard and similar classes
+  // call unlock(). A failure to unlock is logged instead.
+  void unlock() noexcept {
+    try {
+      OfxStatus status = threadSuite_->mutexUnLock(mutex_);
+      if (status != kOfxStatOK)
+        throw OfxException(status, "mutexUnLock");
+    } catch (...) {
+      logCurrentException("Mutex::unlock");
+    }
+  }
+
+  // True if the mutex was free and is now held by this thread. try_lock is the
+  // name that std::unique_lock and std::lock call, and tryLock matches the
+  // naming of the rest of these wrappers.
+  bool try_lock() { return threadSuite_->mutexTryLock(mutex_) == kOfxStatOK; }
+  bool tryLock() { return try_lock(); }
+
+  OfxMutexHandle handle() const { return mutex_; }
+
+ private:
+  const OfxMultiThreadSuiteV1* threadSuite_;
+  OfxMutexHandle mutex_{};
+};
+
+}  // namespace openfx::plugin
