@@ -55,167 +55,172 @@ enum class PropId {
   OfxImageEffectPluginPropOverlayInteractV2, // 20
   OfxImageEffectPluginPropSingleInstance, // 21
   OfxImageEffectPluginRenderThreadSafety, // 22
-  OfxImageEffectPropCPURenderSupported, // 23
-  OfxImageEffectPropClipPreferencesSlaveParam, // 24
-  OfxImageEffectPropColourManagementAvailableConfigs, // 25
-  OfxImageEffectPropColourManagementConfig, // 26
-  OfxImageEffectPropColourManagementStyle, // 27
-  OfxImageEffectPropComponents, // 28
-  OfxImageEffectPropContext, // 29
-  OfxImageEffectPropCudaEnabled, // 30
-  OfxImageEffectPropCudaRenderSupported, // 31
-  OfxImageEffectPropCudaStream, // 32
-  OfxImageEffectPropCudaStreamSupported, // 33
-  OfxImageEffectPropDisplayColourspace, // 34
-  OfxImageEffectPropFieldToRender, // 35
-  OfxImageEffectPropFrameRange, // 36
-  OfxImageEffectPropFrameRate, // 37
-  OfxImageEffectPropFrameStep, // 38
-  OfxImageEffectPropInAnalysis, // 39
-  OfxImageEffectPropInteractiveRenderStatus, // 40
-  OfxImageEffectPropMetalCommandQueue, // 41
-  OfxImageEffectPropMetalEnabled, // 42
-  OfxImageEffectPropMetalRenderSupported, // 43
-  OfxImageEffectPropMultipleClipDepths, // 44
-  OfxImageEffectPropNoSpatialAwareness, // 45
-  OfxImageEffectPropOCIOConfig, // 46
-  OfxImageEffectPropOCIODisplay, // 47
-  OfxImageEffectPropOCIOView, // 48
-  OfxImageEffectPropOpenCLCommandQueue, // 49
-  OfxImageEffectPropOpenCLEnabled, // 50
-  OfxImageEffectPropOpenCLImage, // 51
-  OfxImageEffectPropOpenCLRenderSupported, // 52
-  OfxImageEffectPropOpenCLSupported, // 53
-  OfxImageEffectPropOpenGLEnabled, // 54
-  OfxImageEffectPropOpenGLRenderSupported, // 55
-  OfxImageEffectPropOpenGLTextureIndex, // 56
-  OfxImageEffectPropOpenGLTextureTarget, // 57
-  OfxImageEffectPropPixelAspectRatio, // 58
-  OfxImageEffectPropPixelDepth, // 59
-  OfxImageEffectPropPluginHandle, // 60
-  OfxImageEffectPropPreMultiplication, // 61
-  OfxImageEffectPropProjectExtent, // 62
-  OfxImageEffectPropProjectOffset, // 63
-  OfxImageEffectPropProjectSize, // 64
-  OfxImageEffectPropRegionOfDefinition, // 65
-  OfxImageEffectPropRegionOfInterest, // 66
-  OfxImageEffectPropRenderQualityDraft, // 67
-  OfxImageEffectPropRenderScale, // 68
-  OfxImageEffectPropRenderWindow, // 69
-  OfxImageEffectPropSequentialRenderStatus, // 70
-  OfxImageEffectPropSetableFielding, // 71
-  OfxImageEffectPropSetableFrameRate, // 72
-  OfxImageEffectPropSupportedComponents, // 73
-  OfxImageEffectPropSupportedContexts, // 74
-  OfxImageEffectPropSupportedPixelDepths, // 75
-  OfxImageEffectPropSupportsMultiResolution, // 76
-  OfxImageEffectPropSupportsMultipleClipPARs, // 77
-  OfxImageEffectPropSupportsOverlays, // 78
-  OfxImageEffectPropSupportsTiles, // 79
-  OfxImageEffectPropTemporalClipAccess, // 80
-  OfxImageEffectPropThumbnailRender, // 81
-  OfxImageEffectPropUnmappedFrameRange, // 82
-  OfxImageEffectPropUnmappedFrameRate, // 83
-  OfxImagePropBounds, // 84
-  OfxImagePropData, // 85
-  OfxImagePropField, // 86
-  OfxImagePropPixelAspectRatio, // 87
-  OfxImagePropRegionOfDefinition, // 88
-  OfxImagePropRowBytes, // 89
-  OfxImagePropUniqueIdentifier, // 90
-  OfxInteractPropBackgroundColour, // 91
-  OfxInteractPropBitDepth, // 92
-  OfxInteractPropDrawContext, // 93
-  OfxInteractPropHasAlpha, // 94
-  OfxInteractPropPenPosition, // 95
-  OfxInteractPropPenPressure, // 96
-  OfxInteractPropPenViewportPosition, // 97
-  OfxInteractPropPixelScale, // 98
-  OfxInteractPropSlaveToParam, // 99
-  OfxInteractPropSuggestedColour, // 100
-  OfxInteractPropViewport, // 101
-  OfxOpenGLPropPixelDepth, // 102
-  OfxParamHostPropMaxPages, // 103
-  OfxParamHostPropMaxParameters, // 104
-  OfxParamHostPropPageRowColumnCount, // 105
-  OfxParamHostPropSupportsBooleanAnimation, // 106
-  OfxParamHostPropSupportsChoiceAnimation, // 107
-  OfxParamHostPropSupportsCustomAnimation, // 108
-  OfxParamHostPropSupportsCustomInteract, // 109
-  OfxParamHostPropSupportsParametricAnimation, // 110
-  OfxParamHostPropSupportsStrChoice, // 111
-  OfxParamHostPropSupportsStrChoiceAnimation, // 112
-  OfxParamHostPropSupportsStringAnimation, // 113
-  OfxParamPropAnimates, // 114
-  OfxParamPropCacheInvalidation, // 115
-  OfxParamPropCanUndo, // 116
-  OfxParamPropChoiceEnum, // 117
-  OfxParamPropChoiceOption, // 118
-  OfxParamPropChoiceOrder, // 119
-  OfxParamPropCustomCallbackV1, // 120
-  OfxParamPropCustomValue, // 121
-  OfxParamPropDataPtr, // 122
-  OfxParamPropDefault, // 123
-  OfxParamPropDefaultCoordinateSystem, // 124
-  OfxParamPropDigits, // 125
-  OfxParamPropDimensionLabel, // 126
-  OfxParamPropDisplayMax, // 127
-  OfxParamPropDisplayMin, // 128
-  OfxParamPropDoubleType, // 129
-  OfxParamPropEnabled, // 130
-  OfxParamPropEvaluateOnChange, // 131
-  OfxParamPropGroupOpen, // 132
-  OfxParamPropHasHostOverlayHandle, // 133
-  OfxParamPropHint, // 134
-  OfxParamPropIncrement, // 135
-  OfxParamPropInteractMinimumSize, // 136
-  OfxParamPropInteractPreferedSize, // 137
-  OfxParamPropInteractSize, // 138
-  OfxParamPropInteractSizeAspect, // 139
-  OfxParamPropInteractV1, // 140
-  OfxParamPropInterpolationAmount, // 141
-  OfxParamPropInterpolationTime, // 142
-  OfxParamPropIsAnimating, // 143
-  OfxParamPropIsAutoKeying, // 144
-  OfxParamPropMax, // 145
-  OfxParamPropMin, // 146
-  OfxParamPropPageChild, // 147
-  OfxParamPropParametricDimension, // 148
-  OfxParamPropParametricInteractBackground, // 149
-  OfxParamPropParametricRange, // 150
-  OfxParamPropParametricUIColour, // 151
-  OfxParamPropParent, // 152
-  OfxParamPropPersistant, // 153
-  OfxParamPropPluginMayWrite, // 154
-  OfxParamPropScriptName, // 155
-  OfxParamPropSecret, // 156
-  OfxParamPropShowTimeMarker, // 157
-  OfxParamPropStringFilePathExists, // 158
-  OfxParamPropStringMode, // 159
-  OfxParamPropType, // 160
-  OfxPluginPropFilePath, // 161
-  OfxPluginPropParamPageOrder, // 162
-  OfxPropAPIVersion, // 163
-  OfxPropChangeReason, // 164
-  OfxPropEffectInstance, // 165
-  OfxPropHostOSHandle, // 166
-  OfxPropIcon, // 167
-  OfxPropInstanceData, // 168
-  OfxPropIsInteractive, // 169
-  OfxPropLabel, // 170
-  OfxPropLongLabel, // 171
-  OfxPropName, // 172
-  OfxPropParamSetNeedsSyncing, // 173
-  OfxPropPluginDescription, // 174
-  OfxPropShortLabel, // 175
-  OfxPropTime, // 176
-  OfxPropType, // 177
-  OfxPropVersion, // 178
-  OfxPropVersionLabel, // 179
-  OfxParamPropUseHostOverlayHandle, // 180 (orig name: OfxParamPropUseHostOverlayHandle)
-  OfxPropKeyString, // 181 (orig name: OfxPropKeyString)
-  OfxPropKeySym, // 182 (orig name: OfxPropKeySym)
-  NProps // 183
+  OfxImageEffectPropBehaviourWhenUnlicensed, // 23
+  OfxImageEffectPropCPURenderSupported, // 24
+  OfxImageEffectPropClipPreferencesSlaveParam, // 25
+  OfxImageEffectPropColourManagementAvailableConfigs, // 26
+  OfxImageEffectPropColourManagementConfig, // 27
+  OfxImageEffectPropColourManagementStyle, // 28
+  OfxImageEffectPropComponents, // 29
+  OfxImageEffectPropContext, // 30
+  OfxImageEffectPropCudaEnabled, // 31
+  OfxImageEffectPropCudaRenderSupported, // 32
+  OfxImageEffectPropCudaStream, // 33
+  OfxImageEffectPropCudaStreamSupported, // 34
+  OfxImageEffectPropDisplayColourspace, // 35
+  OfxImageEffectPropFieldToRender, // 36
+  OfxImageEffectPropFrameRange, // 37
+  OfxImageEffectPropFrameRate, // 38
+  OfxImageEffectPropFrameStep, // 39
+  OfxImageEffectPropInAnalysis, // 40
+  OfxImageEffectPropInteractiveRenderStatus, // 41
+  OfxImageEffectPropMetalCommandQueue, // 42
+  OfxImageEffectPropMetalEnabled, // 43
+  OfxImageEffectPropMetalRenderSupported, // 44
+  OfxImageEffectPropMetalTextureEnabled, // 45
+  OfxImageEffectPropMetalTextureSupported, // 46
+  OfxImageEffectPropMultipleClipDepths, // 47
+  OfxImageEffectPropNoSpatialAwareness, // 48
+  OfxImageEffectPropOCIOConfig, // 49
+  OfxImageEffectPropOCIODisplay, // 50
+  OfxImageEffectPropOCIOView, // 51
+  OfxImageEffectPropOpenCLCommandQueue, // 52
+  OfxImageEffectPropOpenCLEnabled, // 53
+  OfxImageEffectPropOpenCLImage, // 54
+  OfxImageEffectPropOpenCLRenderSupported, // 55
+  OfxImageEffectPropOpenCLSupported, // 56
+  OfxImageEffectPropOpenGLEnabled, // 57
+  OfxImageEffectPropOpenGLRenderSupported, // 58
+  OfxImageEffectPropOpenGLTextureIndex, // 59
+  OfxImageEffectPropOpenGLTextureTarget, // 60
+  OfxImageEffectPropPixelAspectRatio, // 61
+  OfxImageEffectPropPixelDepth, // 62
+  OfxImageEffectPropPluginHandle, // 63
+  OfxImageEffectPropPreMultiplication, // 64
+  OfxImageEffectPropProjectExtent, // 65
+  OfxImageEffectPropProjectOffset, // 66
+  OfxImageEffectPropProjectSize, // 67
+  OfxImageEffectPropRegionOfDefinition, // 68
+  OfxImageEffectPropRegionOfInterest, // 69
+  OfxImageEffectPropRenderQualityDraft, // 70
+  OfxImageEffectPropRenderScale, // 71
+  OfxImageEffectPropRenderWindow, // 72
+  OfxImageEffectPropSequentialRenderStatus, // 73
+  OfxImageEffectPropSetableFielding, // 74
+  OfxImageEffectPropSetableFrameRate, // 75
+  OfxImageEffectPropSupportedComponents, // 76
+  OfxImageEffectPropSupportedContexts, // 77
+  OfxImageEffectPropSupportedPixelDepths, // 78
+  OfxImageEffectPropSupportsMultiResolution, // 79
+  OfxImageEffectPropSupportsMultipleClipPARs, // 80
+  OfxImageEffectPropSupportsOverlays, // 81
+  OfxImageEffectPropSupportsTiles, // 82
+  OfxImageEffectPropTemporalClipAccess, // 83
+  OfxImageEffectPropThumbnailRender, // 84
+  OfxImageEffectPropUnmappedFrameRange, // 85
+  OfxImageEffectPropUnmappedFrameRate, // 86
+  OfxImagePropBounds, // 87
+  OfxImagePropData, // 88
+  OfxImagePropField, // 89
+  OfxImagePropPixelAspectRatio, // 90
+  OfxImagePropRegionOfDefinition, // 91
+  OfxImagePropRowBytes, // 92
+  OfxImagePropUniqueIdentifier, // 93
+  OfxInteractPropBackgroundColour, // 94
+  OfxInteractPropBitDepth, // 95
+  OfxInteractPropDrawContext, // 96
+  OfxInteractPropHasAlpha, // 97
+  OfxInteractPropPenPosition, // 98
+  OfxInteractPropPenPressure, // 99
+  OfxInteractPropPenViewportPosition, // 100
+  OfxInteractPropPixelScale, // 101
+  OfxInteractPropSlaveToParam, // 102
+  OfxInteractPropSuggestedColour, // 103
+  OfxInteractPropViewport, // 104
+  OfxOpenGLPropPixelDepth, // 105
+  OfxParamHostPropMaxPages, // 106
+  OfxParamHostPropMaxParameters, // 107
+  OfxParamHostPropPageRowColumnCount, // 108
+  OfxParamHostPropSupportsBooleanAnimation, // 109
+  OfxParamHostPropSupportsChoiceAnimation, // 110
+  OfxParamHostPropSupportsCustomAnimation, // 111
+  OfxParamHostPropSupportsCustomInteract, // 112
+  OfxParamHostPropSupportsParametricAnimation, // 113
+  OfxParamHostPropSupportsStrChoice, // 114
+  OfxParamHostPropSupportsStrChoiceAnimation, // 115
+  OfxParamHostPropSupportsStringAnimation, // 116
+  OfxParamPropAnimates, // 117
+  OfxParamPropCacheInvalidation, // 118
+  OfxParamPropCanUndo, // 119
+  OfxParamPropChoiceEnum, // 120
+  OfxParamPropChoiceOption, // 121
+  OfxParamPropChoiceOrder, // 122
+  OfxParamPropColourManagement, // 123
+  OfxParamPropCustomCallbackV1, // 124
+  OfxParamPropCustomValue, // 125
+  OfxParamPropDataPtr, // 126
+  OfxParamPropDefault, // 127
+  OfxParamPropDefaultCoordinateSystem, // 128
+  OfxParamPropDigits, // 129
+  OfxParamPropDimensionLabel, // 130
+  OfxParamPropDisplayMax, // 131
+  OfxParamPropDisplayMin, // 132
+  OfxParamPropDoubleType, // 133
+  OfxParamPropEnabled, // 134
+  OfxParamPropEvaluateOnChange, // 135
+  OfxParamPropGroupOpen, // 136
+  OfxParamPropHasHostOverlayHandle, // 137
+  OfxParamPropHint, // 138
+  OfxParamPropIncrement, // 139
+  OfxParamPropInteractMinimumSize, // 140
+  OfxParamPropInteractPreferedSize, // 141
+  OfxParamPropInteractSize, // 142
+  OfxParamPropInteractSizeAspect, // 143
+  OfxParamPropInteractV1, // 144
+  OfxParamPropInterpolationAmount, // 145
+  OfxParamPropInterpolationTime, // 146
+  OfxParamPropIsAnimating, // 147
+  OfxParamPropIsAutoKeying, // 148
+  OfxParamPropMax, // 149
+  OfxParamPropMin, // 150
+  OfxParamPropPageChild, // 151
+  OfxParamPropParametricDimension, // 152
+  OfxParamPropParametricInteractBackground, // 153
+  OfxParamPropParametricRange, // 154
+  OfxParamPropParametricUIColour, // 155
+  OfxParamPropParent, // 156
+  OfxParamPropPersistant, // 157
+  OfxParamPropPluginMayWrite, // 158
+  OfxParamPropScriptName, // 159
+  OfxParamPropSecret, // 160
+  OfxParamPropShowTimeMarker, // 161
+  OfxParamPropStringFilePathExists, // 162
+  OfxParamPropStringMode, // 163
+  OfxParamPropType, // 164
+  OfxPluginPropFilePath, // 165
+  OfxPluginPropParamPageOrder, // 166
+  OfxPropAPIVersion, // 167
+  OfxPropChangeReason, // 168
+  OfxPropEffectInstance, // 169
+  OfxPropHostOSHandle, // 170
+  OfxPropIcon, // 171
+  OfxPropInstanceData, // 172
+  OfxPropIsInteractive, // 173
+  OfxPropLabel, // 174
+  OfxPropLongLabel, // 175
+  OfxPropName, // 176
+  OfxPropParamSetNeedsSyncing, // 177
+  OfxPropPluginDescription, // 178
+  OfxPropShortLabel, // 179
+  OfxPropTime, // 180
+  OfxPropType, // 181
+  OfxPropVersion, // 182
+  OfxPropVersionLabel, // 183
+  OfxImageClipPropDisplayTimeOffset, // 184 (orig name: OfxImageClipPropDisplayTimeOffset)
+  OfxParamPropUseHostOverlayHandle, // 185 (orig name: OfxParamPropUseHostOverlayHandle)
+  OfxPropKeyString, // 186 (orig name: OfxPropKeyString)
+  OfxPropKeySym, // 187 (orig name: OfxPropKeySym)
+  NProps // 188
 }; // PropId
 
 // Separate arrays for enum-values for enum props, to keep everything constexpr
@@ -232,6 +237,8 @@ constexpr std::array OfxImageEffectHostPropNativeOrigin =
   {"kOfxImageEffectHostPropNativeOriginBottomLeft","kOfxImageEffectHostPropNativeOriginTopLeft","kOfxImageEffectHostPropNativeOriginCenter"};
 constexpr std::array OfxImageEffectPluginRenderThreadSafety =
   {"OfxImageEffectRenderUnsafe","OfxImageEffectRenderInstanceSafe","OfxImageEffectRenderFullySafe"};
+constexpr std::array OfxImageEffectPropBehaviourWhenUnlicensed =
+  {"OfxUnlicensedContinue","OfxUnlicensedFail"};
 constexpr std::array OfxImageEffectPropCPURenderSupported =
   {"false","true"};
 constexpr std::array OfxImageEffectPropColourManagementStyle =
@@ -248,6 +255,8 @@ constexpr std::array OfxImageEffectPropFieldToRender =
   {"OfxFieldNone","OfxFieldBoth","OfxFieldLower","OfxFieldUpper"};
 constexpr std::array OfxImageEffectPropMetalRenderSupported =
   {"false","true","needed"};
+constexpr std::array OfxImageEffectPropMetalTextureSupported =
+  {"false","true"};
 constexpr std::array OfxImageEffectPropNoSpatialAwareness =
   {"false","true"};
 constexpr std::array OfxImageEffectPropOpenCLRenderSupported =
@@ -274,6 +283,8 @@ constexpr std::array OfxOpenGLPropPixelDepth =
   {"OfxBitDepthNone","OfxBitDepthByte","OfxBitDepthShort","OfxBitDepthHalf","OfxBitDepthFloat"};
 constexpr std::array OfxParamPropCacheInvalidation =
   {"OfxParamInvalidateValueChange","OfxParamInvalidateValueChangeToEnd","OfxParamInvalidateAll"};
+constexpr std::array OfxParamPropColourManagement =
+  {"OfxParamColourManagementNone","OfxParamColourManagementManaged","OfxParamColourManagementSRGB"};
 constexpr std::array OfxParamPropDefaultCoordinateSystem =
   {"OfxParamCoordinatesCanonical","OfxParamCoordinatesNormalised"};
 constexpr std::array OfxParamPropDoubleType =
@@ -301,7 +312,7 @@ static constexpr PropType OfxImageEffectFrameVarying_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectHostPropIsBackground_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectHostPropNativeOrigin_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectInstancePropEffectDuration_types[] = {PropType::Double};
-static constexpr PropType OfxImageEffectInstancePropSequentialRender_types[] = {PropType::Bool};
+static constexpr PropType OfxImageEffectInstancePropSequentialRender_types[] = {PropType::Int};
 static constexpr PropType OfxImageEffectPluginPropFieldRenderTwiceAlways_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectPluginPropGrouping_types[] = {PropType::String};
 static constexpr PropType OfxImageEffectPluginPropHostFrameThreading_types[] = {PropType::Bool};
@@ -310,6 +321,7 @@ static constexpr PropType OfxImageEffectPluginPropOverlayInteractV1_types[] = {P
 static constexpr PropType OfxImageEffectPluginPropOverlayInteractV2_types[] = {PropType::Pointer};
 static constexpr PropType OfxImageEffectPluginPropSingleInstance_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectPluginRenderThreadSafety_types[] = {PropType::Enum};
+static constexpr PropType OfxImageEffectPropBehaviourWhenUnlicensed_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectPropCPURenderSupported_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectPropClipPreferencesSlaveParam_types[] = {PropType::String};
 static constexpr PropType OfxImageEffectPropColourManagementAvailableConfigs_types[] = {PropType::String};
@@ -331,6 +343,8 @@ static constexpr PropType OfxImageEffectPropInteractiveRenderStatus_types[] = {P
 static constexpr PropType OfxImageEffectPropMetalCommandQueue_types[] = {PropType::Pointer};
 static constexpr PropType OfxImageEffectPropMetalEnabled_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectPropMetalRenderSupported_types[] = {PropType::Enum};
+static constexpr PropType OfxImageEffectPropMetalTextureEnabled_types[] = {PropType::Bool};
+static constexpr PropType OfxImageEffectPropMetalTextureSupported_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectPropMultipleClipDepths_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectPropNoSpatialAwareness_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectPropOCIOConfig_types[] = {PropType::String};
@@ -404,9 +418,10 @@ static constexpr PropType OfxParamHostPropSupportsStringAnimation_types[] = {Pro
 static constexpr PropType OfxParamPropAnimates_types[] = {PropType::Bool};
 static constexpr PropType OfxParamPropCacheInvalidation_types[] = {PropType::Enum};
 static constexpr PropType OfxParamPropCanUndo_types[] = {PropType::Bool};
-static constexpr PropType OfxParamPropChoiceEnum_types[] = {PropType::Bool};
+static constexpr PropType OfxParamPropChoiceEnum_types[] = {PropType::String};
 static constexpr PropType OfxParamPropChoiceOption_types[] = {PropType::String};
 static constexpr PropType OfxParamPropChoiceOrder_types[] = {PropType::Int};
+static constexpr PropType OfxParamPropColourManagement_types[] = {PropType::Enum};
 static constexpr PropType OfxParamPropCustomCallbackV1_types[] = {PropType::Pointer};
 static constexpr PropType OfxParamPropCustomValue_types[] = {PropType::String};
 static constexpr PropType OfxParamPropDataPtr_types[] = {PropType::Pointer};
@@ -467,6 +482,7 @@ static constexpr PropType OfxPropTime_types[] = {PropType::Double};
 static constexpr PropType OfxPropType_types[] = {PropType::String};
 static constexpr PropType OfxPropVersion_types[] = {PropType::Int};
 static constexpr PropType OfxPropVersionLabel_types[] = {PropType::String};
+static constexpr PropType kOfxImageClipPropDisplayTimeOffset_types[] = {PropType::Double};
 static constexpr PropType kOfxParamPropUseHostOverlayHandle_types[] = {PropType::Bool};
 static constexpr PropType kOfxPropKeyString_types[] = {PropType::String};
 static constexpr PropType kOfxPropKeySym_types[] = {PropType::Int};
@@ -547,6 +563,8 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span(prop_type_arrays::OfxImageEffectPluginPropSingleInstance_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPluginRenderThreadSafety",
   openfx::span(prop_type_arrays::OfxImageEffectPluginRenderThreadSafety_types, 1), 1, openfx::span(prop_enum_values::OfxImageEffectPluginRenderThreadSafety.data(), prop_enum_values::OfxImageEffectPluginRenderThreadSafety.size())},
+{ "OfxImageEffectPropBehaviourWhenUnlicensed",
+  openfx::span(prop_type_arrays::OfxImageEffectPropBehaviourWhenUnlicensed_types, 1), 1, openfx::span(prop_enum_values::OfxImageEffectPropBehaviourWhenUnlicensed.data(), prop_enum_values::OfxImageEffectPropBehaviourWhenUnlicensed.size())},
 { "OfxImageEffectPropCPURenderSupported",
   openfx::span(prop_type_arrays::OfxImageEffectPropCPURenderSupported_types, 1), 1, openfx::span(prop_enum_values::OfxImageEffectPropCPURenderSupported.data(), prop_enum_values::OfxImageEffectPropCPURenderSupported.size())},
 { "OfxImageEffectPropClipPreferencesSlaveParam",
@@ -589,6 +607,10 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span(prop_type_arrays::OfxImageEffectPropMetalEnabled_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropMetalRenderSupported",
   openfx::span(prop_type_arrays::OfxImageEffectPropMetalRenderSupported_types, 1), 1, openfx::span(prop_enum_values::OfxImageEffectPropMetalRenderSupported.data(), prop_enum_values::OfxImageEffectPropMetalRenderSupported.size())},
+{ "OfxImageEffectPropMetalTextureEnabled",
+  openfx::span(prop_type_arrays::OfxImageEffectPropMetalTextureEnabled_types, 1), 1, openfx::span<const char* const>()},
+{ "OfxImageEffectPropMetalTextureSupported",
+  openfx::span(prop_type_arrays::OfxImageEffectPropMetalTextureSupported_types, 1), 1, openfx::span(prop_enum_values::OfxImageEffectPropMetalTextureSupported.data(), prop_enum_values::OfxImageEffectPropMetalTextureSupported.size())},
 { "OfxImageEffectPropMultipleClipDepths",
   openfx::span(prop_type_arrays::OfxImageEffectPropMultipleClipDepths_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropNoSpatialAwareness",
@@ -736,11 +758,13 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxParamPropCanUndo",
   openfx::span(prop_type_arrays::OfxParamPropCanUndo_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropChoiceEnum",
-  openfx::span(prop_type_arrays::OfxParamPropChoiceEnum_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span(prop_type_arrays::OfxParamPropChoiceEnum_types, 1), 0, openfx::span<const char* const>()},
 { "OfxParamPropChoiceOption",
   openfx::span(prop_type_arrays::OfxParamPropChoiceOption_types, 1), 0, openfx::span<const char* const>()},
 { "OfxParamPropChoiceOrder",
   openfx::span(prop_type_arrays::OfxParamPropChoiceOrder_types, 1), 0, openfx::span<const char* const>()},
+{ "OfxParamPropColourManagement",
+  openfx::span(prop_type_arrays::OfxParamPropColourManagement_types, 1), 1, openfx::span(prop_enum_values::OfxParamPropColourManagement.data(), prop_enum_values::OfxParamPropColourManagement.size())},
 { "OfxParamPropCustomCallbackV1",
   openfx::span(prop_type_arrays::OfxParamPropCustomCallbackV1_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropCustomValue",
@@ -754,7 +778,7 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxParamPropDigits",
   openfx::span(prop_type_arrays::OfxParamPropDigits_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropDimensionLabel",
-  openfx::span(prop_type_arrays::OfxParamPropDimensionLabel_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span(prop_type_arrays::OfxParamPropDimensionLabel_types, 1), 0, openfx::span<const char* const>()},
 { "OfxParamPropDisplayMax",
   openfx::span(prop_type_arrays::OfxParamPropDisplayMax_types, 2), 0, openfx::span<const char* const>()},
 { "OfxParamPropDisplayMin",
@@ -861,6 +885,8 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span(prop_type_arrays::OfxPropVersion_types, 1), 0, openfx::span<const char* const>()},
 { "OfxPropVersionLabel",
   openfx::span(prop_type_arrays::OfxPropVersionLabel_types, 1), 1, openfx::span<const char* const>()},
+{ "kOfxImageClipPropDisplayTimeOffset",
+  openfx::span(prop_type_arrays::kOfxImageClipPropDisplayTimeOffset_types, 1), 1, openfx::span<const char* const>()},
 { "kOfxParamPropUseHostOverlayHandle",
   openfx::span(prop_type_arrays::kOfxParamPropUseHostOverlayHandle_types, 1), 1, openfx::span<const char* const>()},
 { "kOfxPropKeyString",
@@ -900,7 +926,7 @@ DEFINE_PROP_TRAITS(OfxImageEffectFrameVarying, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectHostPropIsBackground, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectHostPropNativeOrigin, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectInstancePropEffectDuration, double, false);
-DEFINE_PROP_TRAITS(OfxImageEffectInstancePropSequentialRender, bool, false);
+DEFINE_PROP_TRAITS(OfxImageEffectInstancePropSequentialRender, int, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropFieldRenderTwiceAlways, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropGrouping, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropHostFrameThreading, bool, false);
@@ -909,6 +935,7 @@ DEFINE_PROP_TRAITS(OfxImageEffectPluginPropOverlayInteractV1, void *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropOverlayInteractV2, void *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropSingleInstance, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginRenderThreadSafety, const char *, false);
+DEFINE_PROP_TRAITS(OfxImageEffectPropBehaviourWhenUnlicensed, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropCPURenderSupported, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropClipPreferencesSlaveParam, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropColourManagementAvailableConfigs, const char *, false);
@@ -930,6 +957,8 @@ DEFINE_PROP_TRAITS(OfxImageEffectPropInteractiveRenderStatus, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalCommandQueue, void *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalEnabled, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalRenderSupported, const char *, false);
+DEFINE_PROP_TRAITS(OfxImageEffectPropMetalTextureEnabled, bool, false);
+DEFINE_PROP_TRAITS(OfxImageEffectPropMetalTextureSupported, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMultipleClipDepths, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropNoSpatialAwareness, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOCIOConfig, const char *, false);
@@ -1003,9 +1032,10 @@ DEFINE_PROP_TRAITS(OfxParamHostPropSupportsStringAnimation, bool, false);
 DEFINE_PROP_TRAITS(OfxParamPropAnimates, bool, false);
 DEFINE_PROP_TRAITS(OfxParamPropCacheInvalidation, const char *, false);
 DEFINE_PROP_TRAITS(OfxParamPropCanUndo, bool, false);
-DEFINE_PROP_TRAITS(OfxParamPropChoiceEnum, bool, false);
+DEFINE_PROP_TRAITS(OfxParamPropChoiceEnum, const char *, false);
 DEFINE_PROP_TRAITS(OfxParamPropChoiceOption, const char *, false);
 DEFINE_PROP_TRAITS(OfxParamPropChoiceOrder, int, false);
+DEFINE_PROP_TRAITS(OfxParamPropColourManagement, const char *, false);
 DEFINE_PROP_TRAITS(OfxParamPropCustomCallbackV1, void *, false);
 DEFINE_PROP_TRAITS(OfxParamPropCustomValue, const char *, false);
 DEFINE_PROP_TRAITS(OfxParamPropDataPtr, void *, false);
@@ -1066,6 +1096,7 @@ DEFINE_PROP_TRAITS(OfxPropTime, double, false);
 DEFINE_PROP_TRAITS(OfxPropType, const char *, false);
 DEFINE_PROP_TRAITS(OfxPropVersion, int, false);
 DEFINE_PROP_TRAITS(OfxPropVersionLabel, const char *, false);
+DEFINE_PROP_TRAITS(OfxImageClipPropDisplayTimeOffset, double, false);
 DEFINE_PROP_TRAITS(OfxParamPropUseHostOverlayHandle, bool, false);
 DEFINE_PROP_TRAITS(OfxPropKeyString, const char *, false);
 DEFINE_PROP_TRAITS(OfxPropKeySym, int, false);
@@ -1098,6 +1129,7 @@ static_assert(string_view("OfxImageEffectPluginPropOverlayInteractV1") == string
 static_assert(string_view("OfxImageEffectPluginPropOverlayInteractV2") == string_view(kOfxImageEffectPluginPropOverlayInteractV2));
 static_assert(string_view("OfxImageEffectPluginPropSingleInstance") == string_view(kOfxImageEffectPluginPropSingleInstance));
 static_assert(string_view("OfxImageEffectPluginRenderThreadSafety") == string_view(kOfxImageEffectPluginRenderThreadSafety));
+static_assert(string_view("OfxImageEffectPropBehaviourWhenUnlicensed") == string_view(kOfxImageEffectPropBehaviourWhenUnlicensed));
 static_assert(string_view("OfxImageEffectPropCPURenderSupported") == string_view(kOfxImageEffectPropCPURenderSupported));
 static_assert(string_view("OfxImageEffectPropClipPreferencesSlaveParam") == string_view(kOfxImageEffectPropClipPreferencesSlaveParam));
 static_assert(string_view("OfxImageEffectPropColourManagementAvailableConfigs") == string_view(kOfxImageEffectPropColourManagementAvailableConfigs));
@@ -1119,6 +1151,8 @@ static_assert(string_view("OfxImageEffectPropInteractiveRenderStatus") == string
 static_assert(string_view("OfxImageEffectPropMetalCommandQueue") == string_view(kOfxImageEffectPropMetalCommandQueue));
 static_assert(string_view("OfxImageEffectPropMetalEnabled") == string_view(kOfxImageEffectPropMetalEnabled));
 static_assert(string_view("OfxImageEffectPropMetalRenderSupported") == string_view(kOfxImageEffectPropMetalRenderSupported));
+static_assert(string_view("OfxImageEffectPropMetalTextureEnabled") == string_view(kOfxImageEffectPropMetalTextureEnabled));
+static_assert(string_view("OfxImageEffectPropMetalTextureSupported") == string_view(kOfxImageEffectPropMetalTextureSupported));
 static_assert(string_view("OfxImageEffectPropMultipleClipDepths") == string_view(kOfxImageEffectPropSupportsMultipleClipDepths));
 static_assert(string_view("OfxImageEffectPropNoSpatialAwareness") == string_view(kOfxImageEffectPropNoSpatialAwareness));
 static_assert(string_view("OfxImageEffectPropOCIOConfig") == string_view(kOfxImageEffectPropOCIOConfig));
@@ -1195,6 +1229,7 @@ static_assert(string_view("OfxParamPropCanUndo") == string_view(kOfxParamPropCan
 static_assert(string_view("OfxParamPropChoiceEnum") == string_view(kOfxParamPropChoiceEnum));
 static_assert(string_view("OfxParamPropChoiceOption") == string_view(kOfxParamPropChoiceOption));
 static_assert(string_view("OfxParamPropChoiceOrder") == string_view(kOfxParamPropChoiceOrder));
+static_assert(string_view("OfxParamPropColourManagement") == string_view(kOfxParamPropColourManagement));
 static_assert(string_view("OfxParamPropCustomCallbackV1") == string_view(kOfxParamPropCustomInterpCallbackV1));
 static_assert(string_view("OfxParamPropCustomValue") == string_view(kOfxParamPropCustomValue));
 static_assert(string_view("OfxParamPropDataPtr") == string_view(kOfxParamPropDataPtr));
@@ -1255,6 +1290,7 @@ static_assert(string_view("OfxPropTime") == string_view(kOfxPropTime));
 static_assert(string_view("OfxPropType") == string_view(kOfxPropType));
 static_assert(string_view("OfxPropVersion") == string_view(kOfxPropVersion));
 static_assert(string_view("OfxPropVersionLabel") == string_view(kOfxPropVersionLabel));
+static_assert(string_view("kOfxImageClipPropDisplayTimeOffset") == string_view(kOfxImageClipPropDisplayTimeOffset));
 static_assert(string_view("kOfxParamPropUseHostOverlayHandle") == string_view(kOfxParamPropUseHostOverlayHandle));
 static_assert(string_view("kOfxPropKeyString") == string_view(kOfxPropKeyString));
 static_assert(string_view("kOfxPropKeySym") == string_view(kOfxPropKeySym));
@@ -1284,6 +1320,8 @@ static_assert(string_view("kOfxImageEffectHostPropNativeOriginCenter") == string
 static_assert(string_view("OfxImageEffectRenderUnsafe") == string_view(kOfxImageEffectRenderUnsafe));
 static_assert(string_view("OfxImageEffectRenderInstanceSafe") == string_view(kOfxImageEffectRenderInstanceSafe));
 static_assert(string_view("OfxImageEffectRenderFullySafe") == string_view(kOfxImageEffectRenderFullySafe));
+static_assert(string_view("OfxUnlicensedContinue") == string_view(kOfxUnlicensedContinue));
+static_assert(string_view("OfxUnlicensedFail") == string_view(kOfxUnlicensedFail));
 static_assert(string_view("OfxImageEffectColourManagementNone") == string_view(kOfxImageEffectColourManagementNone));
 static_assert(string_view("OfxImageEffectColourManagementBasic") == string_view(kOfxImageEffectColourManagementBasic));
 static_assert(string_view("OfxImageEffectColourManagementCore") == string_view(kOfxImageEffectColourManagementCore));
@@ -1338,6 +1376,9 @@ static_assert(string_view("OfxBitDepthFloat") == string_view(kOfxBitDepthFloat))
 static_assert(string_view("OfxParamInvalidateValueChange") == string_view(kOfxParamInvalidateValueChange));
 static_assert(string_view("OfxParamInvalidateValueChangeToEnd") == string_view(kOfxParamInvalidateValueChangeToEnd));
 static_assert(string_view("OfxParamInvalidateAll") == string_view(kOfxParamInvalidateAll));
+static_assert(string_view("OfxParamColourManagementNone") == string_view(kOfxParamColourManagementNone));
+static_assert(string_view("OfxParamColourManagementManaged") == string_view(kOfxParamColourManagementManaged));
+static_assert(string_view("OfxParamColourManagementSRGB") == string_view(kOfxParamColourManagementSRGB));
 static_assert(string_view("OfxParamCoordinatesCanonical") == string_view(kOfxParamCoordinatesCanonical));
 static_assert(string_view("OfxParamCoordinatesNormalised") == string_view(kOfxParamCoordinatesNormalised));
 static_assert(string_view("OfxParamDoubleTypePlain") == string_view(kOfxParamDoubleTypePlain));

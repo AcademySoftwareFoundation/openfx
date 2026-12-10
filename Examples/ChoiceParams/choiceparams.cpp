@@ -23,14 +23,6 @@
 
 #include "../include/ofxUtilities.H" // example support utils
 
-#if defined __APPLE__ || defined __linux__ || defined __FreeBSD__
-#  define EXPORT __attribute__((visibility("default")))
-#elif defined _WIN32
-#  define EXPORT OfxExport
-#else
-#  error Not building on your operating system quite yet
-#endif
-
 // pointers64 to various bits of the host
 OfxHost                 *gHost;
 OfxImageEffectSuiteV1 *gEffectHost = 0;
@@ -203,6 +195,10 @@ getTemporalDomain( OfxImageEffectHandle  effect,  OfxPropertySetHandle /*inArgs*
 static OfxStatus 
 getClipPreferences( OfxImageEffectHandle  effect,  OfxPropertySetHandle /*inArgs*/,  OfxPropertySetHandle outArgs)
 {
+  // our only preference is the output depth, which needs a host that supports multiple depths
+  if(!gHostSupportsMultipleBitDepths)
+    return kOfxStatReplyDefault;
+
   // retrieve any instance data associated with this effect
   MyInstanceData *myData = getMyInstanceData(effect);
   
@@ -215,8 +211,7 @@ getClipPreferences( OfxImageEffectHandle  effect,  OfxPropertySetHandle /*inArgs
   const char *bitDepthStr = bitDepth == 8 ? kOfxBitDepthByte : (bitDepth == 16 ? kOfxBitDepthShort : kOfxBitDepthFloat);
 
   // set out output to be the same same as the input bitdepth
-  if(gHostSupportsMultipleBitDepths)
-    gPropHost->propSetString(outArgs, "OfxImageClipPropDepth_Output", 0, bitDepthStr);
+  gPropHost->propSetString(outArgs, "OfxImageClipPropDepth_Output", 0, bitDepthStr);
 
   return kOfxStatOK;
 }
@@ -760,7 +755,7 @@ static OfxPlugin basicPlugin =
 };
    
 // the two mandated functions
-EXPORT OfxPlugin *
+OfxPlugin *
 OfxGetPlugin(int nth)
 {
   if(nth == 0)
@@ -768,7 +763,7 @@ OfxGetPlugin(int nth)
   return 0;
 }
  
-EXPORT int
+int
 OfxGetNumberOfPlugins(void)
 {       
   return 1;

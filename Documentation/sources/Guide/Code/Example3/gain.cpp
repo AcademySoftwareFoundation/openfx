@@ -21,14 +21,6 @@
 // the one OFX header we need, it includes the others necessary
 #include "ofxImageEffect.h"
 
-#if defined __APPLE__ || defined __linux__
-#  define EXPORT __attribute__((visibility("default")))
-#elif defined _WIN32
-#  define EXPORT OfxExport
-#else
-#  error Not building on your operating system quite yet
-#endif
-
 ////////////////////////////////////////////////////////////////////////////////
 // macro to write a labelled message to stderr with
 #ifdef _WIN32
@@ -87,7 +79,7 @@ namespace {
     OfxImageClipHandle sourceClip;
     OfxImageClipHandle outputClip;
 
-    // handles to a our parameters
+    // handles to our parameters
     OfxParamHandle gainParam;
     OfxParamHandle applyToAlphaParam;
   };
@@ -131,7 +123,9 @@ namespace {
   }
 
   ////////////////////////////////////////////////////////////////////////////////
-  // The first _action_ called after the binary is loaded (three boot strapper functions will be however)
+  // The first _action_ called after the binary is loaded (bootstrapper
+  // functions (e.g., `OfxGetNumberOfPlugins`) are, however, called before any
+  // action is called.)
   OfxStatus LoadAction(void)
   {
     // fetch our three suites
@@ -206,7 +200,7 @@ namespace {
     // define the mandated single output clip
     gImageEffectSuite->clipDefine(descriptor, "Output", &props);
 
-    // set the component types we can handle on out output
+    // set the component types we can handle on our output
     gPropertySuite->propSetString(props,
                                   kOfxImageEffectPropSupportedComponents,
                                   0,
@@ -657,23 +651,23 @@ static OfxPlugin effectPluginStruct =
 };
 
 ////////////////////////////////////////////////////////////////////////////////
-// The first of the two functions that a host application will look for
+// The first of the two required functions that a host application will look for
 // after loading the binary, this function returns the number of plugins within
 // this binary.
 //
 // This will be the first function called by the host.
-EXPORT int OfxGetNumberOfPlugins(void)
+int OfxGetNumberOfPlugins(void)
 {
   return 1;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// The second of the two functions that a host application will look for
-// after loading the binary, this function returns the 'nth' plugin declared in
-// this binary.
+// The second of the two required functions that a host application will look
+// for after loading the binary, this function returns the 'nth' plugin declared
+// in this binary.
 //
 // This will be called multiple times by the host, once for each plugin present.
-EXPORT OfxPlugin * OfxGetPlugin(int nth)
+OfxPlugin * OfxGetPlugin(int nth)
 {
   if(nth == 0)
     return &effectPluginStruct;

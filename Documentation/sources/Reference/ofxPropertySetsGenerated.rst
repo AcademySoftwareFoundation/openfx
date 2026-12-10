@@ -1,4 +1,5 @@
 .. _propertySetReferenceGenerated:
+
 Property Sets Reference
 =======================
 
@@ -7,7 +8,7 @@ It provides an overview of property sets and their associated properties.
 For each property, a link to its detailed description in the :doc:`Properties Reference <ofxPropertiesReferenceGenerated>` is provided.
 
 Regular Property Sets
---------------------
+---------------------
 
 These property sets represent collections of properties associated with various OpenFX objects.
 
@@ -21,24 +22,29 @@ These property sets represent collections of properties associated with various 
 * :ref:`ImageEffectHost <propset_ImageEffectHost>`
 * :ref:`InteractDescriptor <propset_InteractDescriptor>`
 * :ref:`InteractInstance <propset_InteractInstance>`
-* :ref:`ParamDouble1D <propset_ParamDouble1D>`
+* :ref:`OpenGLTexture <propset_OpenGLTexture>`
 * :ref:`ParameterSet <propset_ParameterSet>`
-* :ref:`ParamsByte <propset_ParamsByte>`
+* :ref:`ParamsBoolean <propset_ParamsBoolean>`
+* :ref:`ParamsBytes <propset_ParamsBytes>`
 * :ref:`ParamsChoice <propset_ParamsChoice>`
 * :ref:`ParamsCustom <propset_ParamsCustom>`
+* :ref:`ParamsDouble1D <propset_ParamsDouble1D>`
 * :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>`
 * :ref:`ParamsGroup <propset_ParamsGroup>`
+* :ref:`ParamsInt1D <propset_ParamsInt1D>`
 * :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>`
-* :ref:`ParamsNormalizedSpatial <propset_ParamsNormalizedSpatial>`
 * :ref:`ParamsPage <propset_ParamsPage>`
 * :ref:`ParamsParametric <propset_ParamsParametric>`
+* :ref:`ParamsPushButton <propset_ParamsPushButton>`
+* :ref:`ParamsRGB <propset_ParamsRGB>`
+* :ref:`ParamsRGBA <propset_ParamsRGBA>`
 * :ref:`ParamsStrChoice <propset_ParamsStrChoice>`
 * :ref:`ParamsString <propset_ParamsString>`
 
 .. _propset_ClipDescriptor:
 
 **ClipDescriptor**
-^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -59,7 +65,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ClipInstance:
 
 **ClipInstance**
-^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 
 - **Write Access**: host
 
@@ -91,16 +97,18 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
 - :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+- :ref:`kOfxImageClipPropDisplayTimeOffset <prop_kOfxImageClipPropDisplayTimeOffset>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxImageClipPropDisplayTimeOffset`)
 
 .. _propset_EffectDescriptor:
 
 **EffectDescriptor**
-^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
 **Properties**
 
+- :ref:`OfxImageEffectInstancePropSequentialRender <prop_OfxImageEffectInstancePropSequentialRender>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropSequentialRender`)
 - :ref:`OfxImageEffectPluginPropFieldRenderTwiceAlways <prop_OfxImageEffectPluginPropFieldRenderTwiceAlways>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPluginPropFieldRenderTwiceAlways`)
 - :ref:`OfxImageEffectPluginPropGrouping <prop_OfxImageEffectPluginPropGrouping>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPluginPropGrouping`)
 - :ref:`OfxImageEffectPluginPropHostFrameThreading <prop_OfxImageEffectPluginPropHostFrameThreading>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPluginPropHostFrameThreading`)
@@ -114,6 +122,7 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxImageEffectPropClipPreferencesSlaveParam <prop_OfxImageEffectPropClipPreferencesSlaveParam>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxImageEffectPropClipPreferencesSlaveParam`)
 - :ref:`OfxImageEffectPropColourManagementAvailableConfigs <prop_OfxImageEffectPropColourManagementAvailableConfigs>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxImageEffectPropColourManagementAvailableConfigs`)
 - :ref:`OfxImageEffectPropColourManagementStyle <prop_OfxImageEffectPropColourManagementStyle>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropColourManagementStyle`)
+- :ref:`OfxImageEffectPropMetalTextureSupported <prop_OfxImageEffectPropMetalTextureSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropMetalTextureSupported`)
 - :ref:`OfxImageEffectPropMultipleClipDepths <prop_OfxImageEffectPropMultipleClipDepths>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropSupportsMultipleClipDepths`)
 - :ref:`OfxImageEffectPropNoSpatialAwareness <prop_OfxImageEffectPropNoSpatialAwareness>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropNoSpatialAwareness`)
 - :ref:`OfxImageEffectPropOpenCLSupported <prop_OfxImageEffectPropOpenCLSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenCLSupported`)
@@ -137,14 +146,14 @@ These property sets represent collections of properties associated with various 
 .. _propset_EffectInstance:
 
 **EffectInstance**
-^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: host
 
 **Properties**
 
 - :ref:`OfxImageEffectInstancePropEffectDuration <prop_OfxImageEffectInstancePropEffectDuration>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropEffectDuration`)
-- :ref:`OfxImageEffectInstancePropSequentialRender <prop_OfxImageEffectInstancePropSequentialRender>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropSequentialRender`)
+- :ref:`OfxImageEffectInstancePropSequentialRender <prop_OfxImageEffectInstancePropSequentialRender>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropSequentialRender`)
 - :ref:`OfxImageEffectPropCPURenderSupported <prop_OfxImageEffectPropCPURenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropCPURenderSupported`)
 - :ref:`OfxImageEffectPropColourManagementConfig <prop_OfxImageEffectPropColourManagementConfig>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropColourManagementConfig`)
 - :ref:`OfxImageEffectPropColourManagementStyle <prop_OfxImageEffectPropColourManagementStyle>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropColourManagementStyle`)
@@ -168,7 +177,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_Image:
 
 **Image**
-^^^^^
+^^^^^^^^^
 
 - **Write Access**: host
 
@@ -190,7 +199,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ImageEffectHost:
 
 **ImageEffectHost**
-^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: host
 
@@ -198,10 +207,11 @@ These property sets represent collections of properties associated with various 
 
 - :ref:`OfxImageEffectHostPropIsBackground <prop_OfxImageEffectHostPropIsBackground>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectHostPropIsBackground`)
 - :ref:`OfxImageEffectHostPropNativeOrigin <prop_OfxImageEffectHostPropNativeOrigin>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectHostPropNativeOrigin`)
-- :ref:`OfxImageEffectInstancePropSequentialRender <prop_OfxImageEffectInstancePropSequentialRender>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropSequentialRender`)
+- :ref:`OfxImageEffectInstancePropSequentialRender <prop_OfxImageEffectInstancePropSequentialRender>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImageEffectInstancePropSequentialRender`)
 - :ref:`OfxImageEffectPropCPURenderSupported <prop_OfxImageEffectPropCPURenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropCPURenderSupported`)
 - :ref:`OfxImageEffectPropColourManagementAvailableConfigs <prop_OfxImageEffectPropColourManagementAvailableConfigs>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxImageEffectPropColourManagementAvailableConfigs`)
 - :ref:`OfxImageEffectPropColourManagementStyle <prop_OfxImageEffectPropColourManagementStyle>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropColourManagementStyle`)
+- :ref:`OfxImageEffectPropMetalTextureSupported <prop_OfxImageEffectPropMetalTextureSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropMetalTextureSupported`)
 - :ref:`OfxImageEffectPropMultipleClipDepths <prop_OfxImageEffectPropMultipleClipDepths>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropSupportsMultipleClipDepths`)
 - :ref:`OfxImageEffectPropOpenCLSupported <prop_OfxImageEffectPropOpenCLSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenCLSupported`)
 - :ref:`OfxImageEffectPropOpenGLRenderSupported <prop_OfxImageEffectPropOpenGLRenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenGLRenderSupported`)
@@ -237,7 +247,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_InteractDescriptor:
 
 **InteractDescriptor**
-^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: host
 
@@ -249,7 +259,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_InteractInstance:
 
 **InteractInstance**
-^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: host
 
@@ -264,10 +274,45 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropEffectInstance <prop_OfxPropEffectInstance>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxPropEffectInstance`)
 - :ref:`OfxPropInstanceData <prop_OfxPropInstanceData>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxPropInstanceData`)
 
-.. _propset_ParamDouble1D:
+.. _propset_OpenGLTexture:
 
-**ParamDouble1D**
-^^^^^^^^^^^^^
+**OpenGLTexture**
+^^^^^^^^^^^^^^^^^
+
+- **Write Access**: host
+
+**Properties**
+
+- :ref:`OfxImageEffectPropComponents <prop_OfxImageEffectPropComponents>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropComponents`)
+- :ref:`OfxImageEffectPropOpenGLTextureIndex <prop_OfxImageEffectPropOpenGLTextureIndex>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenGLTextureIndex`)
+- :ref:`OfxImageEffectPropOpenGLTextureTarget <prop_OfxImageEffectPropOpenGLTextureTarget>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenGLTextureTarget`)
+- :ref:`OfxImageEffectPropPixelDepth <prop_OfxImageEffectPropPixelDepth>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropPixelDepth`)
+- :ref:`OfxImageEffectPropPreMultiplication <prop_OfxImageEffectPropPreMultiplication>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropPreMultiplication`)
+- :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxImageEffectPropRenderScale`)
+- :ref:`OfxImagePropBounds <prop_OfxImagePropBounds>` - Type: int, Dimension: 4 (doc: :c:macro:`kOfxImagePropBounds`)
+- :ref:`OfxImagePropField <prop_OfxImagePropField>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImagePropField`)
+- :ref:`OfxImagePropPixelAspectRatio <prop_OfxImagePropPixelAspectRatio>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxImagePropPixelAspectRatio`)
+- :ref:`OfxImagePropRegionOfDefinition <prop_OfxImagePropRegionOfDefinition>` - Type: int, Dimension: 4 (doc: :c:macro:`kOfxImagePropRegionOfDefinition`)
+- :ref:`OfxImagePropRowBytes <prop_OfxImagePropRowBytes>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxImagePropRowBytes`)
+- :ref:`OfxImagePropUniqueIdentifier <prop_OfxImagePropUniqueIdentifier>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImagePropUniqueIdentifier`)
+- :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+
+.. _propset_ParameterSet:
+
+**ParameterSet**
+^^^^^^^^^^^^^^^^
+
+- **Write Access**: plugin
+
+**Properties**
+
+- :ref:`OfxPluginPropParamPageOrder <prop_OfxPluginPropParamPageOrder>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxPluginPropParamPageOrder`)
+- :ref:`OfxPropParamSetNeedsSyncing <prop_OfxPropParamSetNeedsSyncing>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxPropParamSetNeedsSyncing`)
+
+.. _propset_ParamsBoolean:
+
+**ParamsBoolean**
+^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -278,15 +323,10 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
-- :ref:`OfxParamPropDigits <prop_OfxParamPropDigits>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamPropDigits`)
-- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
-- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
-- :ref:`OfxParamPropDoubleType <prop_OfxParamPropDoubleType>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDoubleType`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
 - :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
 - :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
 - :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
-- :ref:`OfxParamPropIncrement <prop_OfxParamPropIncrement>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropIncrement`)
 - :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
 - :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
 - :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
@@ -294,14 +334,11 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
 - :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
 - :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
-- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
-- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
 - :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
 - :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
 - :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
 - :ref:`OfxParamPropScriptName <prop_OfxParamPropScriptName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropScriptName`)
 - :ref:`OfxParamPropSecret <prop_OfxParamPropSecret>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropSecret`)
-- :ref:`OfxParamPropShowTimeMarker <prop_OfxParamPropShowTimeMarker>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropShowTimeMarker`)
 - :ref:`OfxParamPropType <prop_OfxParamPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropType`)
 - :ref:`OfxPropIcon <prop_OfxPropIcon>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxPropIcon`)
 - :ref:`OfxPropLabel <prop_OfxPropLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLabel`)
@@ -311,22 +348,10 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
 - :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
 
-.. _propset_ParameterSet:
+.. _propset_ParamsBytes:
 
-**ParameterSet**
-^^^^^^^^^^^^
-
-- **Write Access**: plugin
-
-**Properties**
-
-- :ref:`OfxPluginPropParamPageOrder <prop_OfxPluginPropParamPageOrder>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxPluginPropParamPageOrder`)
-- :ref:`OfxPropParamSetNeedsSyncing <prop_OfxPropParamSetNeedsSyncing>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxPropParamSetNeedsSyncing`)
-
-.. _propset_ParamsByte:
-
-**ParamsByte**
-^^^^^^^^^^
+**ParamsBytes**
+^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -337,8 +362,6 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
-- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
-- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
 - :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
 - :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
@@ -350,8 +373,6 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
 - :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
 - :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
-- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
-- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
 - :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
 - :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
 - :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
@@ -369,7 +390,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsChoice:
 
 **ParamsChoice**
-^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -410,7 +431,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsCustom:
 
 **ParamsCustom**
-^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -447,10 +468,10 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
 - :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
 
-.. _propset_ParamsDouble2D3D:
+.. _propset_ParamsDouble1D:
 
-**ParamsDouble2D3D**
-^^^^^^^^^^^^^^^^
+**ParamsDouble1D**
+^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -461,7 +482,57 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
+- :ref:`OfxParamPropDefaultCoordinateSystem <prop_OfxParamPropDefaultCoordinateSystem>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDefaultCoordinateSystem`)
 - :ref:`OfxParamPropDigits <prop_OfxParamPropDigits>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamPropDigits`)
+- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
+- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
+- :ref:`OfxParamPropDoubleType <prop_OfxParamPropDoubleType>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDoubleType`)
+- :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
+- :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
+- :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
+- :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
+- :ref:`OfxParamPropIncrement <prop_OfxParamPropIncrement>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropIncrement`)
+- :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
+- :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
+- :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
+- :ref:`OfxParamPropInteractSizeAspect <prop_OfxParamPropInteractSizeAspect>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractSizeAspect`)
+- :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
+- :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
+- :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
+- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
+- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
+- :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
+- :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
+- :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
+- :ref:`OfxParamPropScriptName <prop_OfxParamPropScriptName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropScriptName`)
+- :ref:`OfxParamPropSecret <prop_OfxParamPropSecret>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropSecret`)
+- :ref:`OfxParamPropShowTimeMarker <prop_OfxParamPropShowTimeMarker>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropShowTimeMarker`)
+- :ref:`OfxParamPropType <prop_OfxParamPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropType`)
+- :ref:`OfxPropIcon <prop_OfxPropIcon>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxPropIcon`)
+- :ref:`OfxPropLabel <prop_OfxPropLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLabel`)
+- :ref:`OfxPropLongLabel <prop_OfxPropLongLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLongLabel`)
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
+- :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
+- :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+- :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
+
+.. _propset_ParamsDouble2D3D:
+
+**ParamsDouble2D3D**
+^^^^^^^^^^^^^^^^^^^^
+
+- **Write Access**: plugin
+
+**Properties**
+
+- :ref:`OfxParamPropAnimates <prop_OfxParamPropAnimates>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropAnimates`)
+- :ref:`OfxParamPropCacheInvalidation <prop_OfxParamPropCacheInvalidation>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropCacheInvalidation`)
+- :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
+- :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
+- :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
+- :ref:`OfxParamPropDefaultCoordinateSystem <prop_OfxParamPropDefaultCoordinateSystem>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDefaultCoordinateSystem`)
+- :ref:`OfxParamPropDigits <prop_OfxParamPropDigits>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamPropDigits`)
+- :ref:`OfxParamPropDimensionLabel <prop_OfxParamPropDimensionLabel>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropDimensionLabel`)
 - :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
 - :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
 - :ref:`OfxParamPropDoubleType <prop_OfxParamPropDoubleType>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDoubleType`)
@@ -496,7 +567,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsGroup:
 
 **ParamsGroup**
-^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -517,10 +588,10 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
 
-.. _propset_ParamsInt2D3D:
+.. _propset_ParamsInt1D:
 
-**ParamsInt2D3D**
-^^^^^^^^^^^^^
+**ParamsInt1D**
+^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -531,7 +602,6 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
-- :ref:`OfxParamPropDimensionLabel <prop_OfxParamPropDimensionLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropDimensionLabel`)
 - :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
 - :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
@@ -561,10 +631,10 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
 - :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
 
-.. _propset_ParamsNormalizedSpatial:
+.. _propset_ParamsInt2D3D:
 
-**ParamsNormalizedSpatial**
-^^^^^^^^^^^^^^^^^^^^^^^
+**ParamsInt2D3D**
+^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -575,15 +645,13 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
-- :ref:`OfxParamPropDefaultCoordinateSystem <prop_OfxParamPropDefaultCoordinateSystem>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropDefaultCoordinateSystem`)
-- :ref:`OfxParamPropDigits <prop_OfxParamPropDigits>` - Type: int, Dimension: 1 (doc: :c:macro:`kOfxParamPropDigits`)
+- :ref:`OfxParamPropDimensionLabel <prop_OfxParamPropDimensionLabel>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropDimensionLabel`)
 - :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
 - :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
 - :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
 - :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
 - :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
-- :ref:`OfxParamPropIncrement <prop_OfxParamPropIncrement>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropIncrement`)
 - :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
 - :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
 - :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
@@ -610,7 +678,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsPage:
 
 **ParamsPage**
-^^^^^^^^^^
+^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -634,7 +702,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsParametric:
 
 **ParamsParametric**
-^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -682,10 +750,40 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
 - :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
 
-.. _propset_ParamsStrChoice:
+.. _propset_ParamsPushButton:
 
-**ParamsStrChoice**
-^^^^^^^^^^^^^^^
+**ParamsPushButton**
+^^^^^^^^^^^^^^^^^^^^
+
+- **Write Access**: plugin
+
+**Properties**
+
+- :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
+- :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
+- :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
+- :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
+- :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
+- :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
+- :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
+- :ref:`OfxParamPropInteractSizeAspect <prop_OfxParamPropInteractSizeAspect>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractSizeAspect`)
+- :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
+- :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
+- :ref:`OfxParamPropScriptName <prop_OfxParamPropScriptName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropScriptName`)
+- :ref:`OfxParamPropSecret <prop_OfxParamPropSecret>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropSecret`)
+- :ref:`OfxParamPropType <prop_OfxParamPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropType`)
+- :ref:`OfxPropIcon <prop_OfxPropIcon>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxPropIcon`)
+- :ref:`OfxPropLabel <prop_OfxPropLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLabel`)
+- :ref:`OfxPropLongLabel <prop_OfxPropLongLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLongLabel`)
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
+- :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
+- :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+- :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
+
+.. _propset_ParamsRGB:
+
+**ParamsRGB**
+^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -694,7 +792,95 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropAnimates <prop_OfxParamPropAnimates>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropAnimates`)
 - :ref:`OfxParamPropCacheInvalidation <prop_OfxParamPropCacheInvalidation>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropCacheInvalidation`)
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
-- :ref:`OfxParamPropChoiceEnum <prop_OfxParamPropChoiceEnum>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropChoiceEnum`)
+- :ref:`OfxParamPropColourManagement <prop_OfxParamPropColourManagement>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropColourManagement`)
+- :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
+- :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
+- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
+- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
+- :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
+- :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
+- :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
+- :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
+- :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
+- :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
+- :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
+- :ref:`OfxParamPropInteractSizeAspect <prop_OfxParamPropInteractSizeAspect>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractSizeAspect`)
+- :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
+- :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
+- :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
+- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
+- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
+- :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
+- :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
+- :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
+- :ref:`OfxParamPropScriptName <prop_OfxParamPropScriptName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropScriptName`)
+- :ref:`OfxParamPropSecret <prop_OfxParamPropSecret>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropSecret`)
+- :ref:`OfxParamPropType <prop_OfxParamPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropType`)
+- :ref:`OfxPropIcon <prop_OfxPropIcon>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxPropIcon`)
+- :ref:`OfxPropLabel <prop_OfxPropLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLabel`)
+- :ref:`OfxPropLongLabel <prop_OfxPropLongLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLongLabel`)
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
+- :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
+- :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+- :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
+
+.. _propset_ParamsRGBA:
+
+**ParamsRGBA**
+^^^^^^^^^^^^^^
+
+- **Write Access**: plugin
+
+**Properties**
+
+- :ref:`OfxParamPropAnimates <prop_OfxParamPropAnimates>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropAnimates`)
+- :ref:`OfxParamPropCacheInvalidation <prop_OfxParamPropCacheInvalidation>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropCacheInvalidation`)
+- :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
+- :ref:`OfxParamPropColourManagement <prop_OfxParamPropColourManagement>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropColourManagement`)
+- :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
+- :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
+- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
+- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
+- :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
+- :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
+- :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
+- :ref:`OfxParamPropHint <prop_OfxParamPropHint>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropHint`)
+- :ref:`OfxParamPropInteractMinimumSize <prop_OfxParamPropInteractMinimumSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractMinimumSize`)
+- :ref:`OfxParamPropInteractPreferedSize <prop_OfxParamPropInteractPreferedSize>` - Type: int, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractPreferedSize`)
+- :ref:`OfxParamPropInteractSize <prop_OfxParamPropInteractSize>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInteractSize`)
+- :ref:`OfxParamPropInteractSizeAspect <prop_OfxParamPropInteractSizeAspect>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractSizeAspect`)
+- :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
+- :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
+- :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
+- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
+- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
+- :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
+- :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
+- :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
+- :ref:`OfxParamPropScriptName <prop_OfxParamPropScriptName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropScriptName`)
+- :ref:`OfxParamPropSecret <prop_OfxParamPropSecret>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropSecret`)
+- :ref:`OfxParamPropType <prop_OfxParamPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropType`)
+- :ref:`OfxPropIcon <prop_OfxPropIcon>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxPropIcon`)
+- :ref:`OfxPropLabel <prop_OfxPropLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLabel`)
+- :ref:`OfxPropLongLabel <prop_OfxPropLongLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropLongLabel`)
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
+- :ref:`OfxPropShortLabel <prop_OfxPropShortLabel>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropShortLabel`)
+- :ref:`OfxPropType <prop_OfxPropType>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropType`)
+- :ref:`kOfxParamPropUseHostOverlayHandle <prop_kOfxParamPropUseHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropUseHostOverlayHandle`)
+
+.. _propset_ParamsStrChoice:
+
+**ParamsStrChoice**
+^^^^^^^^^^^^^^^^^^^
+
+- **Write Access**: plugin
+
+**Properties**
+
+- :ref:`OfxParamPropAnimates <prop_OfxParamPropAnimates>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropAnimates`)
+- :ref:`OfxParamPropCacheInvalidation <prop_OfxParamPropCacheInvalidation>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxParamPropCacheInvalidation`)
+- :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
+- :ref:`OfxParamPropChoiceEnum <prop_OfxParamPropChoiceEnum>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropChoiceEnum`)
 - :ref:`OfxParamPropChoiceOption <prop_OfxParamPropChoiceOption>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropChoiceOption`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
@@ -726,7 +912,7 @@ These property sets represent collections of properties associated with various 
 .. _propset_ParamsString:
 
 **ParamsString**
-^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
 
@@ -737,8 +923,6 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
-- :ref:`OfxParamPropDisplayMax <prop_OfxParamPropDisplayMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMax`)
-- :ref:`OfxParamPropDisplayMin <prop_OfxParamPropDisplayMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropDisplayMin`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)
 - :ref:`OfxParamPropEvaluateOnChange <prop_OfxParamPropEvaluateOnChange>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEvaluateOnChange`)
 - :ref:`OfxParamPropHasHostOverlayHandle <prop_OfxParamPropHasHostOverlayHandle>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropHasHostOverlayHandle`)
@@ -750,8 +934,6 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropInteractV1 <prop_OfxParamPropInteractV1>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropInteractV1`)
 - :ref:`OfxParamPropIsAnimating <prop_OfxParamPropIsAnimating>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAnimating`)
 - :ref:`OfxParamPropIsAutoKeying <prop_OfxParamPropIsAutoKeying>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropIsAutoKeying`)
-- :ref:`OfxParamPropMax <prop_OfxParamPropMax>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMax`)
-- :ref:`OfxParamPropMin <prop_OfxParamPropMin>` - Type: int/double, Dimension: Variable (doc: :c:macro:`kOfxParamPropMin`)
 - :ref:`OfxParamPropParent <prop_OfxParamPropParent>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxParamPropParent`)
 - :ref:`OfxParamPropPersistant <prop_OfxParamPropPersistant>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPersistant`)
 - :ref:`OfxParamPropPluginMayWrite <prop_OfxParamPropPluginMayWrite>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropPluginMayWrite`)
@@ -770,7 +952,7 @@ These property sets represent collections of properties associated with various 
 
 
 Actions Property Sets
--------------------
+---------------------
 
 Actions in OFX have input and output property sets that are used to pass data between the host and plugin.
 For each action, the required input properties (passed from host to plugin) and output properties (set by the plugin for the host to read) are documented.
@@ -783,10 +965,12 @@ For each action, the required input properties (passed from host to plugin) and 
 * :ref:`OfxActionCreateInstance <action_OfxActionCreateInstance>`
 * :ref:`OfxActionDescribe <action_OfxActionDescribe>`
 * :ref:`OfxActionDestroyInstance <action_OfxActionDestroyInstance>`
+* :ref:`OfxActionDialog <action_OfxActionDialog>`
 * :ref:`OfxActionEndInstanceChanged <action_OfxActionEndInstanceChanged>`
 * :ref:`OfxActionEndInstanceEdit <action_OfxActionEndInstanceEdit>`
 * :ref:`OfxActionInstanceChanged <action_OfxActionInstanceChanged>`
 * :ref:`OfxActionLoad <action_OfxActionLoad>`
+* :ref:`OfxActionOpenGLContextAttached <action_OfxActionOpenGLContextAttached>`
 * :ref:`OfxActionPurgeCaches <action_OfxActionPurgeCaches>`
 * :ref:`OfxActionSyncPrivateData <action_OfxActionSyncPrivateData>`
 * :ref:`OfxActionUnload <action_OfxActionUnload>`
@@ -810,13 +994,18 @@ For each action, the required input properties (passed from host to plugin) and 
 * :ref:`OfxInteractActionPenDown <action_OfxInteractActionPenDown>`
 * :ref:`OfxInteractActionPenMotion <action_OfxInteractActionPenMotion>`
 * :ref:`OfxInteractActionPenUp <action_OfxInteractActionPenUp>`
+* :ref:`kOfxActionOpenGLContextDetached <action_kOfxActionOpenGLContextDetached>`
 
 .. _action_CustomParamInterpFunc:
 
 **CustomParamInterpFunc**
-^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
+
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (:c:macro:`kOfxPropName`)
+
+- :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (:c:macro:`kOfxPropTime`)
 
 - :ref:`OfxParamPropCustomValue <prop_OfxParamPropCustomValue>` - Type: string, Dimension: 2 (:c:macro:`kOfxParamPropCustomValue`)
 
@@ -828,12 +1017,10 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxParamPropCustomValue <prop_OfxParamPropCustomValue>` - Type: string, Dimension: 2 (doc: :c:macro:`kOfxParamPropCustomValue`)
 
-- :ref:`OfxParamPropInterpolationTime <prop_OfxParamPropInterpolationTime>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxParamPropInterpolationTime`)
-
 .. _action_OfxActionBeginInstanceChanged:
 
 **OfxActionBeginInstanceChanged**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -844,35 +1031,42 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxActionBeginInstanceEdit:
 
 **OfxActionBeginInstanceEdit**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionCreateInstance:
 
 **OfxActionCreateInstance**
-^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionDescribe:
 
 **OfxActionDescribe**
-^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionDestroyInstance:
 
 **OfxActionDestroyInstance**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+-- no in/out args --
+
+.. _action_OfxActionDialog:
+
+**OfxActionDialog**
+^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionEndInstanceChanged:
 
 **OfxActionEndInstanceChanged**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -881,14 +1075,14 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxActionEndInstanceEdit:
 
 **OfxActionEndInstanceEdit**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionInstanceChanged:
 
 **OfxActionInstanceChanged**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -907,35 +1101,42 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxActionLoad:
 
 **OfxActionLoad**
-^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^
+
+-- no in/out args --
+
+.. _action_OfxActionOpenGLContextAttached:
+
+**OfxActionOpenGLContextAttached**
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionPurgeCaches:
 
 **OfxActionPurgeCaches**
-^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionSyncPrivateData:
 
 **OfxActionSyncPrivateData**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxActionUnload:
 
 **OfxActionUnload**
-^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^
 
 -- no in/out args --
 
 .. _action_OfxImageEffectActionBeginSequenceRender:
 
 **OfxImageEffectActionBeginSequenceRender**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -965,6 +1166,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropMetalRenderSupported <prop_OfxImageEffectPropMetalRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalRenderSupported`)
 
+- :ref:`OfxImageEffectPropMetalTextureEnabled <prop_OfxImageEffectPropMetalTextureEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalTextureEnabled`)
+
 - :ref:`OfxImageEffectPropOpenCLCommandQueue <prop_OfxImageEffectPropOpenCLCommandQueue>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLCommandQueue`)
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
@@ -981,16 +1184,16 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropOpenGLTextureTarget <prop_OfxImageEffectPropOpenGLTextureTarget>` - Type: int, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenGLTextureTarget`)
 
-- :ref:`OfxImageEffectPropInteractiveRenderStatus <prop_OfxImageEffectPropInteractiveRenderStatus>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropInteractiveRenderStatus`)
-
 - :ref:`OfxImageEffectPropNoSpatialAwareness <prop_OfxImageEffectPropNoSpatialAwareness>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropNoSpatialAwareness`)
 
 - :ref:`OfxImageEffectPropThumbnailRender <prop_OfxImageEffectPropThumbnailRender>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropThumbnailRender`)
 
+- :ref:`OfxImageEffectPropBehaviourWhenUnlicensed <prop_OfxImageEffectPropBehaviourWhenUnlicensed>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropBehaviourWhenUnlicensed`)
+
 .. _action_OfxImageEffectActionDescribeInContext:
 
 **OfxImageEffectActionDescribeInContext**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -999,7 +1202,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionEndSequenceRender:
 
 **OfxImageEffectActionEndSequenceRender**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1029,6 +1232,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropMetalRenderSupported <prop_OfxImageEffectPropMetalRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalRenderSupported`)
 
+- :ref:`OfxImageEffectPropMetalTextureEnabled <prop_OfxImageEffectPropMetalTextureEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalTextureEnabled`)
+
 - :ref:`OfxImageEffectPropOpenCLCommandQueue <prop_OfxImageEffectPropOpenCLCommandQueue>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLCommandQueue`)
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
@@ -1045,12 +1250,10 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropOpenGLTextureTarget <prop_OfxImageEffectPropOpenGLTextureTarget>` - Type: int, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenGLTextureTarget`)
 
-- :ref:`OfxImageEffectPropInteractiveRenderStatus <prop_OfxImageEffectPropInteractiveRenderStatus>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropInteractiveRenderStatus`)
-
 .. _action_OfxImageEffectActionGetClipPreferences:
 
 **OfxImageEffectActionGetClipPreferences**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Output Arguments**
 
@@ -1067,7 +1270,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionGetFramesNeeded:
 
 **OfxImageEffectActionGetFramesNeeded**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1075,14 +1278,10 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropThumbnailRender <prop_OfxImageEffectPropThumbnailRender>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropThumbnailRender`)
 
-**Output Arguments**
-
-- :ref:`OfxImageEffectPropFrameRange <prop_OfxImageEffectPropFrameRange>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxImageEffectPropFrameRange`)
-
 .. _action_OfxImageEffectActionGetOutputColourspace:
 
 **OfxImageEffectActionGetOutputColourspace**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1095,7 +1294,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionGetRegionOfDefinition:
 
 **OfxImageEffectActionGetRegionOfDefinition**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1112,7 +1311,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionGetRegionsOfInterest:
 
 **OfxImageEffectActionGetRegionsOfInterest**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1127,7 +1326,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionGetTimeDomain:
 
 **OfxImageEffectActionGetTimeDomain**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Output Arguments**
 
@@ -1136,7 +1335,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxImageEffectActionIsIdentity:
 
 **OfxImageEffectActionIsIdentity**
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1150,14 +1349,26 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropThumbnailRender <prop_OfxImageEffectPropThumbnailRender>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropThumbnailRender`)
 
+**Output Arguments**
+
+- :ref:`OfxPropName <prop_OfxPropName>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxPropName`)
+
+- :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxPropTime`)
+
 .. _action_OfxImageEffectActionRender:
 
 **OfxImageEffectActionRender**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
 - :ref:`OfxPropTime <prop_OfxPropTime>` - Type: double, Dimension: 1 (:c:macro:`kOfxPropTime`)
+
+- :ref:`OfxImageEffectPropFieldToRender <prop_OfxImageEffectPropFieldToRender>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropFieldToRender`)
+
+- :ref:`OfxImageEffectPropRenderWindow <prop_OfxImageEffectPropRenderWindow>` - Type: int, Dimension: 4 (:c:macro:`kOfxImageEffectPropRenderWindow`)
+
+- :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (:c:macro:`kOfxImageEffectPropRenderScale`)
 
 - :ref:`OfxImageEffectPropSequentialRenderStatus <prop_OfxImageEffectPropSequentialRenderStatus>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropSequentialRenderStatus`)
 
@@ -1179,6 +1390,8 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropMetalRenderSupported <prop_OfxImageEffectPropMetalRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalRenderSupported`)
 
+- :ref:`OfxImageEffectPropMetalTextureEnabled <prop_OfxImageEffectPropMetalTextureEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropMetalTextureEnabled`)
+
 - :ref:`OfxImageEffectPropOpenCLCommandQueue <prop_OfxImageEffectPropOpenCLCommandQueue>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLCommandQueue`)
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
@@ -1199,10 +1412,12 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropThumbnailRender <prop_OfxImageEffectPropThumbnailRender>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropThumbnailRender`)
 
+- :ref:`OfxImageEffectPropBehaviourWhenUnlicensed <prop_OfxImageEffectPropBehaviourWhenUnlicensed>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropBehaviourWhenUnlicensed`)
+
 .. _action_OfxInteractActionDraw:
 
 **OfxInteractActionDraw**
-^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1221,7 +1436,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionGainFocus:
 
 **OfxInteractActionGainFocus**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1238,7 +1453,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionKeyDown:
 
 **OfxInteractActionKeyDown**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1255,7 +1470,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionKeyRepeat:
 
 **OfxInteractActionKeyRepeat**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1272,7 +1487,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionKeyUp:
 
 **OfxInteractActionKeyUp**
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1289,7 +1504,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionLoseFocus:
 
 **OfxInteractActionLoseFocus**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1306,7 +1521,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionPenDown:
 
 **OfxInteractActionPenDown**
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1329,7 +1544,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionPenMotion:
 
 **OfxInteractActionPenMotion**
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1352,7 +1567,7 @@ For each action, the required input properties (passed from host to plugin) and 
 .. _action_OfxInteractActionPenUp:
 
 **OfxInteractActionPenUp**
-^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 **Input Arguments**
 
@@ -1371,4 +1586,11 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxInteractPropPenViewportPosition <prop_OfxInteractPropPenViewportPosition>` - Type: int, Dimension: 2 (:c:macro:`kOfxInteractPropPenViewportPosition`)
 
 - :ref:`OfxInteractPropPenPressure <prop_OfxInteractPropPenPressure>` - Type: double, Dimension: 1 (:c:macro:`kOfxInteractPropPenPressure`)
+
+.. _action_kOfxActionOpenGLContextDetached:
+
+**kOfxActionOpenGLContextDetached**
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+-- no in/out args --
 

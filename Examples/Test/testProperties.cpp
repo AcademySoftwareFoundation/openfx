@@ -18,14 +18,6 @@ run it through a c beautifier or emacs auto formatting, automagic indenting will
 
 #include "ofxLog.H"
 
-#if defined __APPLE__ || defined __linux__ || defined __FreeBSD__
-#  define EXPORT __attribute__((visibility("default")))
-#elif defined _WIN32
-#  define EXPORT OfxExport
-#else
-#  error Not building on your operating system quite yet
-#endif
-
 static OfxHost               *gHost;
 static OfxImageEffectSuiteV1 *gEffectSuite;
 static OfxPropertySuiteV1    *gPropSuite;
@@ -974,7 +966,8 @@ getTemporalDomain( OfxImageEffectHandle  /*effect*/,  OfxPropertySetHandle /*inA
 static OfxStatus 
 getClipPreferences( OfxImageEffectHandle  /*effect*/,  OfxPropertySetHandle /*inArgs*/,  OfxPropertySetHandle /*outArgs*/)
 {
-  return kOfxStatOK;
+  // we set no preferences, so the host uses its defaults
+  return kOfxStatReplyDefault;
 }
 
 // are the settings of the effect performing an identity operation
@@ -1176,7 +1169,7 @@ pluginMain(const char *action,  const void *handle, OfxPropertySetHandle inArgsH
       checkMainHandles(action, handle, inArgsHandle, outArgsHandle, false, false, false);
     }
     else if(OFX::strEquals(action, kOfxImageEffectActionGetClipPreferences)) {
-      checkMainHandles(action, handle, inArgsHandle, outArgsHandle, false, false, false);
+      checkMainHandles(action, handle, inArgsHandle, outArgsHandle, false, true, false);
       stat = getClipPreferences(effectHandle, inArgsHandle, outArgsHandle);
     }
     else if(OFX::strEquals(action, kOfxImageEffectActionIsIdentity)) {
@@ -1248,7 +1241,7 @@ static OfxPlugin basicPlugin =
   };
 
 // the two mandated functions
-EXPORT OfxPlugin *
+OfxPlugin *
 OfxGetPlugin(int nth)
 {
   OFX::logPrint("OfxGetPlugin - start();\n{");
@@ -1260,7 +1253,7 @@ OfxGetPlugin(int nth)
   return 0;
 }
 
-EXPORT int
+int
 OfxGetNumberOfPlugins(void)
 {       
   OFX::logPrint("OfxGetNumberOfPlugins - start();\n{");

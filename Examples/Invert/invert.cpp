@@ -21,14 +21,6 @@
 #include "ofxMultiThread.h"
 #include "ofxPixels.h"
 
-#if defined __APPLE__ || defined __linux__ || defined __FreeBSD__
-#  define EXPORT __attribute__((visibility("default")))
-#elif defined _WIN32
-#  define EXPORT OfxExport
-#else
-#  error Not building on your operating system quite yet
-#endif
-
 // pointers to various bits of the host
 OfxHost               *gHost;
 OfxImageEffectSuiteV1 *gEffectHost = 0;
@@ -69,7 +61,6 @@ static OfxStatus render(OfxImageEffectHandle  instance,
   OfxPropertySetHandle outputImg = NULL, sourceImg = NULL;
   try {
     // fetch image to render into from that clip
-    OfxPropertySetHandle outputImg;
     if(gEffectHost->clipGetImage(outputClip, time, NULL, &outputImg) != kOfxStatOK) {
       throw NoImageEx();
     }
@@ -273,7 +264,7 @@ static OfxPlugin basicPlugin =
 };
    
 // the two mandated functions
-EXPORT OfxPlugin *
+OfxPlugin *
 OfxGetPlugin(int nth)
 {
   if(nth == 0)
@@ -281,7 +272,7 @@ OfxGetPlugin(int nth)
   return 0;
 }
  
-EXPORT int
+int
 OfxGetNumberOfPlugins(void)
 {       
   return 1;
