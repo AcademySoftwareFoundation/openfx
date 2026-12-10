@@ -2188,13 +2188,13 @@ They range from 1000 until 1999
       - OfxImageEffectPropCPURenderSupported | host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
-      - OfxImageEffectPropOCIOConfig
-      - OfxImageEffectPropOCIODisplay
-      - OfxImageEffectPropOCIOView
-      - OfxImageEffectPropColourManagementConfig
-      - OfxImageEffectPropColourManagementStyle
-      - OfxImageEffectPropDisplayColourspace
-      - OfxImageEffectPropPluginHandle
+      - OfxImageEffectPropOCIOConfig | host_optional=true
+      - OfxImageEffectPropOCIODisplay | host_optional=true
+      - OfxImageEffectPropOCIOView | host_optional=true
+      - OfxImageEffectPropColourManagementConfig | host_optional=true
+      - OfxImageEffectPropColourManagementStyle | host_optional=true
+      - OfxImageEffectPropDisplayColourspace | host_optional=true
+      - OfxImageEffectPropPluginHandle | host_optional=true
 */
 
 /** @propset ClipDescriptor
@@ -2223,8 +2223,8 @@ They range from 1000 until 1999
       - OfxPropLongLabel
       - OfxImageEffectPropSupportedComponents
       - OfxImageEffectPropTemporalClipAccess
-      - OfxImageClipPropColourspace
-      - OfxImageClipPropPreferredColourspaces
+      - OfxImageClipPropColourspace | host_optional=true
+      - OfxImageClipPropPreferredColourspaces | host_optional=true
       - OfxImageClipPropOptional
       - OfxImageClipPropFieldExtraction
       - OfxImageClipPropIsMask
@@ -2242,7 +2242,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropUnmappedFrameRange
       - OfxImageEffectPropUnmappedFrameRate
       - OfxImageClipPropContinuousSamples
-      - kOfxImageClipPropDisplayTimeOffset
+      - kOfxImageClipPropDisplayTimeOffset | host_optional=true
 */
 
 /** @propset Image

@@ -202,11 +202,11 @@ public:
         return props_.get<PropId::OfxImageEffectPropTemporalClipAccess>(0, error_if_missing);
     }
 
-    const char* colourspace(bool error_if_missing = true) const {
+    const char* colourspace(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageClipPropColourspace>(0, error_if_missing);
     }
 
-    const char* preferredColourspaces(int index = 0, bool error_if_missing = true) const {
+    const char* preferredColourspaces(int index = 0, bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageClipPropPreferredColourspaces>(index, error_if_missing);
     }
 
@@ -278,7 +278,7 @@ public:
         return props_.get<PropId::OfxImageClipPropContinuousSamples>(0, error_if_missing);
     }
 
-    double displayTimeOffset(bool error_if_missing = true) const {
+    double displayTimeOffset(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageClipPropDisplayTimeOffset>(0, error_if_missing);
     }
 
@@ -656,31 +656,31 @@ public:
         return props_.get<PropId::OfxPropIsInteractive>(0, error_if_missing);
     }
 
-    const char* oCIOConfig(bool error_if_missing = true) const {
+    const char* oCIOConfig(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropOCIOConfig>(0, error_if_missing);
     }
 
-    const char* oCIODisplay(bool error_if_missing = true) const {
+    const char* oCIODisplay(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropOCIODisplay>(0, error_if_missing);
     }
 
-    const char* oCIOView(bool error_if_missing = true) const {
+    const char* oCIOView(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropOCIOView>(0, error_if_missing);
     }
 
-    const char* colourManagementConfig(bool error_if_missing = true) const {
+    const char* colourManagementConfig(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropColourManagementConfig>(0, error_if_missing);
     }
 
-    const char* colourManagementStyle(bool error_if_missing = true) const {
+    const char* colourManagementStyle(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>(0, error_if_missing);
     }
 
-    const char* displayColourspace(bool error_if_missing = true) const {
+    const char* displayColourspace(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropDisplayColourspace>(0, error_if_missing);
     }
 
-    void* pluginHandle(bool error_if_missing = true) const {
+    void* pluginHandle(bool error_if_missing = false) const {
         return props_.get<PropId::OfxImageEffectPropPluginHandle>(0, error_if_missing);
     }
 

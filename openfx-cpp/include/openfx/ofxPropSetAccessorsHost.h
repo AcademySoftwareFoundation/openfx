@@ -213,12 +213,12 @@ public:
         return *this;
     }
 
-    ClipInstance& setColourspace(const char* value, bool error_if_missing = true) {
+    ClipInstance& setColourspace(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropColourspace>(value, 0, error_if_missing);
         return *this;
     }
 
-    ClipInstance& setPreferredColourspaces(const char* value, int index = 0, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(const char* value, int index = 0, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropPreferredColourspaces>(value, index, error_if_missing);
         return *this;
     }
@@ -227,13 +227,13 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ClipInstance& setPreferredColourspaces(const Container& values, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(const Container& values, bool error_if_missing = false) {
         props_.setAll<PropId::OfxImageClipPropPreferredColourspaces>(values, error_if_missing);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
-    ClipInstance& setPreferredColourspaces(std::initializer_list<const char*> values, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(std::initializer_list<const char*> values, bool error_if_missing = false) {
         props_.setAll<PropId::OfxImageClipPropPreferredColourspaces>(values, error_if_missing);
         return *this;
     }
@@ -335,7 +335,7 @@ public:
         return *this;
     }
 
-    ClipInstance& setDisplayTimeOffset(double value, bool error_if_missing = true) {
+    ClipInstance& setDisplayTimeOffset(double value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropDisplayTimeOffset>(value, 0, error_if_missing);
         return *this;
     }
@@ -634,37 +634,37 @@ public:
         return *this;
     }
 
-    EffectInstance& setOCIOConfig(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIOConfig(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIOConfig>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setOCIODisplay(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIODisplay(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIODisplay>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setOCIOView(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIOView(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIOView>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setColourManagementConfig(const char* value, bool error_if_missing = true) {
+    EffectInstance& setColourManagementConfig(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropColourManagementConfig>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setColourManagementStyle(const char* value, bool error_if_missing = true) {
+    EffectInstance& setColourManagementStyle(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropColourManagementStyle>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setDisplayColourspace(const char* value, bool error_if_missing = true) {
+    EffectInstance& setDisplayColourspace(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropDisplayColourspace>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setPluginHandle(void* value, bool error_if_missing = true) {
+    EffectInstance& setPluginHandle(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropPluginHandle>(value, 0, error_if_missing);
         return *this;
     }
