@@ -1,0 +1,268 @@
+# SPDX-License-Identifier: BSD-3-Clause
+
+# ofxtesthost: a command-line host for exercising plugins, built on the
+# openfx-cpp host headers at C++20. See README.md.
+
+if(NOT cxx_std_20 IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+  message(STATUS "TestHost: the compiler has no C++20, skipping ofxtesthost")
+  return()
+endif()
+
+find_package(Threads REQUIRED)
+
+file(GLOB OFX_TESTHOST_SOURCES CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+# Metal rendering (--gpu metal) on macOS; other platforms use MetalNone.cpp.
+if(APPLE)
+  list(APPEND OFX_TESTHOST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/Metal.mm")
+  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/src/Metal.mm"
+                              PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+endif()
+add_executable(ofxtesthost ${OFX_TESTHOST_SOURCES})
+target_compile_features(ofxtesthost PRIVATE cxx_std_20)
+if(APPLE)
+  target_link_libraries(ofxtesthost PRIVATE "-framework Metal" "-framework Foundation")
+endif()
+# ofxtest/: the code that the host shares with the test plugins.
+target_include_directories(ofxtesthost PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_link_libraries(ofxtesthost PRIVATE OpenFX::openfx-cpp Threads::Threads
+                                          ${CMAKE_DL_LIBS})
+# CUDA rendering (--gpu cuda) needs the headers of CUDA 12 or later, and uses
+# the driver loaded at run time. Without those headers, CudaNone.cpp is used.
+if(NOT APPLE)
+  find_package(CUDAToolkit QUIET)
+  if(CUDAToolkit_FOUND AND CUDAToolkit_VERSION VERSION_GREATER_EQUAL 12.0)
+    target_include_directories(ofxtesthost SYSTEM PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
+    target_compile_definitions(ofxtesthost PRIVATE OFX_TESTHOST_CUDA)
+    set(OFX_TESTHOST_CUDA ON)
+  endif()
+endif()
+
+if(NOT BUILD_EXAMPLE_PLUGINS)
+  return()
+endif()
+
+# host.*: ofxtesthost run against the example and Support plugins, the same
+# tests that pcons-build.py defines. Each test gives the host the path of a
+# plugin's binary inside its bundle, $<TARGET_FILE:...>, and the host loads
+# that bundle. OFX_PLUGIN_BUILD_DIR is the directory that holds every bundle.
+function(ofx_host_test NAME)
+  add_test(NAME host.${NAME} COMMAND ofxtesthost ${ARGN})
+  set_tests_properties(host.${NAME} PROPERTIES LABELS host)
+endfunction()
+
+ofx_host_test(list "${OFX_PLUGIN_BUILD_DIR}" --list)
+ofx_host_test(invert $<TARGET_FILE:example-Invert>
+  --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
+ofx_host_test(gain-param $<TARGET_FILE:example-Basic>
+  --param scale=2 --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,2)
+ofx_host_test(support-invert $<TARGET_FILE:example-Invert-support>
+  --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
+ofx_host_test(chain "${OFX_PLUGIN_BUILD_DIR}"
+  --plugin net.sf.openfx.basicPlugin --param scale=2
+  --plugin net.sf.openfx.invertPlugin --fill 0.25,0.25,0.25,1
+  --expect 10,10,0.5,0.5,0.5,0)
+ofx_host_test(chain-roundtrip "${OFX_PLUGIN_BUILD_DIR}"
+  --plugin uk.co.thefoundry.OfxInvertExample
+  --plugin uk.co.thefoundry.OfxInvertExample --fill 0.25,0.5,0.75,1
+  --expect 3,3,0.25,0.5,0.75,1)
+ofx_host_test(generator $<TARGET_FILE:example-Rectangle>
+  --context OfxImageEffectContextGenerator --param colour=1,0,0,1 --size 32x32
+  --expect 16,16,1,0,0,1)
+ofx_host_test(generator-infinite-rod $<TARGET_FILE:example-Generator-support>
+  --size 32x32)
+# A host may offer no components on a generator's output, as some hosts do.
+# The noise generator asks for RGBA, while the Rectangle example leaves the
+# output with no components.
+ofx_host_test(generator-output-components $<TARGET_FILE:example-Generator-support>
+  --context OfxImageEffectContextGenerator --output-components none --size 16x16)
+ofx_host_test(generator-keeps-no-components $<TARGET_FILE:example-Rectangle>
+  --context OfxImageEffectContextGenerator --output-components none --size 16x16)
+set_tests_properties(host.generator-keeps-no-components PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(rectangle-over-input $<TARGET_FILE:example-Rectangle>
+  --param colour=0,1,0,1 --param corner1=8,8 --param corner2=24,24 --size 32x32
+  --expect 16,16,0,1,0,1 --expect 2,2,0.0645,0.0645,0.5,1)
+ofx_host_test(choice-params $<TARGET_FILE:example-ChoiceParams-support>
+  --param red_choice=1 --param green_choice=1 --param blue_choice=blue_0.5
+  --fill 0.5,0.5,0.5,1 --expect 4,4,0.25,0.5,0.25,1)
+ofx_host_test(strchoice-unknown-uses-default $<TARGET_FILE:example-ChoiceParams-support>
+  --param blue_choice=not-an-option --fill 0.5,0.5,0.5,1 --expect 4,4,0,0,0,1)
+ofx_host_test(clip-prefs-identity $<TARGET_FILE:example-DepthConverter>
+  --param depth=2 --fill 0.25,0.5,0.75,1 --expect 4,4,0.25,0.5,0.75,1)
+ofx_host_test(many-param-types $<TARGET_FILE:example-Tester-support>
+  --describe --fill 0.5,0.5,0.5,1)
+# Press a push button, as a user would by clicking it. Only a push button can
+# be pressed.
+ofx_host_test(press-button $<TARGET_FILE:example-Tester-support>
+  --press pbButton --fill 0.5,0.5,0.5,1)
+ofx_host_test(press-not-a-button $<TARGET_FILE:example-Tester-support>
+  --press angleTest --fill 0.5,0.5,0.5,1)
+set_tests_properties(host.press-not-a-button PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(props-compliance $<TARGET_FILE:example-TestProps>
+  --param scale=2 --fill 0.5,0.5,0.5,1)
+# A position default given in normalised coordinates lands in the middle of
+# the project, wherever the project is.
+ofx_host_test(normalised-default-position $<TARGET_FILE:example-TestProps>
+  --origin 10,20 --size 100x50 --expect-param xyAbsolute=60,45
+  --expect-param xy=50,25)
+if(APPLE)
+  # GPUGain's Metal path, given Metal buffers and the host's queue.
+  ofx_host_test(gpugain-metal $<TARGET_FILE:example-GPUGain-support>
+    --gpu metal --param scaleR=2 --fill 0.5,0.25,1,1 --size 32x16
+    --expect 4,4,1,0.25,1,1 --expect 30,14,1,0.25,1,1)
+elseif(OFX_SUPPORTS_CUDARENDER AND OFX_TESTHOST_CUDA)
+  # GPUGain's CUDA path, given device memory and the host's stream.
+  ofx_host_test(gpugain-cuda $<TARGET_FILE:example-GPUGain-support>
+    --gpu cuda --param scaleR=2 --fill 0.5,0.25,1,1 --size 32x16
+    --expect 4,4,1,0.25,1,1 --expect 30,14,1,0.25,1,1)
+endif()
+# TestProps tests its string parameter, then restores the parameter's original
+# value.
+ofx_host_test(props-keeps-param-values $<TARGET_FILE:example-TestProps>
+  --param caption=mine --expect-param caption=mine --fill 0.5,0.5,0.5,1
+  --expect 3,3,0.5,0.5,0.5,1)
+# String lifetimes (OpenFX issue #273). TestProps holds no string longer than
+# the strictest rule allows. Its audit of the host's strings passes when the
+# host follows the rule that the audit checks, and catches a host that is
+# stricter than that rule.
+set(OFX_STRING_AUDIT "${CMAKE_CURRENT_SOURCE_DIR}/config/string-audit.toml")
+ofx_host_test(strings-next-call $<TARGET_FILE:example-TestProps>
+  --string-lifetime next-call --param scale=2 --fill 0.5,0.5,0.5,1)
+ofx_host_test(strings-audit $<TARGET_FILE:example-TestProps>
+  --config ${OFX_STRING_AUDIT} --string-lifetime same-value --param scale=2
+  --fill 0.5,0.5,0.5,1)
+ofx_host_test(strings-audit-catches-early-expiry $<TARGET_FILE:example-TestProps>
+  --config ${OFX_STRING_AUDIT} --string-lifetime next-call --param scale=2
+  --fill 0.5,0.5,0.5,1)
+set_tests_properties(host.strings-audit-catches-early-expiry PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(cppgain $<TARGET_FILE:example-CppGain>
+  --param gain=2,2,2,1 --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+ofx_host_test(cppgain-level $<TARGET_FILE:example-CppGain>
+  --param perChannel=false --param level=2 --fill 0.25,0.25,0.25,0.5
+  --expect 5,5,0.5,0.5,0.5,0.5)
+ofx_host_test(cppgain-byte-rgb $<TARGET_FILE:example-CppGain>
+  --depth Byte --components RGB --param gain=2,2,2,1 --param offset=0.25
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.7529,0.7529,0.7529,1)
+if(APPLE)
+  # On Metal, rendered in tiles so that the kernel must work within the render
+  # window. CppGain leaves byte images, and rows that aren't a whole number of
+  # pixels, to the host, which retries them on the CPU.
+  ofx_host_test(cppgain-metal $<TARGET_FILE:example-CppGain>
+    --gpu metal --tiles 3 --check-tiles --param gain=2,2,2,1 --param offset=0.25
+    --fill 0.25,0.25,0.25,1 --expect 5,5,0.75,0.75,0.75,1)
+  ofx_host_test(cppgain-metal-byte $<TARGET_FILE:example-CppGain>
+    --gpu metal --depth Byte --param gain=2,2,2,1 --param offset=0.25
+    --fill 0.25,0.25,0.25,1 --expect 5,5,0.7529,0.7529,0.7529,1)
+  ofx_host_test(cppgain-metal-row-padding $<TARGET_FILE:example-CppGain>
+    --gpu metal --row-padding 3 --param gain=2,2,2,1 --param offset=0.25
+    --fill 0.25,0.25,0.25,1 --expect 5,5,0.75,0.75,0.75,1)
+endif()
+# With no input connected, CppGain asks for RGBA output when the host offers
+# no components.
+ofx_host_test(cppgain-no-input $<TARGET_FILE:example-CppGain>
+  --context OfxImageEffectContextGeneral --no-input --output-components none
+  --param offset=0.25 --size 8x8 --expect 4,4,0.25,0.25,0.25,0)
+# CppGain's source is attached only after the host first asks for clip
+# preferences, so the host's next request must replace the plugin's first,
+# default reply.
+ofx_host_test(cppgain-attach-in-steps $<TARGET_FILE:example-CppGain>
+  --context OfxImageEffectContextGeneral --attach-in-steps --components RGB
+  --param gain=2,2,2,1 --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+ofx_host_test(mask-clip $<TARGET_FILE:example-Basic-support>
+  --context OfxImageEffectContextGeneral --param scale=2
+  --clip Mask=fill:0,0,0,0.5 --fill 0.25,0.25,0.25,1
+  --expect 5,5,0.375,0.375,0.375,1)
+
+# The actions that the host calls about a frame before rendering the frame,
+# and the actions that bracket an edit.
+ofx_host_test(roi-frames-needed $<TARGET_FILE:example-Basic-support>
+  --context OfxImageEffectContextGeneral --param scale=2 --verbose
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+ofx_host_test(roi-frames-needed-filter $<TARGET_FILE:example-Invert-support>
+  --verbose --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
+ofx_host_test(time-domain $<TARGET_FILE:example-Generator-support>
+  --context OfxImageEffectContextGenerator --size 32x32 --verbose)
+
+# Colour management (OFX 1.5). A basic-style plugin under a core-style host,
+# and a core-style plugin under a basic-style host, both fall back to basic.
+ofx_host_test(cppgain-colour-basic $<TARGET_FILE:example-CppGain>
+  --colour-management basic --verbose --param gain=2,2,2,1
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+ofx_host_test(cppgain-colour-core-host $<TARGET_FILE:example-CppGain>
+  --colour-management core --colourspace ACEScct --verbose --param gain=2,2,2,1
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+# The ColourSpace examples copy the source and draw a label on the copy. The
+# label starts at x=100, so a narrower frame is a plain copy.
+ofx_host_test(colour-basic-basic $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginBasic
+  --colour-management basic --verbose --size 64x200 --fill 0.25,0.5,0.75,1
+  --expect 5,5,0.25,0.5,0.75,1)
+ofx_host_test(colour-core-core $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginCore --colour-management core
+  --verbose --size 64x200 --fill 0.25,0.5,0.75,1 --expect 5,5,0.25,0.5,0.75,1)
+ofx_host_test(colour-core-full $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginFull --colour-management core
+  --verbose --size 64x200 --fill 0.25,0.5,0.75,1 --expect 5,5,0.25,0.5,0.75,1)
+ofx_host_test(colour-core-plugin-basic-host $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginCore
+  --colour-management basic --verbose --size 64x200 --fill 0.25,0.5,0.75,1
+  --expect 5,5,0.25,0.5,0.75,1)
+ofx_host_test(colour-core-colourspace $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginCore --colour-management core
+  --colourspace ACEScct --verbose --param output_colourspace=ACEScg
+  --size 64x200 --fill 0.25,0.5,0.75,1 --expect 5,5,0.25,0.5,0.75,1)
+
+# Tiles and render scale. --check-tiles also renders the whole frame at once,
+# and fails if the tiled and whole renders differ.
+ofx_host_test(tiles-gain $<TARGET_FILE:example-Basic>
+  --tiles 3 --check-tiles --param scale=2 --fill 0.25,0.25,0.25,1
+  --expect 5,5,0.5,0.5,0.5,2)
+ofx_host_test(tiles-invert $<TARGET_FILE:example-Invert-support>
+  --tiles 3 --check-tiles --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
+ofx_host_test(tiles-fixed-size $<TARGET_FILE:example-Rectangle>
+  --tile 7x5 --check-tiles --param colour=0,1,0,1 --param corner1=8,8
+  --param corner2=24,24 --size 32x32 --expect 16,16,0,1,0,1
+  --expect 2,2,0.0645,0.0645,0.5,1)
+ofx_host_test(render-scale-generator $<TARGET_FILE:example-Rectangle>
+  --context OfxImageEffectContextGenerator --render-scale 0.5
+  --param colour=1,0,0,1 --param corner1=8,8 --param corner2=24,24 --size 32x32
+  --expect 4,4,1,0,0,1 --expect 6,6,1,0,0,1)
+ofx_host_test(render-scale-filter $<TARGET_FILE:example-Rectangle>
+  --render-scale 0.5 --param colour=0,1,0,1 --param corner1=8,8
+  --param corner2=24,24 --size 32x32 --fill 0.25,0.25,0.25,1
+  --expect 6,6,0,1,0,1 --expect 1,1,0.25,0.25,0.25,1)
+ofx_host_test(render-scale-tiled $<TARGET_FILE:example-Rectangle>
+  --render-scale 0.5 --tiles 3 --check-tiles --param colour=0,1,0,1
+  --param corner1=8,8 --param corner2=24,24 --size 32x32 --fill 0.25,0.25,0.25,1
+  --expect 6,6,0,1,0,1)
+
+# Animation. A parameter type that does not animate takes a keyframe as its
+# value.
+ofx_host_test(animated-param $<TARGET_FILE:example-Basic>
+  --param scale@0=1 --param scale@4=3 --frames 0-4 --fill 0.25,0.25,0.25,1
+  --expect 0:5,5,0.25,0.25,0.25,1 --expect 4:5,5,0.75,0.75,0.75,3)
+ofx_host_test(sequence $<TARGET_FILE:example-Basic-support>
+  --frames 0-2 --param scale@0=1 --param scale@2=3 --fill 0.25,0.25,0.25,1
+  --expect 0:4,4,0.25,0.25,0.25,1 --expect 1:4,4,0.5,0.5,0.5,1
+  --expect 2:4,4,0.75,0.75,0.75,1)
+ofx_host_test(no-animation-ignores-key $<TARGET_FILE:example-ChoiceParams-support>
+  --param red_choice@2=1 --frames 0-2 --fill 0.5,0.5,0.5,1
+  --expect 0:4,4,0.25,0,0,1 --expect 2:4,4,0.25,0,0,1)
+
+# Overlay interacts (OFX 1.5 Draw suite): the DrawSuite example's crosshair,
+# and CppGain's overlay, written with the openfx-cpp plugin bindings. A change
+# to a slaved parameter makes the host redraw the overlay.
+ofx_host_test(interact-draw $<TARGET_FILE:example-DrawSuite>
+  --size 64x64 --interact --draw --expect-draws >0)
+ofx_host_test(interact-pen-drag $<TARGET_FILE:example-DrawSuite>
+  --size 64x64 --interact --pen down 32,32 --pen move 40,44 --pen up 40,44
+  --draw --expect-draws >0 --expect-param point=40,44)
+ofx_host_test(interact-keys-focus $<TARGET_FILE:example-DrawSuite>
+  --size 32x32 --interact --focus in --key down Escape --key up Escape
+  --focus out --draw --expect-draws >0)
+ofx_host_test(interact-cppgain $<TARGET_FILE:example-CppGain>
+  --size 32x32 --interact --pen down 16,16 --pen move 20,24 --pen up 20,24
+  --draw --expect-draws 3 --expect-param centre=20,24 --param gain=2,2,2,1
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+ofx_host_test(interact-slaved-param $<TARGET_FILE:example-CppGain>
+  --size 32x32 --interact --param centre=8,8 --expect-draws 3)
