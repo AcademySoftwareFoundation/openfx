@@ -210,7 +210,8 @@ window and every image bound are in pixel coordinates, mapped from canonical
 by the scale and the pixel aspect ratio (`X' = X * SX / PAR`, `Y' = Y * SY`).
 Input images are resampled to the scale by nearest neighbour, and both
 `kOfxImageEffectPropRenderScale` and `kOfxImagePropRenderScale` carry the
-scale. So the Rectangle example at `--render-scale 0.5` draws its canonical
+scale. In a chain, each plugin renders at the scale, and the next plugin gets
+that output as it is. So the Rectangle example at `--render-scale 0.5` draws its canonical
 corners at half the pixel coordinates.
 
 ## Overlay interacts

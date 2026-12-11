@@ -71,9 +71,20 @@ class ImageBuffer {
   // The same pixels with the bounds moved to start at origin, and with the given
   // row padding.
   std::shared_ptr<ImageBuffer> reframed(OfxPointI origin, int rowPadding) const;
-  // The same image at a proxy render scale, by nearest neighbour. The bounds
-  // change from canonical to pixel coordinates, with the pixel aspect ratio
-  // applied in x.
+  // The render scale and pixel aspect ratio of the pixels, which map them to
+  // canonical coordinates. An image that a plugin renders at a proxy scale
+  // keeps that scale, so that the next plugin in a chain gets the image at the
+  // right size. An image read or made by the host has scale 1 and aspect 1.
+  OfxPointD scale() const { return scale_; }
+  double par() const { return par_; }
+  void setScale(OfxPointD scale, double par) {
+    scale_ = scale;
+    par_ = par;
+  }
+  // The region that the pixels cover, in canonical coordinates.
+  OfxRectD canonicalBounds() const;
+  // The same image at another render scale and pixel aspect ratio, by nearest
+  // neighbour.
   std::shared_ptr<ImageBuffer> resampled(OfxPointD scale, double par) const;
   // Number of NaN or infinite channel values (always 0 for integer depths).
   size_t nonFiniteCount() const;
@@ -83,6 +94,8 @@ class ImageBuffer {
   static constexpr std::byte kGuardPattern{0xA5};
   ImageBuffer() = default;
   OfxRectI bounds_{};
+  OfxPointD scale_{1.0, 1.0};
+  double par_ = 1.0;
   int rowPadding_ = 0;
   Components components_ = Components::RGBA;
   Depth depth_ = Depth::Float;
@@ -105,7 +118,7 @@ class TestClip : public Clip {
   using Clip::Clip;
 
   std::shared_ptr<ImageBuffer> buffer;  // connected input, or the rendered output
-  std::shared_ptr<ImageBuffer> scaled;  // buffer at the render scale, when below 1
+  std::shared_ptr<ImageBuffer> scaled;  // buffer resampled to the render scale
   std::vector<std::unique_ptr<TestImage>> liveImages;
 
   // The pixels the plugin sees for the render in flight.

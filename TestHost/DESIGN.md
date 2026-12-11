@@ -359,7 +359,12 @@ bound are in pixels.
 `Y' = Y * SY`, rounded outwards. Inputs are resampled by nearest neighbour
 (`ImageBuffer::resampled`) into a second buffer on the clip, so the original
 stays available for the next render and the guard check covers the buffer the
-plugin actually saw. Box filtering would give better pixels, but would make
+plugin actually saw. Each buffer records the scale and pixel aspect ratio of
+its pixels, so the host resamples only an input that isn't at the render
+scale already, such as the source image. An output that the previous plugin
+in a chain rendered at that scale passes through unchanged, and the host
+works out a clip's region of definition from its buffer in canonical
+coordinates. Box filtering would give better pixels, but would make
 an `--expect` at a scaled coordinate depend on the filter rather than on the
 plugin.
 

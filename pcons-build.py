@@ -1303,6 +1303,26 @@ if BUILD_PLUGINS:
         "--expect",
         "6,6,0,1,0,1",
     )
+    # In a chain, each plugin gets the previous plugin's output at the same
+    # render scale, so the 64x64 frame is 32x32 at every stage.
+    host_test(
+        "render-scale-chain",
+        bundle("example-CppGain"),
+        "--render-scale",
+        "0.5",
+        "--plugin",
+        "org.openeffects.example.cppgain",
+        "--param",
+        "gain=2,2,2,1",
+        "--plugin",
+        "org.openeffects.example.cppgain",
+        "--param",
+        "gain=2,2,2,1",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "20,20,1,1,1,1",
+    )
 
     # Animation: a keyed double interpolates between its keys, so each frame differs.
     host_test(
