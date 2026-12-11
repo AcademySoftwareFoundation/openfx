@@ -33,8 +33,9 @@ void* commandQueue() { return (__bridge void*)queue(); }
 
 void* upload(const std::byte* bytes, size_t length) {
   // A Metal buffer can't be empty.
-  id<MTLBuffer> buffer = [queue().device newBufferWithLength:std::max<size_t>(length, 16)
-                                                      options:MTLResourceStorageModeShared];
+  id<MTLBuffer> buffer =
+      [queue().device newBufferWithLength:std::max<size_t>(length, 16)
+                                  options:MTLResourceStorageModeShared];
   if (!buffer)
     throw std::runtime_error("could not allocate a Metal buffer");
   std::memcpy(buffer.contents, bytes, length);

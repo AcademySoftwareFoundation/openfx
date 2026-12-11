@@ -1595,10 +1595,14 @@ def format_sources() -> None:
     for pattern in [
         "TestHost/src/*.h",
         "TestHost/src/*.cpp",
+        "TestHost/src/*.mm",
         "TestHost/include/ofxtest/*.h",
         "openfx-cpp/tests/*.h",
         "openfx-cpp/tests/*.cpp",
+        "openfx-cpp/examples/minimal-plugin/*.cpp",
+        "Examples/CppGain/*.h",
         "Examples/CppGain/*.cpp",
+        "Examples/CppGain/*.mm",
         "Examples/TestProps/*.cpp",
     ]:
         sources.extend(sorted(root.glob(pattern)))
