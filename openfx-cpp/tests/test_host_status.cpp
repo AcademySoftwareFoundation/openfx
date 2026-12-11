@@ -391,7 +391,7 @@ TEST_CASE(the_property_suite_refuses_to_write_a_property_nobody_defined) {
 }
 
 TEST_CASE(the_property_suite_refuses_a_null_value_pointer) {
-  host::PropertySet set("ParamsDouble1D");
+  host::PropertySet set("ParamsDouble");
   const OfxPropertySetHandle h = set.handle();
   const OfxPropertySuiteV1* suite = props();
   CHECK(suite->propGetInt(h, kOfxParamPropDigits, 0, nullptr) == kOfxStatErrBadHandle);

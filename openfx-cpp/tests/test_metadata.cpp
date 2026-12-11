@@ -98,8 +98,31 @@ TEST_CASE(metadata_lists_the_properties_of_a_property_set) {
 
 TEST_CASE(metadata_has_no_properties_for_an_unknown_property_set) {
   CHECK(openfx::prop_sets.find("NoSuchPropertySet") == openfx::prop_sets.end());
-  CHECK(openfx::prop_sets.find("ParamsDouble1D") != openfx::prop_sets.end());
+  CHECK(openfx::prop_sets.find("ParamsDouble") != openfx::prop_sets.end());
   CHECK(openfx::prop_sets.find("Image") != openfx::prop_sets.end());
+}
+
+TEST_CASE(metadata_gives_each_parameter_type_its_own_property_set) {
+  CHECK(openfx::param_type_prop_sets.size() == 18);
+  for (const auto& [type, set] : openfx::param_type_prop_sets)
+    CHECK(openfx::prop_sets.find(set) != openfx::prop_sets.end());
+  CHECK(openfx::param_type_prop_sets.at(kOfxParamTypeInteger) == "ParamsInteger");
+  CHECK(openfx::param_type_prop_sets.at(kOfxParamTypeDouble2D) == "ParamsDouble2D");
+  CHECK(openfx::param_type_prop_sets.at(kOfxParamTypeDouble3D) == "ParamsDouble3D");
+}
+
+// A parametric parameter's default curve is set through the parametric
+// parameter suite, so its set has the value properties other than the default,
+// each once.
+TEST_CASE(metadata_gives_a_parametric_parameter_no_default) {
+  const auto& props = openfx::prop_sets.at("ParamsParametric");
+  const auto count = [&](std::string_view name) {
+    return std::count_if(props.begin(), props.end(),
+                         [&](const openfx::Prop& prop) { return prop.name == name; });
+  };
+  CHECK(count(kOfxParamPropDefault) == 0);
+  CHECK(count(kOfxParamPropAnimates) == 1);
+  CHECK(count(kOfxParamPropIsAnimating) == 1);
 }
 
 TEST_CASE(metadata_lists_the_arguments_of_an_action) {
@@ -227,6 +250,6 @@ TEST_CASE(metadata_accessor_names_keep_the_qualifiers_a_reader_needs) {
   CHECK(named(&host::EffectDescriptor::renderThreadSafety));
   CHECK(named(&plugin::InteractActionPenDown_InArgs::penPosition));
   // Two properties whose accessors would share a name each keep their object.
-  CHECK(named(&host::ParamsDouble1D::type));
-  CHECK(named(&host::ParamsDouble1D::paramType));
+  CHECK(named(&host::ParamsDouble::type));
+  CHECK(named(&host::ParamsDouble::paramType));
 }

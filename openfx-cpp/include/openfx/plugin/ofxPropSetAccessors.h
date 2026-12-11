@@ -2318,9 +2318,9 @@ public:
 };
 
 // Property group accessor for: ParamsAllButGroupPage, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsParametric, ParamsPushButton,
-//   ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsParametric,
+//   ParamsPushButton, ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
 class ParamsAllButGroupPage : public PropertySetAccessor<ParamsAllButGroupPage> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -3089,10 +3089,10 @@ public:
 };
 
 // Property group accessor for: ParamsCommon, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsGroup, ParamsInt1D, ParamsInt2D3D, ParamsPage,
-//   ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA, ParamsStrChoice,
-//   ParamsString
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsGroup, ParamsInteger, ParamsInteger2D, ParamsInteger3D,
+//   ParamsPage, ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA,
+//   ParamsStrChoice, ParamsString
 class ParamsCommon : public PropertySetAccessor<ParamsCommon> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -3409,177 +3409,157 @@ public:
 
 };
 
-// Property group accessor for: ParamsDouble, part of
-//   ParamsDouble1D, ParamsDouble2D3D
+// Property set accessor for: ParamsDouble
 class ParamsDouble : public PropertySetAccessor<ParamsDouble> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
-    // kOfxParamPropIncrement
-    ParamsDouble& setIncrement(double value) {
-        props_.set<PropId::OfxParamPropIncrement>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDigits
-    ParamsDouble& setDigits(int value) {
-        props_.set<PropId::OfxParamPropDigits>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsDouble1D
-class ParamsDouble1D : public PropertySetAccessor<ParamsDouble1D> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
     // kOfxParamPropShowTimeMarker
-    ParamsDouble1D& setShowTimeMarker(bool value) {
+    ParamsDouble& setShowTimeMarker(bool value) {
         props_.set<PropId::OfxParamPropShowTimeMarker>(value);
         return *this;
     }
 
     // kOfxParamPropDoubleType
-    ParamsDouble1D& setDoubleType(const char* value) {
+    ParamsDouble& setDoubleType(const char* value) {
         props_.set<PropId::OfxParamPropDoubleType>(value);
         return *this;
     }
 
     // kOfxParamPropDefaultCoordinateSystem
-    ParamsDouble1D& setDefaultCoordinateSystem(const char* value) {
+    ParamsDouble& setDefaultCoordinateSystem(const char* value) {
         props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
         return *this;
     }
 
     // kOfxPropType
-    ParamsDouble1D& setType(const char* value) {
+    ParamsDouble& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
 
     // kOfxPropName
-    ParamsDouble1D& setName(const char* value) {
+    ParamsDouble& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
 
     // kOfxPropLabel
-    ParamsDouble1D& setLabel(const char* value) {
+    ParamsDouble& setLabel(const char* value) {
         props_.set<PropId::OfxPropLabel>(value);
         return *this;
     }
 
     // kOfxPropShortLabel
-    ParamsDouble1D& setShortLabel(const char* value) {
+    ParamsDouble& setShortLabel(const char* value) {
         props_.set<PropId::OfxPropShortLabel>(value);
         return *this;
     }
 
     // kOfxPropLongLabel
-    ParamsDouble1D& setLongLabel(const char* value) {
+    ParamsDouble& setLongLabel(const char* value) {
         props_.set<PropId::OfxPropLongLabel>(value);
         return *this;
     }
 
     // kOfxParamPropType
-    ParamsDouble1D& setParamType(const char* value) {
+    ParamsDouble& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
 
     // kOfxParamPropSecret
-    ParamsDouble1D& setSecret(bool value) {
+    ParamsDouble& setSecret(bool value) {
         props_.set<PropId::OfxParamPropSecret>(value);
         return *this;
     }
 
     // kOfxParamPropHint
-    ParamsDouble1D& setHint(const char* value) {
+    ParamsDouble& setHint(const char* value) {
         props_.set<PropId::OfxParamPropHint>(value);
         return *this;
     }
 
     // kOfxParamPropScriptName
-    ParamsDouble1D& setScriptName(const char* value) {
+    ParamsDouble& setScriptName(const char* value) {
         props_.set<PropId::OfxParamPropScriptName>(value);
         return *this;
     }
 
     // kOfxParamPropParent
-    ParamsDouble1D& setParent(const char* value) {
+    ParamsDouble& setParent(const char* value) {
         props_.set<PropId::OfxParamPropParent>(value);
         return *this;
     }
 
     // kOfxParamPropEnabled
-    ParamsDouble1D& setEnabled(bool value) {
+    ParamsDouble& setEnabled(bool value) {
         props_.set<PropId::OfxParamPropEnabled>(value);
         return *this;
     }
 
     // kOfxParamPropDataPtr
-    ParamsDouble1D& setDataPtr(void* value) {
+    ParamsDouble& setDataPtr(void* value) {
         props_.set<PropId::OfxParamPropDataPtr>(value);
         return *this;
     }
 
     // kOfxPropIcon
-    ParamsDouble1D& setIcon(const std::array<CStringView, 2>& values) {
+    ParamsDouble& setIcon(const std::array<CStringView, 2>& values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble1D& setIcon(std::initializer_list<const char*> values) {
+    ParamsDouble& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // kOfxParamPropInteractV1
-    ParamsDouble1D& setInteractV1(void* value) {
+    ParamsDouble& setInteractV1(void* value) {
         props_.set<PropId::OfxParamPropInteractV1>(value);
         return *this;
     }
 
     // kOfxParamPropInteractSize
-    ParamsDouble1D& setInteractSize(const std::array<double, 2>& values) {
+    ParamsDouble& setInteractSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble1D& setInteractSize(std::initializer_list<double> values) {
+    ParamsDouble& setInteractSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
-    ParamsDouble1D& setInteractSizeAspect(double value) {
+    ParamsDouble& setInteractSizeAspect(double value) {
         props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
         return *this;
     }
 
     // kOfxParamPropInteractMinimumSize
-    ParamsDouble1D& setInteractMinimumSize(const std::array<double, 2>& values) {
+    ParamsDouble& setInteractMinimumSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble1D& setInteractMinimumSize(std::initializer_list<double> values) {
+    ParamsDouble& setInteractMinimumSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    ParamsDouble1D& setInteractPreferedSize(const std::array<int, 2>& values) {
+    ParamsDouble& setInteractPreferedSize(const std::array<int, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble1D& setInteractPreferedSize(std::initializer_list<int> values) {
+    ParamsDouble& setInteractPreferedSize(std::initializer_list<int> values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
@@ -3590,7 +3570,7 @@ public:
     }
 
     // kOfxParamPropUseHostOverlayHandle
-    ParamsDouble1D& setUseHostOverlayHandle(bool value) {
+    ParamsDouble& setUseHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
         return *this;
     }
@@ -3598,7 +3578,7 @@ public:
     // kOfxParamPropDefault
     // Multi-type property (supports: int, double, string, pointer)
     template<typename T>
-    ParamsDouble1D& setDefaultValue(T value, int index = 0) {
+    ParamsDouble& setDefaultValue(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDefault, T>(value, index);
         return *this;
     }
@@ -3607,20 +3587,20 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble1D& setDefaultValue(const Container& values) {
+    ParamsDouble& setDefaultValue(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsDouble1D& setDefaultValue(std::initializer_list<T> values) {
+    ParamsDouble& setDefaultValue(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // kOfxParamPropAnimates
-    ParamsDouble1D& setAnimates(bool value) {
+    ParamsDouble& setAnimates(bool value) {
         props_.set<PropId::OfxParamPropAnimates>(value);
         return *this;
     }
@@ -3636,31 +3616,31 @@ public:
     }
 
     // kOfxParamPropPersistant
-    ParamsDouble1D& setPersistant(bool value) {
+    ParamsDouble& setPersistant(bool value) {
         props_.set<PropId::OfxParamPropPersistant>(value);
         return *this;
     }
 
     // kOfxParamPropEvaluateOnChange
-    ParamsDouble1D& setEvaluateOnChange(bool value) {
+    ParamsDouble& setEvaluateOnChange(bool value) {
         props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
         return *this;
     }
 
     // kOfxParamPropPluginMayWrite
-    ParamsDouble1D& setPluginMayWrite(bool value) {
+    ParamsDouble& setPluginMayWrite(bool value) {
         props_.set<PropId::OfxParamPropPluginMayWrite>(value);
         return *this;
     }
 
     // kOfxParamPropCacheInvalidation
-    ParamsDouble1D& setCacheInvalidation(const char* value) {
+    ParamsDouble& setCacheInvalidation(const char* value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value);
         return *this;
     }
 
     // kOfxParamPropCanUndo
-    ParamsDouble1D& setCanUndo(bool value) {
+    ParamsDouble& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }
@@ -3668,7 +3648,7 @@ public:
     // kOfxParamPropMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsDouble1D& setMin(T value, int index = 0) {
+    ParamsDouble& setMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMin, T>(value, index);
         return *this;
     }
@@ -3677,14 +3657,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble1D& setMin(const Container& values) {
+    ParamsDouble& setMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsDouble1D& setMin(std::initializer_list<T> values) {
+    ParamsDouble& setMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
@@ -3692,7 +3672,7 @@ public:
     // kOfxParamPropMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsDouble1D& setMax(T value, int index = 0) {
+    ParamsDouble& setMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMax, T>(value, index);
         return *this;
     }
@@ -3701,14 +3681,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble1D& setMax(const Container& values) {
+    ParamsDouble& setMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsDouble1D& setMax(std::initializer_list<T> values) {
+    ParamsDouble& setMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
@@ -3716,7 +3696,7 @@ public:
     // kOfxParamPropDisplayMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsDouble1D& setDisplayMin(T value, int index = 0) {
+    ParamsDouble& setDisplayMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
         return *this;
     }
@@ -3725,14 +3705,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble1D& setDisplayMin(const Container& values) {
+    ParamsDouble& setDisplayMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsDouble1D& setDisplayMin(std::initializer_list<T> values) {
+    ParamsDouble& setDisplayMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
@@ -3740,7 +3720,7 @@ public:
     // kOfxParamPropDisplayMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsDouble1D& setDisplayMax(T value, int index = 0) {
+    ParamsDouble& setDisplayMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
         return *this;
     }
@@ -3749,33 +3729,395 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble1D& setDisplayMax(const Container& values) {
+    ParamsDouble& setDisplayMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsDouble1D& setDisplayMax(std::initializer_list<T> values) {
+    ParamsDouble& setDisplayMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
 
     // kOfxParamPropIncrement
-    ParamsDouble1D& setIncrement(double value) {
+    ParamsDouble& setIncrement(double value) {
         props_.set<PropId::OfxParamPropIncrement>(value);
         return *this;
     }
 
     // kOfxParamPropDigits
-    ParamsDouble1D& setDigits(int value) {
+    ParamsDouble& setDigits(int value) {
         props_.set<PropId::OfxParamPropDigits>(value);
         return *this;
     }
 
 };
 
-// Property set accessor for: ParamsDouble2D3D
+// Property set accessor for: ParamsDouble2D
+class ParamsDouble2D : public PropertySetAccessor<ParamsDouble2D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDoubleType
+    ParamsDouble2D& setDoubleType(const char* value) {
+        props_.set<PropId::OfxParamPropDoubleType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    ParamsDouble2D& setDefaultCoordinateSystem(const char* value) {
+        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDimensionLabel
+    ParamsDouble2D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamsDouble2D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    ParamsDouble2D& setType(const char* value) {
+        props_.set<PropId::OfxPropType>(value);
+        return *this;
+    }
+
+    // kOfxPropName
+    ParamsDouble2D& setName(const char* value) {
+        props_.set<PropId::OfxPropName>(value);
+        return *this;
+    }
+
+    // kOfxPropLabel
+    ParamsDouble2D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    ParamsDouble2D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    ParamsDouble2D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    ParamsDouble2D& setParamType(const char* value) {
+        props_.set<PropId::OfxParamPropType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropSecret
+    ParamsDouble2D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    ParamsDouble2D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    ParamsDouble2D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    ParamsDouble2D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    ParamsDouble2D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    ParamsDouble2D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    ParamsDouble2D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble2D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    ParamsDouble2D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    ParamsDouble2D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble2D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    ParamsDouble2D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    ParamsDouble2D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble2D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    ParamsDouble2D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble2D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    ParamsDouble2D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    ParamsDouble2D& setDefaultValue(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble2D& setDefaultValue(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    ParamsDouble2D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsDouble2D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    ParamsDouble2D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsDouble2D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsDouble2D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsDouble2D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble2D& setMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble2D& setMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble2D& setMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble2D& setMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble2D& setDisplayMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble2D& setDisplayMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble2D& setDisplayMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble2D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble2D& setDisplayMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropIncrement
+    ParamsDouble2D& setIncrement(double value) {
+        props_.set<PropId::OfxParamPropIncrement>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDigits
+    ParamsDouble2D& setDigits(int value) {
+        props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamsDouble2D3D, part of
+//   ParamsDouble2D, ParamsDouble3D
 class ParamsDouble2D3D : public PropertySetAccessor<ParamsDouble2D3D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -4136,6 +4478,387 @@ public:
 
 };
 
+// Property set accessor for: ParamsDouble3D
+class ParamsDouble3D : public PropertySetAccessor<ParamsDouble3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDoubleType
+    ParamsDouble3D& setDoubleType(const char* value) {
+        props_.set<PropId::OfxParamPropDoubleType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    ParamsDouble3D& setDefaultCoordinateSystem(const char* value) {
+        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDimensionLabel
+    ParamsDouble3D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamsDouble3D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    ParamsDouble3D& setType(const char* value) {
+        props_.set<PropId::OfxPropType>(value);
+        return *this;
+    }
+
+    // kOfxPropName
+    ParamsDouble3D& setName(const char* value) {
+        props_.set<PropId::OfxPropName>(value);
+        return *this;
+    }
+
+    // kOfxPropLabel
+    ParamsDouble3D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    ParamsDouble3D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    ParamsDouble3D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    ParamsDouble3D& setParamType(const char* value) {
+        props_.set<PropId::OfxParamPropType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropSecret
+    ParamsDouble3D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    ParamsDouble3D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    ParamsDouble3D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    ParamsDouble3D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    ParamsDouble3D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    ParamsDouble3D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    ParamsDouble3D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble3D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    ParamsDouble3D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    ParamsDouble3D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble3D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    ParamsDouble3D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    ParamsDouble3D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble3D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    ParamsDouble3D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsDouble3D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    ParamsDouble3D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    ParamsDouble3D& setDefaultValue(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble3D& setDefaultValue(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    ParamsDouble3D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsDouble3D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    ParamsDouble3D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsDouble3D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsDouble3D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsDouble3D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble3D& setMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble3D& setMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble3D& setMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble3D& setMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble3D& setDisplayMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble3D& setDisplayMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsDouble3D& setDisplayMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsDouble3D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsDouble3D& setDisplayMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropIncrement
+    ParamsDouble3D& setIncrement(double value) {
+        props_.set<PropId::OfxParamPropIncrement>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDigits
+    ParamsDouble3D& setDigits(int value) {
+        props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamsDoubleDisplay, part of
+//   ParamsDouble, ParamsDouble2D, ParamsDouble3D
+class ParamsDoubleDisplay : public PropertySetAccessor<ParamsDoubleDisplay> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropIncrement
+    ParamsDoubleDisplay& setIncrement(double value) {
+        props_.set<PropId::OfxParamPropIncrement>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDigits
+    ParamsDoubleDisplay& setDigits(int value) {
+        props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+};
+
 // Property set accessor for: ParamsGroup
 class ParamsGroup : public PropertySetAccessor<ParamsGroup> {
 public:
@@ -4233,139 +4956,139 @@ public:
 
 };
 
-// Property set accessor for: ParamsInt1D
-class ParamsInt1D : public PropertySetAccessor<ParamsInt1D> {
+// Property set accessor for: ParamsInteger
+class ParamsInteger : public PropertySetAccessor<ParamsInteger> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxPropType
-    ParamsInt1D& setType(const char* value) {
+    ParamsInteger& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
 
     // kOfxPropName
-    ParamsInt1D& setName(const char* value) {
+    ParamsInteger& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
 
     // kOfxPropLabel
-    ParamsInt1D& setLabel(const char* value) {
+    ParamsInteger& setLabel(const char* value) {
         props_.set<PropId::OfxPropLabel>(value);
         return *this;
     }
 
     // kOfxPropShortLabel
-    ParamsInt1D& setShortLabel(const char* value) {
+    ParamsInteger& setShortLabel(const char* value) {
         props_.set<PropId::OfxPropShortLabel>(value);
         return *this;
     }
 
     // kOfxPropLongLabel
-    ParamsInt1D& setLongLabel(const char* value) {
+    ParamsInteger& setLongLabel(const char* value) {
         props_.set<PropId::OfxPropLongLabel>(value);
         return *this;
     }
 
     // kOfxParamPropType
-    ParamsInt1D& setParamType(const char* value) {
+    ParamsInteger& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
 
     // kOfxParamPropSecret
-    ParamsInt1D& setSecret(bool value) {
+    ParamsInteger& setSecret(bool value) {
         props_.set<PropId::OfxParamPropSecret>(value);
         return *this;
     }
 
     // kOfxParamPropHint
-    ParamsInt1D& setHint(const char* value) {
+    ParamsInteger& setHint(const char* value) {
         props_.set<PropId::OfxParamPropHint>(value);
         return *this;
     }
 
     // kOfxParamPropScriptName
-    ParamsInt1D& setScriptName(const char* value) {
+    ParamsInteger& setScriptName(const char* value) {
         props_.set<PropId::OfxParamPropScriptName>(value);
         return *this;
     }
 
     // kOfxParamPropParent
-    ParamsInt1D& setParent(const char* value) {
+    ParamsInteger& setParent(const char* value) {
         props_.set<PropId::OfxParamPropParent>(value);
         return *this;
     }
 
     // kOfxParamPropEnabled
-    ParamsInt1D& setEnabled(bool value) {
+    ParamsInteger& setEnabled(bool value) {
         props_.set<PropId::OfxParamPropEnabled>(value);
         return *this;
     }
 
     // kOfxParamPropDataPtr
-    ParamsInt1D& setDataPtr(void* value) {
+    ParamsInteger& setDataPtr(void* value) {
         props_.set<PropId::OfxParamPropDataPtr>(value);
         return *this;
     }
 
     // kOfxPropIcon
-    ParamsInt1D& setIcon(const std::array<CStringView, 2>& values) {
+    ParamsInteger& setIcon(const std::array<CStringView, 2>& values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt1D& setIcon(std::initializer_list<const char*> values) {
+    ParamsInteger& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // kOfxParamPropInteractV1
-    ParamsInt1D& setInteractV1(void* value) {
+    ParamsInteger& setInteractV1(void* value) {
         props_.set<PropId::OfxParamPropInteractV1>(value);
         return *this;
     }
 
     // kOfxParamPropInteractSize
-    ParamsInt1D& setInteractSize(const std::array<double, 2>& values) {
+    ParamsInteger& setInteractSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt1D& setInteractSize(std::initializer_list<double> values) {
+    ParamsInteger& setInteractSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
-    ParamsInt1D& setInteractSizeAspect(double value) {
+    ParamsInteger& setInteractSizeAspect(double value) {
         props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
         return *this;
     }
 
     // kOfxParamPropInteractMinimumSize
-    ParamsInt1D& setInteractMinimumSize(const std::array<double, 2>& values) {
+    ParamsInteger& setInteractMinimumSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt1D& setInteractMinimumSize(std::initializer_list<double> values) {
+    ParamsInteger& setInteractMinimumSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    ParamsInt1D& setInteractPreferedSize(const std::array<int, 2>& values) {
+    ParamsInteger& setInteractPreferedSize(const std::array<int, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt1D& setInteractPreferedSize(std::initializer_list<int> values) {
+    ParamsInteger& setInteractPreferedSize(std::initializer_list<int> values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
@@ -4376,7 +5099,7 @@ public:
     }
 
     // kOfxParamPropUseHostOverlayHandle
-    ParamsInt1D& setUseHostOverlayHandle(bool value) {
+    ParamsInteger& setUseHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
         return *this;
     }
@@ -4384,7 +5107,7 @@ public:
     // kOfxParamPropDefault
     // Multi-type property (supports: int, double, string, pointer)
     template<typename T>
-    ParamsInt1D& setDefaultValue(T value, int index = 0) {
+    ParamsInteger& setDefaultValue(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDefault, T>(value, index);
         return *this;
     }
@@ -4393,20 +5116,20 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt1D& setDefaultValue(const Container& values) {
+    ParamsInteger& setDefaultValue(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt1D& setDefaultValue(std::initializer_list<T> values) {
+    ParamsInteger& setDefaultValue(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // kOfxParamPropAnimates
-    ParamsInt1D& setAnimates(bool value) {
+    ParamsInteger& setAnimates(bool value) {
         props_.set<PropId::OfxParamPropAnimates>(value);
         return *this;
     }
@@ -4422,31 +5145,31 @@ public:
     }
 
     // kOfxParamPropPersistant
-    ParamsInt1D& setPersistant(bool value) {
+    ParamsInteger& setPersistant(bool value) {
         props_.set<PropId::OfxParamPropPersistant>(value);
         return *this;
     }
 
     // kOfxParamPropEvaluateOnChange
-    ParamsInt1D& setEvaluateOnChange(bool value) {
+    ParamsInteger& setEvaluateOnChange(bool value) {
         props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
         return *this;
     }
 
     // kOfxParamPropPluginMayWrite
-    ParamsInt1D& setPluginMayWrite(bool value) {
+    ParamsInteger& setPluginMayWrite(bool value) {
         props_.set<PropId::OfxParamPropPluginMayWrite>(value);
         return *this;
     }
 
     // kOfxParamPropCacheInvalidation
-    ParamsInt1D& setCacheInvalidation(const char* value) {
+    ParamsInteger& setCacheInvalidation(const char* value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value);
         return *this;
     }
 
     // kOfxParamPropCanUndo
-    ParamsInt1D& setCanUndo(bool value) {
+    ParamsInteger& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }
@@ -4454,7 +5177,7 @@ public:
     // kOfxParamPropMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt1D& setMin(T value, int index = 0) {
+    ParamsInteger& setMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMin, T>(value, index);
         return *this;
     }
@@ -4463,14 +5186,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt1D& setMin(const Container& values) {
+    ParamsInteger& setMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt1D& setMin(std::initializer_list<T> values) {
+    ParamsInteger& setMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
@@ -4478,7 +5201,7 @@ public:
     // kOfxParamPropMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt1D& setMax(T value, int index = 0) {
+    ParamsInteger& setMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMax, T>(value, index);
         return *this;
     }
@@ -4487,14 +5210,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt1D& setMax(const Container& values) {
+    ParamsInteger& setMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt1D& setMax(std::initializer_list<T> values) {
+    ParamsInteger& setMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
@@ -4502,7 +5225,7 @@ public:
     // kOfxParamPropDisplayMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt1D& setDisplayMin(T value, int index = 0) {
+    ParamsInteger& setDisplayMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
         return *this;
     }
@@ -4511,14 +5234,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt1D& setDisplayMin(const Container& values) {
+    ParamsInteger& setDisplayMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt1D& setDisplayMin(std::initializer_list<T> values) {
+    ParamsInteger& setDisplayMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
@@ -4526,7 +5249,7 @@ public:
     // kOfxParamPropDisplayMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt1D& setDisplayMax(T value, int index = 0) {
+    ParamsInteger& setDisplayMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
         return *this;
     }
@@ -4535,27 +5258,27 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt1D& setDisplayMax(const Container& values) {
+    ParamsInteger& setDisplayMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt1D& setDisplayMax(std::initializer_list<T> values) {
+    ParamsInteger& setDisplayMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
 
 };
 
-// Property set accessor for: ParamsInt2D3D
-class ParamsInt2D3D : public PropertySetAccessor<ParamsInt2D3D> {
+// Property set accessor for: ParamsInteger2D
+class ParamsInteger2D : public PropertySetAccessor<ParamsInteger2D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxParamPropDimensionLabel
-    ParamsInt2D3D& setDimensionLabel(const char* value, int index = 0) {
+    ParamsInteger2D& setDimensionLabel(const char* value, int index = 0) {
         props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
         return *this;
     }
@@ -4564,145 +5287,145 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setDimensionLabel(const Container& values) {
+    ParamsInteger2D& setDimensionLabel(const Container& values) {
         props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInt2D3D& setDimensionLabel(std::initializer_list<const char*> values) {
+    ParamsInteger2D& setDimensionLabel(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
         return *this;
     }
 
     // kOfxPropType
-    ParamsInt2D3D& setType(const char* value) {
+    ParamsInteger2D& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
 
     // kOfxPropName
-    ParamsInt2D3D& setName(const char* value) {
+    ParamsInteger2D& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
 
     // kOfxPropLabel
-    ParamsInt2D3D& setLabel(const char* value) {
+    ParamsInteger2D& setLabel(const char* value) {
         props_.set<PropId::OfxPropLabel>(value);
         return *this;
     }
 
     // kOfxPropShortLabel
-    ParamsInt2D3D& setShortLabel(const char* value) {
+    ParamsInteger2D& setShortLabel(const char* value) {
         props_.set<PropId::OfxPropShortLabel>(value);
         return *this;
     }
 
     // kOfxPropLongLabel
-    ParamsInt2D3D& setLongLabel(const char* value) {
+    ParamsInteger2D& setLongLabel(const char* value) {
         props_.set<PropId::OfxPropLongLabel>(value);
         return *this;
     }
 
     // kOfxParamPropType
-    ParamsInt2D3D& setParamType(const char* value) {
+    ParamsInteger2D& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
 
     // kOfxParamPropSecret
-    ParamsInt2D3D& setSecret(bool value) {
+    ParamsInteger2D& setSecret(bool value) {
         props_.set<PropId::OfxParamPropSecret>(value);
         return *this;
     }
 
     // kOfxParamPropHint
-    ParamsInt2D3D& setHint(const char* value) {
+    ParamsInteger2D& setHint(const char* value) {
         props_.set<PropId::OfxParamPropHint>(value);
         return *this;
     }
 
     // kOfxParamPropScriptName
-    ParamsInt2D3D& setScriptName(const char* value) {
+    ParamsInteger2D& setScriptName(const char* value) {
         props_.set<PropId::OfxParamPropScriptName>(value);
         return *this;
     }
 
     // kOfxParamPropParent
-    ParamsInt2D3D& setParent(const char* value) {
+    ParamsInteger2D& setParent(const char* value) {
         props_.set<PropId::OfxParamPropParent>(value);
         return *this;
     }
 
     // kOfxParamPropEnabled
-    ParamsInt2D3D& setEnabled(bool value) {
+    ParamsInteger2D& setEnabled(bool value) {
         props_.set<PropId::OfxParamPropEnabled>(value);
         return *this;
     }
 
     // kOfxParamPropDataPtr
-    ParamsInt2D3D& setDataPtr(void* value) {
+    ParamsInteger2D& setDataPtr(void* value) {
         props_.set<PropId::OfxParamPropDataPtr>(value);
         return *this;
     }
 
     // kOfxPropIcon
-    ParamsInt2D3D& setIcon(const std::array<CStringView, 2>& values) {
+    ParamsInteger2D& setIcon(const std::array<CStringView, 2>& values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt2D3D& setIcon(std::initializer_list<const char*> values) {
+    ParamsInteger2D& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
         return *this;
     }
 
     // kOfxParamPropInteractV1
-    ParamsInt2D3D& setInteractV1(void* value) {
+    ParamsInteger2D& setInteractV1(void* value) {
         props_.set<PropId::OfxParamPropInteractV1>(value);
         return *this;
     }
 
     // kOfxParamPropInteractSize
-    ParamsInt2D3D& setInteractSize(const std::array<double, 2>& values) {
+    ParamsInteger2D& setInteractSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt2D3D& setInteractSize(std::initializer_list<double> values) {
+    ParamsInteger2D& setInteractSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
-    ParamsInt2D3D& setInteractSizeAspect(double value) {
+    ParamsInteger2D& setInteractSizeAspect(double value) {
         props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
         return *this;
     }
 
     // kOfxParamPropInteractMinimumSize
-    ParamsInt2D3D& setInteractMinimumSize(const std::array<double, 2>& values) {
+    ParamsInteger2D& setInteractMinimumSize(const std::array<double, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt2D3D& setInteractMinimumSize(std::initializer_list<double> values) {
+    ParamsInteger2D& setInteractMinimumSize(std::initializer_list<double> values) {
         props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    ParamsInt2D3D& setInteractPreferedSize(const std::array<int, 2>& values) {
+    ParamsInteger2D& setInteractPreferedSize(const std::array<int, 2>& values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInt2D3D& setInteractPreferedSize(std::initializer_list<int> values) {
+    ParamsInteger2D& setInteractPreferedSize(std::initializer_list<int> values) {
         props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
         return *this;
     }
@@ -4713,7 +5436,7 @@ public:
     }
 
     // kOfxParamPropUseHostOverlayHandle
-    ParamsInt2D3D& setUseHostOverlayHandle(bool value) {
+    ParamsInteger2D& setUseHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
         return *this;
     }
@@ -4721,7 +5444,7 @@ public:
     // kOfxParamPropDefault
     // Multi-type property (supports: int, double, string, pointer)
     template<typename T>
-    ParamsInt2D3D& setDefaultValue(T value, int index = 0) {
+    ParamsInteger2D& setDefaultValue(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDefault, T>(value, index);
         return *this;
     }
@@ -4730,20 +5453,20 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setDefaultValue(const Container& values) {
+    ParamsInteger2D& setDefaultValue(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt2D3D& setDefaultValue(std::initializer_list<T> values) {
+    ParamsInteger2D& setDefaultValue(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
         return *this;
     }
 
     // kOfxParamPropAnimates
-    ParamsInt2D3D& setAnimates(bool value) {
+    ParamsInteger2D& setAnimates(bool value) {
         props_.set<PropId::OfxParamPropAnimates>(value);
         return *this;
     }
@@ -4759,31 +5482,31 @@ public:
     }
 
     // kOfxParamPropPersistant
-    ParamsInt2D3D& setPersistant(bool value) {
+    ParamsInteger2D& setPersistant(bool value) {
         props_.set<PropId::OfxParamPropPersistant>(value);
         return *this;
     }
 
     // kOfxParamPropEvaluateOnChange
-    ParamsInt2D3D& setEvaluateOnChange(bool value) {
+    ParamsInteger2D& setEvaluateOnChange(bool value) {
         props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
         return *this;
     }
 
     // kOfxParamPropPluginMayWrite
-    ParamsInt2D3D& setPluginMayWrite(bool value) {
+    ParamsInteger2D& setPluginMayWrite(bool value) {
         props_.set<PropId::OfxParamPropPluginMayWrite>(value);
         return *this;
     }
 
     // kOfxParamPropCacheInvalidation
-    ParamsInt2D3D& setCacheInvalidation(const char* value) {
+    ParamsInteger2D& setCacheInvalidation(const char* value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value);
         return *this;
     }
 
     // kOfxParamPropCanUndo
-    ParamsInt2D3D& setCanUndo(bool value) {
+    ParamsInteger2D& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }
@@ -4791,7 +5514,7 @@ public:
     // kOfxParamPropMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt2D3D& setMin(T value, int index = 0) {
+    ParamsInteger2D& setMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMin, T>(value, index);
         return *this;
     }
@@ -4800,14 +5523,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setMin(const Container& values) {
+    ParamsInteger2D& setMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt2D3D& setMin(std::initializer_list<T> values) {
+    ParamsInteger2D& setMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
         return *this;
     }
@@ -4815,7 +5538,7 @@ public:
     // kOfxParamPropMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt2D3D& setMax(T value, int index = 0) {
+    ParamsInteger2D& setMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropMax, T>(value, index);
         return *this;
     }
@@ -4824,14 +5547,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setMax(const Container& values) {
+    ParamsInteger2D& setMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt2D3D& setMax(std::initializer_list<T> values) {
+    ParamsInteger2D& setMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
         return *this;
     }
@@ -4839,7 +5562,7 @@ public:
     // kOfxParamPropDisplayMin
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt2D3D& setDisplayMin(T value, int index = 0) {
+    ParamsInteger2D& setDisplayMin(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
         return *this;
     }
@@ -4848,14 +5571,14 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setDisplayMin(const Container& values) {
+    ParamsInteger2D& setDisplayMin(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt2D3D& setDisplayMin(std::initializer_list<T> values) {
+    ParamsInteger2D& setDisplayMin(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
         return *this;
     }
@@ -4863,7 +5586,7 @@ public:
     // kOfxParamPropDisplayMax
     // Multi-type property (supports: int, double)
     template<typename T>
-    ParamsInt2D3D& setDisplayMax(T value, int index = 0) {
+    ParamsInteger2D& setDisplayMax(T value, int index = 0) {
         props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
         return *this;
     }
@@ -4872,14 +5595,689 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename T, typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInt2D3D& setDisplayMax(const Container& values) {
+    ParamsInteger2D& setDisplayMax(const Container& values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
     template<typename T>
-    ParamsInt2D3D& setDisplayMax(std::initializer_list<T> values) {
+    ParamsInteger2D& setDisplayMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamsInteger2D3D, part of
+//   ParamsInteger2D, ParamsInteger3D
+class ParamsInteger2D3D : public PropertySetAccessor<ParamsInteger2D3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDimensionLabel
+    ParamsInteger2D3D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamsInteger2D3D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    ParamsInteger2D3D& setType(const char* value) {
+        props_.set<PropId::OfxPropType>(value);
+        return *this;
+    }
+
+    // kOfxPropName
+    ParamsInteger2D3D& setName(const char* value) {
+        props_.set<PropId::OfxPropName>(value);
+        return *this;
+    }
+
+    // kOfxPropLabel
+    ParamsInteger2D3D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    ParamsInteger2D3D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    ParamsInteger2D3D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    ParamsInteger2D3D& setParamType(const char* value) {
+        props_.set<PropId::OfxParamPropType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropSecret
+    ParamsInteger2D3D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    ParamsInteger2D3D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    ParamsInteger2D3D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    ParamsInteger2D3D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    ParamsInteger2D3D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    ParamsInteger2D3D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    ParamsInteger2D3D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger2D3D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    ParamsInteger2D3D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    ParamsInteger2D3D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger2D3D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    ParamsInteger2D3D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    ParamsInteger2D3D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger2D3D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    ParamsInteger2D3D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger2D3D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    ParamsInteger2D3D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    ParamsInteger2D3D& setDefaultValue(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger2D3D& setDefaultValue(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    ParamsInteger2D3D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsInteger2D3D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    ParamsInteger2D3D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsInteger2D3D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsInteger2D3D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsInteger2D3D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger2D3D& setMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger2D3D& setMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger2D3D& setMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger2D3D& setMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger2D3D& setDisplayMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger2D3D& setDisplayMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger2D3D& setDisplayMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger2D3D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger2D3D& setDisplayMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamsInteger3D
+class ParamsInteger3D : public PropertySetAccessor<ParamsInteger3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDimensionLabel
+    ParamsInteger3D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamsInteger3D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    ParamsInteger3D& setType(const char* value) {
+        props_.set<PropId::OfxPropType>(value);
+        return *this;
+    }
+
+    // kOfxPropName
+    ParamsInteger3D& setName(const char* value) {
+        props_.set<PropId::OfxPropName>(value);
+        return *this;
+    }
+
+    // kOfxPropLabel
+    ParamsInteger3D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    ParamsInteger3D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    ParamsInteger3D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    ParamsInteger3D& setParamType(const char* value) {
+        props_.set<PropId::OfxParamPropType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropSecret
+    ParamsInteger3D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    ParamsInteger3D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    ParamsInteger3D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    ParamsInteger3D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    ParamsInteger3D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    ParamsInteger3D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    ParamsInteger3D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger3D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    ParamsInteger3D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    ParamsInteger3D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger3D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    ParamsInteger3D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    ParamsInteger3D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger3D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    ParamsInteger3D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamsInteger3D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    ParamsInteger3D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    ParamsInteger3D& setDefaultValue(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger3D& setDefaultValue(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    ParamsInteger3D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsInteger3D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    ParamsInteger3D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsInteger3D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsInteger3D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsInteger3D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger3D& setMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger3D& setMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger3D& setMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger3D& setMax(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger3D& setDisplayMin(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger3D& setDisplayMin(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    ParamsInteger3D& setDisplayMax(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamsInteger3D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamsInteger3D& setDisplayMax(std::initializer_list<T> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, T>(values);
         return *this;
     }
@@ -4887,7 +6285,8 @@ public:
 };
 
 // Property group accessor for: ParamsNumeric, part of
-//   ParamsDouble1D, ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsRGB, ParamsRGBA
+//   ParamsDouble, ParamsDouble2D, ParamsDouble3D, ParamsInteger, ParamsInteger2D,
+//   ParamsInteger3D, ParamsRGB, ParamsRGBA
 class ParamsNumeric : public PropertySetAccessor<ParamsNumeric> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -5107,54 +6506,6 @@ class ParamsParametric : public PropertySetAccessor<ParamsParametric> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
-    // kOfxParamPropAnimates
-    ParamsParametric& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    ParamsParametric& setIsAnimating(bool value) {
-        props_.set<PropId::OfxParamPropIsAnimating>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAutoKeying
-    ParamsParametric& setIsAutoKeying(bool value) {
-        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPersistant
-    ParamsParametric& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    ParamsParametric& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    ParamsParametric& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    ParamsParametric& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    ParamsParametric& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
     // kOfxParamPropParametricDimension
     ParamsParametric& setParametricDimension(int value) {
         props_.set<PropId::OfxParamPropParametricDimension>(value);
@@ -5343,27 +6694,49 @@ public:
         return *this;
     }
 
-    // kOfxParamPropDefault
-    // Multi-type property (supports: int, double, string, pointer)
-    template<typename T>
-    ParamsParametric& setDefaultValue(T value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+    // kOfxParamPropAnimates
+    ParamsParametric& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
         return *this;
     }
 
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename T, typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsParametric& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsParametric& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
         return *this;
     }
 
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    template<typename T>
-    ParamsParametric& setDefaultValue(std::initializer_list<T> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+    // kOfxParamPropEvaluateOnChange
+    ParamsParametric& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsParametric& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsParametric& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsParametric& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }
 
@@ -6658,8 +8031,8 @@ public:
 };
 
 // Property group accessor for: ParamsValue, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsParametric, ParamsRGB,
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsRGB,
 //   ParamsRGBA, ParamsStrChoice, ParamsString
 class ParamsValue : public PropertySetAccessor<ParamsValue> {
 public:
@@ -6731,6 +8104,62 @@ public:
 
     // kOfxParamPropCanUndo
     ParamsValue& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamsValueHandling, part of
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsParametric,
+//   ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
+class ParamsValueHandling : public PropertySetAccessor<ParamsValueHandling> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropAnimates
+    ParamsValueHandling& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    ParamsValueHandling& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    ParamsValueHandling& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    ParamsValueHandling& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    ParamsValueHandling& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    ParamsValueHandling& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }

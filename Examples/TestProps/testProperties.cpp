@@ -1203,11 +1203,11 @@ static OfxStatus describeInContext(OfxImageEffectHandle effect,
   // NEW: Can also use type-safe property set accessor for multi-type properties
   // The accessor class provides templated methods for multi-type properties
   // Note: dimension=0 properties (like Min/Max/Default) still need index parameter
-  plugin::propsets::ParamsDouble1D paramDesc(accessor);
+  plugin::propsets::ParamsDouble paramDesc(accessor);
   paramDesc.setDefaultValue<double>(1.0);  // dimension=0, so default index=0
   paramDesc.setMin<double>(0.0, 0);        // explicit index for dimension=0
   paramDesc.setMax<double>(10.0, 0);       // explicit index for dimension=0
-  Logger::info("  Using ParamsDouble1D accessor with multi-type properties!");
+  Logger::info("  Using ParamsDouble accessor with multi-type properties!");
 
   if (OfxStatus s =
           gParamSuite->paramDefine(paramSet, kOfxParamTypeString, "caption", &props);

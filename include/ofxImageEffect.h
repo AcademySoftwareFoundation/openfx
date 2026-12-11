@@ -2181,7 +2181,6 @@ They range from 1000 until 1999
       - OfxImageEffectPluginPropFieldRenderTwiceAlways
       - OfxImageEffectPropMultipleClipDepths
       - OfxImageEffectPropSupportsMultipleClipPARs
-      - OfxImageEffectPluginRenderThreadSafety
       - OfxImageEffectPropClipPreferencesSlaveParam
       - OfxImageEffectPropOpenGLRenderSupported
       - OfxImageEffectPropCudaRenderSupported | host_optional=true

@@ -40,6 +40,7 @@
 #include "openfx/ofxMisc.h"
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
+#include "openfx/ofxPropsBySet.h"
 #include "openfx/ofxStatusStrings.h"
 
 namespace openfx::host {
@@ -194,10 +195,8 @@ class Param {
 
 namespace detail {
 
-// For each parameter type: its value kind, how many values it has, how it
-// animates, and which property set from the metadata it uses. The generated
-// tables are keyed by property set name, not by parameter type, so this mapping
-// is kept here.
+// For each parameter type: its value kind, how many values it has, and how it
+// animates. The generated param_type_prop_sets gives each type's property set.
 //
 // The animation column follows the "Animation" entries of the parameter
 // reference. The numeric types animate by default. The group, page and push
@@ -212,31 +211,30 @@ struct ParamKindInfo {
   int arity;
   Param::Interpolation interpolation;
   bool animates;
-  const char* propSet;
 };
 
 inline constexpr Param::Interpolation kLinear = Param::Interpolation::Linear;
 inline constexpr Param::Interpolation kStep = Param::Interpolation::Step;
 
 inline constexpr ParamKindInfo kParamKinds[] = {
-    {kOfxParamTypeInteger, Param::Kind::Int, 1, kLinear, true, "ParamsInt1D"},
-    {kOfxParamTypeInteger2D, Param::Kind::Int, 2, kLinear, true, "ParamsInt2D3D"},
-    {kOfxParamTypeInteger3D, Param::Kind::Int, 3, kLinear, true, "ParamsInt2D3D"},
-    {kOfxParamTypeBoolean, Param::Kind::Int, 1, kStep, false, "ParamsBoolean"},
-    {kOfxParamTypeChoice, Param::Kind::Int, 1, kStep, false, "ParamsChoice"},
-    {kOfxParamTypeStrChoice, Param::Kind::String, 1, kStep, false, "ParamsStrChoice"},
-    {kOfxParamTypeDouble, Param::Kind::Double, 1, kLinear, true, "ParamsDouble1D"},
-    {kOfxParamTypeDouble2D, Param::Kind::Double, 2, kLinear, true, "ParamsDouble2D3D"},
-    {kOfxParamTypeDouble3D, Param::Kind::Double, 3, kLinear, true, "ParamsDouble2D3D"},
-    {kOfxParamTypeRGB, Param::Kind::Double, 3, kLinear, true, "ParamsRGB"},
-    {kOfxParamTypeRGBA, Param::Kind::Double, 4, kLinear, true, "ParamsRGBA"},
-    {kOfxParamTypeString, Param::Kind::String, 1, kStep, false, "ParamsString"},
-    {kOfxParamTypeCustom, Param::Kind::String, 1, kStep, false, "ParamsCustom"},
-    {kOfxParamTypeBytes, Param::Kind::Bytes, 1, kStep, false, "ParamsBytes"},
-    {kOfxParamTypeGroup, Param::Kind::None, 0, kStep, false, "ParamsGroup"},
-    {kOfxParamTypePage, Param::Kind::None, 0, kStep, false, "ParamsPage"},
-    {kOfxParamTypePushButton, Param::Kind::None, 0, kStep, false, "ParamsPushButton"},
-    {kOfxParamTypeParametric, Param::Kind::None, 0, kStep, false, "ParamsParametric"},
+    {kOfxParamTypeInteger, Param::Kind::Int, 1, kLinear, true},
+    {kOfxParamTypeInteger2D, Param::Kind::Int, 2, kLinear, true},
+    {kOfxParamTypeInteger3D, Param::Kind::Int, 3, kLinear, true},
+    {kOfxParamTypeBoolean, Param::Kind::Int, 1, kStep, false},
+    {kOfxParamTypeChoice, Param::Kind::Int, 1, kStep, false},
+    {kOfxParamTypeStrChoice, Param::Kind::String, 1, kStep, false},
+    {kOfxParamTypeDouble, Param::Kind::Double, 1, kLinear, true},
+    {kOfxParamTypeDouble2D, Param::Kind::Double, 2, kLinear, true},
+    {kOfxParamTypeDouble3D, Param::Kind::Double, 3, kLinear, true},
+    {kOfxParamTypeRGB, Param::Kind::Double, 3, kLinear, true},
+    {kOfxParamTypeRGBA, Param::Kind::Double, 4, kLinear, true},
+    {kOfxParamTypeString, Param::Kind::String, 1, kStep, false},
+    {kOfxParamTypeCustom, Param::Kind::String, 1, kStep, false},
+    {kOfxParamTypeBytes, Param::Kind::Bytes, 1, kStep, false},
+    {kOfxParamTypeGroup, Param::Kind::None, 0, kStep, false},
+    {kOfxParamTypePage, Param::Kind::None, 0, kStep, false},
+    {kOfxParamTypePushButton, Param::Kind::None, 0, kStep, false},
+    {kOfxParamTypeParametric, Param::Kind::None, 0, kStep, false},
 };
 
 inline const ParamKindInfo* paramKind(std::string_view type) {
@@ -446,7 +444,7 @@ inline Param::Param(std::string name, std::string type, const PropertySet* paren
   kind_ = info->kind;
   arity_ = info->arity;
   interpolation_ = info->interpolation;
-  props_ = PropertySet(info->propSet, parent);
+  props_ = PropertySet(param_type_prop_sets.at(type_), parent);
   if (parent) {  // instance: the host-written animation state
     props_.set(kOfxParamPropIsAnimating, 0, 0);
     props_.set(kOfxParamPropIsAutoKeying, 0, 0);

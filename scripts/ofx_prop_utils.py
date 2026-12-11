@@ -403,6 +403,127 @@ def get_propsets_from_headers(include_dir: str | Path) -> dict:
     return all_sets
 
 
+# A @propsetdef fragment is stored as "<name>_DEF", and a set or another
+# fragment includes it with a "<name>_REF" entry in its list.
+
+
+def _fragments(propsets: dict) -> dict[str, list[str]]:
+    return {
+        key.removesuffix("_DEF"): items or []
+        for key, items in propsets.items()
+        if key.endswith("_DEF")
+    }
+
+
+def _expand_refs(
+    items: list[str], fragments: dict[str, list[str]], path: tuple[str, ...] = ()
+) -> list[str]:
+    """Replace each fragment reference in items with the fragment's entries,
+    expanding the fragments that those entries include in turn."""
+    expanded = []
+    for item in items:
+        if not item.endswith("_REF"):
+            expanded.append(item)
+            continue
+        name = item.removesuffix("_REF")
+        if name in path:
+            raise ValueError(f"fragment {name} includes itself: {' > '.join(path)}")
+        if name not in fragments:
+            raise ValueError(f"{item}: there is no @propsetdef {name}")
+        expanded += _expand_refs(fragments[name], fragments, (*path, name))
+    return expanded
+
+
+def _check_no_repeats(owner: str, entries: list[str]) -> None:
+    names = [parse_prop_entry(entry)[0] for entry in entries]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        raise ValueError(f"{owner} has these properties twice: {', '.join(repeated)}")
+
+
+def expand_propsets(propsets: dict) -> dict:
+    """Return the property sets of get_propsets_from_headers() without the
+    fragments, each set's entries with its fragments expanded in place.
+
+    Raises ValueError if a set has a property twice, directly or through its
+    fragments. The argument is left unchanged.
+    """
+    fragments = _fragments(propsets)
+    sets = {}
+    for name, pset in propsets.items():
+        if name.endswith("_DEF"):
+            continue
+        if pset.get("props"):
+            pset = {**pset, "props": _expand_refs(pset["props"], fragments, (name,))}
+            _check_no_repeats(name, pset["props"])
+        sets[name] = pset
+    return sets
+
+
+def get_propset_fragments(propsets: dict) -> dict[str, dict]:
+    """Return each fragment of get_propsets_from_headers(), by name.
+
+    Each fragment is a dict with `props`, its entries with the fragments it
+    includes expanded, and `users`, the sorted names of the sets that include
+    it, directly or through other fragments.
+    """
+    fragments = _fragments(propsets)
+    result = {
+        name: {"props": _expand_refs(items, fragments, (name,)), "users": []}
+        for name, items in fragments.items()
+    }
+    for set_name, pset in propsets.items():
+        if set_name.endswith("_DEF"):
+            continue
+        pending = list(pset.get("props") or [])
+        reached = set()
+        while pending:
+            item = pending.pop()
+            name = item.removesuffix("_REF")
+            if item.endswith("_REF") and name not in reached:
+                reached.add(name)
+                pending += fragments[name]
+        for name in reached:
+            result[name]["users"].append(set_name)
+    for fragment in result.values():
+        fragment["users"].sort()
+    return result
+
+
+def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
+    """Return every parameter type that the headers define, each with the
+    property set that describes it, in definition order.
+
+    Each type is a dict with `name` (the macro, such as kOfxParamTypeDouble2D),
+    `value` and `propset`. A type's set is named Params followed by the type's
+    value without its OfxParamType prefix: ParamsDouble2D for
+    OfxParamTypeDouble2D. Raises ValueError if a type has no set, or if a set
+    whose name starts with Params belongs to no type.
+    """
+    types = []
+    for header in sorted(Path(include_dir).glob("*.h")):
+        for line in header.read_text().splitlines():
+            match = _DEFINE.match(line)
+            if not match or not match[1].startswith("kOfxParamType"):
+                continue
+            value = match[2].strip('"')
+            propset = "Params" + value.removeprefix("OfxParamType")
+            if propset not in propsets:
+                raise ValueError(f"{match[1]}: there is no @propset {propset}")
+            types.append({"name": match[1], "value": value, "propset": propset})
+    typed = {t["propset"] for t in types}
+    untyped = sorted(
+        name
+        for name in propsets
+        if name.startswith("Params") and not name.endswith("_DEF") and name not in typed
+    )
+    if untyped:
+        raise ValueError(
+            f"these sets belong to no parameter type: {', '.join(untyped)}"
+        )
+    return types
+
+
 # ---------------------------------------------------------------------------
 # Action extraction (@actiondef)
 # ---------------------------------------------------------------------------

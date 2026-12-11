@@ -295,7 +295,7 @@ class StringValuedParam  // NOLINT(bugprone-crtp-constructor-accessibility): as 
   }
 };
 
-class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble1D> {
+class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeDouble;
@@ -324,7 +324,7 @@ class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble1D> {
   }
 };
 
-class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D3D> {
+class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeDouble2D;
@@ -353,7 +353,7 @@ class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D3
   }
 };
 
-class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble2D3D> {
+class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble3D> {
  public:
   using TypedParam::TypedParam;
   using Value = std::array<double, 3>;
@@ -385,13 +385,13 @@ class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble2D3
   }
 };
 
-class IntParam : public IntValuedParam<IntParam, propsets::ParamsInt1D> {
+class IntParam : public IntValuedParam<IntParam, propsets::ParamsInteger> {
  public:
   using IntValuedParam::IntValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeInteger;
 };
 
-class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInt2D3D> {
+class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInteger2D> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeInteger2D;
@@ -410,7 +410,7 @@ class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInt2D3D> {
   void setValueAtTime(OfxTime time, OfxPointI v) { setValuesAtTime(time, v.x, v.y); }
 };
 
-class Int3DParam : public TypedParam<Int3DParam, propsets::ParamsInt2D3D> {
+class Int3DParam : public TypedParam<Int3DParam, propsets::ParamsInteger3D> {
  public:
   using TypedParam::TypedParam;
   using Value = std::array<int, 3>;
@@ -642,22 +642,22 @@ class ParamSet {
     return text;
   }
 
-  propsets::ParamsDouble1D defineDouble(std::string_view name) {
+  propsets::ParamsDouble defineDouble(std::string_view name) {
     return define<DoubleParam>(name);
   }
-  propsets::ParamsDouble2D3D defineDouble2D(std::string_view name) {
+  propsets::ParamsDouble2D defineDouble2D(std::string_view name) {
     return define<Double2DParam>(name);
   }
-  propsets::ParamsDouble2D3D defineDouble3D(std::string_view name) {
+  propsets::ParamsDouble3D defineDouble3D(std::string_view name) {
     return define<Double3DParam>(name);
   }
-  propsets::ParamsInt1D defineInt(std::string_view name) {
+  propsets::ParamsInteger defineInt(std::string_view name) {
     return define<IntParam>(name);
   }
-  propsets::ParamsInt2D3D defineInt2D(std::string_view name) {
+  propsets::ParamsInteger2D defineInt2D(std::string_view name) {
     return define<Int2DParam>(name);
   }
-  propsets::ParamsInt2D3D defineInt3D(std::string_view name) {
+  propsets::ParamsInteger3D defineInt3D(std::string_view name) {
     return define<Int3DParam>(name);
   }
   propsets::ParamsBoolean defineBoolean(std::string_view name) {

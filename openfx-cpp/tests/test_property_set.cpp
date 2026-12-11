@@ -34,7 +34,7 @@ TEST_CASE(propertyset_defines_the_named_set_from_the_metadata) {
 }
 
 TEST_CASE(propertyset_takes_each_propertys_type_from_the_metadata) {
-  PropertySet param("ParamsDouble1D");
+  PropertySet param("ParamsDouble");
   CHECK(param.find(kOfxPropName)->type == PropertySet::Type::String);
   CHECK(param.find(kOfxParamPropIncrement)->type == PropertySet::Type::Double);
   CHECK(param.find(kOfxParamPropDigits)->type == PropertySet::Type::Int);
@@ -45,7 +45,7 @@ TEST_CASE(propertyset_takes_each_propertys_type_from_the_metadata) {
 }
 
 TEST_CASE(propertyset_takes_each_propertys_dimension_from_the_metadata) {
-  PropertySet param("ParamsDouble1D");
+  PropertySet param("ParamsDouble");
   CHECK(param.find(kOfxParamPropIncrement)->dimension == 1);
   CHECK(param.find(kOfxParamPropInteractMinimumSize)->dimension == 2);
   PropertySet effect("EffectDescriptor");
@@ -60,7 +60,7 @@ TEST_CASE(propertyset_seeds_the_spec_defaults_from_the_metadata) {
   CHECK(effect.getInt(kOfxImageEffectPropSupportsTiles) == 1);
   CHECK(effect.getString(kOfxImageEffectPluginRenderThreadSafety) ==
         kOfxImageEffectRenderInstanceSafe);
-  PropertySet param("ParamsDouble1D");
+  PropertySet param("ParamsDouble");
   CHECK(param.getInt(kOfxParamPropDigits) == 2);
   CHECK(param.getDouble(kOfxParamPropIncrement) == 1.0);
   CHECK(param.getString(kOfxParamPropDoubleType) == kOfxParamDoubleTypePlain);
@@ -165,7 +165,7 @@ TEST_CASE(propertyset_reports_an_unknown_property) {
 }
 
 TEST_CASE(propertyset_coerces_between_int_and_double) {
-  PropertySet set("ParamsDouble1D");
+  PropertySet set("ParamsDouble");
   CHECK(set.set(kOfxParamPropIncrement, 0, 3) == kOfxStatOK);  // int into a double
   CHECK(set.getDouble(kOfxParamPropIncrement) == 3.0);
   int asInt = 0;
@@ -179,7 +179,7 @@ TEST_CASE(propertyset_coerces_between_int_and_double) {
 }
 
 TEST_CASE(propertyset_resets_a_property_to_its_declared_default) {
-  PropertySet set("ParamsDouble1D");
+  PropertySet set("ParamsDouble");
   set.set(kOfxParamPropInteractMinimumSize, 0, 20.0);
   set.set(kOfxParamPropInteractMinimumSize, 1, 30.0);
   CHECK(set.reset(kOfxParamPropInteractMinimumSize) == kOfxStatOK);
@@ -268,7 +268,7 @@ TEST_CASE(propertyset_handle_round_trips) {
 }
 
 TEST_CASE(property_suite_round_trips_every_type) {
-  PropertySet set("ParamsDouble1D");
+  PropertySet set("ParamsDouble");
   OfxPropertySetHandle handle = set.handle();
   const OfxPropertySuiteV1* suite = PropertySet::suite();
 
@@ -296,7 +296,7 @@ TEST_CASE(property_suite_round_trips_every_type) {
 }
 
 TEST_CASE(property_suite_round_trips_whole_properties) {
-  PropertySet set("ParamsDouble1D");
+  PropertySet set("ParamsDouble");
   OfxPropertySetHandle handle = set.handle();
   const OfxPropertySuiteV1* suite = PropertySet::suite();
 
@@ -331,7 +331,7 @@ TEST_CASE(property_suite_round_trips_whole_properties) {
 }
 
 TEST_CASE(property_suite_resets_and_reports_dimensions) {
-  PropertySet set("ParamsDouble1D");
+  PropertySet set("ParamsDouble");
   OfxPropertySetHandle handle = set.handle();
   const OfxPropertySuiteV1* suite = PropertySet::suite();
 
