@@ -170,21 +170,27 @@ def check_default(name: str, md: dict) -> None:
                 )
 
 
+# The @propsetdef fragments that get accessor classes of their own, for code
+# that handles a parameter of any type: the plugin's ParamBase::common(), and
+# the result of Menu::define(), whose type is Choice or StrChoice.
+GROUP_ACCESSORS = ("ParamsCommon", "ParamsValue")
+
+
 def group_propsets(propsets: dict[str, dict]) -> dict[str, dict]:
-    """Return the groups of properties that sets share (the @propsetdef
-    fragments) as property sets of their own, for accessor generation only.
-    This lets code reach, for instance, the properties that every parameter
-    has, whatever the parameter's type. A group gets an accessor when every set
-    that uses the group is written by the same side, and the group inherits
-    that side.
+    """Return the fragments in GROUP_ACCESSORS as property sets of their own,
+    for accessor generation only. Each takes the side that writes the sets
+    that include it.
     """
     groups = {}
-    for name, fragment in get_propset_fragments(propsets).items():
+    fragments = get_propset_fragments(propsets)
+    for name in GROUP_ACCESSORS:
+        fragment = fragments[name]
         writers = {propsets[user].get("write") for user in fragment["users"]}
-        if len(writers) == 1:
-            if name in propsets:
-                raise ValueError(f"group {name} has the name of a property set")
-            groups[name] = {**fragment, "write": writers.pop()}
+        if len(writers) != 1:
+            raise ValueError(f"group {name} is in sets that different sides write")
+        if name in propsets:
+            raise ValueError(f"group {name} has the name of a property set")
+        groups[name] = {**fragment, "write": writers.pop()}
     return groups
 
 
@@ -953,10 +959,22 @@ public:
 
 """)
 
+        # A set with the same writer and entries as an earlier set gets an
+        # alias of the earlier set's class, which saves its users compile time.
+        first_set = {}
         # Generate a class for each property set
         for pset_name in sorted(props_by_set.keys()):
             # Derive class name from property set name
             class_name = pset_name.replace(" ", "")
+            pset = props_by_set[pset_name]
+            key = (pset.get("write"), tuple(pset.get("props") or ()))
+            if not pset.get("users") and (same := first_set.get(key)):
+                outfile.write(
+                    f"// {pset_name} has the same properties as {same}\n"
+                    f"using {class_name} = {same};\n\n"
+                )
+                continue
+            first_set.setdefault(key, class_name)
 
             if users := props_by_set[pset_name].get("users"):
                 outfile.write(
