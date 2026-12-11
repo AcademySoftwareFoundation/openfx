@@ -21,6 +21,8 @@ class openfx(ConanFile):
 		"openfx-cpp/*",
 		"scripts/*",
 		"Support/*",
+		# The configuration headers that the test host shares with TestProps
+		"TestHost/include/*",
 		"CMakeLists.txt",
 		"LICENSE*",
 		"README.md",
