@@ -22,6 +22,7 @@
 #include <openfx/plugin/ofxTimeLine.h>
 
 #include <atomic>
+#include <climits>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -857,6 +858,28 @@ TEST_CASE(a_keyed_parameter_reports_its_slope_and_its_area) {
   other.setValue(2.0);
   CHECK(other.getDerivative(1) == 0.0);
   CHECK(other.getIntegral(0, 3) == 6.0);
+}
+
+TEST_CASE(integer_keys_near_the_ends_of_the_int_range_do_not_overflow) {
+  Params fixture;
+  auto count = fixture.get<plugin::IntParam>("count");
+  count.setValueAtTime(0, -2000000000);
+  count.setValueAtTime(2, 2000000000);
+  CHECK(count.getValueAtTime(1) == 0);
+  const OfxParameterSuiteV1* suite = host::paramSuite();
+  int slope = 0;
+  CHECK(suite->paramGetDerivative(count.handle(), 1, &slope) == kOfxStatOK);
+  CHECK(slope == 2000000000);
+  auto area = [&](OfxTime from, OfxTime to) {
+    int value = 0;
+    CHECK(suite->paramGetIntegral(count.handle(), from, to, &value) == kOfxStatOK);
+    return value;
+  };
+  CHECK(area(0, 1) == -1000000000);
+  CHECK(area(1, 0) == 1000000000);
+  // An area that doesn't fit in an int is held at the end of the range.
+  CHECK(area(2, 4) == INT_MAX);
+  CHECK(area(4, 2) == INT_MIN);
 }
 
 TEST_CASE(a_keyed_parameter_finds_its_keys_by_time) {

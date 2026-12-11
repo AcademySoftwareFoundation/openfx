@@ -244,6 +244,13 @@ inline const ParamKindInfo* paramKind(std::string_view type) {
   return nullptr;
 }
 
+// The nearest int to v, held to the range of int. The arithmetic on an integer
+// parameter is done in double, because a difference, a sum, a rate of change or
+// an area of two ints may not fit in an int.
+inline int roundToInt(double v) {
+  return static_cast<int>(std::clamp(std::round(v), double(INT_MIN), double(INT_MAX)));
+}
+
 // The value a fraction f of the way from a to b. Integers interpolate and
 // round. A string can't be interpolated, so the result keeps a's string.
 inline ParamValue mix(const ParamValue& a, const ParamValue& b, double f) {
@@ -251,7 +258,7 @@ inline ParamValue mix(const ParamValue& a, const ParamValue& b, double f) {
   for (size_t i = 0; i < out.doubles.size() && i < b.doubles.size(); ++i)
     out.doubles[i] = a.doubles[i] + (b.doubles[i] - a.doubles[i]) * f;
   for (size_t i = 0; i < out.ints.size() && i < b.ints.size(); ++i)
-    out.ints[i] = static_cast<int>(std::lround(a.ints[i] + (b.ints[i] - a.ints[i]) * f));
+    out.ints[i] = roundToInt(a.ints[i] + (double(b.ints[i]) - a.ints[i]) * f);
   return out;
 }
 
@@ -321,18 +328,16 @@ inline ParamValue Param::derivative(OfxTime time) const {
     out.doubles[i] = (next->value.doubles[i] - before.value.doubles[i]) / dt;
   for (size_t i = 0; i < out.ints.size() && i < next->value.ints.size(); ++i)
     out.ints[i] =
-        static_cast<int>(std::lround((next->value.ints[i] - before.value.ints[i]) / dt));
+        detail::roundToInt((double(next->value.ints[i]) - before.value.ints[i]) / dt);
   return out;
 }
 
 inline ParamValue Param::integral(OfxTime from, OfxTime to) const {
-  if (to < from) {
-    ParamValue backwards = integral(to, from);
-    for (double& d : backwards.doubles) d = -d;
-    for (int& i : backwards.ints) i = -i;
-    return backwards;
-  }
+  const double sign = to < from ? -1.0 : 1.0;
+  if (to < from)
+    std::swap(from, to);
   ParamValue total = detail::zeros(value(from));
+  std::vector<double> intArea(total.ints.size(), 0.0);
   // Between two keys the curve is a straight line or a constant, so cutting
   // the range at every key inside it makes each piece exact.
   std::vector<OfxTime> cuts{from};
@@ -347,9 +352,12 @@ inline ParamValue Param::integral(OfxTime from, OfxTime to) const {
         interpolation_ == Interpolation::Step ? a : value(cuts[piece + 1]);
     for (size_t i = 0; i < total.doubles.size() && i < b.doubles.size(); ++i)
       total.doubles[i] += (a.doubles[i] + b.doubles[i]) * 0.5 * dt;
-    for (size_t i = 0; i < total.ints.size() && i < b.ints.size(); ++i)
-      total.ints[i] += static_cast<int>(std::lround((a.ints[i] + b.ints[i]) * 0.5 * dt));
+    for (size_t i = 0; i < intArea.size() && i < b.ints.size(); ++i)
+      intArea[i] += (double(a.ints[i]) + b.ints[i]) * 0.5 * dt;
   }
+  for (double& d : total.doubles) d *= sign;
+  for (size_t i = 0; i < intArea.size(); ++i)
+    total.ints[i] = detail::roundToInt(sign * intArea[i]);
   return total;
 }
 
