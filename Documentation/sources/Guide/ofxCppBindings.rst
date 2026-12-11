@@ -960,9 +960,10 @@ Generated metadata
 and ``@actiondef`` blocks in ``include/*.h``, which are also the source of the
 :doc:`property reference <../Reference/ofxPropertiesReferenceGenerated>`.
 ``ofxStatusStrings.h`` is generated from the status codes defined in the C
-headers, and ``ofxColourspaceList.h`` from the native colour config header
-included by ``ofxColour.h``. Don't edit the generated files by hand; edit the
-C headers and regenerate them:
+headers, ``ofxSuiteList.h`` from the suite structs and name macros, and
+``ofxColourspaceList.h`` from the native colour config header included by
+``ofxColour.h``. Don't edit the generated files by hand; edit the C headers and
+regenerate them:
 
 .. code-block:: sh
 

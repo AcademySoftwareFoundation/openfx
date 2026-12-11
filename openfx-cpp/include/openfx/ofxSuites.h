@@ -4,19 +4,11 @@
 #pragma once
 
 #include <ofxCore.h>
-#include <ofxDialog.h>
-#include <ofxDrawSuite.h>
-#include <ofxGPURender.h>
-#include <ofxImageEffect.h>
-#include <ofxMessage.h>
-#include <ofxParam.h>
-#include <ofxParametricParam.h>
-#include <ofxProgress.h>
-#include <ofxProperty.h>
-#include <ofxTimeLine.h>
 
 #include <string>
 #include <unordered_map>
+
+#include "openfx/ofxSuiteList.h"
 
 // clang-format off
 /***
@@ -137,10 +129,10 @@ struct SuiteContainer {
 }  // namespace openfx
 
 // Registers a suite type with SuiteContainer under its name and version, so that
-// get<suiteType>() and has<suiteType>() can find the suite. The standard suites are
-// registered below. Register a host's own suite, or a suite newer than these
-// headers, the same way, at global scope and before any code that looks up the
-// suite:
+// get<suiteType>() and has<suiteType>() can find the suite. Every suite in
+// OPENFX_STANDARD_SUITES (ofxSuiteList.h) is registered below. Register a host's
+// own suite, or a suite newer than these headers, the same way, at global scope
+// and before any code that looks up the suite:
 //
 //   OPENFX_DEFINE_SUITE(MyHostWidgetSuiteV1, kMyHostWidgetSuite, 1);
 //
@@ -160,19 +152,4 @@ struct SuiteContainer {
     return find(suiteName, suiteVersion) != nullptr;                             \
   }
 
-OPENFX_DEFINE_SUITE(OfxTimeLineSuiteV1, kOfxTimeLineSuite, 1);
-OPENFX_DEFINE_SUITE(OfxParameterSuiteV1, kOfxParameterSuite, 1);
-OPENFX_DEFINE_SUITE(OfxPropertySuiteV1, kOfxPropertySuite, 1);
-OPENFX_DEFINE_SUITE(OfxDialogSuiteV1, kOfxDialogSuite, 1);
-OPENFX_DEFINE_SUITE(OfxMessageSuiteV1, kOfxMessageSuite, 1);
-OPENFX_DEFINE_SUITE(OfxMessageSuiteV2, kOfxMessageSuite, 2);
-OPENFX_DEFINE_SUITE(OfxParametricParameterSuiteV1, kOfxParametricParameterSuite, 1);
-OPENFX_DEFINE_SUITE(OfxMultiThreadSuiteV1, kOfxMultiThreadSuite, 1);
-OPENFX_DEFINE_SUITE(OfxProgressSuiteV1, kOfxProgressSuite, 1);
-OPENFX_DEFINE_SUITE(OfxProgressSuiteV2, kOfxProgressSuite, 2);
-OPENFX_DEFINE_SUITE(OfxImageEffectOpenGLRenderSuiteV1, kOfxOpenGLRenderSuite, 1);
-OPENFX_DEFINE_SUITE(OfxOpenCLProgramSuiteV1, kOfxOpenCLProgramSuite, 1);
-OPENFX_DEFINE_SUITE(OfxMemorySuiteV1, kOfxMemorySuite, 1);
-OPENFX_DEFINE_SUITE(OfxImageEffectSuiteV1, kOfxImageEffectSuite, 1);
-OPENFX_DEFINE_SUITE(OfxDrawSuiteV1, kOfxDrawSuite, 1);
-OPENFX_DEFINE_SUITE(OfxInteractSuiteV1, kOfxInteractSuite, 1);
+OPENFX_STANDARD_SUITES(OPENFX_DEFINE_SUITE)

@@ -1578,6 +1578,7 @@ GENERATED_HEADERS = {
     "ofxPropsBySet.h",
     "ofxStatusStrings.h",
     "ofxColourspaceList.h",
+    "ofxSuiteList.h",
 }
 
 
