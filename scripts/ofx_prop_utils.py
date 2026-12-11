@@ -18,6 +18,12 @@ Format examples:
     */
     #define kOfxPropName "OfxPropName"
 
+The optional `default:` key holds the property's spec default, either as a
+scalar (`default: 1`, `default: OfxFieldDoubled`, `default: "false"`) or, for
+a multi-dimensional property, as a list of one value per dimension
+(`default: [10, 10]`). Values are carried as text; the property's type says
+how to read them.
+
     /** @propset EffectDescriptor
         write: plugin
         props:
@@ -48,9 +54,9 @@ accessors then read and write without treating its absence as an error.
 """
 
 import re
-import yaml
 from pathlib import Path
 
+import yaml
 
 # The options a set or action-argument entry may give, and their values.
 PROP_ENTRY_OPTIONS = {
@@ -103,17 +109,17 @@ def extract_inline_metadata(header_path: str | Path) -> dict:
 
     # Find all /** ... */ comment blocks
     # We need to find comments that contain @propdef, then find the next #define
-    comment_pattern = re.compile(r'/\*\*(.*?)\*/', re.DOTALL)
+    comment_pattern = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
 
     for match in comment_pattern.finditer(text):
         comment_body = match.group(1)
 
         # Check if this comment has @propdef
-        if '@propdef' not in comment_body:
+        if "@propdef" not in comment_body:
             continue
 
         # Split at @propdef
-        parts = comment_body.split('@propdef', 1)
+        parts = comment_body.split("@propdef", 1)
         doc_part = parts[0]
         yaml_part = parts[1]
 
@@ -137,26 +143,24 @@ def extract_inline_metadata(header_path: str | Path) -> dict:
             metadata = {}
 
         # Find the next #define after this comment
-        after_comment = text[match.end():]
-        define_match = re.search(
-            r'#define\s+(k\w+)\s+"([^"]+)"', after_comment
-        )
+        after_comment = text[match.end() :]
+        define_match = re.search(r'#define\s+(k\w+)\s+"([^"]+)"', after_comment)
         if not define_match:
             continue
 
         # Only consider defines that are close (within a few lines)
         # to avoid matching unrelated defines
-        between = after_comment[:define_match.start()]
-        if between.count('\n') > 3:
+        between = after_comment[: define_match.start()]
+        if between.count("\n") > 3:
             continue
 
         cname = define_match.group(1)
         string_name = define_match.group(2)
 
         result[string_name] = {
-            'metadata': metadata,
-            'doc': doc_text,
-            'cname': cname,
+            "metadata": metadata,
+            "doc": doc_text,
+            "cname": cname,
         }
 
     return result
@@ -175,7 +179,7 @@ def extract_all_inline_metadata(include_dir: str | Path) -> dict:
     include_dir = Path(include_dir)
     all_props = {}
 
-    for header in sorted(include_dir.glob('ofx*.h')):
+    for header in sorted(include_dir.glob("ofx*.h")):
         props = extract_inline_metadata(header)
         for name, data in props.items():
             if name in all_props:
@@ -207,12 +211,14 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
     props = {}
 
     for string_name, data in all_inline.items():
-        metadata = dict(data['metadata'])
-        cname = data['cname']
+        metadata = dict(data["metadata"])
+        cname = data["cname"]
 
         # Normalize dimension: "N" (variable) -> 0 for internal use
-        if metadata.get('dimension') == 'N':
-            metadata['dimension'] = 0
+        if metadata.get("dimension") == "N":
+            metadata["dimension"] = 0
+
+        _normalize_default(metadata, string_name)
 
         # Determine the YAML-style key for this property.
         # Normally, the YAML key is the string value (e.g., "OfxPropName")
@@ -223,7 +229,7 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
 
         expected_cname = "k" + string_name
         if cname != expected_cname:
-            metadata['cname'] = cname
+            metadata["cname"] = cname
 
         # The YAML key is the string_name (the quoted value in the #define)
         yaml_key = string_name
@@ -233,23 +239,42 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
     return props
 
 
+def _normalize_default(metadata: dict, prop_name: str) -> None:
+    """Turn a @propdef 'default:' scalar or list into a list of text values.
+
+    Values are kept as text so one representation serves every property type;
+    the consumer reads them according to the property's declared type.
+    """
+    if "default" not in metadata:
+        return
+    value = metadata["default"]
+    values = value if isinstance(value, list) else [value]
+    for v in values:
+        if isinstance(v, bool):
+            raise TypeError(
+                f"default for {prop_name} is a YAML boolean; write the value "
+                f'the property takes instead, e.g. default: "false" or default: 1'
+            )
+    metadata["default"] = [str(v) for v in values]
+
+
 def _clean_doc_text(doc_part: str) -> str:
     """Clean the doc text portion of a doxygen comment (before @propdef).
 
     Strips leading * characters and excessive whitespace.
     """
-    lines = doc_part.split('\n')
+    lines = doc_part.split("\n")
     cleaned = []
     for line in lines:
         # Remove leading whitespace and * characters
         stripped = line.strip()
-        if stripped.startswith('*'):
+        if stripped.startswith("*"):
             stripped = stripped[1:].strip()
         # Also handle lines starting with just spaces then *
         cleaned.append(stripped)
 
     # Join and clean up
-    text = '\n'.join(cleaned).strip()
+    text = "\n".join(cleaned).strip()
     return text
 
 
@@ -259,16 +284,15 @@ def _clean_yaml_text(yaml_part: str) -> str:
     Strips leading * characters and comment formatting from each line,
     producing clean YAML.
     """
-    lines = yaml_part.split('\n')
+    lines = yaml_part.split("\n")
     cleaned = []
     for line in lines:
         # Remove leading whitespace, then optional * or leading spaces+*
         stripped = line.strip()
-        if stripped.startswith('*'):
+        if stripped.startswith("*"):
             stripped = stripped[1:]
             # Remove one leading space after * if present
-            if stripped.startswith(' '):
-                stripped = stripped[1:]
+            stripped = stripped.removeprefix(" ")
         # Skip empty lines at start
         if not cleaned and not stripped.strip():
             continue
@@ -278,12 +302,13 @@ def _clean_yaml_text(yaml_part: str) -> str:
     while cleaned and not cleaned[-1].strip():
         cleaned.pop()
 
-    return '\n'.join(cleaned)
+    return "\n".join(cleaned)
 
 
 # ---------------------------------------------------------------------------
 # Property set extraction (@propset / @propsetdef)
 # ---------------------------------------------------------------------------
+
 
 def extract_propsets(header_path: str | Path) -> dict:
     """Extract @propset and @propsetdef blocks from a C header file.
@@ -310,16 +335,16 @@ def extract_propsets(header_path: str | Path) -> dict:
     text = header_path.read_text()
     result = {}
 
-    comment_pattern = re.compile(r'/\*\*(.*?)\*/', re.DOTALL)
+    comment_pattern = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
 
     for match in comment_pattern.finditer(text):
         comment_body = match.group(1)
 
         # Check for @propsetdef first (more specific match)
-        propsetdef_match = re.search(r'@propsetdef\s+(\w+)', comment_body)
+        propsetdef_match = re.search(r"@propsetdef\s+(\w+)", comment_body)
         if propsetdef_match:
             base_name = propsetdef_match.group(1)
-            yaml_text = comment_body.split('@propsetdef ' + base_name, 1)[1]
+            yaml_text = comment_body.split("@propsetdef " + base_name, 1)[1]
             yaml_text = _clean_yaml_text(yaml_text)
             try:
                 data = yaml.safe_load(yaml_text)
@@ -331,14 +356,14 @@ def extract_propsets(header_path: str | Path) -> dict:
                 )
             if data is None:
                 data = []
-            result[base_name + '_DEF'] = data
+            result[base_name + "_DEF"] = data
             continue
 
         # Check for @propset
-        propset_match = re.search(r'@propset\s+(\w+)', comment_body)
+        propset_match = re.search(r"@propset\s+(\w+)", comment_body)
         if propset_match:
             name = propset_match.group(1)
-            yaml_text = comment_body.split('@propset ' + name, 1)[1]
+            yaml_text = comment_body.split("@propset " + name, 1)[1]
             yaml_text = _clean_yaml_text(yaml_text)
             try:
                 data = yaml.safe_load(yaml_text)
@@ -365,7 +390,7 @@ def get_propsets_from_headers(include_dir: str | Path) -> dict:
     include_dir = Path(include_dir)
     all_sets = {}
 
-    for header in sorted(include_dir.glob('ofx*.h')):
+    for header in sorted(include_dir.glob("ofx*.h")):
         sets = extract_propsets(header)
         for name, data in sets.items():
             if name in all_sets:
@@ -378,9 +403,131 @@ def get_propsets_from_headers(include_dir: str | Path) -> dict:
     return all_sets
 
 
+# A @propsetdef fragment is stored as "<name>_DEF", and a set or another
+# fragment includes it with a "<name>_REF" entry in its list.
+
+
+def _fragments(propsets: dict) -> dict[str, list[str]]:
+    return {
+        key.removesuffix("_DEF"): items or []
+        for key, items in propsets.items()
+        if key.endswith("_DEF")
+    }
+
+
+def _expand_refs(
+    items: list[str], fragments: dict[str, list[str]], path: tuple[str, ...] = ()
+) -> list[str]:
+    """Replace each fragment reference in items with the fragment's entries,
+    expanding the fragments that those entries include in turn."""
+    expanded = []
+    for item in items:
+        if not item.endswith("_REF"):
+            expanded.append(item)
+            continue
+        name = item.removesuffix("_REF")
+        if name in path:
+            raise ValueError(f"fragment {name} includes itself: {' > '.join(path)}")
+        if name not in fragments:
+            raise ValueError(f"{item}: there is no @propsetdef {name}")
+        expanded += _expand_refs(fragments[name], fragments, (*path, name))
+    return expanded
+
+
+def _check_no_repeats(owner: str, entries: list[str]) -> None:
+    names = [parse_prop_entry(entry)[0] for entry in entries]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        raise ValueError(f"{owner} has these properties twice: {', '.join(repeated)}")
+
+
+def expand_propsets(propsets: dict) -> dict:
+    """Return the property sets of get_propsets_from_headers() without the
+    fragments, each set's entries with its fragments expanded in place.
+
+    Raises ValueError if a set has a property twice, directly or through its
+    fragments. The argument is left unchanged.
+    """
+    fragments = _fragments(propsets)
+    sets = {}
+    for name, pset in propsets.items():
+        if name.endswith("_DEF"):
+            continue
+        if pset.get("props"):
+            pset = {**pset, "props": _expand_refs(pset["props"], fragments, (name,))}
+            _check_no_repeats(name, pset["props"])
+        sets[name] = pset
+    return sets
+
+
+def get_propset_fragments(propsets: dict) -> dict[str, dict]:
+    """Return each fragment of get_propsets_from_headers(), by name.
+
+    Each fragment is a dict with `props`, its entries with the fragments it
+    includes expanded, and `users`, the sorted names of the sets that include
+    it, directly or through other fragments.
+    """
+    fragments = _fragments(propsets)
+    result = {
+        name: {"props": _expand_refs(items, fragments, (name,)), "users": []}
+        for name, items in fragments.items()
+    }
+    for set_name, pset in propsets.items():
+        if set_name.endswith("_DEF"):
+            continue
+        pending = list(pset.get("props") or [])
+        reached = set()
+        while pending:
+            item = pending.pop()
+            name = item.removesuffix("_REF")
+            if item.endswith("_REF") and name not in reached:
+                reached.add(name)
+                pending += fragments[name]
+        for name in reached:
+            result[name]["users"].append(set_name)
+    for fragment in result.values():
+        fragment["users"].sort()
+    return result
+
+
+def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
+    """Return every parameter type that the headers define, each with the
+    property set that describes it, in definition order.
+
+    Each type is a dict with `name` (the macro, such as kOfxParamTypeDouble2D),
+    `value` and `propset`. A type's set is named Params followed by the type's
+    value without its OfxParamType prefix: ParamsDouble2D for
+    OfxParamTypeDouble2D. Raises ValueError if a type has no set, or if a set
+    whose name starts with Params belongs to no type.
+    """
+    types = []
+    for header in sorted(Path(include_dir).glob("*.h")):
+        for line in header.read_text().splitlines():
+            match = _DEFINE.match(line)
+            if not match or not match[1].startswith("kOfxParamType"):
+                continue
+            value = match[2].strip('"')
+            propset = "Params" + value.removeprefix("OfxParamType")
+            if propset not in propsets:
+                raise ValueError(f"{match[1]}: there is no @propset {propset}")
+            types.append({"name": match[1], "value": value, "propset": propset})
+    typed = {t["propset"] for t in types}
+    untyped = sorted(
+        name
+        for name in propsets
+        if name.startswith("Params") and not name.endswith("_DEF") and name not in typed
+    )
+    if untyped:
+        raise ValueError(
+            f"these sets belong to no parameter type: {', '.join(untyped)}"
+        )
+    return types
+
+
 # ---------------------------------------------------------------------------
 # Action extraction (@actiondef)
 # ---------------------------------------------------------------------------
+
 
 def extract_actions(header_path: str | Path) -> dict:
     """Extract @actiondef blocks from a C header file.
@@ -404,16 +551,16 @@ def extract_actions(header_path: str | Path) -> dict:
     text = header_path.read_text()
     result = {}
 
-    comment_pattern = re.compile(r'/\*\*(.*?)\*/', re.DOTALL)
+    comment_pattern = re.compile(r"/\*\*(.*?)\*/", re.DOTALL)
 
     for match in comment_pattern.finditer(text):
         comment_body = match.group(1)
 
-        if '@actiondef' not in comment_body:
+        if "@actiondef" not in comment_body:
             continue
 
         # Split at @actiondef and parse the YAML portion
-        yaml_text = comment_body.split('@actiondef', 1)[1]
+        yaml_text = comment_body.split("@actiondef", 1)[1]
         yaml_text = _clean_yaml_text(yaml_text)
 
         try:
@@ -429,30 +576,26 @@ def extract_actions(header_path: str | Path) -> dict:
             data = {}
 
         # Find the next #define or typedef after this comment
-        after_comment = text[match.end():]
+        after_comment = text[match.end() :]
         action_name = None
 
         # Try #define first
-        define_match = re.search(
-            r'#define\s+\w+\s+"([^"]+)"', after_comment
-        )
+        define_match = re.search(r'#define\s+\w+\s+"([^"]+)"', after_comment)
         if define_match:
-            between = after_comment[:define_match.start()]
-            if between.count('\n') <= 3:
+            between = after_comment[: define_match.start()]
+            if between.count("\n") <= 3:
                 action_name = define_match.group(1)
 
         # Try typedef (for CustomParamInterpFunc)
         if action_name is None:
-            typedef_match = re.search(
-                r'typedef\s+\w+\s+\((\w+)\)', after_comment
-            )
+            typedef_match = re.search(r"typedef\s+\w+\s+\((\w+)\)", after_comment)
             if typedef_match:
-                between = after_comment[:typedef_match.start()]
-                if between.count('\n') <= 3:
+                between = after_comment[: typedef_match.start()]
+                if between.count("\n") <= 3:
                     # OfxCustomParamInterpFuncV1 -> CustomParamInterpFunc
                     typedef_name = typedef_match.group(1)
-                    if typedef_name == 'OfxCustomParamInterpFuncV1':
-                        action_name = 'CustomParamInterpFunc'
+                    if typedef_name == "OfxCustomParamInterpFuncV1":
+                        action_name = "CustomParamInterpFunc"
                     else:
                         action_name = typedef_name
 
@@ -472,14 +615,153 @@ def get_actions_from_headers(include_dir: str | Path) -> dict:
     include_dir = Path(include_dir)
     all_actions = {}
 
-    for header in sorted(include_dir.glob('ofx*.h')):
+    for header in sorted(include_dir.glob("ofx*.h")):
         actions = extract_actions(header)
         for name, data in actions.items():
             if name in all_actions:
                 raise ValueError(
-                    f"Duplicate action {name} found in {header} "
-                    f"and previous definition"
+                    f"Duplicate action {name} found in {header} and previous definition"
                 )
             all_actions[name] = data
 
     return all_actions
+
+
+# ---------------------------------------------------------------------------
+# Constants that the headers define outside the inline metadata: the status
+# codes and the colourspaces of the native colour config. Both are returned as
+# plain data, for any language's generator to use.
+# ---------------------------------------------------------------------------
+
+_DEFINE = re.compile(r"^#define\s+(\w+)\s+(.*?)\s*(?:/\*.*\*/)?\s*$")
+_STATUS_VALUE = re.compile(r"^(?:\(\s*\(int\)\s*(-?\d+)\s*\)|(-?\d+))$")
+
+
+def get_status_codes_from_headers(include_dir: str | Path) -> list[dict]:
+    """Return every OfxStatus code that the headers define, in definition order.
+
+    Each code is a dict with `name` (the macro), `value` and `header` (the file
+    name). Headers are read in name order. Some names are older aliases for
+    another code's value, such as kOfxStatGLOutOfMemory for
+    kOfxStatGPUOutOfMemory; an alias comes after the name that it aliases.
+    """
+    codes = []
+    for header in sorted(Path(include_dir).glob("*.h")):
+        for line in header.read_text().splitlines():
+            match = _DEFINE.match(line)
+            if not match or not match[1].startswith("kOfxStat"):
+                continue
+            value = _STATUS_VALUE.match(match[2])
+            if not value:
+                raise ValueError(f"{header.name}: can't read the value of {match[1]}")
+            codes.append(
+                {
+                    "name": match[1],
+                    "value": int(value[1] or value[2]),
+                    "header": header.name,
+                }
+            )
+    return codes
+
+
+_SUITE_STRUCT = re.compile(r"^typedef\s+struct\s+(Ofx\w*Suite)V(\d+)\b")
+
+
+def get_suites(include_dir: str | Path) -> list[dict]:
+    """Return every suite version that the headers define, in header name order
+    and then definition order.
+
+    Each is a dict with `struct` (OfxMessageSuiteV2), `name` (the name macro,
+    kOfxMessageSuite), `value` (the macro's string, OfxMessageSuite), `version`
+    and `header`. A suite's struct is its name macro's string followed by V and
+    the version. Raises ValueError if a struct has no name macro, or a name
+    macro no struct.
+    """
+    headers = sorted(Path(include_dir).glob("*.h"))
+    names = {}
+    for header in headers:
+        for line in header.read_text().splitlines():
+            match = _DEFINE.match(line)
+            if match and match[1].endswith("Suite"):
+                names[match[2].strip('"')] = match[1]
+    suites = []
+    for header in headers:
+        for line in header.read_text().splitlines():
+            match = _SUITE_STRUCT.match(line)
+            if not match:
+                continue
+            value, version = match[1], int(match[2])
+            if value not in names:
+                raise ValueError(
+                    f"{header.name}: no name macro for {match[1]}V{version}"
+                )
+            suites.append(
+                {
+                    "struct": f"{value}V{version}",
+                    "name": names[value],
+                    "value": value,
+                    "version": version,
+                    "header": header.name,
+                }
+            )
+    unused = sorted(set(names.values()) - {suite["name"] for suite in suites})
+    if unused:
+        raise ValueError(f"these suite names have no struct: {', '.join(unused)}")
+    return suites
+
+
+def get_native_colourspaces(include_dir: str | Path) -> dict:
+    """Read the native colour config that ofxColour.h includes.
+
+    Returns a dict with `identifier` (kOfxConfigIdentifier's value), `header`
+    (the config header's file name) and `colourspaces`, which lists the
+    config's colourspaces and then its roles, in header order. Each entry is a
+    dict with `name` (the macro), `value` (the identifier string), `role`, and
+    the attributes that the header gives: `label`, `encoding`, `is_data`,
+    `is_basic`, `is_core` and `is_display` (None where the header has no such
+    macro, as for a role's encoding).
+    """
+    include_dir = Path(include_dir)
+    included = re.search(
+        r'#include\s+"(ofx-native-[^"]+\.h)"', (include_dir / "ofxColour.h").read_text()
+    )
+    if not included:
+        raise ValueError("ofxColour.h includes no native config header")
+    header = include_dir / included[1]
+
+    defines: dict[str, str] = {}
+    order: list[str] = []
+    for line in header.read_text().splitlines():
+        match = _DEFINE.match(line)
+        if match:
+            defines[match[1]] = match[2]
+            order.append(match[1])
+
+    def text(name: str) -> str | None:
+        value = defines.get(name)
+        return value.strip('"') if value is not None else None
+
+    def flag(name: str) -> bool | None:
+        value = defines.get(name)
+        return None if value is None else value == "true"
+
+    colourspaces = [
+        {
+            "name": name,
+            "value": text(name),
+            "role": name.startswith("kOfxColourspaceRole"),
+            "label": text(name + "Label"),
+            "encoding": text(name + "Encoding"),
+            "is_data": flag(name + "IsData"),
+            "is_basic": flag(name + "IsBasic"),
+            "is_core": flag(name + "IsCore"),
+            "is_display": flag(name + "IsDisplay"),
+        }
+        for name in order
+        if name + "IsBasic" in defines
+    ]
+    return {
+        "identifier": text("kOfxConfigIdentifier"),
+        "header": header.name,
+        "colourspaces": colourspaces,
+    }

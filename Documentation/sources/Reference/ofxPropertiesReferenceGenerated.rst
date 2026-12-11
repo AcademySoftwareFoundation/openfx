@@ -89,6 +89,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropFieldRenderTwiceAlways`.
 
 .. _prop_OfxImageEffectPluginPropHostFrameThreading:
@@ -100,6 +101,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropHostFrameThreading`.
 
 .. _prop_OfxImageEffectPluginPropObsolete:
@@ -260,6 +262,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportsMultiResolution`.
 
 .. _prop_OfxImageEffectPropSupportsMultipleClipPARs:
@@ -293,6 +296,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportsTiles`.
 
 .. _prop_OfxImageEffectPropTemporalClipAccess:
@@ -415,7 +419,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropAnimates`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropAnimates`.
 
 .. _prop_OfxParamPropCanUndo:
@@ -426,7 +430,8 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropCanUndo`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropCanUndo`.
 
 .. _prop_OfxParamPropEnabled:
@@ -437,7 +442,8 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropEnabled`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropEnabled`.
 
 .. _prop_OfxParamPropEvaluateOnChange:
@@ -448,7 +454,8 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropEvaluateOnChange`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropEvaluateOnChange`.
 
 .. _prop_OfxParamPropGroupOpen:
@@ -460,6 +467,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamsGroup <propset_ParamsGroup>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropGroupOpen`.
 
 .. _prop_OfxParamPropHasHostOverlayHandle:
@@ -470,7 +478,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropHasHostOverlayHandle`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (host), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (host), :ref:`ParamsInt1D <propset_ParamsInt1D>` (host), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsPushButton <propset_ParamsPushButton>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsPushButton <propset_ParamsPushButton>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropHasHostOverlayHandle`.
 
 .. _prop_OfxParamPropIsAnimating:
@@ -481,7 +489,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropIsAnimating`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (host), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (host), :ref:`ParamsInt1D <propset_ParamsInt1D>` (host), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropIsAnimating`.
 
 .. _prop_OfxParamPropIsAutoKeying:
@@ -492,7 +500,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropIsAutoKeying`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (host), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (host), :ref:`ParamsInt1D <propset_ParamsInt1D>` (host), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropIsAutoKeying`.
 
 .. _prop_OfxParamPropPersistant:
@@ -503,7 +511,8 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropPersistant`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropPersistant`.
 
 .. _prop_OfxParamPropPluginMayWrite:
@@ -514,7 +523,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropPluginMayWrite`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Deprecated in**: version 1.4
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropPluginMayWrite`.
 
@@ -526,7 +535,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropSecret`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropSecret`.
 
 .. _prop_OfxParamPropShowTimeMarker:
@@ -537,7 +546,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropShowTimeMarker`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropShowTimeMarker`.
 
 .. _prop_OfxParamPropStringFilePathExists:
@@ -549,6 +558,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropStringFilePathExists`.
 
 .. _prop_OfxPropIsInteractive:
@@ -581,7 +591,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxParamPropUseHostOverlayHandle`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropUseHostOverlayHandle`.
 
 
@@ -800,7 +810,8 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropIncrement`
 - **Type**: double
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin)
+- **Default**: ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropIncrement`.
 
 .. _prop_OfxParamPropInteractMinimumSize:
@@ -811,7 +822,8 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractMinimumSize`
 - **Type**: double
 - **Dimension**: 2
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``10.0``, ``10.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractMinimumSize`.
 
 .. _prop_OfxParamPropInteractSize:
@@ -822,7 +834,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractSize`
 - **Type**: double
 - **Dimension**: 2
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractSize`.
 
 .. _prop_OfxParamPropInteractSizeAspect:
@@ -833,7 +845,8 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractSizeAspect`
 - **Type**: double
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractSizeAspect`.
 
 .. _prop_OfxParamPropInterpolationAmount:
@@ -865,6 +878,7 @@ Double Properties
 - **Type**: double
 - **Dimension**: 2
 - **Used in Property Sets**: :ref:`ParamsParametric <propset_ParamsParametric>` (plugin)
+- **Default**: ``0.0``, ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropParametricRange`.
 
 .. _prop_OfxParamPropParametricUIColour:
@@ -919,6 +933,7 @@ Enumeration Properties
   - ``OfxFieldBoth``
   - ``OfxFieldSingle``
   - ``OfxFieldDoubled``
+- **Default**: ``OfxFieldDoubled``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropFieldExtraction`.
 
 .. _prop_OfxImageClipPropFieldOrder:
@@ -992,11 +1007,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPluginRenderThreadSafety`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
 - **Valid Values**:
   - ``OfxImageEffectRenderUnsafe``
   - ``OfxImageEffectRenderInstanceSafe``
   - ``OfxImageEffectRenderFullySafe``
+- **Default**: ``OfxImageEffectRenderInstanceSafe``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginRenderThreadSafety`.
 
 .. _prop_OfxImageEffectPropBehaviourWhenUnlicensed:
@@ -1087,10 +1103,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCudaRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
   - ``needed``
+- **Default**: ``false``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaRenderSupported`.
 
 .. _prop_OfxImageEffectPropCudaStreamSupported:
@@ -1101,10 +1119,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCudaStreamSupported`
 - **Type**: enum
 - **Dimension**: 1
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
   - ``needed``
+- **Default**: ``false``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaStreamSupported`.
 
 .. _prop_OfxImageEffectPropFieldToRender:
@@ -1130,10 +1150,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropMetalRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
   - ``needed``
+- **Default**: ``false``
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropMetalRenderSupported`.
 
@@ -1173,10 +1195,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropOpenCLRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
   - ``needed``
+- **Default**: ``false``
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropOpenCLRenderSupported`.
 
@@ -1192,6 +1216,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``false``
   - ``true``
+- **Default**: ``false``
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropOpenCLSupported`.
 
@@ -1208,6 +1233,7 @@ Enumeration Properties
   - ``false``
   - ``true``
   - ``needed``
+- **Default**: ``false``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropOpenGLRenderSupported`.
 
 .. _prop_OfxImageEffectPropPixelDepth:
@@ -1284,7 +1310,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropSupportedPixelDepths`
 - **Type**: enum
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``OfxBitDepthNone``
   - ``OfxBitDepthByte``
@@ -1348,11 +1374,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxParamPropCacheInvalidation`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Valid Values**:
   - ``OfxParamInvalidateValueChange``
   - ``OfxParamInvalidateValueChangeToEnd``
   - ``OfxParamInvalidateAll``
+- **Default**: ``OfxParamInvalidateValueChange``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropCacheInvalidation`.
 
 .. _prop_OfxParamPropColourManagement:
@@ -1368,6 +1395,7 @@ Enumeration Properties
   - ``OfxParamColourManagementNone``
   - ``OfxParamColourManagementManaged``
   - ``OfxParamColourManagementSRGB``
+- **Default**: ``OfxParamColourManagementNone``
 - **Introduced in**: version 1.5.1
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropColourManagement`.
 
@@ -1379,10 +1407,11 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxParamPropDefaultCoordinateSystem`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin)
 - **Valid Values**:
   - ``OfxParamCoordinatesCanonical``
   - ``OfxParamCoordinatesNormalised``
+- **Default**: ``OfxParamCoordinatesCanonical``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDefaultCoordinateSystem`.
 
 .. _prop_OfxParamPropDoubleType:
@@ -1393,7 +1422,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxParamPropDoubleType`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin)
 - **Valid Values**:
   - ``OfxParamDoubleTypePlain``
   - ``OfxParamDoubleTypeAngle``
@@ -1406,6 +1435,7 @@ Enumeration Properties
   - ``OfxParamDoubleTypeYAbsolute``
   - ``OfxParamDoubleTypeXY``
   - ``OfxParamDoubleTypeXYAbsolute``
+- **Default**: ``OfxParamDoubleTypePlain``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDoubleType`.
 
 .. _prop_OfxParamPropStringMode:
@@ -1424,6 +1454,7 @@ Enumeration Properties
   - ``OfxParamStringIsDirectoryPath``
   - ``OfxParamStringIsLabel``
   - ``OfxParamStringIsRichTextFormat``
+- **Default**: ``OfxParamStringIsSingleLine``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropStringMode`.
 
 .. _prop_OfxPropChangeReason:
@@ -1604,7 +1635,8 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxParamPropDigits`
 - **Type**: int
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin)
+- **Default**: ``2``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDigits`.
 
 .. _prop_OfxParamPropInteractPreferedSize:
@@ -1615,7 +1647,8 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractPreferedSize`
 - **Type**: int
 - **Dimension**: 2
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Default**: ``10``, ``10``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractPreferedSize`.
 
 .. _prop_OfxParamPropParametricDimension:
@@ -1627,6 +1660,7 @@ Integer Properties
 - **Type**: int
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamsParametric <propset_ParamsParametric>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropParametricDimension`.
 
 .. _prop_OfxPropAPIVersion:
@@ -1781,7 +1815,7 @@ Pointer Properties
 - **C #define**: :c:macro:`kOfxParamPropDataPtr`
 - **Type**: pointer
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDataPtr`.
 
 .. _prop_OfxParamPropInteractV1:
@@ -1792,7 +1826,7 @@ Pointer Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractV1`
 - **Type**: pointer
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractV1`.
 
 .. _prop_OfxParamPropParametricInteractBackground:
@@ -2023,7 +2057,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropDimensionLabel`
 - **Type**: string
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDimensionLabel`.
 
 .. _prop_OfxParamPropHint:
@@ -2034,7 +2068,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropHint`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropHint`.
 
 .. _prop_OfxParamPropPageChild:
@@ -2056,7 +2090,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropParent`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropParent`.
 
 .. _prop_OfxParamPropScriptName:
@@ -2067,7 +2101,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropScriptName`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropScriptName`.
 
 .. _prop_OfxParamPropType:
@@ -2078,7 +2112,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropType`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropType`.
 
 .. _prop_OfxPluginPropFilePath:
@@ -2111,7 +2145,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropIcon`
 - **Type**: string
 - **Dimension**: 2
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropIcon`.
 
 .. _prop_OfxPropLabel:
@@ -2122,7 +2156,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropLabel`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropLabel`.
 
 .. _prop_OfxPropLongLabel:
@@ -2133,7 +2167,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropLongLabel`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropLongLabel`.
 
 .. _prop_OfxPropName:
@@ -2144,7 +2178,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropName`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropName`.
 
 .. _prop_OfxPropPluginDescription:
@@ -2166,7 +2200,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropShortLabel`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropShortLabel`.
 
 .. _prop_OfxPropType:
@@ -2177,7 +2211,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropType`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropType`.
 
 .. _prop_OfxPropVersionLabel:
@@ -2213,7 +2247,7 @@ Properties with Multiple Types
 - **C #define**: :c:macro:`kOfxParamPropDefault`
 - **Type**: Multiple types: int, double, string, pointer
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDefault`.
 
 .. _prop_OfxParamPropDisplayMax:
@@ -2224,7 +2258,7 @@ Properties with Multiple Types
 - **C #define**: :c:macro:`kOfxParamPropDisplayMax`
 - **Type**: Multiple types: int, double
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDisplayMax`.
 
 .. _prop_OfxParamPropDisplayMin:
@@ -2235,7 +2269,7 @@ Properties with Multiple Types
 - **C #define**: :c:macro:`kOfxParamPropDisplayMin`
 - **Type**: Multiple types: int, double
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDisplayMin`.
 
 .. _prop_OfxParamPropMax:
@@ -2246,7 +2280,7 @@ Properties with Multiple Types
 - **C #define**: :c:macro:`kOfxParamPropMax`
 - **Type**: Multiple types: int, double
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropMax`.
 
 .. _prop_OfxParamPropMin:
@@ -2257,6 +2291,6 @@ Properties with Multiple Types
 - **C #define**: :c:macro:`kOfxParamPropMin`
 - **Type**: Multiple types: int, double
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamsDouble1D <propset_ParamsDouble1D>` (plugin), :ref:`ParamsDouble2D3D <propset_ParamsDouble2D3D>` (plugin), :ref:`ParamsInt1D <propset_ParamsInt1D>` (plugin), :ref:`ParamsInt2D3D <propset_ParamsInt2D3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropMin`.
 
