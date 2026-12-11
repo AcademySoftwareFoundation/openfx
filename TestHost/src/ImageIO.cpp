@@ -39,6 +39,10 @@ std::shared_ptr<ImageBuffer> readImage(const fs::path& path) {
 
   if (magic == "P6") {
     int maxval = std::stoi(token(in));
+    // A maxval above 255 means two bytes per channel, which this reader
+    // doesn't handle.
+    if (maxval < 1 || maxval > 255)
+      throw std::runtime_error(path.string() + ": PPM maxval must be 1 to 255");
     in.get();  // single whitespace after the header
     std::vector<unsigned char> row(static_cast<size_t>(width) * 3);
     for (int y = height - 1; y >= 0; --y) {  // PPM is top-down; OFX is bottom-up
