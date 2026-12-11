@@ -20,7 +20,7 @@ Usage:
     uvx pcons -B build/pcons/release test   # run the test host against them
     uvx pcons BUILD_PLUGINS=1 install   # copy bundles to the system plugin dir
     uvx pcons run gen-props          # regenerate the property metadata headers/docs
-    uvx pcons -B build/pcons/coverage run coverage   # report a COVERAGE=1 test run
+    uvx pcons -B build/pcons/coverage run coverage   # test and report a COVERAGE=1 build
     uvx pcons explain                # show every target and where its flags came from
 
 `pcons test` looks for its manifest in the CLI's build directory, so point it
@@ -39,8 +39,8 @@ Variables (VAR=value on the command line; each persists per build dir):
     CLANG_TIDY        run clang-tidy alongside every compile, with the checks
                       in .clang-tidy; findings are reported, not fatal
                       (default: false)
-    COVERAGE          build everything for gcov-style coverage; after `test`,
-                      `run coverage` writes the report (default: false)
+    COVERAGE          build everything for gcov-style coverage; `run coverage`
+                      runs the tests and writes the report (default: false)
     TOOLCHAIN         the C/C++ toolchain, e.g. msvc or clang-cl on Windows
                       (default: the first pcons finds)
 
@@ -57,6 +57,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from string import Template
 
@@ -282,6 +283,29 @@ for source in sorted(tests_dir.glob("test_*.cpp")):
         cpptests17,
         args=[source.name],
         labels=["openfx-cpp"],
+    )
+
+# Unit tests for the test host's own code (TestHost/tests/), as in the CMake
+# build. The program links the host's sources other than main.cpp, and takes
+# its main() and harness from the openfx-cpp tests. The tests build without
+# CUDA: they need no GPU, and with TestHost/src on the include path, MSVC would
+# find src/Cuda.h for <cuda.h>.
+testhost_tests_dir = root / "TestHost" / "tests"
+testhost_tests_env = host_env.clone()
+testhost_tests_env.cxx.includes.extend([root / "TestHost" / "src", tests_dir])
+testhost_tests = project.Program(
+    "ofxtesthost-tests",
+    testhost_tests_env,
+    sources=[source for source in host_sources if source.name != "main.cpp"]
+    + [tests_dir / "main.cpp"]
+    + sorted(testhost_tests_dir.glob("test_*.cpp")),
+)
+for source in sorted(testhost_tests_dir.glob("test_*.cpp")):
+    project.Test(
+        f"testhost.{source.stem.removeprefix('test_')}",
+        testhost_tests,
+        args=[source.name],
+        labels=["testhost"],
     )
 
 # The header check, as in the CMake build. For each side (plugin and host), one
@@ -556,6 +580,71 @@ if BUILD_PLUGINS:
         "0.25,0.25,0.25,1",
         "--expect",
         "5,5,0.5,0.5,0.5,2",
+    )
+    # The host's checks fail a run whose result is wrong: a pixel of another
+    # value, a pixel outside the output, a parameter of another value or one
+    # that does not exist, or too few draw commands. --expect-draws >=N
+    # accepts N.
+    host_test(
+        "expect-catches-a-wrong-pixel",
+        bundle("example-Invert"),
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "3,3,0.25,0.5,0.75,1",
+        should_fail=True,
+    )
+    host_test(
+        "expect-catches-a-pixel-outside-the-output",
+        bundle("example-Invert"),
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--size",
+        "8x8",
+        "--expect",
+        "8,3,0.75,0.5,0.25,0",
+        should_fail=True,
+    )
+    host_test(
+        "expect-param-catches-a-wrong-value",
+        bundle("example-Basic"),
+        "--param",
+        "scale=2",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect-param",
+        "scale=3",
+        should_fail=True,
+    )
+    host_test(
+        "expect-param-catches-an-unknown-param",
+        bundle("example-Basic"),
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect-param",
+        "nosuch=1",
+        should_fail=True,
+    )
+    host_test(
+        "expect-draws-at-least",
+        bundle("example-CppGain"),
+        "--size",
+        "32x32",
+        "--interact",
+        "--draw",
+        "--expect-draws",
+        ">=3",
+    )
+    host_test(
+        "expect-draws-catches-too-few",
+        bundle("example-CppGain"),
+        "--size",
+        "32x32",
+        "--interact",
+        "--draw",
+        "--expect-draws",
+        ">3",
+        should_fail=True,
     )
     host_test(
         "support-invert",
@@ -1502,7 +1591,7 @@ def gen_props() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Coverage: `pcons run coverage`, after `test` in a COVERAGE=1 build. The report
+# Coverage: `pcons run coverage` in a COVERAGE=1 build runs the tests. The report
 # covers the bindings, the test host and the plugins written with the bindings,
 # but not the generated headers, whose getters are tested through the generator.
 # ---------------------------------------------------------------------------
@@ -1510,8 +1599,19 @@ def gen_props() -> None:
 
 @project.cli_command()
 def coverage() -> None:
-    """Write the coverage of the last test run to <build>/coverage/index.html
-    and print a summary. Needs a COVERAGE=1 build; uses gcovr."""
+    """Run the tests, write their coverage to <build>/coverage/index.html and
+    print a summary. Needs a COVERAGE=1 build; uses gcovr."""
+    # Counts left by an earlier build don't merge correctly into a rebuilt
+    # binary's, so every report starts from a fresh test run.
+    for counts in project.build_dir.rglob("*.gcda"):
+        counts.unlink()
+    tests = subprocess.run(
+        [sys.executable, "-m", "pcons", "-B", str(project.build_dir), "test"],
+        cwd=root,
+        check=False,
+    )
+    if tests.returncode:
+        print("coverage: some tests failed; the report covers the run as it was")
     report = project.build_dir / "coverage"
     report.mkdir(parents=True, exist_ok=True)
     # gcov for gcc's notes, llvm-cov's gcov mode for clang's. The llvm-cov
@@ -1532,7 +1632,8 @@ def coverage() -> None:
         gcov = "gcov"
     filters = [
         "openfx-cpp/include/",
-        "TestHost/",
+        "TestHost/include/",
+        "TestHost/src/",
         "Examples/CppGain/",
         "Examples/TestProps/",
     ]
@@ -1597,6 +1698,7 @@ def format_sources() -> None:
         "TestHost/src/*.cpp",
         "TestHost/src/*.mm",
         "TestHost/include/ofxtest/*.h",
+        "TestHost/tests/*.cpp",
         "openfx-cpp/tests/*.h",
         "openfx-cpp/tests/*.cpp",
         "openfx-cpp/examples/minimal-plugin/*.cpp",

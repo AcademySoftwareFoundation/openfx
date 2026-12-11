@@ -692,7 +692,6 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           uvx pcons -B build/pcons/coverage COVERAGE=1 BUILD_PLUGINS=1
-          uvx pcons -B build/pcons/coverage test
           uvx pcons -B build/pcons/coverage run coverage | tee coverage-summary.txt
           {
             echo '### openfx-cpp test coverage'
