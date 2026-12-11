@@ -807,9 +807,10 @@ Load action; a host's `fetchSuite` looks in `Host::suites()`.
 generated from the `@propdef`, `@propset` and `@actiondef` blocks in
 `include/*.h`, which are also the source of the property reference
 documentation. `ofxStatusStrings.h` is generated from the status codes
-defined in the C headers, and `ofxColourspaceList.h` from the native colour
-config header included by `ofxColour.h`. Don't edit the generated files by
-hand; edit the C headers and regenerate them:
+defined in the C headers, `ofxSuiteList.h` from the suite structs and name
+macros, and `ofxColourspaceList.h` from the native colour config header
+included by `ofxColour.h`. Don't edit the generated files by hand; edit the C
+headers and regenerate them:
 
 ```sh
 uvx pcons run gen-props   # or: uv run scripts/gen-props.py; uv run scripts/gen-props-doc.py

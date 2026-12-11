@@ -28,6 +28,7 @@ from ofx_prop_utils import (
     get_propset_fragments,
     get_propsets_from_headers,
     get_status_codes_from_headers,
+    get_suites,
     parse_prop_entry,
 )
 
@@ -1508,6 +1509,30 @@ inline constexpr ColourspaceInfo kColourspaces[] = {{
 """)
 
 
+def gen_suite_list(include_dir: Path, outfile_path: Path) -> None:
+    """Generate OPENFX_STANDARD_SUITES, the list of every suite version that
+    the C headers define."""
+    suites = get_suites(include_dir)
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write("\n#pragma once\n\n")
+        outfile.writelines(
+            f"#include <{header}>\n" for header in sorted({s["header"] for s in suites})
+        )
+        outfile.write("""
+// Every suite version that the OFX headers define. OPENFX_STANDARD_SUITES(X)
+// expands to X(struct, name macro, version) for each suite, where X is a macro
+// of the caller's, such as OPENFX_DEFINE_SUITE.
+#define OPENFX_STANDARD_SUITES(X) \\
+""")
+        outfile.write(
+            " \\\n".join(
+                f"  X({s['struct']}, {s['name']}, {s['version']})" for s in suites
+            )
+            + "\n"
+        )
+
+
 def main(args):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     include_dir = Path(script_dir).parent / "include"
@@ -1561,6 +1586,10 @@ def main(args):
     if args.verbose:
         print(f"=== Generating {args.colourspace_list}")
     gen_colourspace_list(include_dir, dest_path / args.colourspace_list)
+
+    if args.verbose:
+        print(f"=== Generating {args.suite_list}")
+    gen_suite_list(include_dir, dest_path / args.suite_list)
 
     if args.verbose:
         print(f"=== Generating props by set header {args.props_by_set}")
@@ -1631,6 +1660,11 @@ if __name__ == "__main__":
         "--colourspace-list",
         default=dest_path / "ofxColourspaceList.h",
         help="Generate the native config's colourspace list into this file",
+    )
+    parser.add_argument(
+        "--suite-list",
+        default=dest_path / "ofxSuiteList.h",
+        help="Generate the list of standard suites into this file",
     )
     parser.add_argument(
         "--props-by-set",

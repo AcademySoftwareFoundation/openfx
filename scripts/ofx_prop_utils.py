@@ -664,6 +664,52 @@ def get_status_codes_from_headers(include_dir: str | Path) -> list[dict]:
     return codes
 
 
+_SUITE_STRUCT = re.compile(r"^typedef\s+struct\s+(Ofx\w*Suite)V(\d+)\b")
+
+
+def get_suites(include_dir: str | Path) -> list[dict]:
+    """Return every suite version that the headers define, in header name order
+    and then definition order.
+
+    Each is a dict with `struct` (OfxMessageSuiteV2), `name` (the name macro,
+    kOfxMessageSuite), `value` (the macro's string, OfxMessageSuite), `version`
+    and `header`. A suite's struct is its name macro's string followed by V and
+    the version. Raises ValueError if a struct has no name macro, or a name
+    macro no struct.
+    """
+    headers = sorted(Path(include_dir).glob("*.h"))
+    names = {}
+    for header in headers:
+        for line in header.read_text().splitlines():
+            match = _DEFINE.match(line)
+            if match and match[1].endswith("Suite"):
+                names[match[2].strip('"')] = match[1]
+    suites = []
+    for header in headers:
+        for line in header.read_text().splitlines():
+            match = _SUITE_STRUCT.match(line)
+            if not match:
+                continue
+            value, version = match[1], int(match[2])
+            if value not in names:
+                raise ValueError(
+                    f"{header.name}: no name macro for {match[1]}V{version}"
+                )
+            suites.append(
+                {
+                    "struct": f"{value}V{version}",
+                    "name": names[value],
+                    "value": value,
+                    "version": version,
+                    "header": header.name,
+                }
+            )
+    unused = sorted(set(names.values()) - {suite["name"] for suite in suites})
+    if unused:
+        raise ValueError(f"these suite names have no struct: {', '.join(unused)}")
+    return suites
+
+
 def get_native_colourspaces(include_dir: str | Path) -> dict:
     """Read the native colour config that ofxColour.h includes.
 
