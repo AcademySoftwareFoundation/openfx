@@ -97,6 +97,8 @@ CTest:
 - `openfx-cpp.NAME` and `openfx-cpp.cxx17.NAME`: the unit tests of the C++
   bindings in `openfx-cpp/tests`, one per source file, built at C++20 and at
   C++17 (label `openfx-cpp`);
+- `testhost.NAME`: the unit tests of the test host's own code in
+  `TestHost/tests`, one per source file (label `testhost`);
 - `host.NAME`: `ofxtesthost` run against the example and Support plugins,
   checking pixels and parameters, when `BUILD_EXAMPLE_PLUGINS` is on (label
   `host`).
@@ -140,12 +142,11 @@ full list. `uvx pcons explain` shows every target and where each flag came
 from.
 
 Test coverage of the bindings, the test host and the plugins written with the
-bindings comes from a separate coverage build, after its tests have run. The
-report goes to `build/pcons/coverage/coverage/index.html`:
+bindings comes from a separate coverage build. `run coverage` runs its tests
+and writes the report to `build/pcons/coverage/coverage/index.html`:
 
 ```sh
 % uvx pcons -B build/pcons/coverage COVERAGE=1 BUILD_PLUGINS=1
-% uvx pcons -B build/pcons/coverage test
 % uvx pcons -B build/pcons/coverage run coverage
 ```
 

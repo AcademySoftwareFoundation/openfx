@@ -17,7 +17,8 @@ file(GLOB OFX_CPP_TEST_FILES CONFIGURE_DEPENDS
 # Build TARGET at STANDARD, with a test PREFIX.NAME for each test_NAME.cpp.
 function(ofx_cpp_add_tests TARGET STANDARD PREFIX)
   add_executable(${TARGET} ${OFX_CPP_TEST_SOURCES})
-  target_link_libraries(${TARGET} PRIVATE OpenFX::openfx-cpp Threads::Threads)
+  target_link_libraries(${TARGET} PRIVATE OpenFX::openfx-cpp Threads::Threads
+                                          ${CMAKE_DL_LIBS})
   set_target_properties(
     ${TARGET} PROPERTIES CXX_STANDARD ${STANDARD} CXX_STANDARD_REQUIRED ON
                          CXX_EXTENSIONS OFF FOLDER openfx-cpp)

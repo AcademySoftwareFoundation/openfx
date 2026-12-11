@@ -463,12 +463,16 @@ causing a fault in the plugin.
 
 CMake builds the host as `ofxtesthost` (`TestHost/CMakeLists.txt`), at C++20
 for that target alone. Under C++20 the openfx-cpp headers use `std::span`;
-otherwise they would need the tcb-span Conan package. When the example
-plugins are built, CMake also registers the `host.*` CTest tests, which run
-the host against the plugins with `--expect` pixel checks. The build lays
-every plugin out as a bundle in `plugins/` in the build tree, and each test
-gives the host a plugin as `$<TARGET_FILE:...>`, which is the plugin's binary
-inside that bundle, so no test hard-codes a build path.
+otherwise they would need the tcb-span Conan package. It also builds
+`ofxtesthost-tests`, the unit tests in `tests/` for the host's image files,
+its draw recorder and its configuration file. That program links every host
+source but `main.cpp`, and registers a CTest test `testhost.NAME` for each
+`tests/test_NAME.cpp`. When the example plugins are built, CMake also
+registers the `host.*` CTest tests, which run the host against the plugins
+with `--expect` pixel checks. The build lays every plugin out as a bundle in
+`plugins/` in the build tree, and each test gives the host a plugin as
+`$<TARGET_FILE:...>`, which is the plugin's binary inside that bundle, so no
+test hard-codes a build path.
 
 pcons builds the host in a C++20 clone of the C++17 environment, and with
 `BUILD_PLUGINS=1` declares the same tests as `project.Test()` entries that

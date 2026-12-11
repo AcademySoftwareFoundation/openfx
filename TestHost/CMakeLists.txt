@@ -38,6 +38,37 @@ if(NOT APPLE)
   endif()
 endif()
 
+# ofxtesthost-tests: unit tests for the host's own code, with a test
+# testhost.NAME for each tests/test_NAME.cpp, as pcons-build.py defines them.
+# The program links the host's sources other than main.cpp, and takes its
+# main() and harness from the openfx-cpp tests. The tests build without CUDA:
+# they need no GPU, and with src/ on the include path, MSVC would find
+# src/Cuda.h for <cuda.h>.
+set(OFX_CPP_TESTS_DIR "${PROJECT_SOURCE_DIR}/openfx-cpp/tests")
+file(GLOB OFX_TESTHOST_TEST_FILES CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_*.cpp")
+set(OFX_TESTHOST_TESTED_SOURCES ${OFX_TESTHOST_SOURCES})
+list(FILTER OFX_TESTHOST_TESTED_SOURCES EXCLUDE REGEX "/src/main\\.cpp$")
+add_executable(ofxtesthost-tests ${OFX_TESTHOST_TESTED_SOURCES}
+                                 "${OFX_CPP_TESTS_DIR}/main.cpp" ${OFX_TESTHOST_TEST_FILES})
+target_compile_features(ofxtesthost-tests PRIVATE cxx_std_20)
+target_include_directories(
+  ofxtesthost-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+                            "${CMAKE_CURRENT_SOURCE_DIR}/src" "${OFX_CPP_TESTS_DIR}")
+target_link_libraries(ofxtesthost-tests PRIVATE OpenFX::openfx-cpp Threads::Threads
+                                                ${CMAKE_DL_LIBS})
+if(APPLE)
+  target_link_libraries(ofxtesthost-tests PRIVATE "-framework Metal"
+                                                  "-framework Foundation")
+endif()
+foreach(source IN LISTS OFX_TESTHOST_TEST_FILES)
+  get_filename_component(file "${source}" NAME)
+  get_filename_component(stem "${source}" NAME_WE)
+  string(REGEX REPLACE "^test_" "" name "${stem}")
+  add_test(NAME testhost.${name} COMMAND ofxtesthost-tests ${file})
+  set_tests_properties(testhost.${name} PROPERTIES LABELS testhost)
+endforeach()
+
 if(NOT BUILD_EXAMPLE_PLUGINS)
   return()
 endif()
@@ -56,6 +87,27 @@ ofx_host_test(invert $<TARGET_FILE:example-Invert>
   --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
 ofx_host_test(gain-param $<TARGET_FILE:example-Basic>
   --param scale=2 --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,2)
+# The host's checks fail a run whose result is wrong: a pixel of another
+# value, a pixel outside the output, a parameter of another value or one that
+# does not exist, or too few draw commands. --expect-draws >=N accepts N.
+ofx_host_test(expect-catches-a-wrong-pixel $<TARGET_FILE:example-Invert>
+  --fill 0.25,0.5,0.75,1 --expect 3,3,0.25,0.5,0.75,1)
+set_tests_properties(host.expect-catches-a-wrong-pixel PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(expect-catches-a-pixel-outside-the-output $<TARGET_FILE:example-Invert>
+  --fill 0.25,0.5,0.75,1 --size 8x8 --expect 8,3,0.75,0.5,0.25,0)
+set_tests_properties(host.expect-catches-a-pixel-outside-the-output
+                     PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(expect-param-catches-a-wrong-value $<TARGET_FILE:example-Basic>
+  --param scale=2 --fill 0.25,0.25,0.25,1 --expect-param scale=3)
+set_tests_properties(host.expect-param-catches-a-wrong-value PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(expect-param-catches-an-unknown-param $<TARGET_FILE:example-Basic>
+  --fill 0.25,0.25,0.25,1 --expect-param nosuch=1)
+set_tests_properties(host.expect-param-catches-an-unknown-param PROPERTIES WILL_FAIL TRUE)
+ofx_host_test(expect-draws-at-least $<TARGET_FILE:example-CppGain>
+  --size 32x32 --interact --draw --expect-draws >=3)
+ofx_host_test(expect-draws-catches-too-few $<TARGET_FILE:example-CppGain>
+  --size 32x32 --interact --draw --expect-draws >3)
+set_tests_properties(host.expect-draws-catches-too-few PROPERTIES WILL_FAIL TRUE)
 ofx_host_test(support-invert $<TARGET_FILE:example-Invert-support>
   --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
 ofx_host_test(chain "${OFX_PLUGIN_BUILD_DIR}"
