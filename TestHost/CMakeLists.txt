@@ -292,6 +292,12 @@ ofx_host_test(render-scale-tiled $<TARGET_FILE:example-Rectangle>
   --render-scale 0.5 --tiles 3 --check-tiles --param colour=0,1,0,1
   --param corner1=8,8 --param corner2=24,24 --size 32x32 --fill 0.25,0.25,0.25,1
   --expect 6,6,0,1,0,1)
+# In a chain, each plugin gets the previous plugin's output at the same render
+# scale, so the 64x64 frame is 32x32 at every stage.
+ofx_host_test(render-scale-chain $<TARGET_FILE:example-CppGain> --render-scale 0.5
+  --plugin org.openeffects.example.cppgain --param gain=2,2,2,1
+  --plugin org.openeffects.example.cppgain --param gain=2,2,2,1
+  --fill 0.25,0.25,0.25,1 --expect 20,20,1,1,1,1)
 
 # Animation. A parameter type that does not animate takes a keyframe as its
 # value.

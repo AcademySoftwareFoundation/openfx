@@ -270,6 +270,7 @@ void ImageBuffer::setPixel(int x, int y, std::array<float, 4> rgba) {
 std::shared_ptr<ImageBuffer> ImageBuffer::converted(Components components,
                                                     Depth depth) const {
   auto out = create(bounds_, components, depth, rowPadding_);
+  out->setScale(scale_, par_);
   for (int y = bounds_.y1; y < bounds_.y2; ++y)
     for (int x = bounds_.x1; x < bounds_.x2; ++x) out->setPixel(x, y, pixel(x, y));
   return out;
@@ -279,26 +280,33 @@ std::shared_ptr<ImageBuffer> ImageBuffer::reframed(OfxPointI origin,
                                                    int rowPadding) const {
   auto out = create({origin.x, origin.y, origin.x + width(), origin.y + height()},
                     components_, depth_, rowPadding);
+  out->setScale(scale_, par_);
   for (int y = 0; y < height(); ++y)
     for (int x = 0; x < width(); ++x)
       out->setPixel(origin.x + x, origin.y + y, pixel(bounds_.x1 + x, bounds_.y1 + y));
   return out;
 }
 
+OfxRectD ImageBuffer::canonicalBounds() const {
+  return {bounds_.x1 * par_ / scale_.x, bounds_.y1 / scale_.y,
+          bounds_.x2 * par_ / scale_.x, bounds_.y2 / scale_.y};
+}
+
 std::shared_ptr<ImageBuffer> ImageBuffer::resampled(OfxPointD scale, double par) const {
-  // The bounds are canonical at scale 1; the result's bounds are in pixel coordinates.
-  OfxRectI b = canonicalToPixel(
-      {double(bounds_.x1), double(bounds_.y1), double(bounds_.x2), double(bounds_.y2)},
-      scale, par);
+  OfxRectI b = canonicalToPixel(canonicalBounds(), scale, par);
   b.x2 = std::max(b.x2, b.x1 + 1);  // a proxy of an image is never empty
   b.y2 = std::max(b.y2, b.y1 + 1);
   auto out = create(b, components_, depth_, rowPadding_);
+  out->setScale(scale, par);
   if (width() <= 0 || height() <= 0)
     return out;
   for (int y = b.y1; y < b.y2; ++y)
     for (int x = b.x1; x < b.x2; ++x) {
-      int sx = int(std::floor((x + 0.5) * par / scale.x));
-      int sy = int(std::floor((y + 0.5) / scale.y));
+      // The canonical point at the centre of the new pixel, and then the pixel
+      // of this image that covers that point.
+      double cx = (x + 0.5) * par / scale.x, cy = (y + 0.5) / scale.y;
+      int sx = int(std::floor(cx * scale_.x / par_));
+      int sy = int(std::floor(cy * scale_.y));
       out->setPixel(x, y,
                     pixel(std::clamp(sx, bounds_.x1, bounds_.x2 - 1),
                           std::clamp(sy, bounds_.y1, bounds_.y2 - 1)));
@@ -757,8 +765,7 @@ void EffectInstance::checkDeclaredNeeds(const Clip& clip, OfxTime time) const {
 
 bool EffectInstance::clipRegionOfDefinition(Clip& clip, OfxTime time, OfxRectD& out) {
   if (const auto& buffer = pixels(clip).buffer) {
-    const OfxRectI& b = buffer->bounds();
-    out = {double(b.x1), double(b.y1), double(b.x2), double(b.y2)};
+    out = buffer->canonicalBounds();
     return true;
   }
   return openfx::host::EffectInstance::clipRegionOfDefinition(clip, time, out);
@@ -782,8 +789,11 @@ OfxPointD EffectInstance::effectiveRenderScale() {
 void EffectInstance::scaleInputs() {
   for (const auto& c : clips()) {
     TestClip& tc = pixels(*c);
-    bool wanted =
-        !c->isOutput() && tc.buffer && (renderScale_.x != 1.0 || renderScale_.y != 1.0);
+    // In a chain, an input may already be at the render scale: the previous
+    // plugin rendered it there.
+    bool wanted = !c->isOutput() && tc.buffer &&
+                  (tc.buffer->scale().x != renderScale_.x ||
+                   tc.buffer->scale().y != renderScale_.y);
     tc.scaled =
         wanted ? tc.buffer->resampled(renderScale_, pixelAspectRatio(*c)) : nullptr;
   }
@@ -1027,10 +1037,12 @@ std::shared_ptr<ImageBuffer> EffectInstance::renderFrame(double time) {
         canonicalToPixel({double(pr.x1), double(pr.y1), double(pr.x2), double(pr.y2)},
                          renderScale_, pixelAspectRatio(*output));
     output_ = ImageBuffer::create(empty, output->components(), output->depth(), padding);
+    output_->setScale(renderScale_, pixelAspectRatio(*output));
     pixels(*output).buffer = output_;
     return output_;
   }
   output_ = ImageBuffer::create(window, output->components(), output->depth(), padding);
+  output_->setScale(renderScale_, pixelAspectRatio(*output));
   pixels(*output).buffer = output_;
   tileWindow_ = window;
   scaleInputs();  // the plugin sees its inputs at the render scale, not at 1
