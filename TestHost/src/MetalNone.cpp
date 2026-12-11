@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // The Metal.h functions for a platform without Metal: nothing is available.
 #if !defined(__APPLE__)
-#include "Metal.h"
+#  include "Metal.h"
 
-#include <stdexcept>
+#  include <stdexcept>
 
 namespace testhost::metal {
 

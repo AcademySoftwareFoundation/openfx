@@ -4,25 +4,25 @@
 // host needs the CUDA headers to build, but only the driver to run, and it runs
 // without CUDA on a machine with no driver.
 #if defined(OFX_TESTHOST_CUDA)
-#include "Cuda.h"
+#  include "Cuda.h"
 
-#include <cuda.h>
-#include <cudaTypedefs.h>
+#  include <cuda.h>
+#  include <cudaTypedefs.h>
 
-#include <algorithm>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <vector>
+#  include <algorithm>
+#  include <optional>
+#  include <stdexcept>
+#  include <string>
+#  include <type_traits>
+#  include <vector>
 
-#if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#else
-#include <dlfcn.h>
-#endif
+#  if defined(_WIN32)
+#    define WIN32_LEAN_AND_MEAN
+#    define NOMINMAX
+#    include <windows.h>
+#  else
+#    include <dlfcn.h>
+#  endif
 
 namespace testhost::cuda {
 
@@ -49,19 +49,19 @@ struct Driver {
 };
 
 void* openDriver() {
-#if defined(_WIN32)
+#  if defined(_WIN32)
   return reinterpret_cast<void*>(LoadLibraryA("nvcuda.dll"));
-#else
+#  else
   return dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
-#endif
+#  endif
 }
 
 void* symbol(void* library, const char* name) {
-#if defined(_WIN32)
+#  if defined(_WIN32)
   return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(library), name));
-#else
+#  else
   return dlsym(library, name);
-#endif
+#  endif
 }
 
 // The driver, or nothing if there is no driver or the driver is older than

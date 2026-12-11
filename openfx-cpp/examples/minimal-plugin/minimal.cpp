@@ -22,9 +22,9 @@ namespace {
 
 // The row of `img` holding scanline y, as floats.
 float* rowOf(const Image& img, const OfxRectI& bounds, int y) {
-  return reinterpret_cast<float*>(
-      static_cast<std::byte*>(img.data()) +
-      static_cast<std::ptrdiff_t>(y - bounds.y1) * img.rowBytes());
+  return reinterpret_cast<float*>(static_cast<std::byte*>(img.data()) +
+                                  static_cast<std::ptrdiff_t>(y - bounds.y1) *
+                                      img.rowBytes());
 }
 
 class MinimalPlugin : public ImageEffectPlugin {
@@ -76,14 +76,16 @@ class MinimalPlugin : public ImageEffectPlugin {
     const OfxRectI dstBounds = dst.bounds();
 
     for (int y = window.y1; y < window.y2; ++y) {
-      const float* s =
-          (src && y >= srcBounds.y1 && y < srcBounds.y2) ? rowOf(src, srcBounds, y) : nullptr;
+      const float* s = (src && y >= srcBounds.y1 && y < srcBounds.y2)
+                           ? rowOf(src, srcBounds, y)
+                           : nullptr;
       float* d = rowOf(dst, dstBounds, y);
       for (int x = window.x1; x < window.x2; ++x) {
         const bool inSrc = s && x >= srcBounds.x1 && x < srcBounds.x2;
         for (int c = 0; c < 4; ++c)
           d[(x - dstBounds.x1) * 4 + c] =
-              inSrc ? static_cast<float>(s[(x - srcBounds.x1) * 4 + c] * brightness) : 0.0f;
+              inSrc ? static_cast<float>(s[(x - srcBounds.x1) * 4 + c] * brightness)
+                    : 0.0f;
       }
     }
     return kOfxStatOK;

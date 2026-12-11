@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // The Cuda.h functions for a build without the CUDA headers: nothing is available.
 #if !defined(OFX_TESTHOST_CUDA)
-#include "Cuda.h"
+#  include "Cuda.h"
 
-#include <stdexcept>
+#  include <stdexcept>
 
 namespace testhost::cuda {
 
