@@ -15,12 +15,15 @@
 #include <openfx/host/ofxEffect.h>
 #include <openfx/host/ofxInteract.h>
 #include <openfx/host/ofxPropertySet.h>
+#include <openfx/ofxPropsBySet.h>
 #include <openfx/ofxSuites.h>
 #include <openfx/plugin/ofxInteract.h>
 #include <openfx/plugin/ofxPluginBase.h>
 
+#include <algorithm>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "fixture.h"
@@ -167,6 +170,37 @@ TEST_CASE(an_overlays_other_action_gets_an_action_of_the_hosts_own) {
   CHECK(overlay.other[0].handle == &handle);
   CHECK(overlay.other[0].inArgs == in.handle());
   CHECK(overlay.ran.empty());
+}
+
+// Every action in the metadata has a virtual in the effect or the overlay
+// dispatcher, except the actions that go to otherAction() on purpose. An action
+// added to the C headers fails this test until it gets a virtual or joins that
+// list.
+TEST_CASE(every_action_in_the_metadata_has_a_virtual_unless_listed_here) {
+  const std::vector<std::string_view> toOtherAction = {kOfxActionOpenGLContextAttached,
+                                                       kOfxActionOpenGLContextDetached};
+  // An overlay with no suites throws before it looks at the handle.
+  int suite = 0;
+  openfx::SuiteContainer suites;
+  suites.add("com.example.Suite", 1, &suite);
+  for (const char* action : openfx::actions) {
+    // The type of a custom parameter's interpolation function, not an action
+    // that a main entry receives.
+    if (std::string_view(action) == "CustomParamInterpFunc")
+      continue;
+    Hooked effect;
+    HookedOverlay overlay;
+    overlay.setSuites(suites);
+    effect.dispatch(action, nullptr, nullptr, nullptr);
+    overlay.dispatch(action, nullptr, nullptr, nullptr);
+    const bool hasVirtual = effect.other.empty() || overlay.other.empty();
+    const bool listed = std::find(toOtherAction.begin(), toOtherAction.end(),
+                                  std::string_view(action)) != toOtherAction.end();
+    if (hasVirtual == listed)
+      testing::fail(__FILE__, __LINE__,
+                    std::string(action) + (listed ? " is listed but has a virtual"
+                                                  : " has no virtual and is not listed"));
+  }
 }
 
 // ---------------------------------------------------------------------------
