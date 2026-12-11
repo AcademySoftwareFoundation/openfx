@@ -248,19 +248,19 @@ constexpr std::array OfxImageEffectPropComponents =
 constexpr std::array OfxImageEffectPropContext =
   {"OfxImageEffectContextGenerator","OfxImageEffectContextFilter","OfxImageEffectContextTransition","OfxImageEffectContextPaint","OfxImageEffectContextGeneral","OfxImageEffectContextRetimer"};
 constexpr std::array OfxImageEffectPropCudaRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropCudaStreamSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropFieldToRender =
   {"OfxFieldNone","OfxFieldBoth","OfxFieldLower","OfxFieldUpper"};
 constexpr std::array OfxImageEffectPropMetalRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropMetalTextureSupported =
   {"false","true"};
 constexpr std::array OfxImageEffectPropNoSpatialAwareness =
   {"false","true"};
 constexpr std::array OfxImageEffectPropOpenCLRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropOpenCLSupported =
   {"false","true"};
 constexpr std::array OfxImageEffectPropOpenGLRenderSupported =
