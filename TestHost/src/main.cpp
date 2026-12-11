@@ -1043,6 +1043,10 @@ int run(Options o) {
   std::vector<std::unique_ptr<openfx::host::PluginBinary>> bundles;
   for (const auto& p : o.paths)
     for (auto& b : openfx::host::PluginBinary::load(p)) bundles.push_back(std::move(b));
+  // A plugin may still hold its descriptor handles when it unloads, so the
+  // descriptors are declared before the plugins. On an early exit, each
+  // plugin's destructor then sends Unload while its descriptors still exist.
+  std::vector<std::unique_ptr<EffectDescriptor>> descriptors;
   std::vector<std::unique_ptr<Plugin>> plugins;
   for (const auto& b : bundles)
     for (OfxPlugin* p : b->plugins()) {
@@ -1119,7 +1123,6 @@ int run(Options o) {
 
   // Phase 1: describe and instantiate every effect, so the whole run is
   // known (and printable) before any plugin renders.
-  std::vector<std::unique_ptr<EffectDescriptor>> descriptors;
   std::vector<std::unique_ptr<EffectInstance>> instances;
   // Declared after the instances so an overlay is destroyed before the effect
   // it belongs to, which is the order the specification requires.
@@ -1302,11 +1305,10 @@ int run(Options o) {
     }
   }
 
-  // Tear down in reverse: overlays before instances, instances before
-  // descriptors, then unload.
+  // Tear down in reverse: overlays before instances, and instances before
+  // Unload. The descriptors go after Unload, when run() returns.
   overlays.clear();
   instances.clear();
-  descriptors.clear();
   for (auto& p : plugins) p->unload();
   return failures ? 1 : 0;
 }
