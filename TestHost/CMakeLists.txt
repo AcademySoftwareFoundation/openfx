@@ -243,6 +243,11 @@ ofx_host_test(cppgain-colour-basic $<TARGET_FILE:example-CppGain>
 ofx_host_test(cppgain-colour-core-host $<TARGET_FILE:example-CppGain>
   --colour-management core --colourspace ACEScct --verbose --param gain=2,2,2,1
   --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+# CppGain reads the clip's preferred colourspaces, a list of strings, while
+# each string the host returns expires at the host's next call.
+ofx_host_test(cppgain-colour-next-call $<TARGET_FILE:example-CppGain>
+  --colour-management basic --colourspace ofx_display_sdr --string-lifetime next-call
+  --param gain=2,2,2,1 --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
 # The ColourSpace examples copy the source and draw a label on the copy. The
 # label starts at x=100, so a narrower frame is a plain copy.
 ofx_host_test(colour-basic-basic $<TARGET_FILE:example-ColourSpace>

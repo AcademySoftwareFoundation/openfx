@@ -1119,6 +1119,24 @@ if BUILD_PLUGINS:
         "--expect",
         "5,5,0.5,0.5,0.5,1",
     )
+    # CppGain reads the clip's preferred colourspaces, a list of strings, while
+    # each string the host returns expires at the host's next call.
+    host_test(
+        "cppgain-colour-next-call",
+        bundle("example-CppGain"),
+        "--colour-management",
+        "basic",
+        "--colourspace",
+        "ofx_display_sdr",
+        "--string-lifetime",
+        "next-call",
+        "--param",
+        "gain=2,2,2,1",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "5,5,0.5,0.5,0.5,1",
+    )
     if have_colourspace:
         # The ColourSpace examples copy the source and draw a label on the copy.
         # The label starts at x=100, so a narrower frame is a plain copy.
