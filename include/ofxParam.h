@@ -1466,8 +1466,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - kOfxParamPropUseHostOverlayHandle
 */
 
-/** @propsetdef ParamsValue
-    - OfxParamPropDefault
+/** @propsetdef ParamsValueHandling
     - OfxParamPropAnimates
     - OfxParamPropIsAnimating | write=host
     - OfxParamPropIsAutoKeying | write=host
@@ -1478,6 +1477,11 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxParamPropCanUndo
 */
 
+/** @propsetdef ParamsValue
+    - OfxParamPropDefault
+    - ParamsValueHandling_REF
+*/
+
 /** @propsetdef ParamsNumeric
     - OfxParamPropMin
     - OfxParamPropMax
@@ -1485,9 +1489,28 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxParamPropDisplayMax
 */
 
-/** @propsetdef ParamsDouble
+/** @propsetdef ParamsDoubleDisplay
     - OfxParamPropIncrement
     - OfxParamPropDigits
+*/
+
+/** @propsetdef ParamsDouble2D3D
+    - OfxParamPropDoubleType
+    - OfxParamPropDefaultCoordinateSystem
+    - OfxParamPropDimensionLabel
+    - ParamsCommon_REF
+    - ParamsAllButGroupPage_REF
+    - ParamsValue_REF
+    - ParamsNumeric_REF
+    - ParamsDoubleDisplay_REF
+*/
+
+/** @propsetdef ParamsInteger2D3D
+    - OfxParamPropDimensionLabel
+    - ParamsCommon_REF
+    - ParamsAllButGroupPage_REF
+    - ParamsValue_REF
+    - ParamsNumeric_REF
 */
 
 /** @propset ParamsGroup
@@ -1497,7 +1520,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
       - ParamsCommon_REF
 */
 
-/** @propset ParamsDouble1D
+/** @propset ParamsDouble
     write: plugin
     props:
       - OfxParamPropShowTimeMarker
@@ -1507,39 +1530,40 @@ changes a keyframe.  The keyframe indices will not change within a single action
       - ParamsAllButGroupPage_REF
       - ParamsValue_REF
       - ParamsNumeric_REF
-      - ParamsDouble_REF
+      - ParamsDoubleDisplay_REF
 */
 
-/** @propset ParamsDouble2D3D
+/** @propset ParamsDouble2D
     write: plugin
     props:
-      - OfxParamPropDoubleType
-      - OfxParamPropDefaultCoordinateSystem
-      - OfxParamPropDimensionLabel
+      - ParamsDouble2D3D_REF
+*/
+
+/** @propset ParamsDouble3D
+    write: plugin
+    props:
+      - ParamsDouble2D3D_REF
+*/
+
+/** @propset ParamsInteger
+    write: plugin
+    props:
       - ParamsCommon_REF
       - ParamsAllButGroupPage_REF
       - ParamsValue_REF
       - ParamsNumeric_REF
-      - ParamsDouble_REF
 */
 
-/** @propset ParamsInt1D
+/** @propset ParamsInteger2D
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamsInteger2D3D_REF
 */
 
-/** @propset ParamsInt2D3D
+/** @propset ParamsInteger3D
     write: plugin
     props:
-      - OfxParamPropDimensionLabel
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamsInteger2D3D_REF
 */
 
 /** @propset ParamsBoolean
@@ -1634,21 +1658,13 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamsParametric
     write: plugin
     props:
-      - OfxParamPropAnimates
-      - OfxParamPropIsAnimating
-      - OfxParamPropIsAutoKeying
-      - OfxParamPropPersistant
-      - OfxParamPropEvaluateOnChange
-      - OfxParamPropPluginMayWrite
-      - OfxParamPropCacheInvalidation
-      - OfxParamPropCanUndo
       - OfxParamPropParametricDimension
       - OfxParamPropParametricUIColour
       - OfxParamPropParametricInteractBackground
       - OfxParamPropParametricRange
       - ParamsCommon_REF
       - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamsValueHandling_REF
 */
 
 #endif

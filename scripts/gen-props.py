@@ -20,9 +20,12 @@ from pathlib import Path
 
 import yaml
 from ofx_prop_utils import (
+    expand_propsets,
     get_actions_from_headers,
     get_native_colourspaces,
+    get_param_types,
     get_properties_from_headers,
+    get_propset_fragments,
     get_propsets_from_headers,
     get_status_codes_from_headers,
     parse_prop_entry,
@@ -167,69 +170,21 @@ def check_default(name: str, md: dict) -> None:
                 )
 
 
-def get_def(name: str, defs):
-    if name.endswith("_REF"):
-        defname = name.replace("_REF", "_DEF")
-        return defs[defname]
-    else:
-        return [name]
-
-
-def expand_set_props(props_by_set):
-    """Expand refs in props_by_sets.
-    YAML can't interpolate a list, so we do it here, using
-    our own method:
-    - A prop set may end with _DEF in which case it's just a definition
-      containing a list of prop names.
-    - A prop *name* may be <name>_REF which means to interpolate the
-      corresponding DEF list into this set's props.
-    Returns a new props_by_set with DEFs removed and all lists interpolated.
-    """
-    # First get all the list defs
-    defs = {}
-    sets = {}
-    for key, value in props_by_set.items():
-        if key.endswith("_DEF"):
-            defs[key] = value  # should be a list to be interpolated
-        else:
-            sets[key] = value
-    for pset in sets.values():
-        if pset.get("props"):
-            pset["props"] = [
-                item for element in pset["props"] for item in get_def(element, defs)
-            ]
-    return sets
-
-
-def group_propsets(props_by_set: dict[str, dict]) -> dict[str, dict]:
-    """Return the groups of properties that sets share (the _DEF lists) as
-    property sets of their own, for accessor generation only. This lets code
-    reach, for instance, the properties that every parameter has, whatever the
-    parameter's type. A group gets an accessor when every set that uses the
-    group is written by the same side, and the group inherits that side. Call
-    this before expand_set_props, which replaces the groups with their
-    properties.
+def group_propsets(propsets: dict[str, dict]) -> dict[str, dict]:
+    """Return the groups of properties that sets share (the @propsetdef
+    fragments) as property sets of their own, for accessor generation only.
+    This lets code reach, for instance, the properties that every parameter
+    has, whatever the parameter's type. A group gets an accessor when every set
+    that uses the group is written by the same side, and the group inherits
+    that side.
     """
     groups = {}
-    for key, props in props_by_set.items():
-        if not key.endswith("_DEF"):
-            continue
-        name = key.removesuffix("_DEF")
-        ref = name + "_REF"
-        users = sorted(
-            pset_name
-            for pset_name, pset in props_by_set.items()
-            if not pset_name.endswith("_DEF") and ref in (pset.get("props") or [])
-        )
-        writers = {props_by_set[user].get("write") for user in users}
+    for name, fragment in get_propset_fragments(propsets).items():
+        writers = {propsets[user].get("write") for user in fragment["users"]}
         if len(writers) == 1:
-            if name in props_by_set:
+            if name in propsets:
                 raise ValueError(f"group {name} has the name of a property set")
-            groups[name] = {
-                "props": list(props),
-                "write": writers.pop(),
-                "users": users,
-            }
+            groups[name] = {**fragment, "write": writers.pop()}
     return groups
 
 
@@ -648,7 +603,7 @@ struct PropTraits<PropId::id> { \\
         outfile.write("} // namespace openfx\n")
 
 
-def gen_props_by_set(props_by_set, props_by_action, outfile_path: Path):
+def gen_props_by_set(props_by_set, props_by_action, param_types, outfile_path: Path):
     """Generate a header file with definitions of all prop sets, including their props"""
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
@@ -699,6 +654,16 @@ struct Prop {
                 )
             propdefs_str = ",\n   ".join(propdefs)
             outfile.write(f'// {pset}\n{{ "{pset}", {{\n   {propdefs_str} }} }},\n')
+        outfile.write("};\n\n")
+
+        outfile.write("// The property set of each parameter type\n")
+        outfile.write(
+            "inline const std::map<std::string_view, std::string_view> param_type_prop_sets {\n"
+        )
+        outfile.writelines(
+            f'  {{ {param_type["name"]}, "{param_type["propset"]}" }},\n'
+            for param_type in param_types
+        )
         outfile.write("};\n\n")
 
         actions = sorted(props_by_action.keys())
@@ -1534,7 +1499,8 @@ def main(args):
     # All data is now extracted from inline blocks in headers
     propsets = get_propsets_from_headers(include_dir)
     groups = group_propsets(propsets)
-    props_by_set = expand_set_props(propsets)
+    props_by_set = expand_propsets(propsets)
+    param_types = get_param_types(include_dir, propsets)
     props_by_action = get_actions_from_headers(include_dir)
     props_metadata = get_properties_from_headers(include_dir)
     value_to_cname = get_string_defines(include_dir)
@@ -1580,7 +1546,9 @@ def main(args):
 
     if args.verbose:
         print(f"=== Generating props by set header {args.props_by_set}")
-    gen_props_by_set(props_by_set, props_by_action, dest_path / args.props_by_set)
+    gen_props_by_set(
+        props_by_set, props_by_action, param_types, dest_path / args.props_by_set
+    )
 
     if args.verbose:
         print(

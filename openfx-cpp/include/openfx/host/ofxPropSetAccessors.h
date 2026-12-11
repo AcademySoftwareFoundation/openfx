@@ -2857,9 +2857,9 @@ public:
 };
 
 // Property group accessor for: ParamsAllButGroupPage, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsParametric, ParamsPushButton,
-//   ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsParametric,
+//   ParamsPushButton, ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
 class ParamsAllButGroupPage : public PropertySetAccessor<ParamsAllButGroupPage> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -3407,10 +3407,10 @@ public:
 };
 
 // Property group accessor for: ParamsCommon, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsGroup, ParamsInt1D, ParamsInt2D3D, ParamsPage,
-//   ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA, ParamsStrChoice,
-//   ParamsString
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsGroup, ParamsInteger, ParamsInteger2D, ParamsInteger3D,
+//   ParamsPage, ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA,
+//   ParamsStrChoice, ParamsString
 class ParamsCommon : public PropertySetAccessor<ParamsCommon> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -3649,26 +3649,8 @@ public:
 
 };
 
-// Property group accessor for: ParamsDouble, part of
-//   ParamsDouble1D, ParamsDouble2D3D
+// Property set accessor for: ParamsDouble
 class ParamsDouble : public PropertySetAccessor<ParamsDouble> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropIncrement
-    double increment() const {
-        return props_.get<PropId::OfxParamPropIncrement>();
-    }
-
-    // kOfxParamPropDigits
-    int digits() const {
-        return props_.get<PropId::OfxParamPropDigits>();
-    }
-
-};
-
-// Property set accessor for: ParamsDouble1D
-class ParamsDouble1D : public PropertySetAccessor<ParamsDouble1D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -3778,7 +3760,7 @@ public:
     }
 
     // kOfxParamPropHasHostOverlayHandle
-    ParamsDouble1D& setHasHostOverlayHandle(bool value) {
+    ParamsDouble& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -3806,13 +3788,13 @@ public:
     }
 
     // kOfxParamPropIsAnimating
-    ParamsDouble1D& setIsAnimating(bool value) {
+    ParamsDouble& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
 
     // kOfxParamPropIsAutoKeying
-    ParamsDouble1D& setIsAutoKeying(bool value) {
+    ParamsDouble& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -3902,7 +3884,247 @@ public:
 
 };
 
-// Property set accessor for: ParamsDouble2D3D
+// Property set accessor for: ParamsDouble2D
+class ParamsDouble2D : public PropertySetAccessor<ParamsDouble2D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDoubleType
+    CStringView doubleType() const {
+        return props_.get<PropId::OfxParamPropDoubleType>();
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    CStringView defaultCoordinateSystem() const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    ParamsDouble2D& setHasHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    // kOfxParamPropIsAnimating
+    ParamsDouble2D& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsDouble2D& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, T>();
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, T>();
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, T>();
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, T>();
+    }
+
+    // kOfxParamPropIncrement
+    double increment() const {
+        return props_.get<PropId::OfxParamPropIncrement>();
+    }
+
+    // kOfxParamPropDigits
+    int digits() const {
+        return props_.get<PropId::OfxParamPropDigits>();
+    }
+
+};
+
+// Property group accessor for: ParamsDouble2D3D, part of
+//   ParamsDouble2D, ParamsDouble3D
 class ParamsDouble2D3D : public PropertySetAccessor<ParamsDouble2D3D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -4141,6 +4363,263 @@ public:
 
 };
 
+// Property set accessor for: ParamsDouble3D
+class ParamsDouble3D : public PropertySetAccessor<ParamsDouble3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDoubleType
+    CStringView doubleType() const {
+        return props_.get<PropId::OfxParamPropDoubleType>();
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    CStringView defaultCoordinateSystem() const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    ParamsDouble3D& setHasHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    // kOfxParamPropIsAnimating
+    ParamsDouble3D& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsDouble3D& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, T>();
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, T>();
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, T>();
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, T>();
+    }
+
+    // kOfxParamPropIncrement
+    double increment() const {
+        return props_.get<PropId::OfxParamPropIncrement>();
+    }
+
+    // kOfxParamPropDigits
+    int digits() const {
+        return props_.get<PropId::OfxParamPropDigits>();
+    }
+
+};
+
+// Property group accessor for: ParamsDoubleDisplay, part of
+//   ParamsDouble, ParamsDouble2D, ParamsDouble3D
+class ParamsDoubleDisplay : public PropertySetAccessor<ParamsDoubleDisplay> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropIncrement
+    double increment() const {
+        return props_.get<PropId::OfxParamPropIncrement>();
+    }
+
+    // kOfxParamPropDigits
+    int digits() const {
+        return props_.get<PropId::OfxParamPropDigits>();
+    }
+
+};
+
 // Property set accessor for: ParamsGroup
 class ParamsGroup : public PropertySetAccessor<ParamsGroup> {
 public:
@@ -4218,8 +4697,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsInt1D
-class ParamsInt1D : public PropertySetAccessor<ParamsInt1D> {
+// Property set accessor for: ParamsInteger
+class ParamsInteger : public PropertySetAccessor<ParamsInteger> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4314,7 +4793,7 @@ public:
     }
 
     // kOfxParamPropHasHostOverlayHandle
-    ParamsInt1D& setHasHostOverlayHandle(bool value) {
+    ParamsInteger& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4342,13 +4821,13 @@ public:
     }
 
     // kOfxParamPropIsAnimating
-    ParamsInt1D& setIsAnimating(bool value) {
+    ParamsInteger& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
 
     // kOfxParamPropIsAutoKeying
-    ParamsInt1D& setIsAutoKeying(bool value) {
+    ParamsInteger& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4428,8 +4907,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsInt2D3D
-class ParamsInt2D3D : public PropertySetAccessor<ParamsInt2D3D> {
+// Property set accessor for: ParamsInteger2D
+class ParamsInteger2D : public PropertySetAccessor<ParamsInteger2D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4533,7 +5012,7 @@ public:
     }
 
     // kOfxParamPropHasHostOverlayHandle
-    ParamsInt2D3D& setHasHostOverlayHandle(bool value) {
+    ParamsInteger2D& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4561,13 +5040,452 @@ public:
     }
 
     // kOfxParamPropIsAnimating
-    ParamsInt2D3D& setIsAnimating(bool value) {
+    ParamsInteger2D& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
 
     // kOfxParamPropIsAutoKeying
-    ParamsInt2D3D& setIsAutoKeying(bool value) {
+    ParamsInteger2D& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, T>();
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, T>();
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, T>();
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, T>();
+    }
+
+};
+
+// Property group accessor for: ParamsInteger2D3D, part of
+//   ParamsInteger2D, ParamsInteger3D
+class ParamsInteger2D3D : public PropertySetAccessor<ParamsInteger2D3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    ParamsInteger2D3D& setHasHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    // kOfxParamPropIsAnimating
+    ParamsInteger2D3D& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsInteger2D3D& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    // kOfxParamPropMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, T>();
+    }
+
+    // kOfxParamPropMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, T>();
+    }
+
+    // kOfxParamPropDisplayMin
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, T>();
+    }
+
+    // kOfxParamPropDisplayMax
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, T>();
+    }
+
+};
+
+// Property set accessor for: ParamsInteger3D
+class ParamsInteger3D : public PropertySetAccessor<ParamsInteger3D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    ParamsInteger3D& setHasHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    // kOfxParamPropIsAnimating
+    ParamsInteger3D& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsInteger3D& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4648,7 +5566,8 @@ public:
 };
 
 // Property group accessor for: ParamsNumeric, part of
-//   ParamsDouble1D, ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsRGB, ParamsRGBA
+//   ParamsDouble, ParamsDouble2D, ParamsDouble3D, ParamsInteger, ParamsInteger2D,
+//   ParamsInteger3D, ParamsRGB, ParamsRGBA
 class ParamsNumeric : public PropertySetAccessor<ParamsNumeric> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
@@ -4789,46 +5708,6 @@ class ParamsParametric : public PropertySetAccessor<ParamsParametric> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
     // kOfxParamPropParametricDimension
     int parametricDimension() const {
         return props_.get<PropId::OfxParamPropParametricDimension>();
@@ -4954,16 +5833,46 @@ public:
         return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
     }
 
-    // kOfxParamPropDefault
-    // Multi-type property (supports: int, double, string, pointer)
-    template<typename T>
-    T defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
     }
 
-    template<typename T>
-    std::vector<T> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    // kOfxParamPropIsAnimating
+    ParamsParametric& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsParametric& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
     }
 
 };
@@ -5859,8 +6768,8 @@ public:
 };
 
 // Property group accessor for: ParamsValue, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble1D,
-//   ParamsDouble2D3D, ParamsInt1D, ParamsInt2D3D, ParamsParametric, ParamsRGB,
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsRGB,
 //   ParamsRGBA, ParamsStrChoice, ParamsString
 class ParamsValue : public PropertySetAccessor<ParamsValue> {
 public:
@@ -5891,6 +6800,58 @@ public:
 
     // kOfxParamPropIsAutoKeying
     ParamsValue& setIsAutoKeying(bool value) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+};
+
+// Property group accessor for: ParamsValueHandling, part of
+//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
+//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsParametric,
+//   ParamsRGB, ParamsRGBA, ParamsStrChoice, ParamsString
+class ParamsValueHandling : public PropertySetAccessor<ParamsValueHandling> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    // kOfxParamPropIsAnimating
+    ParamsValueHandling& setIsAnimating(bool value) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAutoKeying
+    ParamsValueHandling& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }

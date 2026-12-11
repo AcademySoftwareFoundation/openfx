@@ -16,6 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from ofx_prop_utils import (
+    expand_propsets,
     get_actions_from_headers,
     get_properties_from_headers,
     get_propsets_from_headers,
@@ -29,40 +30,6 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S",  # Date format
 )
 log = logging.getLogger(__name__)
-
-
-def get_def(name: str, defs):
-    if name.endswith("_REF"):
-        defname = name.replace("_REF", "_DEF")
-        return defs[defname]
-    else:
-        return [name]
-
-
-def expand_set_props(props_by_set):
-    """Expand refs in props_by_sets.
-    YAML can't interpolate a list, so we do it here, using
-    our own method:
-    - A prop set may end with _DEF in which case it's just a definition
-      containing a list of prop names.
-    - A prop *name* may be <n>_REF which means to interpolate the
-      corresponding DEF list into this set's props.
-    Returns a new props_by_set with DEFs removed and all lists interpolated.
-    """
-    # First get all the list defs
-    defs = {}
-    sets = {}
-    for key, value in props_by_set.items():
-        if key.endswith("_DEF"):
-            defs[key] = value  # should be a list to be interpolated
-        else:
-            sets[key] = value
-    for pset in sets.values():
-        if pset.get("props"):
-            pset["props"] = [
-                item for element in pset["props"] for item in get_def(element, defs)
-            ]
-    return sets
 
 
 def props_for_set(pset, props_by_set, name_only=True):
@@ -381,16 +348,13 @@ def generate_property_set_documentation(
 
         # Build a table of contents for the property sets
         outfile.write("**Property Sets Quick Reference**\n\n")
-        for pset in sorted(props_by_set.keys()):
-            if not pset.endswith("_DEF"):
-                outfile.write(f"* :ref:`{pset} <propset_{pset}>`\n")
+        outfile.writelines(
+            f"* :ref:`{pset} <propset_{pset}>`\n"
+            for pset in sorted(props_by_set.keys())
+        )
         outfile.write("\n")
 
         for pset in sorted(props_by_set.keys()):
-            # Skip DEF sets as they're just for internal organization
-            if pset.endswith("_DEF"):
-                continue
-
             outfile.write(f".. _propset_{pset}:\n\n")
             outfile.write(rst_heading(f"**{pset}**", "^") + "\n")
 
@@ -473,7 +437,7 @@ def main():
         log.info(f"Reading properties from headers in {include_dir}")
 
     # All data is now extracted from inline blocks in headers
-    props_by_set = expand_set_props(get_propsets_from_headers(include_dir))
+    props_by_set = expand_propsets(get_propsets_from_headers(include_dir))
     actions_data = get_actions_from_headers(include_dir)
     props_metadata = get_properties_from_headers(include_dir)
 

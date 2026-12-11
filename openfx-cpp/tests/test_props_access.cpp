@@ -92,7 +92,7 @@ OfxStatus thrownStatus(F&& f) {
 }  // namespace
 
 TEST_CASE(accessor_gets_and_sets_one_value_of_each_type) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
 
@@ -110,7 +110,7 @@ TEST_CASE(accessor_gets_and_sets_one_value_of_each_type) {
 }
 
 TEST_CASE(accessor_sets_one_index_of_a_multi_dimensional_property) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   props.accessor.set<PropId::OfxParamPropInteractMinimumSize>(3.0, 0)
       .set<PropId::OfxParamPropInteractMinimumSize>(4.0, 1);
   CHECK(props.accessor.get<PropId::OfxParamPropInteractMinimumSize>(0) == 3.0);
@@ -118,14 +118,14 @@ TEST_CASE(accessor_sets_one_index_of_a_multi_dimensional_property) {
 }
 
 TEST_CASE(accessor_gets_and_sets_a_multi_type_property) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   // The first write fixes the type that the host stores the property as.
   a.set<PropId::OfxParamPropDefault, double>(0.75);
   CHECK(a.get<PropId::OfxParamPropDefault, double>() == 0.75);
   CHECK(a.get<PropId::OfxParamPropDefault, int>() == 0);  // the same value as an int
 
-  Props ints("ParamsInt1D");
+  Props ints("ParamsInteger");
   ints.accessor.set<PropId::OfxParamPropDefault, int>(3);
   CHECK(ints.accessor.get<PropId::OfxParamPropDefault, int>() == 3);
   CHECK(ints.accessor.get<PropId::OfxParamPropDefault, double>() == 3.0);
@@ -211,7 +211,7 @@ TEST_CASE(accessor_sets_all_values_of_a_property_by_name_in_place_of_more) {
 }
 
 TEST_CASE(accessor_gets_and_sets_all_values_of_a_multi_type_property) {
-  Props props("ParamsDouble2D3D");
+  Props props("ParamsDouble2D");
   props.accessor.setAllTyped<PropId::OfxParamPropDefault, double>({1.5, 2.5});
   const std::vector<double> defaults =
       props.accessor.getAllTyped<PropId::OfxParamPropDefault, double>();
@@ -252,7 +252,7 @@ TEST_CASE(accessor_sets_and_gets_a_point) {
   CHECK(scale.x == 0.5);
   CHECK(scale.y == 0.25);
 
-  Props param("ParamsDouble1D");
+  Props param("ParamsDouble");
   param.accessor.set<PropId::OfxParamPropInteractPreferedSize>(OfxPointI{20, 30});
   const OfxPointI size =
       param.accessor.getPointI<PropId::OfxParamPropInteractPreferedSize>();
@@ -479,7 +479,7 @@ TEST_CASE(accessor_soft_copy_throws_every_failure_but_a_missing_property) {
 // find() distinguishes a property that the set does not have (std::nullopt)
 // from a property that holds the fallback value. Any other failure throws.
 TEST_CASE(accessor_find_tells_a_missing_property_from_the_fallback) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   a.set<PropId::OfxParamPropDigits>(0).set<PropId::OfxParamPropHint>("");
   const std::optional<int> digits = a.find<PropId::OfxParamPropDigits>();
@@ -556,7 +556,7 @@ TEST_CASE(accessor_throws_without_logging_first) {
 }
 
 TEST_CASE(accessor_reads_and_writes_by_name) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
   a.setRaw<int>(kOfxParamPropDigits, 5)
@@ -572,7 +572,7 @@ TEST_CASE(accessor_reads_and_writes_by_name) {
 
 // setRaw takes a value of any type that the C API has a call for, and converts it.
 TEST_CASE(accessor_writes_by_name_from_a_convertible_value) {
-  Props props("ParamsDouble1D");
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
   a.setRaw(kOfxParamPropSecret, true)
@@ -617,7 +617,7 @@ TEST_CASE(accessor_reads_and_writes_several_values_by_name) {
   image.accessor.getRawN(kOfxImageEffectPropRenderScale, 2, gotScale.data());
   CHECK(gotScale == scale);
 
-  Props param("ParamsDouble1D");
+  Props param("ParamsDouble");
   int owned = 0;
   const std::array<void*, 1> pointers{&owned};
   param.accessor.setRawN(kOfxParamPropDataPtr, 1, pointers.data());
@@ -647,9 +647,9 @@ TEST_CASE(accessor_reads_and_writes_several_values_by_name) {
 
 TEST_CASE(accessor_resets_a_property_to_its_default) {
   const double increment =
-      Props("ParamsDouble1D").accessor.get<PropId::OfxParamPropIncrement>();
-  const int digits = Props("ParamsDouble1D").accessor.get<PropId::OfxParamPropDigits>();
-  Props props("ParamsDouble1D");
+      Props("ParamsDouble").accessor.get<PropId::OfxParamPropIncrement>();
+  const int digits = Props("ParamsDouble").accessor.get<PropId::OfxParamPropDigits>();
+  Props props("ParamsDouble");
   PropertyAccessor& a = props.accessor;
   a.set<PropId::OfxParamPropIncrement>(increment + 1)
       .reset<PropId::OfxParamPropIncrement>();
@@ -735,11 +735,11 @@ TEST_CASE(accessor_reports_which_types_a_property_supports) {
 TEST_CASE(generated_multi_type_list_getters_read_every_value) {
   // The generated <name>All<T>() getters of a multi-type property go through
   // getAllTyped; they had never been instantiated before this test.
-  Props props("ParamsDouble1D");
-  openfx::plugin::propsets::ParamsDouble1D(props.accessor)
+  Props props("ParamsDouble");
+  openfx::plugin::propsets::ParamsDouble(props.accessor)
       .setDefaultValue<double>({1.5, 2.5});
   std::vector<double> all =
-      openfx::host::propsets::ParamsDouble1D(props.accessor).defaultValueAll<double>();
+      openfx::host::propsets::ParamsDouble(props.accessor).defaultValueAll<double>();
   CHECK(all.size() == 2);
   CHECK(all[0] == 1.5);
   CHECK(all[1] == 2.5);
@@ -775,7 +775,7 @@ TEST_CASE(generated_list_getters_read_a_missing_property_softly) {
   CHECK(size[1] == 0.0);
   CHECK_THROWS_AS(instance.projectSize(), openfx::PropertyNotFoundException);
 
-  const openfx::host::propsets::ParamsDouble1D param(props.accessor);
+  const openfx::host::propsets::ParamsDouble param(props.accessor);
   CHECK(param.soft().defaultValueAll<double>().empty());
   CHECK_THROWS_AS(param.defaultValueAll<double>(), openfx::PropertyNotFoundException);
 
