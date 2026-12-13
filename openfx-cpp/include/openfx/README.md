@@ -23,8 +23,8 @@ is header-only, so there is nothing to build or link.
 
 ## Using the bindings
 
-From CMake, in the OpenFX source tree (with `add_subdirectory`) or from the
-Conan package:
+From CMake, with `add_subdirectory` of the OpenFX source tree or of its
+`openfx-cpp` directory, or from the Conan package:
 
 ```cmake
 target_link_libraries(my-plugin PRIVATE OpenFX::openfx-cpp)
@@ -52,7 +52,7 @@ for plugins only and one for hosts only. Each directory has its own namespace.
 
 | Directory | Namespace | Used by | Contents |
 |---|---|---|---|
-| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components (`ofxPixels.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
+| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components (`ofxPixels.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
 | `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
 | `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: getters for every property, and setters for the properties that the host writes. |
 
@@ -101,6 +101,11 @@ int OfxGetNumberOfPlugins(void) { return Entry::numberOfPlugins(); }
 OfxPlugin* OfxGetPlugin(int nth) { return Entry::get(nth); }
 ```
 
+The examples here leave out the namespaces. `minimal.cpp` refers to the plugin
+side through an alias, `namespace ofx = openfx::plugin;`, as in
+`ofx::ImageEffect`. A `using namespace openfx::plugin;` also works, but then
+names such as `Image` and `Clip` clash with any of the plugin's own.
+
 A minimal filter needs those three actions:
 
 - `describe` sets up the plugin's descriptor through `effect.descriptor()`.
@@ -108,7 +113,9 @@ A minimal filter needs those three actions:
   `setSupportsTiles` and so on) are generated from the property metadata.
   They take the property's type, and you can chain calls to them. Set
   optional properties, such as the plugin description, through `soft()` (see
-  [Missing properties](#missing-properties)).
+  [Missing properties](#missing-properties)). A list, such as the supported
+  pixel depths, can also be built one value at a time with its `append`
+  setter: `appendSupportedPixelDepths(kOfxBitDepthHalf)`.
 - `describeInContext` defines each clip with `effect.defineClip(name)`, and
   each parameter through `effect.params()`, which has a `define` function per
   parameter type (`defineDouble`, `defineRGBA`, `defineChoice`, `definePage`
@@ -135,6 +142,12 @@ type (`params.get<DoubleParam>(name).accessor().setDisplayMax(10.0)`), and
 any parameter's `common()` has the setters that every parameter shares,
 whatever its type: `params.get<ParamBase>(name).common().setSecret(true)`.
 
+Every generated accessor also has a getter for each property, so a plugin can
+read back what it set. `params.find<DoubleParam>(name)` returns an empty
+`std::optional` if the set has no parameter of that name. A typed parameter's
+`getDefault()` returns its default as the parameter's value type, and
+`resetToDefault()` sets the value to the default.
+
 In `getClipPreferences`, the out-args have a few properties for each clip,
 and each property name includes the clip's name. `ClipPreferencesOutArgs`
 adds setters that take the clip's name, alongside the generated setters:
@@ -149,6 +162,22 @@ way, one property per input clip. `RegionsOfInterestOutArgs::setClipRoI(clip,
 region)` sets the region that the effect needs of a clip, and
 `FramesNeededOutArgs::setClipFrameRanges(clip, {{time - 1, time + 1}})` sets
 the ranges of frames that it needs.
+
+Render code works in pixels, while regions of definition and interest are
+canonical. `openfx/ofxCoords.h` converts between the two with the render scale
+and pixel aspect ratio: `toPixel` and `toCanonical` for points,
+`toPixelEnclosing` for a canonical rectangle, which it rounds outwards to the
+pixels that cover it, and `toCanonical` for a pixel rectangle. It also has
+`intersection`, `boundingBox` and `isEmpty` for rectangles.
+
+A plugin may change its tiles and GPU render support on an instance, typically
+in `instanceChanged`: `effect.instance().setSupportsTiles(false)`. Until it
+does, the instance has the values from the descriptor.
+
+`hostProps()` returns the host's own properties, such as
+`hostProps().supportsOverlays()`. The plugin fetches the suites in the Load
+action, so override `load()` to check what the host supports. `setHost()`
+isn't virtual.
 
 A plugin that declares GPU render support calls `renderDevice(in)` in each
 render to get the API the host has enabled (`RenderDevice::Api::Metal`,
@@ -809,6 +838,11 @@ capability that an older host lacks, a property that a plugin need not set,
 or a host-specific property read in a different host. Use `find()` when you
 need to know that the property is missing.
 
+A soft setter does nothing when the set lacks the property, so the plugin
+can't tell that the value wasn't kept. Where that matters, as when a plugin
+falls back to something else on a host without the property, use the strict
+setter and catch `PropertyNotFoundException`.
+
 ## Suites
 
 `SuiteContainer` (`ofxSuites.h`) holds suite pointers by name and version.
@@ -897,6 +931,12 @@ a file, for hosts whose standard output goes nowhere, and
 level when that environment variable gives a file. At debug level, the plugin
 base classes log each action and the status it returned. Each line includes
 the ID of the thread that logged it, in the form the system's debugger shows.
+`Logger::setLogHandler(nullptr)` restores the default handler, which writes to
+standard output. The level and the handler are static members of `Logger`,
+which a plugin built with default symbol visibility on macOS or Linux may
+share with a host or another plugin that also uses openfx-cpp. Build a plugin
+with hidden visibility (`-fvisibility=hidden`, or CMake's
+`CXX_VISIBILITY_PRESET hidden`) so that it has a logger of its own.
 See `README-logging.md` for details.
 
 ## Testing

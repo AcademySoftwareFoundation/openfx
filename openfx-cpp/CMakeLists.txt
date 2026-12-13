@@ -10,6 +10,11 @@
 # or the Conan package.
 
 set(OFX_CPP_HEADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
+# The C API headers. The top-level CMakeLists.txt sets this, and a project that
+# adds only this directory gets the headers beside it.
+if(NOT OFX_HEADER_DIR)
+  set(OFX_HEADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../include")
+endif()
 
 add_library(openfx-cpp INTERFACE)
 add_library(OpenFX::openfx-cpp ALIAS openfx-cpp)

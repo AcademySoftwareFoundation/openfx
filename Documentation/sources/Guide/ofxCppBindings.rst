@@ -28,8 +28,8 @@ library. The library is header-only, so there is nothing to build or link.
 Using the bindings
 ------------------
 
-From CMake, in the OpenFX source tree (with ``add_subdirectory``) or from the
-Conan package:
+From CMake, with ``add_subdirectory`` of the OpenFX source tree or of its
+``openfx-cpp`` directory, or from the Conan package:
 
 .. code-block:: cmake
 
@@ -60,11 +60,12 @@ for plugins only and one for hosts only. Each directory has its own namespace.
     Property metadata (``ofxPropsMetadata.h``, ``ofxPropsBySet.h``); the
     type-safe ``PropertyAccessor`` (``ofxPropsAccess.h``); ``CStringView``,
     the string type returned by ``PropertyAccessor``'s getters
-    (``ofxCStringView.h``); ``SuiteContainer`` (``ofxSuites.h``); pixel
-    depths and components (``ofxPixels.h``); colour management styles and the
-    native config's colourspaces (``ofxColourspaces.h``); exceptions; logging;
-    status strings; rect, point and per-clip property-name helpers
-    (``ofxMisc.h``); ``GuardedText``, a string copy whose memory can be made
+    (``ofxCStringView.h``); ``SuiteContainer`` (``ofxSuites.h``); pixel depths
+    and components (``ofxPixels.h``); colour management styles and the native
+    config's colourspaces (``ofxColourspaces.h``); exceptions; logging; status
+    strings; rect, point and per-clip property-name helpers (``ofxMisc.h``);
+    canonical and pixel coordinates, and rectangle arithmetic
+    (``ofxCoords.h``); ``GuardedText``, a string copy whose memory can be made
     inaccessible, for test tools (``ofxGuardedText.h``); and the span shim.
 
 ``openfx/plugin/`` (namespace ``openfx::plugin``), for plugins only
@@ -137,7 +138,9 @@ A minimal filter needs three actions:
     ``setSupportedPixelDepths``, ``setSupportsTiles`` and so on) are generated
     from the property metadata. They take the property's type, and you can
     chain calls to them. Set optional properties, such as the plugin
-    description, through ``soft()`` (see `Missing properties`_).
+    description, through ``soft()`` (see `Missing properties`_). A list, such
+    as the supported pixel depths, can also be built one value at a time with
+    its ``append`` setter: ``appendSupportedPixelDepths(kOfxBitDepthHalf)``.
 
 ``describeInContext``
     Defines each clip with ``effect.defineClip(name)``, and each parameter
@@ -161,6 +164,11 @@ Here is the complete plugin, a brightness filter on float RGBA images, from
 .. literalinclude:: ../../../openfx-cpp/examples/minimal-plugin/minimal.cpp
    :language: cpp
 
+The examples in this guide leave out the namespaces. ``minimal.cpp`` refers to
+the plugin side through an alias, ``namespace ofx = openfx::plugin;``, as in
+``ofx::ImageEffect``. A ``using namespace openfx::plugin;`` also works, but
+then names such as ``Image`` and ``Clip`` clash with any of the plugin's own.
+
 ``Examples/CppGain/cppgain.cpp`` is a fuller version of the same plugin, with
 every pixel depth, multithreading, progress reporting, abort checks, OFX 1.5
 colour management and Metal render. It too calls no suite directly.
@@ -171,6 +179,12 @@ labels. A typed parameter's ``accessor()`` has the generated setters for its
 type (``params.get<DoubleParam>(name).accessor().setDisplayMax(10.0)``), and
 any parameter's ``common()`` has the setters that every parameter shares,
 whatever its type: ``params.get<ParamBase>(name).common().setSecret(true)``.
+
+Every generated accessor also has a getter for each property, so a plugin can
+read back what it set. ``params.find<DoubleParam>(name)`` returns an empty
+``std::optional`` if the set has no parameter of that name. A typed
+parameter's ``getDefault()`` returns its default as the parameter's value
+type, and ``resetToDefault()`` sets the value to the default.
 
 In ``getClipPreferences``, the out-args have a few properties for each clip,
 and each property name includes the clip's name. ``ClipPreferencesOutArgs``
@@ -187,6 +201,22 @@ same way, one property per input clip.
 the effect needs of a clip, and
 ``FramesNeededOutArgs::setClipFrameRanges(clip, {{time - 1, time + 1}})`` sets
 the ranges of frames that it needs.
+
+Render code works in pixels, while regions of definition and interest are
+canonical. ``openfx/ofxCoords.h`` converts between the two with the render
+scale and pixel aspect ratio: ``toPixel`` and ``toCanonical`` for points,
+``toPixelEnclosing`` for a canonical rectangle, which it rounds outwards to
+the pixels that cover it, and ``toCanonical`` for a pixel rectangle. It also
+has ``intersection``, ``boundingBox`` and ``isEmpty`` for rectangles.
+
+A plugin may change its tiles and GPU render support on an instance, typically
+in ``instanceChanged``: ``effect.instance().setSupportsTiles(false)``. Until
+it does, the instance has the values from the descriptor.
+
+``hostProps()`` returns the host's own properties, such as
+``hostProps().supportsOverlays()``. The plugin fetches the suites in the Load
+action, so override ``load()`` to check what the host supports. ``setHost()``
+isn't virtual.
 
 A plugin that declares GPU render support calls ``renderDevice(in)`` in each
 render to get the API the host has enabled (``RenderDevice::Api::Metal``,
@@ -960,6 +990,11 @@ capability that an older host lacks, a property that a plugin need not set,
 or a host-specific property read in a different host. Use ``find()`` when you
 need to know that the property is missing.
 
+A soft setter does nothing when the set lacks the property, so the plugin
+can't tell that the value wasn't kept. Where that matters, as when a plugin
+falls back to something else on a host without the property, use the strict
+setter and catch ``PropertyNotFoundException``.
+
 Suites
 ------
 
@@ -1056,6 +1091,12 @@ standard output goes nowhere, and
 level when that environment variable gives a file. At debug level, the plugin
 base classes log each action and the status it returned. Each line includes
 the ID of the thread that logged it, in the form the system's debugger shows.
+``Logger::setLogHandler(nullptr)`` restores the default handler, which writes
+to standard output. The level and the handler are static members of
+``Logger``, which a plugin built with default symbol visibility on macOS or
+Linux may share with a host or another plugin that also uses openfx-cpp. Build
+a plugin with hidden visibility (``-fvisibility=hidden``, or CMake's
+``CXX_VISIBILITY_PRESET hidden``) so that it has a logger of its own.
 See ``openfx-cpp/include/openfx/README-logging.md`` for details.
 
 Testing

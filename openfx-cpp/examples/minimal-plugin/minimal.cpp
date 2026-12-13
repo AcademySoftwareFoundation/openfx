@@ -11,29 +11,29 @@
 #include <cstddef>
 #include <string_view>
 
-#include "openfx/ofxMisc.h"
 #include "openfx/plugin/ofxEffect.h"
 #include "openfx/plugin/ofxPluginBase.h"
 
-using namespace openfx;
-using namespace openfx::plugin;
+// An alias rather than `using namespace`, so that names such as Image can't
+// clash with the plugin's own.
+namespace ofx = openfx::plugin;
 
 namespace {
 
 // The row of `img` holding scanline y, as floats.
-float* rowOf(const Image& img, const OfxRectI& bounds, int y) {
+float* rowOf(const ofx::Image& img, const OfxRectI& bounds, int y) {
   return reinterpret_cast<float*>(static_cast<std::byte*>(img.data()) +
                                   static_cast<std::ptrdiff_t>(y - bounds.y1) *
                                       img.rowBytes());
 }
 
-class MinimalPlugin : public ImageEffectPlugin {
+class MinimalPlugin : public ofx::ImageEffectPlugin {
  public:
   static constexpr const char* kIdentifier = "org.openeffects.example.minimal";
 
  protected:
   // Describes what the plugin is and what it can do. Called once per binary.
-  OfxStatus describe(ImageEffect& effect) override {
+  OfxStatus describe(ofx::ImageEffect& effect) override {
     effect.descriptor()
         .setLabel("Minimal")
         .setGrouping("OFX Examples")
@@ -44,7 +44,7 @@ class MinimalPlugin : public ImageEffectPlugin {
 
   // Defines the clips and parameters. Called once for each context the host asks
   // about.
-  OfxStatus describeInContext(ImageEffect& effect, std::string_view) override {
+  OfxStatus describeInContext(ofx::ImageEffect& effect, std::string_view) override {
     effect.defineClip(kOfxImageEffectOutputClipName)
         .setSupportedComponents({kOfxImageComponentRGBA});
     effect.defineClip(kOfxImageEffectSimpleSourceClipName)
@@ -59,15 +59,15 @@ class MinimalPlugin : public ImageEffectPlugin {
   }
 
   // Renders one window, at one time, into the output clip's image.
-  OfxStatus render(ImageEffect& effect, ActionArgs& args) override {
-    auto in = args.as<propsets::ImageEffectActionRender_InArgs>();
+  OfxStatus render(ofx::ImageEffect& effect, ofx::ActionArgs& args) override {
+    auto in = args.as<ofx::propsets::ImageEffectActionRender_InArgs>();
     const OfxTime time = in.time();
     const OfxRectI window = in.renderWindow();
     const double brightness =
-        effect.params().get<DoubleParam>("brightness").getValueAtTime(time);
+        effect.params().get<ofx::DoubleParam>("brightness").getValueAtTime(time);
 
-    Image src = effect.clip(kOfxImageEffectSimpleSourceClipName).getImage(time);
-    Image dst = effect.clip(kOfxImageEffectOutputClipName).getImage(time);
+    ofx::Image src = effect.clip(kOfxImageEffectSimpleSourceClipName).getImage(time);
+    ofx::Image dst = effect.clip(kOfxImageEffectOutputClipName).getImage(time);
     if (!dst)
       return kOfxStatFailed;
     // An empty src means the source has no image at this time. That reads as
@@ -92,7 +92,7 @@ class MinimalPlugin : public ImageEffectPlugin {
   }
 };
 
-using Entry = PluginEntry<MinimalPlugin>;
+using Entry = ofx::PluginEntry<MinimalPlugin>;
 
 }  // namespace
 
