@@ -1246,7 +1246,7 @@ if BUILD_PLUGINS:
         "render-scale-generator",
         bundle("example-Rectangle"),
         "--context",
-        "OfxImageEffectContextGenerator",
+        "generator",
         "--render-scale",
         "0.5",
         "--param",

@@ -12,6 +12,7 @@
 #include <openfx/ofxLog.h>
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <climits>
 #include <cmath>
@@ -252,6 +253,16 @@ std::pair<std::string, std::string> parseAssignment(const std::string& kv,
   return {kv.substr(0, eq), kv.substr(eq + 1)};
 }
 
+// --context NAME: a context's full name, or the end of it, as in "general" for
+// OfxImageEffectContextGeneral.
+std::string contextName(std::string name) {
+  constexpr std::string_view kPrefix = "OfxImageEffectContext";
+  if (name.empty() || name.rfind(kPrefix, 0) == 0)
+    return name;
+  name[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(name[0])));
+  return std::string(kPrefix) + name;
+}
+
 // --param NAME=VALUE, or NAME@TIME=VALUE for a keyframe.
 ParamSetting parseParamSetting(const std::string& kv) {
   auto [name, value] = parseAssignment(kv, "--param");
@@ -377,7 +388,7 @@ Options parseArgs(int argc, char** argv) {
       spec.id = need(i, "--plugin");
       o.effects.push_back(std::move(spec));
     } else if (a == "--context")
-      current().context = need(i, "--context");
+      current().context = contextName(need(i, "--context"));
     else if (a == "--param")
       current().params.push_back(parseParamSetting(need(i, "--param")));
     else if (a == "--press")

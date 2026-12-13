@@ -281,7 +281,7 @@ ofx_host_test(tiles-fixed-size $<TARGET_FILE:example-Rectangle>
   --param corner2=24,24 --size 32x32 --expect 16,16,0,1,0,1
   --expect 2,2,0.0645,0.0645,0.5,1)
 ofx_host_test(render-scale-generator $<TARGET_FILE:example-Rectangle>
-  --context OfxImageEffectContextGenerator --render-scale 0.5
+  --context generator --render-scale 0.5
   --param colour=1,0,0,1 --param corner1=8,8 --param corner2=24,24 --size 32x32
   --expect 4,4,1,0,0,1 --expect 6,6,1,0,0,1)
 ofx_host_test(render-scale-filter $<TARGET_FILE:example-Rectangle>
