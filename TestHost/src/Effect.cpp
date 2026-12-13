@@ -8,6 +8,7 @@
 
 #include <ofxGPURender.h>
 #include <openfx/host/ofxPropSetAccessors.h>
+#include <openfx/ofxCoords.h>
 #include <openfx/ofxExceptions.h>
 #include <openfx/ofxLog.h>
 #include <openfx/ofxMisc.h>
@@ -56,21 +57,12 @@ Depth pickDepth(const EffectDescriptor& desc, std::optional<Depth> preferred) {
   return Depth::Float;
 }
 
-// Converts canonical to pixel coordinates with the formula from the coordinate
-// system section of the specification: X' = X * SX / PAR, Y' = Y * SY. There
-// are no fields here, so the field scale is 1. The result is rounded outwards,
-// so the pixels cover the region.
-OfxRectI canonicalToPixel(const OfxRectD& r, OfxPointD scale, double par) {
-  return {int(std::floor(r.x1 * scale.x / par)), int(std::floor(r.y1 * scale.y)),
-          int(std::ceil(r.x2 * scale.x / par)), int(std::ceil(r.y2 * scale.y))};
-}
-
-OfxRectI intersection(const OfxRectI& a, const OfxRectI& b) {
-  return {std::max(a.x1, b.x1), std::max(a.y1, b.y1), std::min(a.x2, b.x2),
-          std::min(a.y2, b.y2)};
-}
-
-bool isEmpty(const OfxRectI& r) { return r.x2 <= r.x1 || r.y2 <= r.y1; }
+// Canonical and pixel coordinates. There are no fields here, so the field
+// scale is 1.
+using openfx::intersection;
+using openfx::isEmpty;
+using openfx::toCanonical;
+using openfx::toPixelEnclosing;
 
 // Two frame times closer than this are the same frame.
 constexpr double kFrameTolerance = 1e-9;
@@ -288,12 +280,11 @@ std::shared_ptr<ImageBuffer> ImageBuffer::reframed(OfxPointI origin,
 }
 
 OfxRectD ImageBuffer::canonicalBounds() const {
-  return {bounds_.x1 * par_ / scale_.x, bounds_.y1 / scale_.y,
-          bounds_.x2 * par_ / scale_.x, bounds_.y2 / scale_.y};
+  return toCanonical(bounds_, scale_, par_);
 }
 
 std::shared_ptr<ImageBuffer> ImageBuffer::resampled(OfxPointD scale, double par) const {
-  OfxRectI b = canonicalToPixel(canonicalBounds(), scale, par);
+  OfxRectI b = toPixelEnclosing(canonicalBounds(), scale, par);
   b.x2 = std::max(b.x2, b.x1 + 1);  // a proxy of an image is never empty
   b.y2 = std::max(b.y2, b.y1 + 1);
   auto out = create(b, components_, depth_, rowPadding_);
@@ -1021,7 +1012,7 @@ std::shared_ptr<ImageBuffer> EffectInstance::renderFrame(double time) {
   OfxRectI pr = projectRect();
   OfxRectD covered{std::max(rod.x1, double(pr.x1)), std::max(rod.y1, double(pr.y1)),
                    std::min(rod.x2, double(pr.x2)), std::min(rod.y2, double(pr.y2))};
-  OfxRectI window = canonicalToPixel(covered, renderScale_, pixelAspectRatio(*output));
+  OfxRectI window = toPixelEnclosing(covered, renderScale_, pixelAspectRatio(*output));
   int padding = 0;
   for (const auto& c : clips())
     if (const auto& b = pixels(*c).buffer; !c->isOutput() && b)
@@ -1034,7 +1025,7 @@ std::shared_ptr<ImageBuffer> EffectInstance::renderFrame(double time) {
         "region of definition ({},{})-({},{}) is outside the project; rendering nothing",
         rod.x1, rod.y1, rod.x2, rod.y2);
     OfxRectI empty =
-        canonicalToPixel({double(pr.x1), double(pr.y1), double(pr.x2), double(pr.y2)},
+        toPixelEnclosing({double(pr.x1), double(pr.y1), double(pr.x2), double(pr.y2)},
                          renderScale_, pixelAspectRatio(*output));
     output_ = ImageBuffer::create(empty, output->components(), output->depth(), padding);
     output_->setScale(renderScale_, pixelAspectRatio(*output));
@@ -1050,11 +1041,9 @@ std::shared_ptr<ImageBuffer> EffectInstance::renderFrame(double time) {
   // Ask what the plugin needs from its inputs to fill that window. The host
   // then holds the plugin to those needs when it fetches images.
   // The window is in pixels, but the region of interest that the action takes
-  // is canonical, so this uses the inverse of canonicalToPixel().
-  const double par = pixelAspectRatio(*output);
-  const OfxRectD windowRegion{
-      window.x1 * par / renderScale_.x, window.y1 / renderScale_.y,
-      window.x2 * par / renderScale_.x, window.y2 / renderScale_.y};
+  // is canonical.
+  const OfxRectD windowRegion =
+      toCanonical(window, renderScale_, pixelAspectRatio(*output));
   regionsOfInterest_ = getRegionsOfInterest(time, windowRegion, renderScale_);
   framesNeeded_ = getFramesNeeded(time);
   for (const auto& [name, roi] : regionsOfInterest_)
@@ -1163,10 +1152,11 @@ Image* EffectInstance::fetchImage(Clip& clip, OfxTime time, const OfxRectD* regi
       clip.isOutput() && !isEmpty(tileWindow_) ? intersection(rod, tileWindow_) : rod;
   if (region && !clip.isOutput()) {
     OfxRectI want = intersection(
-        rod, canonicalToPixel(*region, renderScale_, pixelAspectRatio(clip)));
+        rod, toPixelEnclosing(*region, renderScale_, pixelAspectRatio(clip)));
     if (isEmpty(want))
-      openfx::Logger::debug("clipGetImage {} asked for {}, which the clip does not cover",
-                            clip.name(), rectString(want));
+      openfx::Logger::debug(
+          "clipGetImage {} asked for ({},{})-({},{}), which the clip does not cover",
+          clip.name(), region->x1, region->y1, region->x2, region->y2);
     else
       b = want;
   }

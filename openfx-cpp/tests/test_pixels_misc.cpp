@@ -11,6 +11,7 @@
 #include <ofxImageEffect.h>
 #include <openfx/host/ofxPlugin.h>
 #include <openfx/ofxColourspaces.h>
+#include <openfx/ofxCoords.h>
 #include <openfx/ofxLog.h>
 #include <openfx/ofxMisc.h>
 #include <openfx/ofxPixels.h>
@@ -451,4 +452,43 @@ TEST_CASE(format_fills_placeholders_past_a_brace_that_opens_none) {
   CHECK(openfx::format("set {a} to {}", 5) == "set {a} to 5");
   CHECK(openfx::format("{x", 5) == "{x");  // more values than placeholders
   CHECK(openfx::format("{} {}", 5) == "5 {}");
+}
+
+TEST_CASE(coordinates_convert_between_canonical_and_pixels) {
+  // Half scale, and pixels twice as wide as they are tall.
+  const OfxPointD scale{0.5, 0.5};
+  const double par = 2.0;
+  const OfxPointD pixel = openfx::toPixel({100, 100}, scale, par);
+  CHECK(pixel.x == 25 && pixel.y == 50);
+  const OfxPointD back = openfx::toCanonical(pixel, scale, par);
+  CHECK(back.x == 100 && back.y == 100);
+
+  // Edges round outwards, so the pixels cover the region.
+  const OfxRectI covered = openfx::toPixelEnclosing({1, 1, 9, 9}, scale, par);
+  CHECK(covered.x1 == 0 && covered.y1 == 0 && covered.x2 == 3 && covered.y2 == 5);
+  const OfxRectD canonical = openfx::toCanonical(covered, scale, par);
+  CHECK(canonical.x1 == 0 && canonical.x2 == 12 && canonical.y2 == 10);
+
+  // An infinite edge stays infinite both ways.
+  const OfxRectD infinite{kOfxFlagInfiniteMin, 0, kOfxFlagInfiniteMax, 10};
+  const OfxRectI pixels = openfx::toPixelEnclosing(infinite, scale, par);
+  CHECK(pixels.x1 == kOfxFlagInfiniteMin && pixels.x2 == kOfxFlagInfiniteMax);
+  CHECK(pixels.y2 == 5);
+  CHECK(openfx::toCanonical(pixels, scale, par).x2 == kOfxFlagInfiniteMax);
+}
+
+TEST_CASE(rectangles_intersect_and_bound) {
+  const OfxRectI a{0, 0, 10, 10};
+  const OfxRectI b{5, 5, 20, 20};
+  const OfxRectI shared = openfx::intersection(a, b);
+  CHECK(shared.x1 == 5 && shared.y1 == 5 && shared.x2 == 10 && shared.y2 == 10);
+  const OfxRectI apart = openfx::intersection(a, OfxRectI{30, 30, 40, 40});
+  CHECK(openfx::isEmpty(apart));
+  CHECK(apart.x1 == 0 && apart.x2 == 0);
+
+  const OfxRectD box = openfx::boundingBox(OfxRectD{0, 0, 1, 1}, OfxRectD{2, -1, 3, 0.5});
+  CHECK(box.x1 == 0 && box.y1 == -1 && box.x2 == 3 && box.y2 == 1);
+  // An empty rectangle covers nothing.
+  const OfxRectD one = openfx::boundingBox(OfxRectD{}, OfxRectD{2, 2, 3, 3});
+  CHECK(one.x1 == 2 && one.y2 == 3);
 }
