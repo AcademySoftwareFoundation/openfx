@@ -733,16 +733,46 @@ TEST_CASE(accessor_reports_which_types_a_property_supports) {
 }
 
 TEST_CASE(generated_multi_type_list_getters_read_every_value) {
-  // The generated <name>All<T>() getters of a multi-type property go through
-  // getAllTyped; they had never been instantiated before this test.
+  // ParamsValue serves parameters of every type, so its getters of a
+  // multi-type property take the type, and go through getAllTyped.
   Props props("ParamsDouble");
-  openfx::plugin::propsets::ParamsDouble(props.accessor)
-      .setDefaultValue<double>({1.5, 2.5});
+  openfx::plugin::propsets::ParamsDouble(props.accessor).setDefaultValue({1.5, 2.5});
   std::vector<double> all =
-      openfx::host::propsets::ParamsDouble(props.accessor).defaultValueAll<double>();
+      openfx::host::propsets::ParamsValue(props.accessor).defaultValueAll<double>();
   CHECK(all.size() == 2);
   CHECK(all[0] == 1.5);
   CHECK(all[1] == 2.5);
+  CHECK(openfx::host::propsets::ParamsDouble(props.accessor).defaultValueAll() == all);
+}
+
+namespace {
+template <typename Set, typename Value, typename = void>
+struct TakesDefault : std::false_type {};
+template <typename Set, typename Value>
+struct TakesDefault<
+    Set, Value,
+    std::void_t<decltype(std::declval<Set&>().setDefaultValue(std::declval<Value>()))>>
+    : std::true_type {};
+}  // namespace
+
+// In a parameter type's own set, the properties whose type depends on the
+// parameter's type, such as the default, take and return that type alone.
+TEST_CASE(a_parameter_types_set_uses_its_value_type) {
+  namespace plugin = openfx::plugin::propsets;
+  static_assert(TakesDefault<plugin::ParamsDouble, double>::value);
+  static_assert(!TakesDefault<plugin::ParamsDouble, const char*>::value);
+  static_assert(TakesDefault<plugin::ParamsString, const char*>::value);
+  static_assert(!TakesDefault<plugin::ParamsInteger, const char*>::value);
+  static_assert(!std::is_same_v<plugin::ParamsBytes, plugin::ParamsBoolean>);
+
+  Props props("ParamsString");
+  plugin::ParamsString(props.accessor).setDefaultValue("text");
+  const openfx::host::propsets::ParamsString param(props.accessor);
+  static_assert(std::is_same_v<decltype(param.defaultValue()), openfx::CStringView>);
+  CHECK(param.defaultValue() == "text");
+  const std::vector<openfx::CStringView> all = param.defaultValueAll();
+  CHECK(all.size() == 1);
+  CHECK(all[0] == "text");
 }
 
 // A single-type property of variable dimension has a <name>All() getter as
@@ -767,6 +797,30 @@ TEST_CASE(generated_single_type_list_getters_read_every_value) {
   CHECK((numbers == std::vector<int>{1, 2, 3}));
 }
 
+TEST_CASE(generated_append_setters_add_after_the_last_value) {
+  Props props("EffectDescriptor");
+  openfx::plugin::propsets::EffectDescriptor desc(props.accessor);
+  desc.appendClipPreferencesSlaveParam("mode").appendClipPreferencesSlaveParam("depth");
+  desc.setSupportedPixelDepths({kOfxBitDepthFloat})
+      .appendSupportedPixelDepths(kOfxBitDepthShort);
+  const std::vector<openfx::CStringView> slaves = desc.clipPreferencesSlaveParamAll();
+  CHECK(slaves.size() == 2);
+  CHECK(slaves[0] == "mode");
+  CHECK(slaves[1] == "depth");
+  CHECK(desc.supportedPixelDepthsAll().size() == 2);
+  CHECK(desc.supportedPixelDepths(1) == kOfxBitDepthShort);
+}
+
+TEST_CASE(a_plugin_may_set_its_render_support_on_an_instance) {
+  Props props("EffectInstance");
+  openfx::plugin::propsets::EffectInstance(props.accessor)
+      .setSupportsTiles(false)
+      .setOpenGLRenderSupported("false");
+  const openfx::host::propsets::EffectInstance instance(props.accessor);
+  CHECK(!instance.supportsTiles());
+  CHECK(instance.openGLRenderSupported() == "false");
+}
+
 TEST_CASE(generated_list_getters_read_a_missing_property_softly) {
   Props props("Image");  // declares neither of the properties read below
   const openfx::plugin::propsets::EffectInstance instance(props.accessor);
@@ -776,8 +830,8 @@ TEST_CASE(generated_list_getters_read_a_missing_property_softly) {
   CHECK_THROWS_AS(instance.projectSize(), openfx::PropertyNotFoundException);
 
   const openfx::host::propsets::ParamsDouble param(props.accessor);
-  CHECK(param.soft().defaultValueAll<double>().empty());
-  CHECK_THROWS_AS(param.defaultValueAll<double>(), openfx::PropertyNotFoundException);
+  CHECK(param.soft().defaultValueAll().empty());
+  CHECK_THROWS_AS(param.defaultValueAll(), openfx::PropertyNotFoundException);
 
   const openfx::host::propsets::EffectDescriptor desc(props.accessor);
   CHECK(desc.soft().supportedContextsAll().empty());

@@ -176,6 +176,55 @@ def check_default(name: str, md: dict) -> None:
 # the result of Menu::define(), whose type is Choice or StrChoice.
 GROUP_ACCESSORS = ("ParamsCommon", "ParamsValue")
 
+# The type of each parameter type's values, as the parameter suite passes them.
+# In a parameter type's set, the properties whose type depends on the
+# parameter's type, such as the default and the range, take this type alone.
+PARAM_VALUE_TYPES = {
+    "kOfxParamTypeInteger": "int",
+    "kOfxParamTypeInteger2D": "int",
+    "kOfxParamTypeInteger3D": "int",
+    "kOfxParamTypeBoolean": "int",
+    "kOfxParamTypeChoice": "int",
+    "kOfxParamTypeDouble": "double",
+    "kOfxParamTypeDouble2D": "double",
+    "kOfxParamTypeDouble3D": "double",
+    "kOfxParamTypeRGB": "double",
+    "kOfxParamTypeRGBA": "double",
+    "kOfxParamTypeStrChoice": "string",
+    "kOfxParamTypeString": "string",
+    "kOfxParamTypeCustom": "string",
+    "kOfxParamTypeBytes": "pointer",
+}
+
+
+def param_value_types(
+    param_types: list[dict], props_by_set: dict, props_metadata: dict
+) -> dict[str, str]:
+    """Return the value type of each parameter type's property set, by set name,
+    from PARAM_VALUE_TYPES. Raises ValueError if PARAM_VALUE_TYPES gives a type
+    that isn't a parameter type, or if a set that has a property of several
+    types has no value type, or a value type the property doesn't take.
+    """
+    unknown = set(PARAM_VALUE_TYPES) - {t["name"] for t in param_types}
+    if unknown:
+        raise ValueError(f"not parameter types: {', '.join(sorted(unknown))}")
+    value_types = {}
+    for param_type in param_types:
+        pset = param_type["propset"]
+        value_type = PARAM_VALUE_TYPES.get(param_type["name"])
+        for prop in props_for_set(pset, props_by_set):
+            types = props_metadata.get(prop, {}).get("type")
+            if not isinstance(types, list) or len(types) < 2:
+                continue
+            if value_type not in types:
+                raise ValueError(
+                    f"{pset}: {prop} takes {types}, but the parameter's values are "
+                    f"{value_type or 'not in PARAM_VALUE_TYPES'}"
+                )
+        if value_type:
+            value_types[pset] = value_type
+    return value_types
+
 
 def group_propsets(propsets: dict[str, dict]) -> dict[str, dict]:
     """Return the fragments in GROUP_ACCESSORS as property sets of their own,
@@ -247,16 +296,13 @@ def get_cname(propname, props_metadata):
     return props_metadata[propname].get("cname", "k" + propname)
 
 
-def get_prop_id(propname):
-    """HACK ALERT: a few props' names (string values) start with k.
-    Those are also the #define names. If we use those as PropId enum
-    values, they'll get expanded into the strings which will lead to
-    compile errors. This means the names to be looked up always don't
-    have the "k". We could prefix them or something but this should be
-    OK."""
-    if propname.startswith("k"):
-        return propname[1:]
-    return propname
+def get_prop_id(propname, props_metadata):
+    """Get a property's PropId enum name: its C #define name without the "k",
+    so kOfxImageEffectPropProjectPixelAspectRatio, whose string value is
+    "OfxImageEffectPropPixelAspectRatio", is
+    PropId::OfxImageEffectPropProjectPixelAspectRatio. The name drops the "k"
+    because the #define would expand it into the string."""
+    return get_cname(propname, props_metadata).removeprefix("k")
 
 
 def find_stringname(cname, props_metadata):
@@ -405,10 +451,10 @@ enum class PropType {
         outfile.write("enum class PropId {\n")
         id = 0
         for p in sorted(props_metadata):
-            pname = get_prop_id(p)
+            pname = get_prop_id(p, props_metadata)
             orig_name_msg = ""
             if pname != p:
-                orig_name_msg = f" (orig name: {pname})"
+                orig_name_msg = f' (string "{p}")'
             outfile.write(f"  {pname}, // {id}{orig_name_msg}\n")
             id += 1
         outfile.write(f"  NProps // {id}\n")
@@ -575,7 +621,7 @@ struct PropTraits<PropId::id> { \\
                 }
                 is_multitype_bool = "true" if len(types) > 1 else "false"
                 outfile.write(
-                    f"DEFINE_PROP_TRAITS({get_prop_id(p)}, {ctypes[types[0]]}, {is_multitype_bool}, {md['dimension']});\n"
+                    f"DEFINE_PROP_TRAITS({get_prop_id(p, props_metadata)}, {ctypes[types[0]]}, {is_multitype_bool}, {md['dimension']});\n"
                 )
             except Exception as e:
                 log.error(f"Error: {p} is missing metadata? {e}")
@@ -610,7 +656,9 @@ struct PropTraits<PropId::id> { \\
         outfile.write("} // namespace openfx\n")
 
 
-def gen_props_by_set(props_by_set, props_by_action, param_types, outfile_path: Path):
+def gen_props_by_set(
+    props_by_set, props_by_action, param_types, props_metadata, outfile_path: Path
+):
     """Generate a header file with definitions of all prop sets, including their props"""
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
@@ -657,7 +705,7 @@ struct Prop {
                 plugin_write = "true" if p["write"] in ("plugin", "all") else "false"
                 host_optional = "true" if p.get("host_optional") == "true" else "false"
                 propdefs.append(
-                    f'{{ "{p["name"]}", prop_defs[PropId::{get_prop_id(p["name"])}], {host_write}, {plugin_write}, {host_optional} }}'
+                    f'{{ "{p["name"]}", prop_defs[PropId::{get_prop_id(p["name"], props_metadata)}], {host_write}, {plugin_write}, {host_optional} }}'
                 )
             propdefs_str = ",\n   ".join(propdefs)
             outfile.write(f'// {pset}\n{{ "{pset}", {{\n   {propdefs_str} }} }},\n')
@@ -706,7 +754,7 @@ struct Prop {
                         "true" if options.get("host_optional") == "true" else "false"
                     )
                     prop = (
-                        f'{{ "{name}", prop_defs[PropId::{get_prop_id(name)}], '
+                        f'{{ "{name}", prop_defs[PropId::{get_prop_id(name, props_metadata)}], '
                         f"{host_write}, {plugin_write}, {host_optional} }}"
                     )
                     entries.append((name, prop))
@@ -801,13 +849,13 @@ def lower_first_word(name: str) -> str:
     return name[:1].lower() + name[1:]
 
 
-def method_name(propname: str, keep_category: bool = False) -> str:
-    """Return the accessor method name for a property, derived from the
-    property's name. That name is the string value that the specification
-    fixes, which for a few properties differs from the #define
+def method_name(cname: str, keep_category: bool = False) -> str:
+    """Return the accessor method name for a property, derived from its C
+    #define name. For a few properties that name differs from the string value
     (kOfxImageEffectPropProjectPixelAspectRatio is
-    "OfxImageEffectPropPixelAspectRatio")."""
-    category, rest = split_category(propname)
+    "OfxImageEffectPropPixelAspectRatio"), and the method follows the #define:
+    projectPixelAspectRatio()."""
+    category, rest = split_category(cname)
     if keep_category or category not in ("", *OBJECT_CATEGORIES):
         rest = category + rest
     name = lower_first_word(rest)
@@ -815,37 +863,38 @@ def method_name(propname: str, keep_category: bool = False) -> str:
     return name + "Value" if name in CPP_KEYWORDS else name
 
 
-def method_names(props: list[str]) -> dict[str, str]:
+def method_names(props: list[str], props_metadata) -> dict[str, str]:
     """Choose the accessor method names for the properties of one property set.
 
     Two properties that would share a name (kOfxPropType and
     kOfxParamPropType are both "type") each keep their category instead
     (type and paramType).
     """
-    names = {p: method_name(p) for p in props}
+    cnames = {p: get_cname(p, props_metadata) for p in props}
+    names = {p: method_name(cnames[p]) for p in props}
     counts = Counter(names.values())
     return {
-        p: method_name(p, keep_category=True) if counts[name] > 1 else name
+        p: method_name(cnames[p], keep_category=True) if counts[name] > 1 else name
         for p, name in names.items()
     }
 
 
 def gen_propset_accessors(
-    props_by_set, props_metadata, outfile_path: Path, for_host=False
+    props_by_set,
+    props_metadata,
+    value_types: dict[str, str],
+    outfile_path: Path,
+    for_host=False,
 ):
     """Generate type-safe accessor classes for each property set.
 
     Args:
-        for_host: If True, generate host accessors (setters for host_write, getters for plugin_write).
-                  If False, generate plugin accessors (getters for host_write, setters for plugin_write).
+        value_types: The value type of each parameter type's set, from
+                  param_value_types().
+        for_host: If True, generate host accessors, else plugin accessors. Both
+                  read every property, and write the properties that their side
+                  writes.
     """
-
-    def get_prop_id(propname):
-        """Get PropId enum name from property name."""
-        if propname.startswith("k"):
-            # kOfxParamPropUseHostOverlayHandle -> OfxParamPropUseHostOverlayHandle
-            return propname[1:]
-        return propname
 
     def get_cpp_type(
         prop_def: dict, include_array: bool = True, getter: bool = False
@@ -909,8 +958,8 @@ namespace openfx::{side}::propsets {{
 // Type-safe property set accessor classes for {target}S
 //
 // These wrapper classes provide convenient, type-safe access to property sets.
-// - For plugins: getters for host-written properties, setters for plugin-written properties
-// - For hosts: setters for host-written properties, getters for plugin-written properties
+// Each class has a getter for every property in the set, and a setter for each
+// property that the {side} writes.
 //
 // Before each property's methods is a comment that gives the property's C
 // #define, and "(optional)" where the metadata lets this set leave the property
@@ -968,7 +1017,11 @@ public:
             # Derive class name from property set name
             class_name = pset_name.replace(" ", "")
             pset = props_by_set[pset_name]
-            key = (pset.get("write"), tuple(pset.get("props") or ()))
+            key = (
+                pset.get("write"),
+                tuple(pset.get("props") or ()),
+                value_types.get(pset_name),
+            )
             if not pset.get("users") and (same := first_set.get(key)):
                 outfile.write(
                     f"// {pset_name} has the same properties as {same}\n"
@@ -999,7 +1052,7 @@ public:
             set_props = dict.fromkeys(
                 p for p in props_for_set(pset_name, props_by_set) if p in props_metadata
             )
-            names = method_names(list(set_props))
+            names = method_names(list(set_props), props_metadata)
             generated_methods = {}  # method name -> property
 
             # Generate methods for each property
@@ -1013,7 +1066,7 @@ public:
 
                 prop_def = props_metadata[propname]
                 method = names[propname]
-                prop_id = get_prop_id(propname)
+                prop_id = get_prop_id(propname, props_metadata)
 
                 # A property listed twice gets its methods only once. Two
                 # properties whose names still clash after keeping their
@@ -1032,6 +1085,12 @@ public:
                 types = prop_def.get("type")
                 if isinstance(types, str):
                     types = [types]
+                # In a parameter type's set, a property whose type depends on
+                # the parameter's type takes the parameter's value type alone.
+                narrowed = len(types) > 1 and pset_name in value_types
+                if narrowed:
+                    types = [value_types[pset_name]]
+                    prop_def = {**prop_def, "type": types}
                 is_multitype = len(types) > 1
 
                 dimension = prop_def["dimension"]
@@ -1040,25 +1099,24 @@ public:
                     if not is_multitype
                     else None
                 )
+                # PropertyAccessor still sees a narrowed property as multi-type,
+                # so the calls for it give the type and use the Typed variants.
+                value_type = cpp_type and get_cpp_type(
+                    prop_def, include_array=False, getter=True
+                )
+                ids = f"PropId::{prop_id}" + (f", {cpp_type}" if narrowed else "")
+                all_ids = f"PropId::{prop_id}" + (f", {value_type}" if narrowed else "")
+                typed = "Typed" if narrowed else ""
+                # Every property of four numbers is a rectangle.
+                rect = (
+                    {"double": "OfxRectD", "int": "OfxRectI"}.get(cpp_type)
+                    if dimension == 4
+                    else None
+                )
 
-                # Determine what to generate based on for_host flag
-                # For plugins: getters for host-written, setters for plugin-written
-                # For hosts: setters for host-written, getters for plugin-written
-                generate_getter = False
-                generate_setter = False
-
-                if for_host:
-                    # Host accessors: host sets, host reads plugin-written
-                    if write_access in ("host", "all"):
-                        generate_setter = True
-                    if write_access in ("plugin", "all"):
-                        generate_getter = True
-                else:
-                    # Plugin accessors: plugin reads host-written, plugin sets
-                    if write_access in ("host", "all"):
-                        generate_getter = True
-                    if write_access in ("plugin", "all"):
-                        generate_setter = True
+                # Either side reads any property, and sets only those it writes.
+                generate_getter = True
+                generate_setter = write_access in (side, "all")
 
                 optional = " (optional)" if prop.get("host_optional") == "true" else ""
                 cname = get_cname(propname, props_metadata)
@@ -1103,24 +1161,17 @@ public:
                             outfile.write("    }\n\n")
                     else:
                         # Single-type property
-                        value_type = get_cpp_type(
-                            prop_def, include_array=False, getter=True
-                        )
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
                             outfile.write(f"    {value_type} {method}() const {{\n")
-                            outfile.write(
-                                f"        return props_.get<PropId::{prop_id}>();\n"
-                            )
+                            outfile.write(f"        return props_.get<{ids}>();\n")
                             outfile.write("    }\n\n")
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(
                                 f"    {value_type} {method}(int index = 0) const {{\n"
                             )
-                            outfile.write(
-                                f"        return props_.get<PropId::{prop_id}>(index);\n"
-                            )
+                            outfile.write(f"        return props_.get<{ids}>(index);\n")
                             outfile.write("    }\n\n")
 
                             # ... and every value at once
@@ -1128,7 +1179,13 @@ public:
                                 f"    std::vector<{value_type}> {method}All() const {{\n"
                             )
                             outfile.write(
-                                f"        return props_.getAll<PropId::{prop_id}>();\n"
+                                f"        return props_.getAll{typed}<{all_ids}>();\n"
+                            )
+                            outfile.write("    }\n\n")
+                        elif rect:
+                            outfile.write(f"    {rect} {method}() const {{\n")
+                            outfile.write(
+                                f"        return props_.get{rect.removeprefix('Ofx')}<PropId::{prop_id}>();\n"
                             )
                             outfile.write("    }\n\n")
                         else:
@@ -1215,9 +1272,7 @@ public:
                             outfile.write(
                                 f"    {class_name}& {setter_name}({cpp_type} value) {{\n"
                             )
-                            outfile.write(
-                                f"        props_.set<PropId::{prop_id}>(value);\n"
-                            )
+                            outfile.write(f"        props_.set<{ids}>(value);\n")
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
                         elif dimension == 0:
@@ -1225,11 +1280,22 @@ public:
                             outfile.write(
                                 f"    {class_name}& {setter_name}({cpp_type} value, int index = 0) {{\n"
                             )
-                            outfile.write(
-                                f"        props_.set<PropId::{prop_id}>(value, index);\n"
-                            )
+                            outfile.write(f"        props_.set<{ids}>(value, index);\n")
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
+
+                            # A list that the writer builds one value at a time
+                            if not narrowed:
+                                append_name = "append" + method[0].upper() + method[1:]
+                                outfile.write("    // Add a value after the last one\n")
+                                outfile.write(
+                                    f"    {class_name}& {append_name}({cpp_type} value) {{\n"
+                                )
+                                outfile.write(
+                                    f"        props_.set<{ids}>(value, props_.getDimension<PropId::{prop_id}>());\n"
+                                )
+                                outfile.write("        return *this;\n")
+                                outfile.write("    }\n\n")
 
                             # Also generate a container/span setter for dimension 0
                             outfile.write(
@@ -1246,7 +1312,7 @@ public:
                                 f"    {class_name}& {setter_name}(const Container& values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values);\n"
+                                f"        props_.setAll{typed}<{ids}>(values);\n"
                             )
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
@@ -1259,7 +1325,16 @@ public:
                                 f"    {class_name}& {setter_name}(std::initializer_list<{cpp_type}> values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values);\n"
+                                f"        props_.setAll{typed}<{ids}>(values);\n"
+                            )
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
+                        elif rect:
+                            outfile.write(
+                                f"    {class_name}& {setter_name}(const {rect}& value) {{\n"
+                            )
+                            outfile.write(
+                                f"        props_.set<PropId::{prop_id}>(value);\n"
                             )
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
@@ -1544,8 +1619,9 @@ def main(args):
     groups = group_propsets(propsets)
     props_by_set = expand_propsets(propsets)
     param_types = get_param_types(include_dir, propsets)
-    props_by_action = get_actions_from_headers(include_dir)
     props_metadata = get_properties_from_headers(include_dir)
+    value_types = param_value_types(param_types, props_by_set, props_metadata)
+    props_by_action = get_actions_from_headers(include_dir)
     value_to_cname = get_string_defines(include_dir)
 
     # Convert action argument property sets to the same format as regular property sets
@@ -1594,7 +1670,11 @@ def main(args):
     if args.verbose:
         print(f"=== Generating props by set header {args.props_by_set}")
     gen_props_by_set(
-        props_by_set, props_by_action, param_types, dest_path / args.props_by_set
+        props_by_set,
+        props_by_action,
+        param_types,
+        props_metadata,
+        dest_path / args.props_by_set,
     )
 
     if args.verbose:
@@ -1602,7 +1682,11 @@ def main(args):
             f"=== Generating property set accessor classes for plugins: {args.propset_accessors}"
         )
     gen_propset_accessors(
-        all_propsets, props_metadata, dest_path / args.propset_accessors, for_host=False
+        all_propsets,
+        props_metadata,
+        value_types,
+        dest_path / args.propset_accessors,
+        for_host=False,
     )
 
     if args.verbose:
@@ -1612,6 +1696,7 @@ def main(args):
     gen_propset_accessors(
         all_propsets,
         props_metadata,
+        value_types,
         dest_path / args.propset_accessors_host,
         for_host=True,
     )

@@ -1202,8 +1202,8 @@ Image* EffectInstance::fetchImage(Clip& clip, OfxTime time, const OfxRectD* regi
       .setRenderScale({renderScale_.x, renderScale_.y})
       .setPixelAspectRatio(pixelAspectRatio(clip))
       .setData(data)
-      .setBounds({b.x1, b.y1, b.x2, b.y2})
-      .setRegionOfDefinition({rod.x1, rod.y1, rod.x2, rod.y2})
+      .setBounds(b)
+      .setRegionOfDefinition(rod)
       .setRowBytes(buffer->rowBytes())
       .setField(kOfxImageFieldNone)
       .setUniqueIdentifier(id.c_str());

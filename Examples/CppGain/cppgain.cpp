@@ -269,24 +269,24 @@ class GainPlugin : public ImageEffectPlugin {
     params.defineRGBA(kGainParam)
         .setLabel("Gain")
         .setHint("Multiplies each channel of the source")
-        .setDefaultValue<double>({1.0, 1.0, 1.0, 1.0})
-        .setMin<double>({0.0, 0.0, 0.0, 0.0})
-        .setMax<double>({10.0, 10.0, 10.0, 10.0})
-        .setDisplayMax<double>({4.0, 4.0, 4.0, 4.0});
+        .setDefaultValue({1.0, 1.0, 1.0, 1.0})
+        .setMin({0.0, 0.0, 0.0, 0.0})
+        .setMax({10.0, 10.0, 10.0, 10.0})
+        .setDisplayMax({4.0, 4.0, 4.0, 4.0});
     params.defineDouble(kLevelParam)
         .setLabel("Gain")
         .setHint("Multiplies the colour channels of the source")
-        .setDefaultValue<double>(1.0)
-        .setMin<double>(0.0)
-        .setMax<double>(10.0)
-        .setDisplayMax<double>(4.0)
+        .setDefaultValue(1.0)
+        .setMin(0.0)
+        .setMax(10.0)
+        .setDisplayMax(4.0)
         .setSecret(true);
     params.defineDouble(kOffsetParam)
         .setLabel("Offset")
         .setHint("Added to the colour channels after the gain")
-        .setDefaultValue<double>(0.0)
-        .setMin<double>(-1.0)
-        .setMax<double>(1.0);
+        .setDefaultValue(0.0)
+        .setMin(-1.0)
+        .setMax(1.0);
     // A spatial parameter that the overlay shows. Its default is in normalised
     // coordinates, so the host puts the default at the centre of whatever the
     // project turns out to be.
@@ -294,7 +294,7 @@ class GainPlugin : public ImageEffectPlugin {
         .setLabel("Centre")
         .setHint("Where the overlay's crosshair sits; drag it with the pen")
         .setDoubleType(kOfxParamDoubleTypeXYAbsolute)
-        .setDefaultValue<double>({0.5, 0.5})
+        .setDefaultValue({0.5, 0.5})
         .setDefaultCoordinateSystem(kOfxParamCoordinatesNormalised);
     params.definePage("Main").setPageChild(
         {kPerChannelParam, kGainParam, kLevelParam, kOffsetParam, kCentreParam});
@@ -343,7 +343,7 @@ class GainPlugin : public ImageEffectPlugin {
   OfxStatus render(ImageEffect& effect, ActionArgs& args) override {
     auto in = args.as<propsets::ImageEffectActionRender_InArgs>();
     const OfxTime time = in.time();
-    const OfxRectI window = toOfxRectI(in.renderWindow());
+    const OfxRectI window = in.renderWindow();
 
     ParamSet params = effect.params();
     // What a render was asked for, compactly, for a log that ends in a crash.

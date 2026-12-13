@@ -113,7 +113,7 @@ class Image {
   void* data() const { return propsets::Image(acc()).data(); }
 
   // Get the image's bounds
-  OfxRectI bounds() const { return openfx::toOfxRectI(propsets::Image(acc()).bounds()); }
+  OfxRectI bounds() const { return propsets::Image(acc()).bounds(); }
 
   // Get the image's row bytes
   int rowBytes() const { return propsets::Image(acc()).rowBytes(); }
@@ -131,7 +131,7 @@ class Image {
   double pixelAspectRatio() const { return propsets::Image(acc()).pixelAspectRatio(); }
 
   OfxRectI regionOfDefinition() const {
-    return openfx::toOfxRectI(propsets::Image(acc()).regionOfDefinition());
+    return propsets::Image(acc()).regionOfDefinition();
   }
 
   OfxPointD renderScale() const {

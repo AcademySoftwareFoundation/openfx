@@ -1235,7 +1235,7 @@ TEST_CASE(the_action_args_wrapper_is_a_typed_view_of_a_property_set) {
   CHECK(args.handle() == inArgs.handle());
   const auto render = args.as<plugin::propsets::ImageEffectActionRender_InArgs>();
   CHECK(render.time() == 3.0);
-  CHECK(render.renderWindow()[2] == 8);
+  CHECK(render.renderWindow().x2 == 8);
   CHECK(render.renderScale()[0] == 0.5);
   CHECK(args.props().get<openfx::PropId::OfxPropTime>() == 3.0);
 

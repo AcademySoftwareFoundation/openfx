@@ -111,7 +111,7 @@ class Recorder : public plugin::ImageEffectPlugin {
   OfxStatus render(plugin::ImageEffect& effect, plugin::ActionArgs& in) override {
     const auto args = in.as<plugin::propsets::ImageEffectActionRender_InArgs>();
     time = args.time();
-    renderWindow = openfx::toOfxRectI(args.renderWindow());
+    renderWindow = args.renderWindow();
     device = plugin::renderDevice(in);
     lastHandle = effect.handle();
     return record("render");

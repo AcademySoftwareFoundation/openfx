@@ -79,8 +79,8 @@ for plugins only and one for hosts only. Each directory has its own namespace.
     (``ofxDraw.h``); the ``ImageEffectPlugin`` action dispatcher, with
     ``PluginEntry`` and ``PluginEntries`` to export it (``ofxPluginBase.h``);
     and the generated accessor classes for each property set, in
-    ``openfx::plugin::propsets``: getters for host-written properties, setters
-    for plugin-written ones.
+    ``openfx::plugin::propsets``: getters for every property, and setters for
+    the properties that the plugin writes.
 
 ``openfx/host/`` (namespace ``openfx::host``), for hosts only
     ``PropertySet``, a property store driven by the metadata, with an
@@ -102,8 +102,8 @@ for plugins only and one for hosts only. Each directory has its own namespace.
     pen, key and focus actions) with the interact suite over it
     (``ofxInteract.h``); the abstract ``DrawContext``, which a host implements
     behind ``OfxDrawSuiteV1`` (``ofxDrawSuiteHost.h``); and the generated
-    accessor classes in ``openfx::host::propsets``: setters for host-written
-    properties, getters for plugin-written ones.
+    accessor classes in ``openfx::host::propsets``: getters for every property,
+    and setters for the properties that the host writes.
 
 Code in ``openfx/`` takes the suites it needs as arguments, so it works the
 same in a plugin, with the host's suites, and in a host, with its own.
@@ -978,18 +978,25 @@ Accessor method names come from the property name, without the ``Ofx``, the
 qualifiers stay, as in ``setOpenGLPixelDepth()`` for
 ``kOfxOpenGLPropPixelDepth``. The object type also stays where two properties
 in a set would otherwise get the same method (``type()`` and
-``paramType()``). The property name here is its string value, not its
-``#define``, and the two differ for a few properties:
+``paramType()``). The names follow the ``#define``, which for a few
+properties differs from the string value:
 ``kOfxImageEffectPropProjectPixelAspectRatio`` is
-``"OfxImageEffectPropPixelAspectRatio"``, so its methods are
-``pixelAspectRatio()`` and ``setPixelAspectRatio()``. In the generated
+``"OfxImageEffectPropPixelAspectRatio"``, and its methods are
+``projectPixelAspectRatio()`` and ``setProjectPixelAspectRatio()``. Its
+``PropId`` is ``PropId::OfxImageEffectPropProjectPixelAspectRatio``, which,
+like every ``PropId``, is the ``#define`` without the ``k``. In the generated
 headers, a comment above each property's methods gives its ``#define``, and
 its string value if different, so you can search for either. The comment ends
 in "(optional)" if the property may be missing (see `Missing properties`_). A
 property of variable dimension has a getter that takes an index and another
 that returns all values: ``supportedContexts(i)`` and
-``supportedContextsAll()``, or, for a property with more than one type,
-``defaultValue<double>(i)`` and ``defaultValueAll<double>()``.
+``supportedContextsAll()``. A parameter type's own set, such as
+``ParamsDouble``, reads and writes the default and the ranges as the
+parameter's value type: ``setDefaultValue(1.0)`` and ``defaultValueAll()``.
+``ParamsValue`` serves parameters of every type, so there the call gives the
+type: ``defaultValue<double>(i)`` and ``defaultValueAll<double>()``. A property
+of four numbers is a rectangle, read and written as an ``OfxRectD`` or
+``OfxRectI``.
 
 A host with its own properties lists them in a YAML file and generates their
 metadata in its own namespace with ``gen-props.py host-metadata``.

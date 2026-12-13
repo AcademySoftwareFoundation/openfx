@@ -79,7 +79,7 @@ enum class PropId {
   OfxImageEffectPropMetalRenderSupported, // 44
   OfxImageEffectPropMetalTextureEnabled, // 45
   OfxImageEffectPropMetalTextureSupported, // 46
-  OfxImageEffectPropMultipleClipDepths, // 47
+  OfxImageEffectPropSupportsMultipleClipDepths, // 47 (string "OfxImageEffectPropMultipleClipDepths")
   OfxImageEffectPropNoSpatialAwareness, // 48
   OfxImageEffectPropOCIOConfig, // 49
   OfxImageEffectPropOCIODisplay, // 50
@@ -93,7 +93,7 @@ enum class PropId {
   OfxImageEffectPropOpenGLRenderSupported, // 58
   OfxImageEffectPropOpenGLTextureIndex, // 59
   OfxImageEffectPropOpenGLTextureTarget, // 60
-  OfxImageEffectPropPixelAspectRatio, // 61
+  OfxImageEffectPropProjectPixelAspectRatio, // 61 (string "OfxImageEffectPropPixelAspectRatio")
   OfxImageEffectPropPixelDepth, // 62
   OfxImageEffectPropPluginHandle, // 63
   OfxImageEffectPropPreMultiplication, // 64
@@ -136,7 +136,7 @@ enum class PropId {
   OfxInteractPropPixelScale, // 101
   OfxInteractPropSlaveToParam, // 102
   OfxInteractPropSuggestedColour, // 103
-  OfxInteractPropViewport, // 104
+  OfxInteractPropViewportSize, // 104 (string "OfxInteractPropViewport")
   OfxOpenGLPropPixelDepth, // 105
   OfxParamHostPropMaxPages, // 106
   OfxParamHostPropMaxParameters, // 107
@@ -156,7 +156,7 @@ enum class PropId {
   OfxParamPropChoiceOption, // 121
   OfxParamPropChoiceOrder, // 122
   OfxParamPropColourManagement, // 123
-  OfxParamPropCustomCallbackV1, // 124
+  OfxParamPropCustomInterpCallbackV1, // 124 (string "OfxParamPropCustomCallbackV1")
   OfxParamPropCustomValue, // 125
   OfxParamPropDataPtr, // 126
   OfxParamPropDefault, // 127
@@ -216,10 +216,10 @@ enum class PropId {
   OfxPropType, // 181
   OfxPropVersion, // 182
   OfxPropVersionLabel, // 183
-  OfxImageClipPropDisplayTimeOffset, // 184 (orig name: OfxImageClipPropDisplayTimeOffset)
-  OfxParamPropUseHostOverlayHandle, // 185 (orig name: OfxParamPropUseHostOverlayHandle)
-  OfxPropKeyString, // 186 (orig name: OfxPropKeyString)
-  OfxPropKeySym, // 187 (orig name: OfxPropKeySym)
+  OfxImageClipPropDisplayTimeOffset, // 184 (string "kOfxImageClipPropDisplayTimeOffset")
+  OfxParamPropUseHostOverlayHandle, // 185 (string "kOfxParamPropUseHostOverlayHandle")
+  OfxPropKeyString, // 186 (string "kOfxPropKeyString")
+  OfxPropKeySym, // 187 (string "kOfxPropKeySym")
   NProps // 188
 }; // PropId
 
@@ -1076,7 +1076,7 @@ DEFINE_PROP_TRAITS(OfxImageEffectPropMetalEnabled, bool, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalRenderSupported, const char *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalTextureEnabled, bool, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropMetalTextureSupported, const char *, false, 1);
-DEFINE_PROP_TRAITS(OfxImageEffectPropMultipleClipDepths, bool, false, 1);
+DEFINE_PROP_TRAITS(OfxImageEffectPropSupportsMultipleClipDepths, bool, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropNoSpatialAwareness, const char *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOCIOConfig, const char *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOCIODisplay, const char *, false, 1);
@@ -1090,7 +1090,7 @@ DEFINE_PROP_TRAITS(OfxImageEffectPropOpenGLEnabled, bool, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOpenGLRenderSupported, const char *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOpenGLTextureIndex, int, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropOpenGLTextureTarget, int, false, 1);
-DEFINE_PROP_TRAITS(OfxImageEffectPropPixelAspectRatio, double, false, 1);
+DEFINE_PROP_TRAITS(OfxImageEffectPropProjectPixelAspectRatio, double, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropPixelDepth, const char *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropPluginHandle, void *, false, 1);
 DEFINE_PROP_TRAITS(OfxImageEffectPropPreMultiplication, const char *, false, 1);
@@ -1133,7 +1133,7 @@ DEFINE_PROP_TRAITS(OfxInteractPropPenViewportPosition, int, false, 2);
 DEFINE_PROP_TRAITS(OfxInteractPropPixelScale, double, false, 2);
 DEFINE_PROP_TRAITS(OfxInteractPropSlaveToParam, const char *, false, 0);
 DEFINE_PROP_TRAITS(OfxInteractPropSuggestedColour, double, false, 3);
-DEFINE_PROP_TRAITS(OfxInteractPropViewport, int, false, 2);
+DEFINE_PROP_TRAITS(OfxInteractPropViewportSize, int, false, 2);
 DEFINE_PROP_TRAITS(OfxOpenGLPropPixelDepth, const char *, false, 0);
 DEFINE_PROP_TRAITS(OfxParamHostPropMaxPages, int, false, 1);
 DEFINE_PROP_TRAITS(OfxParamHostPropMaxParameters, int, false, 1);
@@ -1153,7 +1153,7 @@ DEFINE_PROP_TRAITS(OfxParamPropChoiceEnum, const char *, false, 0);
 DEFINE_PROP_TRAITS(OfxParamPropChoiceOption, const char *, false, 0);
 DEFINE_PROP_TRAITS(OfxParamPropChoiceOrder, int, false, 0);
 DEFINE_PROP_TRAITS(OfxParamPropColourManagement, const char *, false, 1);
-DEFINE_PROP_TRAITS(OfxParamPropCustomCallbackV1, void *, false, 1);
+DEFINE_PROP_TRAITS(OfxParamPropCustomInterpCallbackV1, void *, false, 1);
 DEFINE_PROP_TRAITS(OfxParamPropCustomValue, const char *, false, 2);
 DEFINE_PROP_TRAITS(OfxParamPropDataPtr, void *, false, 1);
 DEFINE_PROP_TRAITS(OfxParamPropDefault, int, true, 0);

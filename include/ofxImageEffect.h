@@ -2209,9 +2209,12 @@ They range from 1000 until 1999
       - OfxImageEffectPropPixelAspectRatio
       - OfxImageEffectInstancePropEffectDuration
       - OfxImageEffectInstancePropSequentialRender
-      - OfxImageEffectPropSupportsTiles
-      - OfxImageEffectPropOpenGLRenderSupported
+      - OfxImageEffectPropSupportsTiles | write=all
+      - OfxImageEffectPropOpenGLRenderSupported | write=all
       - OfxImageEffectPropCPURenderSupported | host_optional=true
+      - OfxImageEffectPropCudaRenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropMetalRenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropOpenCLRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
       - OfxImageEffectPropOCIOConfig | host_optional=true

@@ -1441,12 +1441,12 @@ changes a keyframe.  The keyframe indices will not change within a single action
 */
 
 /** @propsetdef ParamsCommon
-    - OfxPropType
-    - OfxPropName
+    - OfxPropType | write=host
+    - OfxPropName | write=host
     - OfxPropLabel
     - OfxPropShortLabel
     - OfxPropLongLabel
-    - OfxParamPropType
+    - OfxParamPropType | write=host
     - OfxParamPropSecret
     - OfxParamPropHint
     - OfxParamPropScriptName

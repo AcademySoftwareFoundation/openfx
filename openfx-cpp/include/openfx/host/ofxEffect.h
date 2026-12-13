@@ -1113,7 +1113,7 @@ inline EffectInstance::EffectInstance(const EffectDescriptor& contextDescriptor,
       .setProjectSize({project.size.x, project.size.y})
       .setProjectOffset({project.offset.x, project.offset.y})
       .setProjectExtent({project.extent.x, project.extent.y})
-      .setPixelAspectRatio(project.pixelAspectRatio)
+      .setProjectPixelAspectRatio(project.pixelAspectRatio)
       .setEffectDuration(project.duration)
       .setSequentialRender(project.sequentialRender)
       .setFrameRate(project.frameRate)
@@ -1379,10 +1379,8 @@ inline Identity EffectInstance::isIdentity(OfxTime time, const OfxRectI& window,
   PropertySet in = PropertySet::forAction(kOfxImageEffectActionIsIdentity, "inArgs");
   propsets::ImageEffectActionIsIdentity_InArgs args(in.handle(),
                                                     PropertySet::hostSuite());
-  args.setTime(time)
-      .setFieldToRender(field)
-      .setRenderWindow({window.x1, window.y1, window.x2, window.y2})
-      .setRenderScale({renderScale.x, renderScale.y});
+  args.setTime(time).setFieldToRender(field).setRenderWindow(window).setRenderScale(
+      {renderScale.x, renderScale.y});
   // The time starts as the time asked about, so if the plugin leaves the time
   // unchanged, there is no time shift.
   PropertySet out = PropertySet::forAction(kOfxImageEffectActionIsIdentity, "outArgs");
@@ -1407,7 +1405,7 @@ inline std::map<std::string, OfxRectD> EffectInstance::getRegionsOfInterest(
                                                               PropertySet::hostSuite());
   args.setTime(time)
       .setRenderScale({renderScale.x, renderScale.y})
-      .setRegionOfInterest(requested)
+      .setRegionOfInterest(regionOfInterest)
       .setThumbnailRender("false");
 
   // The per-clip region properties include the clip name, so they aren't in

@@ -52,9 +52,9 @@ class MinimalPlugin : public ImageEffectPlugin {
     effect.params()
         .defineDouble("brightness")
         .setLabel("Brightness")
-        .setDefaultValue<double>(1.0)
-        .setMin<double>(0.0)
-        .setMax<double>(10.0);
+        .setDefaultValue(1.0)
+        .setMin(0.0)
+        .setMax(10.0);
     return kOfxStatOK;
   }
 
@@ -62,7 +62,7 @@ class MinimalPlugin : public ImageEffectPlugin {
   OfxStatus render(ImageEffect& effect, ActionArgs& args) override {
     auto in = args.as<propsets::ImageEffectActionRender_InArgs>();
     const OfxTime time = in.time();
-    const OfxRectI window = toOfxRectI(in.renderWindow());
+    const OfxRectI window = in.renderWindow();
     const double brightness =
         effect.params().get<DoubleParam>("brightness").getValueAtTime(time);
 

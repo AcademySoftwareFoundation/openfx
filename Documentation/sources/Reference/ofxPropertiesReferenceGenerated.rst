@@ -295,7 +295,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropSupportsTiles`
 - **Type**: bool
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportsTiles`.
 
@@ -1103,7 +1103,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCudaRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
@@ -1148,7 +1148,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropMetalRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
@@ -1192,7 +1192,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropOpenCLRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
@@ -1224,7 +1224,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropOpenGLRenderSupported`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``
@@ -2108,7 +2108,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxParamPropType`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsGroup <propset_ParamsGroup>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsPage <propset_ParamsPage>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsPushButton <propset_ParamsPushButton>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropType`.
 
 .. _prop_OfxPluginPropFilePath:
@@ -2174,7 +2174,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropName`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsGroup <propset_ParamsGroup>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsPage <propset_ParamsPage>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsPushButton <propset_ParamsPushButton>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropName`.
 
 .. _prop_OfxPropPluginDescription:
@@ -2207,7 +2207,7 @@ String Properties
 - **C #define**: :c:macro:`kOfxPropType`
 - **Type**: string
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (plugin), :ref:`ParamsBytes <propset_ParamsBytes>` (plugin), :ref:`ParamsChoice <propset_ParamsChoice>` (plugin), :ref:`ParamsCustom <propset_ParamsCustom>` (plugin), :ref:`ParamsDouble <propset_ParamsDouble>` (plugin), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (plugin), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (plugin), :ref:`ParamsGroup <propset_ParamsGroup>` (plugin), :ref:`ParamsInteger <propset_ParamsInteger>` (plugin), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (plugin), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (plugin), :ref:`ParamsPage <propset_ParamsPage>` (plugin), :ref:`ParamsParametric <propset_ParamsParametric>` (plugin), :ref:`ParamsPushButton <propset_ParamsPushButton>` (plugin), :ref:`ParamsRGB <propset_ParamsRGB>` (plugin), :ref:`ParamsRGBA <propset_ParamsRGBA>` (plugin), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (plugin), :ref:`ParamsString <propset_ParamsString>` (plugin)
+- **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host), :ref:`ParamsBoolean <propset_ParamsBoolean>` (host), :ref:`ParamsBytes <propset_ParamsBytes>` (host), :ref:`ParamsChoice <propset_ParamsChoice>` (host), :ref:`ParamsCustom <propset_ParamsCustom>` (host), :ref:`ParamsDouble <propset_ParamsDouble>` (host), :ref:`ParamsDouble2D <propset_ParamsDouble2D>` (host), :ref:`ParamsDouble3D <propset_ParamsDouble3D>` (host), :ref:`ParamsGroup <propset_ParamsGroup>` (host), :ref:`ParamsInteger <propset_ParamsInteger>` (host), :ref:`ParamsInteger2D <propset_ParamsInteger2D>` (host), :ref:`ParamsInteger3D <propset_ParamsInteger3D>` (host), :ref:`ParamsPage <propset_ParamsPage>` (host), :ref:`ParamsParametric <propset_ParamsParametric>` (host), :ref:`ParamsPushButton <propset_ParamsPushButton>` (host), :ref:`ParamsRGB <propset_ParamsRGB>` (host), :ref:`ParamsRGBA <propset_ParamsRGBA>` (host), :ref:`ParamsStrChoice <propset_ParamsStrChoice>` (host), :ref:`ParamsString <propset_ParamsString>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropType`.
 
 .. _prop_OfxPropVersionLabel:

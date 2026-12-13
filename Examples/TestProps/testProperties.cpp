@@ -1200,13 +1200,12 @@ static OfxStatus describeInContext(OfxImageEffectHandle effect,
       .set<PropId::OfxParamPropScriptName>("scale")
       .set<PropId::OfxPropLabel>("Scale Param");
 
-  // NEW: Can also use type-safe property set accessor for multi-type properties
-  // The accessor class provides templated methods for multi-type properties
-  // Note: dimension=0 properties (like Min/Max/Default) still need index parameter
+  // The parameter type's accessor sets the properties whose type depends on
+  // the parameter's type, such as the default, with that type: double here.
   plugin::propsets::ParamsDouble paramDesc(accessor);
-  paramDesc.setDefaultValue<double>(1.0);  // dimension=0, so default index=0
-  paramDesc.setMin<double>(0.0, 0);        // explicit index for dimension=0
-  paramDesc.setMax<double>(10.0, 0);       // explicit index for dimension=0
+  paramDesc.setDefaultValue(1.0);  // the property's dimension varies, so index 0
+  paramDesc.setMin(0.0, 0);        // the same, with the index given
+  paramDesc.setMax(10.0, 0);
   Logger::info("  Using ParamsDouble accessor with multi-type properties!");
 
   if (OfxStatus s =
@@ -1261,7 +1260,7 @@ static OfxStatus actionDescribe(OfxImageEffectHandle effect) {
   // Low-level PropertyAccessor API
   accessor.set<PropId::OfxPropLabel>("Property Tester v2")
       .set<PropId::OfxImageEffectPluginPropGrouping>("OFX Examples")
-      .set<PropId::OfxImageEffectPropMultipleClipDepths>(false)
+      .set<PropId::OfxImageEffectPropSupportsMultipleClipDepths>(false)
       .setAll<PropId::OfxImageEffectPropSupportedContexts>(supportedContexts)
       .setAll<PropId::OfxImageEffectPropSupportedPixelDepths>(supportedPixelDepths);
   // Properties a host may leave out; soft() skips any that the host doesn't have
@@ -1279,7 +1278,7 @@ static OfxStatus actionDescribe(OfxImageEffectHandle effect) {
   // Also chainable for fluent interface!
   effectDesc.setLabel("Property Tester V2")
       .setGrouping("OFX Examples")
-      .setMultipleClipDepths(false)
+      .setSupportsMultipleClipDepths(false)
       .setSupportedContexts(supportedContexts)
       .setSupportedPixelDepths(supportedPixelDepths);
   // and again the properties a host may leave out

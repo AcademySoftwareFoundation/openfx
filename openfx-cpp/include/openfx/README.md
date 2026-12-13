@@ -53,8 +53,8 @@ for plugins only and one for hosts only. Each directory has its own namespace.
 | Directory | Namespace | Used by | Contents |
 |---|---|---|---|
 | `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components (`ofxPixels.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
-| `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for host-written properties, setters for plugin-written ones. |
-| `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: setters for host-written properties, getters for plugin-written ones. |
+| `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
+| `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: getters for every property, and setters for the properties that the host writes. |
 
 Code in `openfx/` takes the suites it needs as arguments, so it works the
 same in a plugin, with the host's suites, and in a host, with its own.
@@ -824,18 +824,24 @@ Accessor method names come from the property name, without the `Ofx`, the
 `supportedPixelDepths()` and `setSupportedPixelDepths()`. Other qualifiers
 stay, as in `setOpenGLPixelDepth()` for `kOfxOpenGLPropPixelDepth`. The
 object type also stays where two properties in a set would otherwise get the
-same method (`type()` and `paramType()`). The property name here is its
-string value, not its `#define`, and the two differ for a few properties:
+same method (`type()` and `paramType()`). The names follow the `#define`,
+which for a few properties differs from the string value:
 `kOfxImageEffectPropProjectPixelAspectRatio` is
-`"OfxImageEffectPropPixelAspectRatio"`, so its methods are
-`pixelAspectRatio()` and `setPixelAspectRatio()`. In the generated headers, a
+`"OfxImageEffectPropPixelAspectRatio"`, and its methods are
+`projectPixelAspectRatio()` and `setProjectPixelAspectRatio()`. Its `PropId`
+is `PropId::OfxImageEffectPropProjectPixelAspectRatio`, which, like every
+`PropId`, is the `#define` without the `k`. In the generated headers, a
 comment above each property's methods gives its `#define`, and its string
 value if different, so you can search for either. The comment ends in
 "(optional)" if the property may be missing (see
 [Missing properties](#missing-properties)). A property of variable dimension
 has a getter that takes an index and another that returns all values:
-`supportedContexts(i)` and `supportedContextsAll()`, or, for a property with
-more than one type, `defaultValue<double>(i)` and `defaultValueAll<double>()`.
+`supportedContexts(i)` and `supportedContextsAll()`. A parameter type's own
+set, such as `ParamsDouble`, reads and writes the default and the ranges as
+the parameter's value type: `setDefaultValue(1.0)` and `defaultValueAll()`.
+`ParamsValue` serves parameters of every type, so there the call gives the
+type: `defaultValue<double>(i)` and `defaultValueAll<double>()`. A property of
+four numbers is a rectangle, read and written as an `OfxRectD` or `OfxRectI`.
 
 A host with its own properties lists them in a YAML file and generates their
 metadata in its own namespace with `gen-props.py host-metadata`.

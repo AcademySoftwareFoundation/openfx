@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Tests of a parameter set's names as a plugin keeps them, its non-default
-// values as a plugin logs them, valueOf() and setAt(), and menus.
+// values as a plugin logs them, valueOf() and setAt(), menus, and the
+// properties a plugin reads back after it sets them.
 
 #include <ofxImageEffect.h>
 #include <ofxParam.h>
@@ -57,7 +58,7 @@ TEST_CASE(values_changed_gives_each_value_that_is_not_its_default) {
   std::vector<std::string> names;
   plugin::ParamSet descriptor(effect.handle(), effect.suites);
   descriptor.rememberNames(names);
-  descriptor.defineDouble("scale").setDefaultValue<double>(1.0);
+  descriptor.defineDouble("scale").setDefaultValue(1.0);
   descriptor.defineDouble2D("centre");
   descriptor.defineInt("count");
   descriptor.defineBoolean("on");
@@ -103,6 +104,27 @@ TEST_CASE(set_at_keys_a_parameter_with_keys_and_sets_one_without) {
   CHECK(keyed.numKeys() == 2);
   CHECK(plugin::valueOf(keyed, 3.0) == 3.0);
   CHECK(plugin::valueOf(keyed, 1.0) == 1.0);
+}
+
+TEST_CASE(a_plugin_reads_back_the_parameter_properties_it_set) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  descriptor.defineDouble("gain")
+      .setDefaultValue(1.5)
+      .setDisplayMax(4.0)
+      .setLabel("Gain")
+      .setSecret(true);
+
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  const auto gain = params.get<plugin::DoubleParam>("gain");
+  gain.common().setEnabled(false);
+  CHECK(gain.common().label() == "Gain");
+  CHECK(gain.common().secret());
+  CHECK(!gain.common().enabled());
+  CHECK(gain.accessor().defaultValue() == 1.5);
+  CHECK(gain.accessor().displayMax() == 4.0);
 }
 
 TEST_CASE(a_menu_is_a_str_choice_where_the_host_takes_one) {

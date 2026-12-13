@@ -237,19 +237,22 @@ TEST_CASE(metadata_getter_names_keep_their_acronyms) {
 }
 
 TEST_CASE(metadata_accessor_names_keep_the_qualifiers_a_reader_needs) {
-  // Where a property's string value differs from its #define, the accessor is
-  // named for the string value, which is the specification's contract. A
+  // Where a property's string value differs from its #define, the accessor
+  // and the PropId follow the #define, which is the name C code uses. A
   // qualifier that is not the object stays in the name.
   namespace plugin = openfx::plugin::propsets;
   namespace host = openfx::host::propsets;
   const auto named = [](auto getter) { return getter != nullptr; };
-  CHECK(named(&plugin::EffectInstance::pixelAspectRatio));  // ...ProjectPixelAspectRatio
+  CHECK(named(&plugin::EffectInstance::projectPixelAspectRatio));
   CHECK(named(&plugin::ClipInstance::pixelAspectRatio));
   CHECK(named(&host::EffectDescriptor::openGLPixelDepth));
-  CHECK(named(&host::EffectDescriptor::multipleClipDepths));  // ...SupportsMultiple...
+  CHECK(named(&host::EffectDescriptor::supportsMultipleClipDepths));
+  static_assert(
+      openfx::PropTraits_t<openfx::PropId::OfxImageEffectPropProjectPixelAspectRatio>::def
+          .name == std::string_view(kOfxImageEffectPropProjectPixelAspectRatio));
   CHECK(named(&host::EffectDescriptor::renderThreadSafety));
   CHECK(named(&plugin::InteractActionPenDown_InArgs::penPosition));
   // Two properties whose accessors would share a name each keep their object.
-  CHECK(named(&host::ParamsDouble::type));
-  CHECK(named(&host::ParamsDouble::paramType));
+  CHECK(named(&plugin::ParamsDouble::type));
+  CHECK(named(&plugin::ParamsDouble::paramType));
 }

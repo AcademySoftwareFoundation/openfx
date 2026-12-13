@@ -252,7 +252,7 @@ TEST_CASE(an_effect_wrapper_outlives_the_container_it_was_built_from) {
   tests::Effect effect;
   plugin::ImageEffect descriptor(effect.handle(), suitesOnTheSpot());
   descriptor.defineClip(kOfxImageEffectOutputClipName);
-  descriptor.params().defineDouble("scale").setDefaultValue<double>(2.0);
+  descriptor.params().defineDouble("scale").setDefaultValue(2.0);
   CHECK(effect.contextDescriptor->clips().size() == 1);
 
   tests::Instance instance(*effect.contextDescriptor);
@@ -265,7 +265,7 @@ TEST_CASE(an_effect_wrapper_outlives_the_container_it_was_built_from) {
 TEST_CASE(a_param_set_outlives_the_container_it_was_built_from) {
   tests::Effect effect;
   plugin::ParamSet params(effect.handle(), suitesOnTheSpot());
-  params.defineDouble("scale").setDefaultValue<double>(3.0);
+  params.defineDouble("scale").setDefaultValue(3.0);
 
   tests::Instance instance(*effect.contextDescriptor);
   plugin::ParamSet onInstance(instance.handle(), suitesOnTheSpot());
@@ -287,7 +287,7 @@ TEST_CASE(the_wrappers_take_raw_suite_pointers_in_place_of_a_container) {
   tests::Effect effect;
   plugin::ImageEffect descriptor(effect.handle(), host::effectSuite(),
                                  host::PropertySet::suite(), host::paramSuite());
-  descriptor.params().defineDouble("scale").setDefaultValue<double>(4.0);
+  descriptor.params().defineDouble("scale").setDefaultValue(4.0);
 
   tests::Instance instance(*effect.contextDescriptor);
   plugin::ParamSet params(instance.handle(), host::effectSuite(), host::paramSuite(),
