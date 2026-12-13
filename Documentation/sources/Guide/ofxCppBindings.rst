@@ -181,6 +181,13 @@ and likewise ``setClipDepth``, ``setClipPAR`` and
 should set the components of its output clip. With no input to follow, a host
 may offer the output no components at all.
 
+``getRegionsOfInterest`` and ``getFramesNeeded`` give their results in the
+same way, one property per input clip.
+``RegionsOfInterestOutArgs::setClipRoI(clip, region)`` sets the region that
+the effect needs of a clip, and
+``FramesNeededOutArgs::setClipFrameRanges(clip, {{time - 1, time + 1}})`` sets
+the ranges of frames that it needs.
+
 A plugin that declares GPU render support calls ``renderDevice(in)`` in each
 render to get the API the host has enabled (``RenderDevice::Api::Metal``,
 ``Cuda``, ``OpenCL``, ``OpenGL`` or ``Cpu``) and the host's command queue or
@@ -308,9 +315,8 @@ suites they use: ``ImageEffect::effectSuite()``, ``propertySuite()`` and
 
    OfxStatus render(ImageEffect& effect, ActionArgs& args) override {
      const OfxTime time = args.as<propsets::ImageEffectActionRender_InArgs>().time();
-     Clip source = effect.clip(kOfxImageEffectSimpleSourceClipName);
-     OfxRectD rod{};
-     effect.effectSuite()->clipGetRegionOfDefinition(source.handle(), time, &rod);
+     const OfxRectD rod =
+         effect.clip(kOfxImageEffectSimpleSourceClipName).regionOfDefinition(time);
      return legacyRender(effect.handle(), args.handle(), &rod);  // a C function
    }
 
@@ -868,6 +874,27 @@ return a ``const char*``.
 ``CStringView`` owns nothing. The host owns the characters, and may reuse them
 at the plugin's next suite call or when the action ends. Copy them into a
 ``std::string`` to keep them longer.
+
+Under the strictest lifetime, the next suite call may end the last string.
+Each getter is a suite call, so two host strings in one expression, or two
+results held at once, may leave the first one invalid:
+
+.. code-block:: cpp
+
+   if (src.pixelDepth() == dst.pixelDepth())          // the second read may end the first
+     ...
+   if (std::string(src.pixelDepth()) == dst.pixelDepth())   // safe: a copy, then a read
+     ...
+   if (src.depthEnum() == dst.depthEnum())            // safe: enums, not strings
+     ...
+
+``Image`` and ``Clip`` give the pixel depth and components as enums, which
+hold no host string: ``depthEnum()`` and ``componentsEnum()``, and on ``Clip``
+also ``unmappedDepthEnum()`` and ``unmappedComponentsEnum()``. Each returns an
+empty ``std::optional`` for a value that the enums don't cover, such as
+``kOfxImageComponentNone``. A string argument that the dispatch passes to a
+virtual, such as the context of ``describeInContext``, is a copy and lasts
+until the virtual returns.
 
 Missing properties
 ~~~~~~~~~~~~~~~~~~

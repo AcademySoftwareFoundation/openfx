@@ -7,10 +7,12 @@
 #include <ofxImageEffect.h>
 
 #include <memory>  // For std::unique_ptr
+#include <optional>
 #include <utility>
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxMisc.h"
+#include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/plugin/ofxPropSetAccessors.h"
 
@@ -121,6 +123,13 @@ class Image {
   // Convenience getters for the remaining image properties
   CStringView pixelDepth() const { return propsets::Image(acc()).pixelDepth(); }
   CStringView components() const { return propsets::Image(acc()).components(); }
+  // The depth and components as enums. Compare these rather than the strings
+  // above, because the plugin's next suite call may end a host's string. Empty
+  // for a value that the enums don't cover, such as a host's own components.
+  std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
+  std::optional<PixelComponents> componentsEnum() const {
+    return pixelComponentsFromName(components());
+  }
   CStringView field() const { return propsets::Image(acc()).field(); }
   CStringView preMultiplication() const {
     return propsets::Image(acc()).preMultiplication();

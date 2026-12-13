@@ -86,6 +86,34 @@ OfxStatus clipPreferencesWrapperMainEntry(const char* action, const void*,
   return kOfxStatOK;
 }
 
+// Answers GetRegionsOfInterest and GetFramesNeeded for the source clip through
+// the plugin-side wrappers: a region 2 wider on each side than the one asked
+// for, and the frames either side of the time plus frame 10.
+OfxStatus regionsAndFramesMainEntry(const char* action, const void*,
+                                    OfxPropertySetHandle inArgs,
+                                    OfxPropertySetHandle outArgs) {
+  const std::string_view name(action);
+  plugin::ActionArgs in(inArgs, host::PropertySet::suite());
+  plugin::ActionArgs out(outArgs, host::PropertySet::suite());
+  if (name == kOfxImageEffectActionGetRegionsOfInterest) {
+    OfxRectD region =
+        in.as<plugin::propsets::ImageEffectActionGetRegionsOfInterest_InArgs>()
+            .regionOfInterest();
+    region = {region.x1 - 2, region.y1 - 2, region.x2 + 2, region.y2 + 2};
+    out.as<plugin::RegionsOfInterestOutArgs>().setClipRoI(
+        kOfxImageEffectSimpleSourceClipName, region);
+    return kOfxStatOK;
+  }
+  if (name == kOfxImageEffectActionGetFramesNeeded) {
+    const OfxTime time =
+        in.as<plugin::propsets::ImageEffectActionGetFramesNeeded_InArgs>().time();
+    out.as<plugin::FramesNeededOutArgs>().setClipFrameRanges(
+        kOfxImageEffectSimpleSourceClipName, {{time - 1, time + 1}, {10, 10}});
+    return kOfxStatOK;
+  }
+  return kOfxStatReplyDefault;
+}
+
 // The clips that a host offered per-clip preferences for, as seen by a plugin
 // that replies with the default. With answerPAR, the plugin instead replies with
 // the output at a pixel aspect ratio of 2.
@@ -382,6 +410,33 @@ TEST_CASE(an_instance_applies_the_clip_preferences_the_plugin_answers) {
   CHECK(output->props().getInt(kOfxImageClipPropContinuousSamples) == 1);
 }
 
+TEST_CASE(a_plugin_sets_each_clips_region_and_frames_by_the_clips_name) {
+  tests::Host host;
+  openfx::SuiteContainer suites = tests::fetchSuites(host);
+  OfxPlugin ofxPlugin = {
+      kOfxImageEffectPluginApi, 1, "org.openeffects.tests.regions", 1, 0, [](OfxHost*) {},
+      regionsAndFramesMainEntry};
+  host::Plugin plugin(&ofxPlugin, "/stub/Regions.ofx.bundle");
+  plugin.load(host);
+  std::unique_ptr<host::EffectDescriptor> global = plugin.describe();
+  std::unique_ptr<host::EffectDescriptor> descriptor =
+      plugin.describeInContext(*global, kOfxImageEffectContextFilter);
+  plugin::ImageEffect wrapper(descriptor->handle(), suites);
+  defineFilterClips(wrapper);
+  tests::Instance instance(*descriptor);
+  instance.create();
+
+  const OfxRectD region = instance.getRegionsOfInterest(0, {0, 0, 8, 4}, {1, 1})
+                              .at(kOfxImageEffectSimpleSourceClipName);
+  CHECK(region.x1 == -2 && region.y1 == -2 && region.x2 == 10 && region.y2 == 6);
+
+  const std::vector<OfxRangeD> frames =
+      instance.getFramesNeeded(5).at(kOfxImageEffectSimpleSourceClipName);
+  CHECK(frames.size() == 2);
+  CHECK(frames[0].min == 4 && frames[0].max == 6);
+  CHECK(frames[1].min == 10 && frames[1].max == 10);
+}
+
 TEST_CASE(a_plugin_sets_each_clips_preferences_by_the_clips_name) {
   tests::Host host;
   openfx::SuiteContainer suites = tests::fetchSuites(host);
@@ -532,6 +587,22 @@ TEST_CASE(the_clip_wrapper_reads_the_clip_instances_properties) {
   CHECK(source.propertySetHandle() ==
         instance.clip(kOfxImageEffectSimpleSourceClipName)->props().handle());
   CHECK(std::string(source.accessor().name()) == kOfxImageEffectSimpleSourceClipName);
+  CHECK(source.depthEnum() == openfx::PixelDepth::Float);
+  CHECK(source.componentsEnum() == openfx::PixelComponents::RGBA);
+  CHECK(source.unmappedDepthEnum() == openfx::PixelDepth::Float);
+  CHECK(source.unmappedComponentsEnum() == openfx::PixelComponents::RGBA);
+
+  // This host knows no input's region of definition, so the wrapper throws
+  // with the host's status. For the output it gives the same region as the C
+  // call.
+  CHECK_THROWS_AS(source.regionOfDefinition(0), openfx::OfxException);
+  plugin::Clip output = live.clip(kOfxImageEffectOutputClipName);
+  OfxRectD rod{};
+  CHECK(effect.suites.get<OfxImageEffectSuiteV1>()->clipGetRegionOfDefinition(
+            output.handle(), 0, &rod) == kOfxStatOK);
+  const OfxRectD wrapped = output.regionOfDefinition(0);
+  CHECK(wrapped.x1 == rod.x1 && wrapped.y1 == rod.y1);
+  CHECK(wrapped.x2 == rod.x2 && wrapped.y2 == rod.y2);
 
   CHECK(live.clip(kOfxImageEffectOutputClipName).connected());
   CHECK_THROWS_AS(live.clip("NoSuchClip"), openfx::ClipNotFoundException);
@@ -592,6 +663,8 @@ TEST_CASE(the_image_wrapper_fetches_and_releases_an_image) {
     CHECK(image.pixelAspectRatio() == 1.0);
     CHECK(std::string(image.pixelDepth()) == kOfxBitDepthFloat);
     CHECK(std::string(image.components()) == kOfxImageComponentRGBA);
+    CHECK(image.depthEnum() == openfx::PixelDepth::Float);
+    CHECK(image.componentsEnum() == openfx::PixelComponents::RGBA);
     CHECK(std::string(image.field()) == kOfxImageFieldNone);
     CHECK(std::string(image.preMultiplication()) == kOfxImagePreMultiplied);
     CHECK(std::string(image.uniqueIdentifier()).find("Source") == 0);

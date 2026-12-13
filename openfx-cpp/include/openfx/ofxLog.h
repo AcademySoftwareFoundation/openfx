@@ -411,6 +411,9 @@ inline void Logger::defaultLogHandler(Level level,
 /**
  * @brief String formatter with {} placeholders (similar to std::format)
  *
+ * In C++20, an unqualified call with a std:: argument, such as a std::string,
+ * also finds std::format, and the call is ambiguous. Write openfx::format().
+ *
  * @param fmt Format string with {} placeholders
  * @param args Arguments to format
  * @return Formatted string

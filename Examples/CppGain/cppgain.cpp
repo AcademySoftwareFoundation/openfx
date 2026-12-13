@@ -102,8 +102,8 @@ void gainRows(const Image& src, const Image& dst, const OfxRectI& window, int nC
 OfxStatus gainOnMetal(void* queue, const Image& src, const Image& dst,
                       const OfxRectI& window, const Adjustment& adj) {
   const auto fits = [](const Image& image) {
-    return image.pixelDepth() == kOfxBitDepthFloat &&
-           image.components() == kOfxImageComponentRGBA &&
+    return image.depthEnum() == PixelDepth::Float &&
+           image.componentsEnum() == PixelComponents::RGBA &&
            image.rowBytes() % static_cast<int>(4 * sizeof(float)) == 0;
   };
   if (!fits(dst) || (src && !fits(src)))
@@ -371,11 +371,13 @@ class GainPlugin : public ImageEffectPlugin {
       return gainOnMetal(device.queue, src, dst, window, adj);
 #endif
 
-    const auto depth = pixelDepthFromName(dst.pixelDepth());
-    const auto components = pixelComponentsFromName(dst.components());
+    const auto depth = dst.depthEnum();
+    const auto components = dst.componentsEnum();
     if (!depth || !components || *components == PixelComponents::Alpha) {
+      // A copy, because reading the components may end the depth's string.
+      const std::string depthName(dst.pixelDepth());
       message(suites(), effect.handle(), kOfxMessageError, "cppgain.format",
-              format("cannot render {} {} images", dst.pixelDepth(), dst.components()));
+              openfx::format("cannot render {} {} images", depthName, dst.components()));
       return kOfxStatErrImageFormat;
     }
     const int nComps = channelCount(*components);

@@ -7,10 +7,12 @@
 #include <ofxImageEffect.h>
 
 #include <memory>  // For std::unique_ptr
+#include <optional>
 #include <string>
 #include <string_view>
 
 #include "openfx/ofxExceptions.h"
+#include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/plugin/ofxImage.h"
 #include "openfx/plugin/ofxPropSetAccessors.h"
@@ -108,6 +110,16 @@ class Clip {
   // Get an image from the clip at this time, for a specific region
   Image getImage(OfxTime time, const OfxRectD& region) { return getImage(time, &region); }
 
+  // The clip's region of definition at this time, in canonical coordinates.
+  // Throws OfxException with the host's status if the host can't give it.
+  OfxRectD regionOfDefinition(OfxTime time) const {
+    OfxRectD rod{};
+    if (OfxStatus status = effectSuite_->clipGetRegionOfDefinition(clip_, time, &rod);
+        status != kOfxStatOK)
+      throw OfxException(status, "clipGetRegionOfDefinition");
+    return rod;
+  }
+
   // Get the clip handle
   OfxImageClipHandle handle() const { return clip_; }
 
@@ -119,6 +131,21 @@ class Clip {
   bool connected() const { return propsets::ClipInstance(acc()).connected(); }
   CStringView pixelDepth() const { return propsets::ClipInstance(acc()).pixelDepth(); }
   CStringView components() const { return propsets::ClipInstance(acc()).components(); }
+  // The depth and components, as negotiated and as they were before the
+  // host mapped them, as enums. Compare these rather than the strings, because
+  // the plugin's next suite call may end a host's string. Empty for a value
+  // that the enums don't cover: kOfxImageComponentNone on a clip with no
+  // input, or a host's own components.
+  std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
+  std::optional<PixelComponents> componentsEnum() const {
+    return pixelComponentsFromName(components());
+  }
+  std::optional<PixelDepth> unmappedDepthEnum() const {
+    return pixelDepthFromName(accessor().unmappedPixelDepth());
+  }
+  std::optional<PixelComponents> unmappedComponentsEnum() const {
+    return pixelComponentsFromName(accessor().unmappedComponents());
+  }
   CStringView preMultiplication() const {
     return propsets::ClipInstance(acc()).preMultiplication();
   }

@@ -19,6 +19,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxMisc.h"
@@ -246,6 +247,58 @@ class ClipPreferencesOutArgs
     return setClipPreferredColourspaces<std::initializer_list<const char*>>(clip,
                                                                             colourspaces);
   }
+};
+
+// The GetRegionsOfInterest outArgs: for each input clip, the region that the
+// plugin needs, in canonical coordinates, under a property named for the clip
+// (see clipRoIProp()):
+//   out.as<RegionsOfInterestOutArgs>().setClipRoI(kOfxImageEffectSimpleSourceClipName,
+//                                                 region);
+class RegionsOfInterestOutArgs {
+ public:
+  explicit RegionsOfInterestOutArgs(PropertyAccessor props) : props_(props) {}
+
+  RegionsOfInterestOutArgs& setClipRoI(std::string_view clip, const OfxRectD& region) {
+    const double values[] = {region.x1, region.y1, region.x2, region.y2};
+    props_.setRawN(clipRoIProp(clip).c_str(), 4, values);
+    return *this;
+  }
+
+  PropertyAccessor& props() { return props_; }
+
+ private:
+  PropertyAccessor props_;
+};
+
+// The GetFramesNeeded outArgs: for each input clip, the ranges of frames that
+// the plugin needs, under a property named for the clip (see
+// clipFrameRangeProp()):
+//   out.as<FramesNeededOutArgs>().setClipFrameRanges(kOfxImageEffectSimpleSourceClipName,
+//                                                    {{time - 1, time + 1}});
+class FramesNeededOutArgs {
+ public:
+  explicit FramesNeededOutArgs(PropertyAccessor props) : props_(props) {}
+
+  template <typename Container>
+  FramesNeededOutArgs& setClipFrameRanges(std::string_view clip,
+                                          const Container& ranges) {
+    std::vector<double> values;
+    for (const OfxRangeD& range : ranges) {
+      values.push_back(range.min);
+      values.push_back(range.max);
+    }
+    props_.setAllRaw(clipFrameRangeProp(clip).c_str(), values);
+    return *this;
+  }
+  FramesNeededOutArgs& setClipFrameRanges(std::string_view clip,
+                                          std::initializer_list<OfxRangeD> ranges) {
+    return setClipFrameRanges<std::initializer_list<OfxRangeD>>(clip, ranges);
+  }
+
+  PropertyAccessor& props() { return props_; }
+
+ private:
+  PropertyAccessor props_;
 };
 
 // Where a render runs, read from the in-args of the Render, BeginSequenceRender
