@@ -264,6 +264,18 @@ TEST_CASE(dispatch_fetches_the_suites_on_load) {
   CHECK(loaded.plugin.didRun("unload"));
 }
 
+TEST_CASE(host_props_reads_the_hosts_own_properties) {
+  Recorder unloaded;
+  CHECK_THROWS_AS(unloaded.hostProps(), openfx::OfxException);
+
+  Loaded<Recorder> loaded;
+  const host::PropertySet* hostProps =
+      host::PropertySet::from(loaded.effect.host.ofx()->host);
+  CHECK(loaded.plugin.hostProps().supportsTiles() ==
+        (hostProps->getInt(kOfxImageEffectPropSupportsTiles) != 0));
+  CHECK(loaded.plugin.hostProps().name() == hostProps->getString(kOfxPropName));
+}
+
 TEST_CASE(dispatch_without_the_suites_it_needs_fails_to_load) {
   Recorder plugin;
   CHECK(plugin.dispatch(kOfxActionLoad, nullptr, nullptr, nullptr) ==

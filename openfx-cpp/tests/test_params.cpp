@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Tests of a parameter set's names as a plugin keeps them, its non-default
-// values as a plugin logs them, valueOf() and setAt(), menus, and the
-// properties a plugin reads back after it sets them.
+// values as a plugin logs them, valueOf() and setAt(), menus, the properties a
+// plugin reads back after it sets them, find(), and defaults.
 
 #include <ofxImageEffect.h>
 #include <ofxParam.h>
@@ -125,6 +125,52 @@ TEST_CASE(a_plugin_reads_back_the_parameter_properties_it_set) {
   CHECK(!gain.common().enabled());
   CHECK(gain.accessor().defaultValue() == 1.5);
   CHECK(gain.accessor().displayMax() == 4.0);
+}
+
+TEST_CASE(find_gives_nothing_for_a_name_the_set_lacks) {
+  tests::Effect effect;
+  plugin::ParamSet params(effect.handle(), effect.suites);
+  params.defineDouble("gain");
+  CHECK(!params.find<plugin::DoubleParam>("nothing").has_value());
+  const std::optional<plugin::DoubleParam> gain =
+      params.find<plugin::DoubleParam>("gain");
+  CHECK(gain.has_value());
+  CHECK(gain->name() == "gain");
+  CHECK_THROWS_AS(params.find<plugin::IntParam>("gain"), openfx::OfxException);
+}
+
+TEST_CASE(reset_to_default_sets_each_types_default) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  descriptor.defineDouble2D("centre").setDefaultValue({0.25, 0.75});
+  descriptor.define<plugin::StringParam>("title").setDefaultValue("Hello");
+  descriptor.define<plugin::BooleanParam>("on").setDefaultValue(1);
+  descriptor.defineDouble2D("spot")
+      .setDefaultValue({0.5, 0.5})
+      .setDefaultCoordinateSystem(kOfxParamCoordinatesNormalised);
+
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  auto centre = params.get<plugin::Double2DParam>("centre");
+  centre.setValue({3, 4});
+  CHECK(centre.getDefault().x == 0.25 && centre.getDefault().y == 0.75);
+  centre.resetToDefault();
+  CHECK(centre.getValue().x == 0.25 && centre.getValue().y == 0.75);
+
+  auto title = params.get<plugin::StringParam>("title");
+  title.setValue("Goodbye");
+  title.resetToDefault();
+  CHECK(title.getValue() == "Hello");
+
+  auto on = params.get<plugin::BooleanParam>("on");
+  on.setValue(false);
+  on.resetToDefault();
+  CHECK(on.getValue());
+
+  // A normalised default is in other coordinates from the value.
+  CHECK_THROWS_AS(params.get<plugin::Double2DParam>("spot").resetToDefault(),
+                  openfx::OfxException);
 }
 
 TEST_CASE(a_menu_is_a_str_choice_where_the_host_takes_one) {

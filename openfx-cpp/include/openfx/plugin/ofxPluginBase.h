@@ -76,6 +76,15 @@ class ImageEffectPlugin {
 
   const OfxHost* host() const { return host_; }
 
+  // The host's own properties, such as whether it supports tiles. Throws
+  // OfxException with kOfxStatErrBadHandle before setHost, and
+  // SuiteNotFoundException before Load has fetched the suites.
+  propsets::ImageEffectHost hostProps() const {
+    if (!host_)
+      throw OfxException(kOfxStatErrBadHandle, "no host");
+    return propsets::ImageEffectHost(host_->host, suites_);
+  }
+
   // Called from the plugin's setHost trampoline, before any action.
   void setHost(OfxHost* host) { host_ = host; }
 

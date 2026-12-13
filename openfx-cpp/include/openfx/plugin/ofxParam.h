@@ -186,6 +186,17 @@ class ParamBase {
                              "paramSetValueAtTime");
   }
 
+  // The default's values, as the C types that the value calls take.
+  template <typename T, size_t N>
+  std::array<T, N> defaults() const {
+    std::array<T, N> values{};
+    props_.getRawN(kOfxParamPropDefault, static_cast<int>(N), values.data());
+    return values;
+  }
+  std::string defaultString() const {
+    return std::string(props_.getRaw<const char*>(kOfxParamPropDefault));
+  }
+
  private:
   ParamBase(detail::ParamHandles handles, const OfxParameterSuiteV1* paramSuite,
             const OfxPropertySuiteV1* propSuite)
@@ -236,6 +247,20 @@ class TypedParam : public ParamBase {
   // Typed view of this parameter's properties.
   Accessor accessor() const { return Accessor(props()); }
 
+  // Set the current value to the parameter's default, from getDefault(). A
+  // spatial default that is normalised to the project's size is in other
+  // coordinates from the value, so for one of those this throws OfxException
+  // with kOfxStatErrValue.
+  void resetToDefault() {
+    const PropertyAccessor props = this->props().soft();
+    if (props.getRaw<const char*>(kOfxParamPropDefaultCoordinateSystem) ==
+        std::string_view(kOfxParamCoordinatesNormalised))
+      throw OfxException(kOfxStatErrValue,
+                         format("parameter {} has a normalised default", name()));
+    auto& self = static_cast<Derived&>(*this);
+    self.setValue(self.getDefault());
+  }
+
  private:
   void checkType() const {
     static_assert(std::is_base_of_v<TypedParam, Derived>,
@@ -269,6 +294,7 @@ class IntValuedParam  // NOLINT(bugprone-crtp-constructor-accessibility): as Typ
   }
   void setValue(int v) { this->setValues(v); }
   void setValueAtTime(OfxTime time, int v) { this->setValuesAtTime(time, v); }
+  int getDefault() const { return this->template defaults<int, 1>()[0]; }
 };
 
 // A parameter whose value is a string: string, string-choice and custom
@@ -293,6 +319,7 @@ class StringValuedParam  // NOLINT(bugprone-crtp-constructor-accessibility): as 
   void setValueAtTime(OfxTime time, const std::string& v) {
     this->setValuesAtTime(time, v.c_str());
   }
+  std::string getDefault() const { return this->defaultString(); }
 };
 
 class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble> {
@@ -311,6 +338,7 @@ class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble> {
     return v;
   }
   void setValue(double v) { setValues(v); }
+  double getDefault() const { return defaults<double, 1>()[0]; }
   void setValueAtTime(OfxTime time, double v) { setValuesAtTime(time, v); }
   double getDerivative(OfxTime time) const {
     double v = 0;
@@ -340,6 +368,10 @@ class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D>
     return v;
   }
   void setValue(OfxPointD v) { setValues(v.x, v.y); }
+  OfxPointD getDefault() const {
+    const auto d = defaults<double, 2>();
+    return {d[0], d[1]};
+  }
   void setValueAtTime(OfxTime time, OfxPointD v) { setValuesAtTime(time, v.x, v.y); }
   OfxPointD getDerivative(OfxTime time) const {
     OfxPointD v{};
@@ -370,6 +402,7 @@ class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble3D>
     return v;
   }
   void setValue(const Value& v) { setValues(v[0], v[1], v[2]); }
+  Value getDefault() const { return defaults<Value::value_type, 3>(); }
   void setValueAtTime(OfxTime time, const Value& v) {
     setValuesAtTime(time, v[0], v[1], v[2]);
   }
@@ -407,6 +440,10 @@ class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInteger2D> {
     return v;
   }
   void setValue(OfxPointI v) { setValues(v.x, v.y); }
+  OfxPointI getDefault() const {
+    const auto d = defaults<int, 2>();
+    return {d[0], d[1]};
+  }
   void setValueAtTime(OfxTime time, OfxPointI v) { setValuesAtTime(time, v.x, v.y); }
 };
 
@@ -427,6 +464,7 @@ class Int3DParam : public TypedParam<Int3DParam, propsets::ParamsInteger3D> {
     return v;
   }
   void setValue(const Value& v) { setValues(v[0], v[1], v[2]); }
+  Value getDefault() const { return defaults<Value::value_type, 3>(); }
   void setValueAtTime(OfxTime time, const Value& v) {
     setValuesAtTime(time, v[0], v[1], v[2]);
   }
@@ -449,6 +487,7 @@ class BooleanParam : public TypedParam<BooleanParam, propsets::ParamsBoolean> {
     return v != 0;
   }
   void setValue(bool v) { setValues(v ? 1 : 0); }
+  bool getDefault() const { return defaults<int, 1>()[0] != 0; }
   void setValueAtTime(OfxTime time, bool v) { setValuesAtTime(time, v ? 1 : 0); }
 };
 
@@ -481,6 +520,10 @@ class RGBParam : public TypedParam<RGBParam, propsets::ParamsRGB> {
     return v;
   }
   void setValue(const OfxRGBColourD& v) { setValues(v.r, v.g, v.b); }
+  OfxRGBColourD getDefault() const {
+    const auto d = defaults<double, 3>();
+    return {d[0], d[1], d[2]};
+  }
   void setValueAtTime(OfxTime time, const OfxRGBColourD& v) {
     setValuesAtTime(time, v.r, v.g, v.b);
   }
@@ -512,6 +555,10 @@ class RGBAParam : public TypedParam<RGBAParam, propsets::ParamsRGBA> {
     return v;
   }
   void setValue(const OfxRGBAColourD& v) { setValues(v.r, v.g, v.b, v.a); }
+  OfxRGBAColourD getDefault() const {
+    const auto d = defaults<double, 4>();
+    return {d[0], d[1], d[2], d[3]};
+  }
   void setValueAtTime(OfxTime time, const OfxRGBAColourD& v) {
     setValuesAtTime(time, v.r, v.g, v.b, v.a);
   }
@@ -591,6 +638,21 @@ class ParamSet {
   template <class P>
   P get(std::string_view name) const {
     return P(set_, name, paramSuite_, propSuite_);
+  }
+
+  // The same, or nothing if the set has no parameter of that name, which the
+  // host reports with kOfxStatErrUnknown. Any other failure throws, as does a
+  // parameter of another type.
+  template <class P>
+  std::optional<P> find(std::string_view name) const {
+    OfxParamHandle param = nullptr;
+    OfxPropertySetHandle props = nullptr;
+    const OfxStatus status =
+        paramSuite_->paramGetHandle(set_, std::string(name).c_str(), &param, &props);
+    if (status == kOfxStatErrUnknown)
+      return std::nullopt;
+    detail::checkParamStatus(status, "paramGetHandle");
+    return P(param, paramSuite_, propSuite_);
   }
 
   // Define a new parameter and return the typed accessor for its descriptor.
