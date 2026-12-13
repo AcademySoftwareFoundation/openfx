@@ -48,6 +48,7 @@
 #include <ofxTimeLine.h>
 
 #include <cstring>
+#include <string>
 #include <string_view>
 
 #include "openfx/ofxExceptions.h"
@@ -123,6 +124,7 @@ class ImageEffectPlugin {
   virtual OfxStatus load() { return kOfxStatReplyDefault; }
   virtual OfxStatus unload() { return kOfxStatReplyDefault; }
   virtual OfxStatus describe(ImageEffect&) { return kOfxStatReplyDefault; }
+  // The context stays valid until describeInContext returns.
   virtual OfxStatus describeInContext(ImageEffect&, std::string_view) {
     return kOfxStatReplyDefault;
   }
@@ -204,9 +206,10 @@ class ImageEffectPlugin {
                                 ActionArgs&) { return self.describe(effect); }},
         {kOfxImageEffectActionDescribeInContext,
          [](ImageEffectPlugin& self, ImageEffect& effect, ActionArgs& in, ActionArgs&) {
-           return self.describeInContext(
-               effect,
+           // A copy, because the plugin's own suite calls may end the host's string.
+           const std::string context(
                in.as<propsets::ImageEffectActionDescribeInContext_InArgs>().context());
+           return self.describeInContext(effect, context);
          }},
         {kOfxActionCreateInstance,
          [](ImageEffectPlugin& self, ImageEffect& effect, ActionArgs&, ActionArgs&) {

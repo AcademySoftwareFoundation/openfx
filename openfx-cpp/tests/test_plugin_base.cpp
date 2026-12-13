@@ -182,6 +182,23 @@ class ThrowingOverlay : public plugin::InteractPlugin<ThrowingOverlay> {
   }
 };
 
+// A plugin that reads another string before it looks at its context. A host
+// with the next-call lifetime may end the host's own context string at that
+// read.
+class ContextReader : public plugin::ImageEffectPlugin {
+ public:
+  static constexpr const char* kIdentifier = "org.openeffects.tests.contextreader";
+  bool contextExpired = true;
+
+ protected:
+  OfxStatus describeInContext(plugin::ImageEffect& effect,
+                              std::string_view context) override {
+    (void)effect.props().get<openfx::PropId::OfxPropType>();
+    contextExpired = host::Strings::expired(context.data());
+    return kOfxStatOK;
+  }
+};
+
 // A plugin that overrides nothing at all.
 class Silent : public plugin::ImageEffectPlugin {
  public:
@@ -271,6 +288,16 @@ TEST_CASE(dispatch_reaches_the_describe_actions) {
   in.set(kOfxImageEffectPropContext, 0, kOfxImageEffectContextGeneral);
   CHECK(loaded.act(kOfxImageEffectActionDescribeInContext, &in) == kOfxStatOK);
   CHECK(loaded.plugin.context == kOfxImageEffectContextGeneral);
+}
+
+TEST_CASE(describe_in_context_gets_a_context_that_outlasts_the_plugins_calls) {
+  Loaded<ContextReader> loaded;
+  host::PropertySet in =
+      host::PropertySet::forAction(kOfxImageEffectActionDescribeInContext, "inArgs");
+  in.set(kOfxImageEffectPropContext, 0, kOfxImageEffectContextFilter);
+  tests::Lifetime lifetime(host::StringLifetime::NextCall);
+  CHECK(loaded.act(kOfxImageEffectActionDescribeInContext, &in) == kOfxStatOK);
+  CHECK(!loaded.plugin.contextExpired);
 }
 
 TEST_CASE(dispatch_reaches_the_instance_lifecycle_actions) {
