@@ -816,7 +816,6 @@ the output clip's pixel depth in the ::kOfxImageEffectActionGetClipPreferences a
    @propdef
    type: bool
    dimension: 1
-   cname: kOfxImageEffectPropSupportsMultipleClipDepths
 */
 #define kOfxImageEffectPropSupportsMultipleClipDepths "OfxImageEffectPropMultipleClipDepths"
 
@@ -1511,7 +1510,6 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 1
-    cname: kOfxImageEffectPropProjectPixelAspectRatio
  */
 #define kOfxImageEffectPropProjectPixelAspectRatio "OfxImageEffectPropPixelAspectRatio"
 
@@ -2125,8 +2123,8 @@ They range from 1000 until 1999
       - OfxImageEffectPropSupportedContexts
       - OfxImageEffectPropSupportedPixelDepths
       - OfxImageEffectPropMultipleClipDepths
-      - OfxImageEffectPropOpenCLSupported | host_optional=true
-      - OfxImageEffectPropMetalTextureSupported | host_optional=true
+      - OfxImageEffectPropOpenCLSupported | optional
+      - OfxImageEffectPropMetalTextureSupported | optional
       - OfxImageEffectPropSupportsMultipleClipPARs
       - OfxImageEffectPropSetableFrameRate
       - OfxImageEffectPropSetableFielding
@@ -2135,24 +2133,24 @@ They range from 1000 until 1999
       - OfxParamHostPropSupportsChoiceAnimation
       - OfxParamHostPropSupportsBooleanAnimation
       - OfxParamHostPropSupportsCustomAnimation
-      - OfxParamHostPropSupportsStrChoice | host_optional=true
-      - OfxParamHostPropSupportsStrChoiceAnimation | host_optional=true
+      - OfxParamHostPropSupportsStrChoice | optional
+      - OfxParamHostPropSupportsStrChoiceAnimation | optional
       - OfxParamHostPropMaxParameters
       - OfxParamHostPropMaxPages
       - OfxParamHostPropPageRowColumnCount
-      - OfxPropHostOSHandle | host_optional=true
-      - OfxParamHostPropSupportsParametricAnimation | host_optional=true
-      - OfxImageEffectInstancePropSequentialRender | host_optional=true
+      - OfxPropHostOSHandle | optional
+      - OfxParamHostPropSupportsParametricAnimation | optional
+      - OfxImageEffectInstancePropSequentialRender | optional
       - OfxImageEffectPropOpenGLRenderSupported
-      - OfxImageEffectPropCudaRenderSupported | host_optional=true
-      - OfxImageEffectPropCudaStreamSupported | host_optional=true
-      - OfxImageEffectPropMetalRenderSupported | host_optional=true
-      - OfxImageEffectPropOpenCLRenderSupported | host_optional=true
-      - OfxImageEffectPropCPURenderSupported | host_optional=true
-      - OfxImageEffectPropRenderQualityDraft | host_optional=true
-      - OfxImageEffectHostPropNativeOrigin | host_optional=true
-      - OfxImageEffectPropColourManagementAvailableConfigs | host_optional=true
-      - OfxImageEffectPropColourManagementStyle | host_optional=true
+      - OfxImageEffectPropCudaRenderSupported | optional
+      - OfxImageEffectPropCudaStreamSupported | optional
+      - OfxImageEffectPropMetalRenderSupported | optional
+      - OfxImageEffectPropOpenCLRenderSupported | optional
+      - OfxImageEffectPropCPURenderSupported | optional
+      - OfxImageEffectPropRenderQualityDraft | optional
+      - OfxImageEffectHostPropNativeOrigin | optional
+      - OfxImageEffectPropColourManagementAvailableConfigs | optional
+      - OfxImageEffectPropColourManagementStyle | optional
 */
 
 /** @propset EffectDescriptor
@@ -2211,19 +2209,19 @@ They range from 1000 until 1999
       - OfxImageEffectInstancePropSequentialRender
       - OfxImageEffectPropSupportsTiles | write=all
       - OfxImageEffectPropOpenGLRenderSupported | write=all
-      - OfxImageEffectPropCPURenderSupported | host_optional=true
+      - OfxImageEffectPropCPURenderSupported | optional
       - OfxImageEffectPropCudaRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropMetalRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropOpenCLRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
-      - OfxImageEffectPropOCIOConfig | host_optional=true
-      - OfxImageEffectPropOCIODisplay | host_optional=true
-      - OfxImageEffectPropOCIOView | host_optional=true
-      - OfxImageEffectPropColourManagementConfig | host_optional=true
-      - OfxImageEffectPropColourManagementStyle | host_optional=true
-      - OfxImageEffectPropDisplayColourspace | host_optional=true
-      - OfxImageEffectPropPluginHandle | host_optional=true
+      - OfxImageEffectPropOCIOConfig | optional
+      - OfxImageEffectPropOCIODisplay | optional
+      - OfxImageEffectPropOCIOView | optional
+      - OfxImageEffectPropColourManagementConfig | optional
+      - OfxImageEffectPropColourManagementStyle | optional
+      - OfxImageEffectPropDisplayColourspace | optional
+      - OfxImageEffectPropPluginHandle | optional
 */
 
 /** @propset ClipDescriptor
@@ -2252,8 +2250,8 @@ They range from 1000 until 1999
       - OfxPropLongLabel
       - OfxImageEffectPropSupportedComponents
       - OfxImageEffectPropTemporalClipAccess
-      - OfxImageClipPropColourspace | host_optional=true
-      - OfxImageClipPropPreferredColourspaces | host_optional=true
+      - OfxImageClipPropColourspace | optional
+      - OfxImageClipPropPreferredColourspaces | optional
       - OfxImageClipPropOptional
       - OfxImageClipPropFieldExtraction
       - OfxImageClipPropIsMask
@@ -2271,7 +2269,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropUnmappedFrameRange
       - OfxImageEffectPropUnmappedFrameRate
       - OfxImageClipPropContinuousSamples
-      - kOfxImageClipPropDisplayTimeOffset | host_optional=true
+      - kOfxImageClipPropDisplayTimeOffset | optional
 */
 
 /** @propset Image

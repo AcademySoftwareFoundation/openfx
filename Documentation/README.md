@@ -209,7 +209,11 @@ Supported YAML fields:
 | `default`     | Default value                                        | `"false"`, `0`                       |
 | `introduced`  | Version when this property was added                 | `"1.4"`                              |
 | `deprecated`  | Version when this property was deprecated            | `"1.4"`                              |
-| `cname`       | Override the C macro name (rare, for misnamed props) | `kOfxImageEffectFrameVarying`        |
+| `hostOptional` | A host need not support this property; give it only when true | `true`                  |
+
+The property's C name and string value come from the `#define` that
+follows the block. `gen-props.py` rejects any other field, and the same
+goes for keys that `@propset` and `@actiondef` blocks don't define.
 
 ### `@propset` — Property Set Definitions
 
@@ -238,9 +242,12 @@ are standalone `/** ... */` comments, not attached to a `#define`.
   modifiers:
   - `write=host` (or `plugin`, or `all` for both) — override the write
     permission for this property
-  - `host_optional=true`, or `optional` for short — mark a property the
-    set may lack, which the generated C++ accessors then read and write
-    without treating its absence as an error
+  - `optional`, or `host_optional=true` — mark a property the host may
+    leave out of the set, which the generated C++ accessors then read
+    and write without treating its absence as an error. Write `optional`
+    for a property the host writes, as in action arguments, and
+    `host_optional=true` for one the plugin writes, where `optional`
+    alone could be taken to mean the plugin need not set it.
 
 ### `@propsetdef` — Reusable Property Lists
 

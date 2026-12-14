@@ -64,6 +64,29 @@ PROP_ENTRY_OPTIONS = {
     "host_optional": ("true", "false"),
 }
 
+# The keys each kind of metadata block may give.
+PROPDEF_KEYS = (
+    "type",
+    "dimension",
+    "values",
+    "default",
+    "introduced",
+    "deprecated",
+    "hostOptional",
+)
+PROPSET_KEYS = ("write", "valueType", "props")
+ACTIONDEF_KEYS = ("inArgs", "outArgs")
+
+
+def check_keys(kind: str, name: str, block: dict, allowed: tuple[str, ...]) -> None:
+    """Raise ValueError if a metadata block gives a key that `allowed` lacks."""
+    unknown = sorted(set(block) - set(allowed))
+    if unknown:
+        raise ValueError(
+            f"{kind} {name}: unknown {', '.join(unknown)}; "
+            f"a {kind} may give {', '.join(allowed)}"
+        )
+
 
 def parse_prop_entry(entry: str) -> tuple[str, dict[str, str]]:
     """Split a set or action-argument entry into its property name and options.
@@ -213,6 +236,7 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
     for string_name, data in all_inline.items():
         metadata = dict(data["metadata"])
         cname = data["cname"]
+        check_keys("@propdef", cname, metadata, PROPDEF_KEYS)
 
         # Normalize dimension: "N" (variable) -> 0 for internal use
         if metadata.get("dimension") == "N":
@@ -398,6 +422,8 @@ def get_propsets_from_headers(include_dir: str | Path) -> dict:
                     f"Duplicate property set {name} found in {header} "
                     f"and previous definition"
                 )
+            if isinstance(data, dict):
+                check_keys("@propset", name, data, PROPSET_KEYS)
             all_sets[name] = data
 
     return all_sets
@@ -624,6 +650,7 @@ def get_actions_from_headers(include_dir: str | Path) -> dict:
                 raise ValueError(
                     f"Duplicate action {name} found in {header} and previous definition"
                 )
+            check_keys("@actiondef", name, data, ACTIONDEF_KEYS)
             all_actions[name] = data
 
     return all_actions

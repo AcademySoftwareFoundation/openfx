@@ -212,6 +212,9 @@ def generate_property_documentation(props_metadata, props_by_set, outfile_path):
                         f"- **Deprecated in**: version {metadata.get('deprecated')}\n"
                     )
 
+                if metadata.get("hostOptional"):
+                    outfile.write("- **Host Optional**: a host need not support it\n")
+
                 # Add direct link to Doxygen documentation for detailed info
                 outfile.write(f"- **Doc**: For detailed doc, see :c:macro:`{cname}`.\n")
 

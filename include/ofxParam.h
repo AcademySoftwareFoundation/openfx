@@ -629,7 +629,6 @@ If set to 1, then a plugin is flaging to the host that the host should use a nat
     @propdef
     type: bool
     dimension: 1
-    cname: kOfxParamPropUseHostOverlayHandle
 */
 #define kOfxParamPropUseHostOverlayHandle "kOfxParamPropUseHostOverlayHandle"
 
@@ -721,7 +720,7 @@ When set to 0 a user should not be able to modify the value of the parameter. No
     type: bool
     dimension: 1
     default: 1
-    optional: true
+    hostOptional: true
 */
 #define kOfxParamPropEnabled "OfxParamPropEnabled"
 
@@ -798,7 +797,7 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
     @propdef
     type: string
     dimension: 0
-    added: "1.5"
+    introduced: "1.5"
 */
 #define kOfxParamPropChoiceEnum "OfxParamPropChoiceEnum"
 
@@ -914,7 +913,6 @@ It is an error not to set this property in a custom parameter during a plugin's 
     @propdef
     type: pointer
     dimension: 1
-    cname: kOfxParamPropCustomInterpCallbackV1
  */
 #define kOfxParamPropCustomInterpCallbackV1 "OfxParamPropCustomCallbackV1"
 
