@@ -223,7 +223,12 @@ canonical. ``openfx/ofxCoords.h`` converts between the two with the render
 scale and pixel aspect ratio: ``toPixel`` and ``toCanonical`` for points,
 ``toPixelEnclosing`` for a canonical rectangle, which it rounds outwards to
 the pixels that cover it, and ``toCanonical`` for a pixel rectangle. It also
-has ``intersection``, ``boundingBox`` and ``isEmpty`` for rectangles.
+has ``intersection``, ``boundingBox`` and ``isEmpty`` for rectangles. These
+treat empty rectangles as ``ofxsCoords.h`` in openfx-supportext does, so a
+plugin ported from it keeps its behaviour: converting an empty rectangle, or
+intersecting two rectangles that are apart, gives ``{0, 0, 0, 0}``, and two
+rectangles that meet along an edge intersect in an empty rectangle on that
+edge.
 
 A plugin may change its tiles and GPU render support on an instance, typically
 in ``instanceChanged``: ``effect.instance().setSupportsTiles(false)``. Until

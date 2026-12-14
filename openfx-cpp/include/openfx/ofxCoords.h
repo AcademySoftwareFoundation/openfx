@@ -8,6 +8,11 @@
 // section of the specification, X' = X * SX / PAR and Y' = Y * SY, where SX and
 // SY are the render scale and PAR is the pixel aspect ratio. An edge at
 // kOfxFlagInfiniteMin or kOfxFlagInfiniteMax stays infinite.
+//
+// Empty rectangles give the results that openfx-supportext's ofxsCoords.h
+// gives, so a plugin ported from it keeps its behaviour: converting an empty
+// rectangle gives an empty one at the origin, and so does intersecting two
+// rectangles that are apart.
 
 #include <ofxCore.h>
 
@@ -51,10 +56,16 @@ inline OfxPointD toCanonical(OfxPointD pixel, OfxPointD renderScale, double par)
   return {pixel.x * par / renderScale.x, pixel.y / renderScale.y};
 }
 
+// Whether a rectangle covers no area.
+inline bool isEmpty(const OfxRectD& r) { return r.x2 <= r.x1 || r.y2 <= r.y1; }
+inline bool isEmpty(const OfxRectI& r) { return r.x2 <= r.x1 || r.y2 <= r.y1; }
+
 // The smallest pixel rectangle that covers a canonical one: its edges are
-// rounded outwards.
+// rounded outwards. An empty rectangle gives {0, 0, 0, 0}.
 inline OfxRectI toPixelEnclosing(const OfxRectD& canonical, OfxPointD renderScale,
                                  double par) {
+  if (isEmpty(canonical))
+    return {};
   const double sx = renderScale.x / par;
   const double sy = renderScale.y;
   const auto down = [](double v) { return std::floor(v); };
@@ -65,25 +76,27 @@ inline OfxRectI toPixelEnclosing(const OfxRectD& canonical, OfxPointD renderScal
           detail::pixelEdge(canonical.y2, sy, up)};
 }
 
-// A pixel rectangle in canonical coordinates.
+// A pixel rectangle in canonical coordinates. An empty rectangle gives
+// {0, 0, 0, 0}.
 inline OfxRectD toCanonical(const OfxRectI& pixel, OfxPointD renderScale, double par) {
+  if (isEmpty(pixel))
+    return {};
   const double sx = renderScale.x / par;
   const double sy = renderScale.y;
   return {detail::canonicalEdge(pixel.x1, sx), detail::canonicalEdge(pixel.y1, sy),
           detail::canonicalEdge(pixel.x2, sx), detail::canonicalEdge(pixel.y2, sy)};
 }
 
-// Whether a rectangle covers no area.
-inline bool isEmpty(const OfxRectD& r) { return r.x2 <= r.x1 || r.y2 <= r.y1; }
-inline bool isEmpty(const OfxRectI& r) { return r.x2 <= r.x1 || r.y2 <= r.y1; }
-
-// The area two rectangles share, or an empty rectangle at the origin if they
-// share none.
+// The area two rectangles share. Two that meet only along an edge or at a
+// corner share an empty rectangle there. An empty rectangle, or two rectangles
+// that are apart, give {0, 0, 0, 0}.
 template <typename Rect>
 Rect intersection(const Rect& a, const Rect& b) {
-  const Rect r{std::max(a.x1, b.x1), std::max(a.y1, b.y1), std::min(a.x2, b.x2),
-               std::min(a.y2, b.y2)};
-  return isEmpty(r) ? Rect{} : r;
+  const bool apart = a.x1 > b.x2 || b.x1 > a.x2 || a.y1 > b.y2 || b.y1 > a.y2;
+  if (isEmpty(a) || isEmpty(b) || apart)
+    return Rect{};
+  return {std::max(a.x1, b.x1), std::max(a.y1, b.y1), std::min(a.x2, b.x2),
+          std::min(a.y2, b.y2)};
 }
 
 // The smallest rectangle that covers both. An empty rectangle covers nothing,

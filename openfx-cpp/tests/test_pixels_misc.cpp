@@ -504,3 +504,47 @@ TEST_CASE(rectangles_intersect_and_bound) {
   const OfxRectD one = openfx::boundingBox(OfxRectD{}, OfxRectD{2, 2, 3, 3});
   CHECK(one.x1 == 2 && one.y2 == 3);
 }
+
+namespace {
+bool same(const OfxRectI& a, const OfxRectI& b) {
+  return a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2;
+}
+bool same(const OfxRectD& a, const OfxRectD& b) {
+  return a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2;
+}
+}  // namespace
+
+// These are the results that openfx-supportext's ofxsCoords.h gives.
+TEST_CASE(rectangles_that_share_no_area_intersect_as_the_support_library_does) {
+  const OfxRectI a{0, 0, 10, 10};
+  // Along an edge, or at a corner, the intersection is empty but stays there.
+  CHECK(same(openfx::intersection(a, OfxRectI{10, 2, 20, 8}), {10, 2, 10, 8}));
+  CHECK(same(openfx::intersection(a, OfxRectI{-5, 10, 5, 20}), {0, 10, 5, 10}));
+  CHECK(same(openfx::intersection(a, OfxRectI{10, 10, 20, 20}), {10, 10, 10, 10}));
+  CHECK(same(openfx::intersection(OfxRectD{0, 0, 1, 1}, OfxRectD{1, 0.5, 2, 2}),
+             {1, 0.5, 1, 1}));
+  // Apart, or with an empty rectangle, it is empty at the origin, even where the
+  // empty rectangle lies inside the other.
+  CHECK(same(openfx::intersection(a, OfxRectI{11, 0, 20, 10}), {0, 0, 0, 0}));
+  CHECK(same(openfx::intersection(a, OfxRectI{0, -9, 10, -1}), {0, 0, 0, 0}));
+  CHECK(same(openfx::intersection(a, OfxRectI{2, 2, 2, 8}), {0, 0, 0, 0}));
+  CHECK(same(openfx::intersection(OfxRectI{5, 5, 3, 8}, a), {0, 0, 0, 0}));
+  CHECK(same(openfx::intersection(OfxRectD{}, OfxRectD{-1, -1, 1, 1}), {0, 0, 0, 0}));
+
+  // An infinite rectangle leaves the other one as it is.
+  const OfxRectI infinite{kOfxFlagInfiniteMin, kOfxFlagInfiniteMin, kOfxFlagInfiniteMax,
+                          kOfxFlagInfiniteMax};
+  CHECK(same(openfx::intersection(infinite, a), a));
+  CHECK(same(openfx::intersection(infinite, infinite), infinite));
+  const OfxRectD infiniteD{kOfxFlagInfiniteMin, 0, kOfxFlagInfiniteMax, 4};
+  CHECK(same(openfx::intersection(infiniteD, OfxRectD{-3, 1, 3, 9}), {-3, 1, 3, 4}));
+}
+
+TEST_CASE(an_empty_rectangle_converts_to_an_empty_one_at_the_origin) {
+  const OfxPointD scale{0.5, 0.5};
+  CHECK(same(openfx::toPixelEnclosing({4, 4, 4, 8}, scale, 1.0), {0, 0, 0, 0}));
+  CHECK(same(openfx::toPixelEnclosing({4, 8, 6, 2}, scale, 1.0), {0, 0, 0, 0}));
+  CHECK(same(openfx::toCanonical(OfxRectI{3, 3, 7, 3}, scale, 1.0), {0, 0, 0, 0}));
+  // A thin rectangle that isn't empty still covers a pixel.
+  CHECK(same(openfx::toPixelEnclosing({4.1, 4, 4.2, 8}, scale, 1.0), {2, 2, 3, 4}));
+}
