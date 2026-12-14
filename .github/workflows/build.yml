@@ -611,6 +611,38 @@ jobs:
             openfx_plugins-${{ env.RELEASE_NAME }}.tar.gz \
             openfx_plugins-${{ env.RELEASE_NAME }}.tar.gz.sigstore.json
 
+  # The files that scripts/gen-props.py and gen-props-doc.py generate from the
+  # metadata in include/*.h are committed. Regenerate them and fail if any
+  # differs from the committed copy, or if one is new.
+  generated-files:
+    name: 'Generated files are up to date'
+    if: |
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Set up uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Regenerate
+        run: |
+          uv run scripts/gen-props.py
+          uv run scripts/gen-props-doc.py
+
+      - name: Compare with the committed files
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff
+            echo "::error::Generated files are out of date. Run 'uv run scripts/gen-props.py' and 'uv run scripts/gen-props-doc.py' (or 'uvx pcons run gen-props') and commit the result."
+            exit 1
+          fi
+
   # The openfx-cpp C++ bindings, their test host and the plugins written with
   # the bindings. These are built with CMake and tested with CTest, then built
   # and tested again with pcons (pcons-build.py). The job above also builds
