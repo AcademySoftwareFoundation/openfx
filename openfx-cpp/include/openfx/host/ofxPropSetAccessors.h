@@ -3621,29 +3621,8 @@ public:
 
 };
 
-// Property set accessor for: ParameterSet
-class ParameterSet : public PropertySetAccessor<ParameterSet> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropParamSetNeedsSyncing
-    bool paramSetNeedsSyncing() const {
-        return props_.get<PropId::OfxPropParamSetNeedsSyncing>();
-    }
-
-    // kOfxPluginPropParamPageOrder
-    CStringView paramPageOrder(int index = 0) const {
-        return props_.get<PropId::OfxPluginPropParamPageOrder>(index);
-    }
-
-    std::vector<CStringView> paramPageOrderAll() const {
-        return props_.getAll<PropId::OfxPluginPropParamPageOrder>();
-    }
-
-};
-
-// Property set accessor for: ParamsBoolean
-class ParamsBoolean : public PropertySetAccessor<ParamsBoolean> {
+// Property set accessor for: ParamBoolean
+class ParamBoolean : public PropertySetAccessor<ParamBoolean> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -3652,7 +3631,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsBoolean& setType(const char* value) {
+    ParamBoolean& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -3662,7 +3641,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsBoolean& setName(const char* value) {
+    ParamBoolean& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -3687,7 +3666,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsBoolean& setParamType(const char* value) {
+    ParamBoolean& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -3757,7 +3736,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsBoolean& setHasHostOverlayHandle(bool value) {
+    ParamBoolean& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -3786,7 +3765,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsBoolean& setIsAnimating(bool value) {
+    ParamBoolean& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -3796,7 +3775,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsBoolean& setIsAutoKeying(bool value) {
+    ParamBoolean& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -3828,8 +3807,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsBytes
-class ParamsBytes : public PropertySetAccessor<ParamsBytes> {
+// Property set accessor for: ParamBytes
+class ParamBytes : public PropertySetAccessor<ParamBytes> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -3838,7 +3817,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsBytes& setType(const char* value) {
+    ParamBytes& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -3848,7 +3827,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsBytes& setName(const char* value) {
+    ParamBytes& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -3873,7 +3852,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsBytes& setParamType(const char* value) {
+    ParamBytes& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -3943,7 +3922,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsBytes& setHasHostOverlayHandle(bool value) {
+    ParamBytes& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -3972,7 +3951,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsBytes& setIsAnimating(bool value) {
+    ParamBytes& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -3982,7 +3961,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsBytes& setIsAutoKeying(bool value) {
+    ParamBytes& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4014,8 +3993,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsChoice
-class ParamsChoice : public PropertySetAccessor<ParamsChoice> {
+// Property set accessor for: ParamChoice
+class ParamChoice : public PropertySetAccessor<ParamChoice> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4042,7 +4021,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsChoice& setType(const char* value) {
+    ParamChoice& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -4052,7 +4031,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsChoice& setName(const char* value) {
+    ParamChoice& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -4077,7 +4056,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsChoice& setParamType(const char* value) {
+    ParamChoice& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -4147,7 +4126,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsChoice& setHasHostOverlayHandle(bool value) {
+    ParamChoice& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4176,7 +4155,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsChoice& setIsAnimating(bool value) {
+    ParamChoice& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -4186,7 +4165,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsChoice& setIsAutoKeying(bool value) {
+    ParamChoice& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4218,12 +4197,11 @@ public:
 
 };
 
-// Property group accessor for: ParamsCommon, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
-//   ParamsDouble3D, ParamsGroup, ParamsInteger, ParamsInteger2D, ParamsInteger3D,
-//   ParamsPage, ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA,
-//   ParamsStrChoice, ParamsString
-class ParamsCommon : public PropertySetAccessor<ParamsCommon> {
+// Property group accessor for: ParamCommon, part of
+//   ParamBoolean, ParamBytes, ParamChoice, ParamCustom, ParamDouble, ParamDouble2D,
+//   ParamDouble3D, ParamGroup, ParamInteger, ParamInteger2D, ParamInteger3D, ParamPage,
+//   ParamParametric, ParamPushButton, ParamRGB, ParamRGBA, ParamStrChoice, ParamString
+class ParamCommon : public PropertySetAccessor<ParamCommon> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4232,7 +4210,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsCommon& setType(const char* value) {
+    ParamCommon& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -4242,7 +4220,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsCommon& setName(const char* value) {
+    ParamCommon& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -4267,7 +4245,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsCommon& setParamType(const char* value) {
+    ParamCommon& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -4309,8 +4287,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsCustom
-class ParamsCustom : public PropertySetAccessor<ParamsCustom> {
+// Property set accessor for: ParamCustom
+class ParamCustom : public PropertySetAccessor<ParamCustom> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4324,7 +4302,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsCustom& setType(const char* value) {
+    ParamCustom& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -4334,7 +4312,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsCustom& setName(const char* value) {
+    ParamCustom& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -4359,7 +4337,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsCustom& setParamType(const char* value) {
+    ParamCustom& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -4429,7 +4407,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsCustom& setHasHostOverlayHandle(bool value) {
+    ParamCustom& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4458,7 +4436,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsCustom& setIsAnimating(bool value) {
+    ParamCustom& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -4468,7 +4446,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsCustom& setIsAutoKeying(bool value) {
+    ParamCustom& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4500,8 +4478,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsDouble
-class ParamsDouble : public PropertySetAccessor<ParamsDouble> {
+// Property set accessor for: ParamDouble
+class ParamDouble : public PropertySetAccessor<ParamDouble> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4525,7 +4503,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsDouble& setType(const char* value) {
+    ParamDouble& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -4535,7 +4513,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsDouble& setName(const char* value) {
+    ParamDouble& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -4560,7 +4538,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsDouble& setParamType(const char* value) {
+    ParamDouble& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -4630,7 +4608,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsDouble& setHasHostOverlayHandle(bool value) {
+    ParamDouble& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4659,7 +4637,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsDouble& setIsAnimating(bool value) {
+    ParamDouble& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -4669,7 +4647,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsDouble& setIsAutoKeying(bool value) {
+    ParamDouble& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4747,8 +4725,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsDouble2D
-class ParamsDouble2D : public PropertySetAccessor<ParamsDouble2D> {
+// Property set accessor for: ParamDouble2D
+class ParamDouble2D : public PropertySetAccessor<ParamDouble2D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -4776,7 +4754,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsDouble2D& setType(const char* value) {
+    ParamDouble2D& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -4786,7 +4764,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsDouble2D& setName(const char* value) {
+    ParamDouble2D& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -4811,7 +4789,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsDouble2D& setParamType(const char* value) {
+    ParamDouble2D& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -4881,7 +4859,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsDouble2D& setHasHostOverlayHandle(bool value) {
+    ParamDouble2D& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -4910,7 +4888,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsDouble2D& setIsAnimating(bool value) {
+    ParamDouble2D& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -4920,7 +4898,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsDouble2D& setIsAutoKeying(bool value) {
+    ParamDouble2D& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -4998,11 +4976,11 @@ public:
 
 };
 
-// ParamsDouble3D has the same properties as ParamsDouble2D
-using ParamsDouble3D = ParamsDouble2D;
+// ParamDouble3D has the same properties as ParamDouble2D
+using ParamDouble3D = ParamDouble2D;
 
-// Property set accessor for: ParamsGroup
-class ParamsGroup : public PropertySetAccessor<ParamsGroup> {
+// Property set accessor for: ParamGroup
+class ParamGroup : public PropertySetAccessor<ParamGroup> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5016,7 +4994,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsGroup& setType(const char* value) {
+    ParamGroup& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5026,7 +5004,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsGroup& setName(const char* value) {
+    ParamGroup& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5051,7 +5029,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsGroup& setParamType(const char* value) {
+    ParamGroup& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5093,8 +5071,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsInteger
-class ParamsInteger : public PropertySetAccessor<ParamsInteger> {
+// Property set accessor for: ParamInteger
+class ParamInteger : public PropertySetAccessor<ParamInteger> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5103,7 +5081,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsInteger& setType(const char* value) {
+    ParamInteger& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5113,7 +5091,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsInteger& setName(const char* value) {
+    ParamInteger& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5138,7 +5116,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsInteger& setParamType(const char* value) {
+    ParamInteger& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5208,7 +5186,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsInteger& setHasHostOverlayHandle(bool value) {
+    ParamInteger& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -5237,7 +5215,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsInteger& setIsAnimating(bool value) {
+    ParamInteger& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -5247,7 +5225,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsInteger& setIsAutoKeying(bool value) {
+    ParamInteger& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -5315,8 +5293,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsInteger2D
-class ParamsInteger2D : public PropertySetAccessor<ParamsInteger2D> {
+// Property set accessor for: ParamInteger2D
+class ParamInteger2D : public PropertySetAccessor<ParamInteger2D> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5334,7 +5312,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsInteger2D& setType(const char* value) {
+    ParamInteger2D& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5344,7 +5322,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsInteger2D& setName(const char* value) {
+    ParamInteger2D& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5369,7 +5347,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsInteger2D& setParamType(const char* value) {
+    ParamInteger2D& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5439,7 +5417,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsInteger2D& setHasHostOverlayHandle(bool value) {
+    ParamInteger2D& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -5468,7 +5446,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsInteger2D& setIsAnimating(bool value) {
+    ParamInteger2D& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -5478,7 +5456,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsInteger2D& setIsAutoKeying(bool value) {
+    ParamInteger2D& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -5546,11 +5524,11 @@ public:
 
 };
 
-// ParamsInteger3D has the same properties as ParamsInteger2D
-using ParamsInteger3D = ParamsInteger2D;
+// ParamInteger3D has the same properties as ParamInteger2D
+using ParamInteger3D = ParamInteger2D;
 
-// Property set accessor for: ParamsPage
-class ParamsPage : public PropertySetAccessor<ParamsPage> {
+// Property set accessor for: ParamPage
+class ParamPage : public PropertySetAccessor<ParamPage> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5568,7 +5546,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsPage& setType(const char* value) {
+    ParamPage& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5578,7 +5556,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsPage& setName(const char* value) {
+    ParamPage& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5603,7 +5581,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsPage& setParamType(const char* value) {
+    ParamPage& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5645,8 +5623,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsParametric
-class ParamsParametric : public PropertySetAccessor<ParamsParametric> {
+// Property set accessor for: ParamParametric
+class ParamParametric : public PropertySetAccessor<ParamParametric> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5679,7 +5657,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsParametric& setType(const char* value) {
+    ParamParametric& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5689,7 +5667,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsParametric& setName(const char* value) {
+    ParamParametric& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5714,7 +5692,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsParametric& setParamType(const char* value) {
+    ParamParametric& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5784,7 +5762,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsParametric& setHasHostOverlayHandle(bool value) {
+    ParamParametric& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -5804,7 +5782,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsParametric& setIsAnimating(bool value) {
+    ParamParametric& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -5814,7 +5792,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsParametric& setIsAutoKeying(bool value) {
+    ParamParametric& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -5846,8 +5824,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsPushButton
-class ParamsPushButton : public PropertySetAccessor<ParamsPushButton> {
+// Property set accessor for: ParamPushButton
+class ParamPushButton : public PropertySetAccessor<ParamPushButton> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5856,7 +5834,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsPushButton& setType(const char* value) {
+    ParamPushButton& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5866,7 +5844,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsPushButton& setName(const char* value) {
+    ParamPushButton& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -5891,7 +5869,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsPushButton& setParamType(const char* value) {
+    ParamPushButton& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -5961,7 +5939,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsPushButton& setHasHostOverlayHandle(bool value) {
+    ParamPushButton& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -5973,8 +5951,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsRGB
-class ParamsRGB : public PropertySetAccessor<ParamsRGB> {
+// Property set accessor for: ParamRGB
+class ParamRGB : public PropertySetAccessor<ParamRGB> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -5988,7 +5966,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsRGB& setType(const char* value) {
+    ParamRGB& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -5998,7 +5976,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsRGB& setName(const char* value) {
+    ParamRGB& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -6023,7 +6001,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsRGB& setParamType(const char* value) {
+    ParamRGB& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -6093,7 +6071,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsRGB& setHasHostOverlayHandle(bool value) {
+    ParamRGB& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -6122,7 +6100,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsRGB& setIsAnimating(bool value) {
+    ParamRGB& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -6132,7 +6110,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsRGB& setIsAutoKeying(bool value) {
+    ParamRGB& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -6200,11 +6178,11 @@ public:
 
 };
 
-// ParamsRGBA has the same properties as ParamsRGB
-using ParamsRGBA = ParamsRGB;
+// ParamRGBA has the same properties as ParamRGB
+using ParamRGBA = ParamRGB;
 
-// Property set accessor for: ParamsStrChoice
-class ParamsStrChoice : public PropertySetAccessor<ParamsStrChoice> {
+// Property set accessor for: ParamStrChoice
+class ParamStrChoice : public PropertySetAccessor<ParamStrChoice> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -6231,7 +6209,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsStrChoice& setType(const char* value) {
+    ParamStrChoice& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -6241,7 +6219,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsStrChoice& setName(const char* value) {
+    ParamStrChoice& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -6266,7 +6244,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsStrChoice& setParamType(const char* value) {
+    ParamStrChoice& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -6336,7 +6314,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsStrChoice& setHasHostOverlayHandle(bool value) {
+    ParamStrChoice& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -6365,7 +6343,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsStrChoice& setIsAnimating(bool value) {
+    ParamStrChoice& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -6375,7 +6353,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsStrChoice& setIsAutoKeying(bool value) {
+    ParamStrChoice& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -6407,8 +6385,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsString
-class ParamsString : public PropertySetAccessor<ParamsString> {
+// Property set accessor for: ParamString
+class ParamString : public PropertySetAccessor<ParamString> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -6427,7 +6405,7 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
-    ParamsString& setType(const char* value) {
+    ParamString& setType(const char* value) {
         props_.set<PropId::OfxPropType>(value);
         return *this;
     }
@@ -6437,7 +6415,7 @@ public:
         return props_.get<PropId::OfxPropName>();
     }
 
-    ParamsString& setName(const char* value) {
+    ParamString& setName(const char* value) {
         props_.set<PropId::OfxPropName>(value);
         return *this;
     }
@@ -6462,7 +6440,7 @@ public:
         return props_.get<PropId::OfxParamPropType>();
     }
 
-    ParamsString& setParamType(const char* value) {
+    ParamString& setParamType(const char* value) {
         props_.set<PropId::OfxParamPropType>(value);
         return *this;
     }
@@ -6532,7 +6510,7 @@ public:
         return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
     }
 
-    ParamsString& setHasHostOverlayHandle(bool value) {
+    ParamString& setHasHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value);
         return *this;
     }
@@ -6561,7 +6539,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsString& setIsAnimating(bool value) {
+    ParamString& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -6571,7 +6549,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsString& setIsAutoKeying(bool value) {
+    ParamString& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -6603,11 +6581,11 @@ public:
 
 };
 
-// Property group accessor for: ParamsValue, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
-//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsRGB,
-//   ParamsRGBA, ParamsStrChoice, ParamsString
-class ParamsValue : public PropertySetAccessor<ParamsValue> {
+// Property group accessor for: ParamValue, part of
+//   ParamBoolean, ParamBytes, ParamChoice, ParamCustom, ParamDouble, ParamDouble2D,
+//   ParamDouble3D, ParamInteger, ParamInteger2D, ParamInteger3D, ParamRGB, ParamRGBA,
+//   ParamStrChoice, ParamString
+class ParamValue : public PropertySetAccessor<ParamValue> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -6633,7 +6611,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAnimating>();
     }
 
-    ParamsValue& setIsAnimating(bool value) {
+    ParamValue& setIsAnimating(bool value) {
         props_.set<PropId::OfxParamPropIsAnimating>(value);
         return *this;
     }
@@ -6643,7 +6621,7 @@ public:
         return props_.get<PropId::OfxParamPropIsAutoKeying>();
     }
 
-    ParamsValue& setIsAutoKeying(bool value) {
+    ParamValue& setIsAutoKeying(bool value) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value);
         return *this;
     }
@@ -6671,6 +6649,27 @@ public:
     // kOfxParamPropCanUndo
     bool canUndo() const {
         return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+};
+
+// Property set accessor for: ParameterSet
+class ParameterSet : public PropertySetAccessor<ParameterSet> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropParamSetNeedsSyncing
+    bool paramSetNeedsSyncing() const {
+        return props_.get<PropId::OfxPropParamSetNeedsSyncing>();
+    }
+
+    // kOfxPluginPropParamPageOrder
+    CStringView paramPageOrder(int index = 0) const {
+        return props_.get<PropId::OfxPluginPropParamPageOrder>(index);
+    }
+
+    std::vector<CStringView> paramPageOrderAll() const {
+        return props_.getAll<PropId::OfxPluginPropParamPageOrder>();
     }
 
 };

@@ -1440,7 +1440,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
       - OfxPluginPropParamPageOrder
 */
 
-/** @propsetdef ParamsCommon
+/** @propsetdef ParamCommon
     - OfxPropType | write=host
     - OfxPropName | write=host
     - OfxPropLabel
@@ -1456,7 +1456,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxPropIcon
 */
 
-/** @propsetdef ParamsAllButGroupPage
+/** @propsetdef ParamAllButGroupPage
     - OfxParamPropInteractV1
     - OfxParamPropInteractSize
     - OfxParamPropInteractSizeAspect
@@ -1466,7 +1466,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - kOfxParamPropUseHostOverlayHandle
 */
 
-/** @propsetdef ParamsValueHandling
+/** @propsetdef ParamValueHandling
     - OfxParamPropAnimates
     - OfxParamPropIsAnimating | write=host
     - OfxParamPropIsAutoKeying | write=host
@@ -1477,194 +1477,194 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxParamPropCanUndo
 */
 
-/** @propsetdef ParamsValue
+/** @propsetdef ParamValue
     - OfxParamPropDefault
-    - ParamsValueHandling_REF
+    - ParamValueHandling_REF
 */
 
-/** @propsetdef ParamsNumeric
+/** @propsetdef ParamNumeric
     - OfxParamPropMin
     - OfxParamPropMax
     - OfxParamPropDisplayMin
     - OfxParamPropDisplayMax
 */
 
-/** @propsetdef ParamsDoubleDisplay
+/** @propsetdef ParamDoubleDisplay
     - OfxParamPropIncrement
     - OfxParamPropDigits
 */
 
-/** @propsetdef ParamsDouble2D3D
+/** @propsetdef ParamDouble2D3D
     - OfxParamPropDoubleType
     - OfxParamPropDefaultCoordinateSystem
     - OfxParamPropDimensionLabel
-    - ParamsCommon_REF
-    - ParamsAllButGroupPage_REF
-    - ParamsValue_REF
-    - ParamsNumeric_REF
-    - ParamsDoubleDisplay_REF
+    - ParamCommon_REF
+    - ParamAllButGroupPage_REF
+    - ParamValue_REF
+    - ParamNumeric_REF
+    - ParamDoubleDisplay_REF
 */
 
-/** @propsetdef ParamsInteger2D3D
+/** @propsetdef ParamInteger2D3D
     - OfxParamPropDimensionLabel
-    - ParamsCommon_REF
-    - ParamsAllButGroupPage_REF
-    - ParamsValue_REF
-    - ParamsNumeric_REF
+    - ParamCommon_REF
+    - ParamAllButGroupPage_REF
+    - ParamValue_REF
+    - ParamNumeric_REF
 */
 
-/** @propset ParamsGroup
+/** @propset ParamGroup
     write: plugin
     props:
       - OfxParamPropGroupOpen
-      - ParamsCommon_REF
+      - ParamCommon_REF
 */
 
-/** @propset ParamsDouble
+/** @propset ParamDouble
     write: plugin
     props:
       - OfxParamPropShowTimeMarker
       - OfxParamPropDoubleType
       - OfxParamPropDefaultCoordinateSystem
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
-      - ParamsDoubleDisplay_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
+      - ParamDoubleDisplay_REF
 */
 
-/** @propset ParamsDouble2D
+/** @propset ParamDouble2D
     write: plugin
     props:
-      - ParamsDouble2D3D_REF
+      - ParamDouble2D3D_REF
 */
 
-/** @propset ParamsDouble3D
+/** @propset ParamDouble3D
     write: plugin
     props:
-      - ParamsDouble2D3D_REF
+      - ParamDouble2D3D_REF
 */
 
-/** @propset ParamsInteger
+/** @propset ParamInteger
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
 */
 
-/** @propset ParamsInteger2D
+/** @propset ParamInteger2D
     write: plugin
     props:
-      - ParamsInteger2D3D_REF
+      - ParamInteger2D3D_REF
 */
 
-/** @propset ParamsInteger3D
+/** @propset ParamInteger3D
     write: plugin
     props:
-      - ParamsInteger2D3D_REF
+      - ParamInteger2D3D_REF
 */
 
-/** @propset ParamsBoolean
+/** @propset ParamBoolean
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsString
+/** @propset ParamString
     write: plugin
     props:
       - OfxParamPropStringMode
       - OfxParamPropStringFilePathExists
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsBytes
+/** @propset ParamBytes
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsRGB
-    write: plugin
-    props:
-      - OfxParamPropColourManagement
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
-*/
-
-/** @propset ParamsRGBA
+/** @propset ParamRGB
     write: plugin
     props:
       - OfxParamPropColourManagement
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
 */
 
-/** @propset ParamsChoice
+/** @propset ParamRGBA
+    write: plugin
+    props:
+      - OfxParamPropColourManagement
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
+*/
+
+/** @propset ParamChoice
     write: plugin
     props:
       - OfxParamPropChoiceOption
       - OfxParamPropChoiceOrder
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsStrChoice
+/** @propset ParamStrChoice
     write: plugin
     props:
       - OfxParamPropChoiceOption
       - OfxParamPropChoiceEnum
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsCustom
+/** @propset ParamCustom
     write: plugin
     props:
       - OfxParamPropCustomCallbackV1
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsPage
+/** @propset ParamPage
     write: plugin
     props:
       - OfxParamPropPageChild
-      - ParamsCommon_REF
+      - ParamCommon_REF
 */
 
-/** @propset ParamsPushButton
+/** @propset ParamPushButton
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
 */
 
-/** @propset ParamsParametric
+/** @propset ParamParametric
     write: plugin
     props:
       - OfxParamPropParametricDimension
       - OfxParamPropParametricUIColour
       - OfxParamPropParametricInteractBackground
       - OfxParamPropParametricRange
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValueHandling_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValueHandling_REF
 */
 
 #endif

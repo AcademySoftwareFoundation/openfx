@@ -32,7 +32,7 @@ how to read them.
           - OfxPropVersion | optional
     */
 
-    /** @propsetdef ParamsCommon
+    /** @propsetdef ParamCommon
         - OfxPropType
         - OfxPropName
     */
@@ -321,7 +321,7 @@ def extract_propsets(header_path: str | Path) -> dict:
         */
 
     @propsetdef blocks define reusable prop lists (expanded via _REF):
-        /** @propsetdef ParamsCommon
+        /** @propsetdef ParamCommon
             - OfxPropType
             - OfxPropName
         */
@@ -495,10 +495,10 @@ def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
     property set that describes it, in definition order.
 
     Each type is a dict with `name` (the macro, such as kOfxParamTypeDouble2D),
-    `value` and `propset`. A type's set is named Params followed by the type's
-    value without its OfxParamType prefix: ParamsDouble2D for
+    `value` and `propset`. A type's set is named Param followed by the type's
+    value without its OfxParamType prefix: ParamDouble2D for
     OfxParamTypeDouble2D. Raises ValueError if a type has no set, or if a set
-    whose name starts with Params belongs to no type.
+    whose name is Param followed by a capital letter belongs to no type.
     """
     types = []
     for header in sorted(Path(include_dir).glob("*.h")):
@@ -507,7 +507,7 @@ def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
             if not match or not match[1].startswith("kOfxParamType"):
                 continue
             value = match[2].strip('"')
-            propset = "Params" + value.removeprefix("OfxParamType")
+            propset = "Param" + value.removeprefix("OfxParamType")
             if propset not in propsets:
                 raise ValueError(f"{match[1]}: there is no @propset {propset}")
             types.append({"name": match[1], "value": value, "propset": propset})
@@ -515,7 +515,9 @@ def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
     untyped = sorted(
         name
         for name in propsets
-        if name.startswith("Params") and not name.endswith("_DEF") and name not in typed
+        if re.match(r"Param[A-Z]", name)
+        and not name.endswith("_DEF")
+        and name not in typed
     )
     if untyped:
         raise ValueError(

@@ -897,9 +897,9 @@ value if different, so you can search for either. The comment ends in
 [Missing properties](#missing-properties)). A property of variable dimension
 has a getter that takes an index and another that returns all values:
 `supportedContexts(i)` and `supportedContextsAll()`. A parameter type's own
-set, such as `ParamsDouble`, reads and writes the default and the ranges as
+set, such as `ParamDouble`, reads and writes the default and the ranges as
 the parameter's value type: `setDefaultValue(1.0)` and `defaultValueAll()`.
-`ParamsValue` serves parameters of every type, so there the call gives the
+`ParamValue` serves parameters of every type, so there the call gives the
 type: `defaultValue<double>(i)` and `defaultValueAll<double>()`. A property of
 four numbers is a rectangle, read and written as an `OfxRectD` or `OfxRectI`.
 

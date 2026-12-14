@@ -104,8 +104,8 @@ class ParamBase {
 
   // Typed view of the properties that every parameter has, whatever its type:
   // the label, hint, whether the parameter is enabled or secret, and the rest of
-  // the ParamsCommon group. A typed parameter's accessor() has these too.
-  propsets::ParamsCommon common() const { return propsets::ParamsCommon(props_); }
+  // the ParamCommon group. A typed parameter's accessor() has these too.
+  propsets::ParamCommon common() const { return propsets::ParamCommon(props_); }
 
   unsigned numKeys() const {
     unsigned n = 0;
@@ -322,7 +322,7 @@ class StringValuedParam  // NOLINT(bugprone-crtp-constructor-accessibility): as 
   std::string getDefault() const { return this->defaultString(); }
 };
 
-class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble> {
+class DoubleParam : public TypedParam<DoubleParam, propsets::ParamDouble> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeDouble;
@@ -352,7 +352,7 @@ class DoubleParam : public TypedParam<DoubleParam, propsets::ParamsDouble> {
   }
 };
 
-class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D> {
+class Double2DParam : public TypedParam<Double2DParam, propsets::ParamDouble2D> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeDouble2D;
@@ -385,7 +385,7 @@ class Double2DParam : public TypedParam<Double2DParam, propsets::ParamsDouble2D>
   }
 };
 
-class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble3D> {
+class Double3DParam : public TypedParam<Double3DParam, propsets::ParamDouble3D> {
  public:
   using TypedParam::TypedParam;
   using Value = std::array<double, 3>;
@@ -418,13 +418,13 @@ class Double3DParam : public TypedParam<Double3DParam, propsets::ParamsDouble3D>
   }
 };
 
-class IntParam : public IntValuedParam<IntParam, propsets::ParamsInteger> {
+class IntParam : public IntValuedParam<IntParam, propsets::ParamInteger> {
  public:
   using IntValuedParam::IntValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeInteger;
 };
 
-class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInteger2D> {
+class Int2DParam : public TypedParam<Int2DParam, propsets::ParamInteger2D> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeInteger2D;
@@ -447,7 +447,7 @@ class Int2DParam : public TypedParam<Int2DParam, propsets::ParamsInteger2D> {
   void setValueAtTime(OfxTime time, OfxPointI v) { setValuesAtTime(time, v.x, v.y); }
 };
 
-class Int3DParam : public TypedParam<Int3DParam, propsets::ParamsInteger3D> {
+class Int3DParam : public TypedParam<Int3DParam, propsets::ParamInteger3D> {
  public:
   using TypedParam::TypedParam;
   using Value = std::array<int, 3>;
@@ -471,7 +471,7 @@ class Int3DParam : public TypedParam<Int3DParam, propsets::ParamsInteger3D> {
 };
 
 // Booleans travel through the suite as ints.
-class BooleanParam : public TypedParam<BooleanParam, propsets::ParamsBoolean> {
+class BooleanParam : public TypedParam<BooleanParam, propsets::ParamBoolean> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeBoolean;
@@ -491,20 +491,20 @@ class BooleanParam : public TypedParam<BooleanParam, propsets::ParamsBoolean> {
   void setValueAtTime(OfxTime time, bool v) { setValuesAtTime(time, v ? 1 : 0); }
 };
 
-class ChoiceParam : public IntValuedParam<ChoiceParam, propsets::ParamsChoice> {
+class ChoiceParam : public IntValuedParam<ChoiceParam, propsets::ParamChoice> {
  public:
   using IntValuedParam::IntValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeChoice;
 };
 
 class StrChoiceParam
-    : public StringValuedParam<StrChoiceParam, propsets::ParamsStrChoice> {
+    : public StringValuedParam<StrChoiceParam, propsets::ParamStrChoice> {
  public:
   using StringValuedParam::StringValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeStrChoice;
 };
 
-class RGBParam : public TypedParam<RGBParam, propsets::ParamsRGB> {
+class RGBParam : public TypedParam<RGBParam, propsets::ParamRGB> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeRGB;
@@ -539,7 +539,7 @@ class RGBParam : public TypedParam<RGBParam, propsets::ParamsRGB> {
   }
 };
 
-class RGBAParam : public TypedParam<RGBAParam, propsets::ParamsRGBA> {
+class RGBAParam : public TypedParam<RGBAParam, propsets::ParamRGBA> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeRGBA;
@@ -574,32 +574,32 @@ class RGBAParam : public TypedParam<RGBAParam, propsets::ParamsRGBA> {
   }
 };
 
-class StringParam : public StringValuedParam<StringParam, propsets::ParamsString> {
+class StringParam : public StringValuedParam<StringParam, propsets::ParamString> {
  public:
   using StringValuedParam::StringValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeString;
 };
 
-class CustomParam : public StringValuedParam<CustomParam, propsets::ParamsCustom> {
+class CustomParam : public StringValuedParam<CustomParam, propsets::ParamCustom> {
  public:
   using StringValuedParam::StringValuedParam;
   static constexpr const char* kParamType = kOfxParamTypeCustom;
 };
 
 // Parameters with no value of their own.
-class PushButtonParam : public TypedParam<PushButtonParam, propsets::ParamsPushButton> {
+class PushButtonParam : public TypedParam<PushButtonParam, propsets::ParamPushButton> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypePushButton;
 };
 
-class GroupParam : public TypedParam<GroupParam, propsets::ParamsGroup> {
+class GroupParam : public TypedParam<GroupParam, propsets::ParamGroup> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypeGroup;
 };
 
-class PageParam : public TypedParam<PageParam, propsets::ParamsPage> {
+class PageParam : public TypedParam<PageParam, propsets::ParamPage> {
  public:
   using TypedParam::TypedParam;
   static constexpr const char* kParamType = kOfxParamTypePage;
@@ -704,50 +704,50 @@ class ParamSet {
     return text;
   }
 
-  propsets::ParamsDouble defineDouble(std::string_view name) {
+  propsets::ParamDouble defineDouble(std::string_view name) {
     return define<DoubleParam>(name);
   }
-  propsets::ParamsDouble2D defineDouble2D(std::string_view name) {
+  propsets::ParamDouble2D defineDouble2D(std::string_view name) {
     return define<Double2DParam>(name);
   }
-  propsets::ParamsDouble3D defineDouble3D(std::string_view name) {
+  propsets::ParamDouble3D defineDouble3D(std::string_view name) {
     return define<Double3DParam>(name);
   }
-  propsets::ParamsInteger defineInt(std::string_view name) {
+  propsets::ParamInteger defineInt(std::string_view name) {
     return define<IntParam>(name);
   }
-  propsets::ParamsInteger2D defineInt2D(std::string_view name) {
+  propsets::ParamInteger2D defineInt2D(std::string_view name) {
     return define<Int2DParam>(name);
   }
-  propsets::ParamsInteger3D defineInt3D(std::string_view name) {
+  propsets::ParamInteger3D defineInt3D(std::string_view name) {
     return define<Int3DParam>(name);
   }
-  propsets::ParamsBoolean defineBoolean(std::string_view name) {
+  propsets::ParamBoolean defineBoolean(std::string_view name) {
     return define<BooleanParam>(name);
   }
-  propsets::ParamsChoice defineChoice(std::string_view name) {
+  propsets::ParamChoice defineChoice(std::string_view name) {
     return define<ChoiceParam>(name);
   }
-  propsets::ParamsStrChoice defineStrChoice(std::string_view name) {
+  propsets::ParamStrChoice defineStrChoice(std::string_view name) {
     return define<StrChoiceParam>(name);
   }
-  propsets::ParamsRGB defineRGB(std::string_view name) { return define<RGBParam>(name); }
-  propsets::ParamsRGBA defineRGBA(std::string_view name) {
+  propsets::ParamRGB defineRGB(std::string_view name) { return define<RGBParam>(name); }
+  propsets::ParamRGBA defineRGBA(std::string_view name) {
     return define<RGBAParam>(name);
   }
-  propsets::ParamsString defineString(std::string_view name) {
+  propsets::ParamString defineString(std::string_view name) {
     return define<StringParam>(name);
   }
-  propsets::ParamsCustom defineCustom(std::string_view name) {
+  propsets::ParamCustom defineCustom(std::string_view name) {
     return define<CustomParam>(name);
   }
-  propsets::ParamsPushButton definePushButton(std::string_view name) {
+  propsets::ParamPushButton definePushButton(std::string_view name) {
     return define<PushButtonParam>(name);
   }
-  propsets::ParamsGroup defineGroup(std::string_view name) {
+  propsets::ParamGroup defineGroup(std::string_view name) {
     return define<GroupParam>(name);
   }
-  propsets::ParamsPage definePage(std::string_view name) {
+  propsets::ParamPage definePage(std::string_view name) {
     return define<PageParam>(name);
   }
 
@@ -989,10 +989,10 @@ class Menu {
 
     // The parameter's label, hint, parent and the other properties that every
     // parameter has.
-    propsets::ParamsCommon common() const { return propsets::ParamsCommon(props); }
+    propsets::ParamCommon common() const { return propsets::ParamCommon(props); }
     // Whether the parameter animates, and the other properties that every
     // parameter with a value has.
-    propsets::ParamsValue value() const { return propsets::ParamsValue(props); }
+    propsets::ParamValue value() const { return propsets::ParamValue(props); }
   };
 
   Menu(std::string name, std::vector<Option> options)
@@ -1017,7 +1017,7 @@ class Menu {
                  bool tryStrChoice = true) const {
     const std::size_t chosen = indexOf(defaultId).value_or(0);
     if (tryStrChoice) {
-      std::optional<propsets::ParamsStrChoice> menu;
+      std::optional<propsets::ParamStrChoice> menu;
       try {
         menu = params.defineStrChoice(name_);
       } catch (const OfxException&) {  // NOLINT(bugprone-empty-catch): no StrChoice here

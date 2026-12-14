@@ -92,7 +92,7 @@ OfxStatus thrownStatus(F&& f) {
 }  // namespace
 
 TEST_CASE(accessor_gets_and_sets_one_value_of_each_type) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
 
@@ -110,7 +110,7 @@ TEST_CASE(accessor_gets_and_sets_one_value_of_each_type) {
 }
 
 TEST_CASE(accessor_sets_one_index_of_a_multi_dimensional_property) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   props.accessor.set<PropId::OfxParamPropInteractMinimumSize>(3.0, 0)
       .set<PropId::OfxParamPropInteractMinimumSize>(4.0, 1);
   CHECK(props.accessor.get<PropId::OfxParamPropInteractMinimumSize>(0) == 3.0);
@@ -118,19 +118,19 @@ TEST_CASE(accessor_sets_one_index_of_a_multi_dimensional_property) {
 }
 
 TEST_CASE(accessor_gets_and_sets_a_multi_type_property) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   // The first write fixes the type that the host stores the property as.
   a.set<PropId::OfxParamPropDefault, double>(0.75);
   CHECK(a.get<PropId::OfxParamPropDefault, double>() == 0.75);
   CHECK(a.get<PropId::OfxParamPropDefault, int>() == 0);  // the same value as an int
 
-  Props ints("ParamsInteger");
+  Props ints("ParamInteger");
   ints.accessor.set<PropId::OfxParamPropDefault, int>(3);
   CHECK(ints.accessor.get<PropId::OfxParamPropDefault, int>() == 3);
   CHECK(ints.accessor.get<PropId::OfxParamPropDefault, double>() == 3.0);
 
-  Props strings("ParamsString");
+  Props strings("ParamString");
   strings.accessor.set<PropId::OfxParamPropDefault, const char*>("text");
   CHECK(std::string(strings.accessor.get<PropId::OfxParamPropDefault, const char*>()) ==
         "text");
@@ -184,7 +184,7 @@ TEST_CASE(accessor_sets_all_values_from_a_container) {
 }
 
 TEST_CASE(accessor_sets_all_values_of_a_variable_dimension_property_in_place_of_more) {
-  Props props("ParamsChoice");
+  Props props("ParamChoice");
   const std::vector<std::string> three{"one", "two", "three"};
   props.accessor.setAll<PropId::OfxParamPropChoiceOption>(three);
   CHECK(props.accessor.getDimension<PropId::OfxParamPropChoiceOption>() == 3);
@@ -197,7 +197,7 @@ TEST_CASE(accessor_sets_all_values_of_a_variable_dimension_property_in_place_of_
 }
 
 TEST_CASE(accessor_sets_all_values_of_a_property_by_name_in_place_of_more) {
-  Props props("ParamsChoice");
+  Props props("ParamChoice");
   const std::vector<std::string> three{"one", "two", "three"};
   props.accessor.setAllRaw(kOfxParamPropChoiceOption, three);
   CHECK(props.accessor.getDimensionRaw(kOfxParamPropChoiceOption) == 3);
@@ -211,7 +211,7 @@ TEST_CASE(accessor_sets_all_values_of_a_property_by_name_in_place_of_more) {
 }
 
 TEST_CASE(accessor_gets_and_sets_all_values_of_a_multi_type_property) {
-  Props props("ParamsDouble2D");
+  Props props("ParamDouble2D");
   props.accessor.setAllTyped<PropId::OfxParamPropDefault, double>({1.5, 2.5});
   const std::vector<double> defaults =
       props.accessor.getAllTyped<PropId::OfxParamPropDefault, double>();
@@ -252,7 +252,7 @@ TEST_CASE(accessor_sets_and_gets_a_point) {
   CHECK(scale.x == 0.5);
   CHECK(scale.y == 0.25);
 
-  Props param("ParamsDouble");
+  Props param("ParamDouble");
   param.accessor.set<PropId::OfxParamPropInteractPreferedSize>(OfxPointI{20, 30});
   const OfxPointI size =
       param.accessor.getPointI<PropId::OfxParamPropInteractPreferedSize>();
@@ -313,8 +313,8 @@ TEST_CASE(accessor_string_getters_compare_by_content) {
                 decltype(props.accessor.get<PropId::OfxParamPropDefault, const char*>()),
                 const char*>);
 
-  Props param("ParamsString");
-  const openfx::host::propsets::ParamsString paramDesc(param.accessor);
+  Props param("ParamString");
+  const openfx::host::propsets::ParamString paramDesc(param.accessor);
   static_assert(
       std::is_same_v<decltype(paramDesc.icon()), std::array<openfx::CStringView, 2>>);
 }
@@ -322,12 +322,12 @@ TEST_CASE(accessor_string_getters_compare_by_content) {
 // The plugin writes an icon and the host reads it, so the getter is on the
 // host side and the setter on the plugin side.
 TEST_CASE(a_string_array_setter_takes_what_its_getter_returns) {
-  Props from("ParamsString");
-  Props to("ParamsString");
-  openfx::plugin::propsets::ParamsString(from.accessor).setIcon({"gain.svg", "gain.png"});
-  const openfx::host::propsets::ParamsString source(from.accessor);
-  openfx::plugin::propsets::ParamsString(to.accessor).setIcon(source.icon());
-  const openfx::host::propsets::ParamsString target(to.accessor);
+  Props from("ParamString");
+  Props to("ParamString");
+  openfx::plugin::propsets::ParamString(from.accessor).setIcon({"gain.svg", "gain.png"});
+  const openfx::host::propsets::ParamString source(from.accessor);
+  openfx::plugin::propsets::ParamString(to.accessor).setIcon(source.icon());
+  const openfx::host::propsets::ParamString target(to.accessor);
   CHECK(target.icon()[0] == "gain.svg");
   CHECK(target.icon()[1] == "gain.png");
 }
@@ -479,7 +479,7 @@ TEST_CASE(accessor_soft_copy_throws_every_failure_but_a_missing_property) {
 // find() distinguishes a property that the set does not have (std::nullopt)
 // from a property that holds the fallback value. Any other failure throws.
 TEST_CASE(accessor_find_tells_a_missing_property_from_the_fallback) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   a.set<PropId::OfxParamPropDigits>(0).set<PropId::OfxParamPropHint>("");
   const std::optional<int> digits = a.find<PropId::OfxParamPropDigits>();
@@ -556,7 +556,7 @@ TEST_CASE(accessor_throws_without_logging_first) {
 }
 
 TEST_CASE(accessor_reads_and_writes_by_name) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
   a.setRaw<int>(kOfxParamPropDigits, 5)
@@ -572,7 +572,7 @@ TEST_CASE(accessor_reads_and_writes_by_name) {
 
 // setRaw takes a value of any type that the C API has a call for, and converts it.
 TEST_CASE(accessor_writes_by_name_from_a_convertible_value) {
-  Props props("ParamsDouble");
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   int owned = 0;
   a.setRaw(kOfxParamPropSecret, true)
@@ -617,7 +617,7 @@ TEST_CASE(accessor_reads_and_writes_several_values_by_name) {
   image.accessor.getRawN(kOfxImageEffectPropRenderScale, 2, gotScale.data());
   CHECK(gotScale == scale);
 
-  Props param("ParamsDouble");
+  Props param("ParamDouble");
   int owned = 0;
   const std::array<void*, 1> pointers{&owned};
   param.accessor.setRawN(kOfxParamPropDataPtr, 1, pointers.data());
@@ -647,9 +647,9 @@ TEST_CASE(accessor_reads_and_writes_several_values_by_name) {
 
 TEST_CASE(accessor_resets_a_property_to_its_default) {
   const double increment =
-      Props("ParamsDouble").accessor.get<PropId::OfxParamPropIncrement>();
-  const int digits = Props("ParamsDouble").accessor.get<PropId::OfxParamPropDigits>();
-  Props props("ParamsDouble");
+      Props("ParamDouble").accessor.get<PropId::OfxParamPropIncrement>();
+  const int digits = Props("ParamDouble").accessor.get<PropId::OfxParamPropDigits>();
+  Props props("ParamDouble");
   PropertyAccessor& a = props.accessor;
   a.set<PropId::OfxParamPropIncrement>(increment + 1)
       .reset<PropId::OfxParamPropIncrement>();
@@ -733,16 +733,16 @@ TEST_CASE(accessor_reports_which_types_a_property_supports) {
 }
 
 TEST_CASE(generated_multi_type_list_getters_read_every_value) {
-  // ParamsValue serves parameters of every type, so its getters of a
+  // ParamValue serves parameters of every type, so its getters of a
   // multi-type property take the type, and go through getAllTyped.
-  Props props("ParamsDouble");
-  openfx::plugin::propsets::ParamsDouble(props.accessor).setDefaultValue({1.5, 2.5});
+  Props props("ParamDouble");
+  openfx::plugin::propsets::ParamDouble(props.accessor).setDefaultValue({1.5, 2.5});
   std::vector<double> all =
-      openfx::host::propsets::ParamsValue(props.accessor).defaultValueAll<double>();
+      openfx::host::propsets::ParamValue(props.accessor).defaultValueAll<double>();
   CHECK(all.size() == 2);
   CHECK(all[0] == 1.5);
   CHECK(all[1] == 2.5);
-  CHECK(openfx::host::propsets::ParamsDouble(props.accessor).defaultValueAll() == all);
+  CHECK(openfx::host::propsets::ParamDouble(props.accessor).defaultValueAll() == all);
 }
 
 namespace {
@@ -759,15 +759,15 @@ struct TakesDefault<
 // parameter's type, such as the default, take and return that type alone.
 TEST_CASE(a_parameter_types_set_uses_its_value_type) {
   namespace plugin = openfx::plugin::propsets;
-  static_assert(TakesDefault<plugin::ParamsDouble, double>::value);
-  static_assert(!TakesDefault<plugin::ParamsDouble, const char*>::value);
-  static_assert(TakesDefault<plugin::ParamsString, const char*>::value);
-  static_assert(!TakesDefault<plugin::ParamsInteger, const char*>::value);
-  static_assert(!std::is_same_v<plugin::ParamsBytes, plugin::ParamsBoolean>);
+  static_assert(TakesDefault<plugin::ParamDouble, double>::value);
+  static_assert(!TakesDefault<plugin::ParamDouble, const char*>::value);
+  static_assert(TakesDefault<plugin::ParamString, const char*>::value);
+  static_assert(!TakesDefault<plugin::ParamInteger, const char*>::value);
+  static_assert(!std::is_same_v<plugin::ParamBytes, plugin::ParamBoolean>);
 
-  Props props("ParamsString");
-  plugin::ParamsString(props.accessor).setDefaultValue("text");
-  const openfx::host::propsets::ParamsString param(props.accessor);
+  Props props("ParamString");
+  plugin::ParamString(props.accessor).setDefaultValue("text");
+  const openfx::host::propsets::ParamString param(props.accessor);
   static_assert(std::is_same_v<decltype(param.defaultValue()), openfx::CStringView>);
   CHECK(param.defaultValue() == "text");
   const std::vector<openfx::CStringView> all = param.defaultValueAll();
@@ -829,7 +829,7 @@ TEST_CASE(generated_list_getters_read_a_missing_property_softly) {
   CHECK(size[1] == 0.0);
   CHECK_THROWS_AS(instance.projectSize(), openfx::PropertyNotFoundException);
 
-  const openfx::host::propsets::ParamsDouble param(props.accessor);
+  const openfx::host::propsets::ParamDouble param(props.accessor);
   CHECK(param.soft().defaultValueAll().empty());
   CHECK_THROWS_AS(param.defaultValueAll(), openfx::PropertyNotFoundException);
 

@@ -174,7 +174,7 @@ def check_default(name: str, md: dict) -> None:
 # The @propsetdef fragments that get accessor classes of their own, for code
 # that handles a parameter of any type: the plugin's ParamBase::common(), and
 # the result of Menu::define(), whose type is Choice or StrChoice.
-GROUP_ACCESSORS = ("ParamsCommon", "ParamsValue")
+GROUP_ACCESSORS = ("ParamCommon", "ParamValue")
 
 # The type of each parameter type's values, as the parameter suite passes them.
 # In a parameter type's set, the properties whose type depends on the

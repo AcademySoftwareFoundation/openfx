@@ -243,7 +243,7 @@ When multiple property sets share a common subset of properties, use
 `@propsetdef` to define the shared list, then reference it with `_REF`:
 
 ```c
-/** @propsetdef ParamsCommon
+/** @propsetdef ParamCommon
     - OfxPropType
     - OfxPropName
     - OfxPropLabel
@@ -252,13 +252,13 @@ When multiple property sets share a common subset of properties, use
 /** @propset IntParam
     write: plugin
     props:
-      - ParamsCommon_REF
+      - ParamCommon_REF
       - OfxParamPropDefault
 */
 ```
 
-`ParamsCommon_REF` expands to all the properties listed in the
-`ParamsCommon` `@propsetdef` block.
+`ParamCommon_REF` expands to all the properties listed in the
+`ParamCommon` `@propsetdef` block.
 
 ### `@actiondef` — Action Argument Definitions
 

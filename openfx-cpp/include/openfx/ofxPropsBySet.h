@@ -228,12 +228,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxImagePropRowBytes", prop_defs[PropId::OfxImagePropRowBytes], true, false, false },
    { "OfxImagePropField", prop_defs[PropId::OfxImagePropField], true, false, false },
    { "OfxImagePropUniqueIdentifier", prop_defs[PropId::OfxImagePropUniqueIdentifier], true, false, false } } },
-// ParameterSet
-{ "ParameterSet", {
-   { "OfxPropParamSetNeedsSyncing", prop_defs[PropId::OfxPropParamSetNeedsSyncing], false, true, false },
-   { "OfxPluginPropParamPageOrder", prop_defs[PropId::OfxPluginPropParamPageOrder], false, true, false } } },
-// ParamsBoolean
-{ "ParamsBoolean", {
+// ParamBoolean
+{ "ParamBoolean", {
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
    { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], false, true, false },
@@ -263,8 +259,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsBytes
-{ "ParamsBytes", {
+// ParamBytes
+{ "ParamBytes", {
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
    { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], false, true, false },
@@ -294,8 +290,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsChoice
-{ "ParamsChoice", {
+// ParamChoice
+{ "ParamChoice", {
    { "OfxParamPropChoiceOption", prop_defs[PropId::OfxParamPropChoiceOption], false, true, false },
    { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
@@ -327,8 +323,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsCustom
-{ "ParamsCustom", {
+// ParamCustom
+{ "ParamCustom", {
    { "OfxParamPropCustomCallbackV1", prop_defs[PropId::OfxParamPropCustomInterpCallbackV1], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -359,8 +355,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsDouble
-{ "ParamsDouble", {
+// ParamDouble
+{ "ParamDouble", {
    { "OfxParamPropShowTimeMarker", prop_defs[PropId::OfxParamPropShowTimeMarker], false, true, false },
    { "OfxParamPropDoubleType", prop_defs[PropId::OfxParamPropDoubleType], false, true, false },
    { "OfxParamPropDefaultCoordinateSystem", prop_defs[PropId::OfxParamPropDefaultCoordinateSystem], false, true, false },
@@ -399,8 +395,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false },
    { "OfxParamPropIncrement", prop_defs[PropId::OfxParamPropIncrement], false, true, false },
    { "OfxParamPropDigits", prop_defs[PropId::OfxParamPropDigits], false, true, false } } },
-// ParamsDouble2D
-{ "ParamsDouble2D", {
+// ParamDouble2D
+{ "ParamDouble2D", {
    { "OfxParamPropDoubleType", prop_defs[PropId::OfxParamPropDoubleType], false, true, false },
    { "OfxParamPropDefaultCoordinateSystem", prop_defs[PropId::OfxParamPropDefaultCoordinateSystem], false, true, false },
    { "OfxParamPropDimensionLabel", prop_defs[PropId::OfxParamPropDimensionLabel], false, true, false },
@@ -439,8 +435,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false },
    { "OfxParamPropIncrement", prop_defs[PropId::OfxParamPropIncrement], false, true, false },
    { "OfxParamPropDigits", prop_defs[PropId::OfxParamPropDigits], false, true, false } } },
-// ParamsDouble3D
-{ "ParamsDouble3D", {
+// ParamDouble3D
+{ "ParamDouble3D", {
    { "OfxParamPropDoubleType", prop_defs[PropId::OfxParamPropDoubleType], false, true, false },
    { "OfxParamPropDefaultCoordinateSystem", prop_defs[PropId::OfxParamPropDefaultCoordinateSystem], false, true, false },
    { "OfxParamPropDimensionLabel", prop_defs[PropId::OfxParamPropDimensionLabel], false, true, false },
@@ -479,8 +475,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false },
    { "OfxParamPropIncrement", prop_defs[PropId::OfxParamPropIncrement], false, true, false },
    { "OfxParamPropDigits", prop_defs[PropId::OfxParamPropDigits], false, true, false } } },
-// ParamsGroup
-{ "ParamsGroup", {
+// ParamGroup
+{ "ParamGroup", {
    { "OfxParamPropGroupOpen", prop_defs[PropId::OfxParamPropGroupOpen], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -495,8 +491,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropEnabled", prop_defs[PropId::OfxParamPropEnabled], false, true, false },
    { "OfxParamPropDataPtr", prop_defs[PropId::OfxParamPropDataPtr], false, true, false },
    { "OfxPropIcon", prop_defs[PropId::OfxPropIcon], false, true, false } } },
-// ParamsInteger
-{ "ParamsInteger", {
+// ParamInteger
+{ "ParamInteger", {
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
    { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], false, true, false },
@@ -530,8 +526,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropMax", prop_defs[PropId::OfxParamPropMax], false, true, false },
    { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], false, true, false },
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false } } },
-// ParamsInteger2D
-{ "ParamsInteger2D", {
+// ParamInteger2D
+{ "ParamInteger2D", {
    { "OfxParamPropDimensionLabel", prop_defs[PropId::OfxParamPropDimensionLabel], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -566,8 +562,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropMax", prop_defs[PropId::OfxParamPropMax], false, true, false },
    { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], false, true, false },
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false } } },
-// ParamsInteger3D
-{ "ParamsInteger3D", {
+// ParamInteger3D
+{ "ParamInteger3D", {
    { "OfxParamPropDimensionLabel", prop_defs[PropId::OfxParamPropDimensionLabel], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -602,8 +598,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropMax", prop_defs[PropId::OfxParamPropMax], false, true, false },
    { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], false, true, false },
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false } } },
-// ParamsPage
-{ "ParamsPage", {
+// ParamPage
+{ "ParamPage", {
    { "OfxParamPropPageChild", prop_defs[PropId::OfxParamPropPageChild], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -618,8 +614,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropEnabled", prop_defs[PropId::OfxParamPropEnabled], false, true, false },
    { "OfxParamPropDataPtr", prop_defs[PropId::OfxParamPropDataPtr], false, true, false },
    { "OfxPropIcon", prop_defs[PropId::OfxPropIcon], false, true, false } } },
-// ParamsParametric
-{ "ParamsParametric", {
+// ParamParametric
+{ "ParamParametric", {
    { "OfxParamPropParametricDimension", prop_defs[PropId::OfxParamPropParametricDimension], false, true, false },
    { "OfxParamPropParametricUIColour", prop_defs[PropId::OfxParamPropParametricUIColour], false, true, false },
    { "OfxParamPropParametricInteractBackground", prop_defs[PropId::OfxParamPropParametricInteractBackground], false, true, false },
@@ -652,8 +648,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsPushButton
-{ "ParamsPushButton", {
+// ParamPushButton
+{ "ParamPushButton", {
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
    { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], false, true, false },
@@ -674,8 +670,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropInteractPreferedSize", prop_defs[PropId::OfxParamPropInteractPreferedSize], false, true, false },
    { "OfxParamPropHasHostOverlayHandle", prop_defs[PropId::OfxParamPropHasHostOverlayHandle], true, false, false },
    { "kOfxParamPropUseHostOverlayHandle", prop_defs[PropId::OfxParamPropUseHostOverlayHandle], false, true, false } } },
-// ParamsRGB
-{ "ParamsRGB", {
+// ParamRGB
+{ "ParamRGB", {
    { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -710,8 +706,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropMax", prop_defs[PropId::OfxParamPropMax], false, true, false },
    { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], false, true, false },
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false } } },
-// ParamsRGBA
-{ "ParamsRGBA", {
+// ParamRGBA
+{ "ParamRGBA", {
    { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
@@ -746,8 +742,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropMax", prop_defs[PropId::OfxParamPropMax], false, true, false },
    { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], false, true, false },
    { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], false, true, false } } },
-// ParamsStrChoice
-{ "ParamsStrChoice", {
+// ParamStrChoice
+{ "ParamStrChoice", {
    { "OfxParamPropChoiceOption", prop_defs[PropId::OfxParamPropChoiceOption], false, true, false },
    { "OfxParamPropChoiceEnum", prop_defs[PropId::OfxParamPropChoiceEnum], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
@@ -779,8 +775,8 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
-// ParamsString
-{ "ParamsString", {
+// ParamString
+{ "ParamString", {
    { "OfxParamPropStringMode", prop_defs[PropId::OfxParamPropStringMode], false, true, false },
    { "OfxParamPropStringFilePathExists", prop_defs[PropId::OfxParamPropStringFilePathExists], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
@@ -812,28 +808,32 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxParamPropPluginMayWrite", prop_defs[PropId::OfxParamPropPluginMayWrite], false, true, false },
    { "OfxParamPropCacheInvalidation", prop_defs[PropId::OfxParamPropCacheInvalidation], false, true, false },
    { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], false, true, false } } },
+// ParameterSet
+{ "ParameterSet", {
+   { "OfxPropParamSetNeedsSyncing", prop_defs[PropId::OfxPropParamSetNeedsSyncing], false, true, false },
+   { "OfxPluginPropParamPageOrder", prop_defs[PropId::OfxPluginPropParamPageOrder], false, true, false } } },
 };
 
 // The property set of each parameter type
 inline const std::map<std::string_view, std::string_view> param_type_prop_sets {
-  { kOfxParamTypeInteger, "ParamsInteger" },
-  { kOfxParamTypeDouble, "ParamsDouble" },
-  { kOfxParamTypeBoolean, "ParamsBoolean" },
-  { kOfxParamTypeChoice, "ParamsChoice" },
-  { kOfxParamTypeStrChoice, "ParamsStrChoice" },
-  { kOfxParamTypeRGBA, "ParamsRGBA" },
-  { kOfxParamTypeRGB, "ParamsRGB" },
-  { kOfxParamTypeDouble2D, "ParamsDouble2D" },
-  { kOfxParamTypeInteger2D, "ParamsInteger2D" },
-  { kOfxParamTypeDouble3D, "ParamsDouble3D" },
-  { kOfxParamTypeInteger3D, "ParamsInteger3D" },
-  { kOfxParamTypeString, "ParamsString" },
-  { kOfxParamTypeCustom, "ParamsCustom" },
-  { kOfxParamTypeBytes, "ParamsBytes" },
-  { kOfxParamTypeGroup, "ParamsGroup" },
-  { kOfxParamTypePage, "ParamsPage" },
-  { kOfxParamTypePushButton, "ParamsPushButton" },
-  { kOfxParamTypeParametric, "ParamsParametric" },
+  { kOfxParamTypeInteger, "ParamInteger" },
+  { kOfxParamTypeDouble, "ParamDouble" },
+  { kOfxParamTypeBoolean, "ParamBoolean" },
+  { kOfxParamTypeChoice, "ParamChoice" },
+  { kOfxParamTypeStrChoice, "ParamStrChoice" },
+  { kOfxParamTypeRGBA, "ParamRGBA" },
+  { kOfxParamTypeRGB, "ParamRGB" },
+  { kOfxParamTypeDouble2D, "ParamDouble2D" },
+  { kOfxParamTypeInteger2D, "ParamInteger2D" },
+  { kOfxParamTypeDouble3D, "ParamDouble3D" },
+  { kOfxParamTypeInteger3D, "ParamInteger3D" },
+  { kOfxParamTypeString, "ParamString" },
+  { kOfxParamTypeCustom, "ParamCustom" },
+  { kOfxParamTypeBytes, "ParamBytes" },
+  { kOfxParamTypeGroup, "ParamGroup" },
+  { kOfxParamTypePage, "ParamPage" },
+  { kOfxParamTypePushButton, "ParamPushButton" },
+  { kOfxParamTypeParametric, "ParamParametric" },
 };
 
 // Actions

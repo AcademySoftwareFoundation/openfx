@@ -2458,6 +2458,5455 @@ public:
 
 };
 
+// Property set accessor for: ParamBoolean
+class ParamBoolean : public PropertySetAccessor<ParamBoolean> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamBoolean& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamBoolean& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamBoolean& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamBoolean& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamBoolean& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamBoolean& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamBoolean& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamBoolean& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamBoolean& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamBoolean& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBoolean& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamBoolean& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamBoolean& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBoolean& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamBoolean& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamBoolean& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBoolean& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamBoolean& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBoolean& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamBoolean& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    int defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, int>(index);
+    }
+
+    std::vector<int> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
+    }
+
+    ParamBoolean& setDefaultValue(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamBoolean& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamBoolean& setDefaultValue(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamBoolean& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamBoolean& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamBoolean& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamBoolean& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamBoolean& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamBoolean& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamBytes
+class ParamBytes : public PropertySetAccessor<ParamBytes> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamBytes& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamBytes& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamBytes& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamBytes& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamBytes& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamBytes& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamBytes& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamBytes& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamBytes& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamBytes& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBytes& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamBytes& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamBytes& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBytes& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamBytes& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamBytes& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBytes& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamBytes& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamBytes& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamBytes& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    void* defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, void*>(index);
+    }
+
+    std::vector<void*> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, void*>();
+    }
+
+    ParamBytes& setDefaultValue(void* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, void*>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamBytes& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, void*>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamBytes& setDefaultValue(std::initializer_list<void*> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, void*>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamBytes& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamBytes& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamBytes& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamBytes& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamBytes& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamBytes& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamChoice
+class ParamChoice : public PropertySetAccessor<ParamChoice> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropChoiceOption
+    CStringView choiceOption(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceOption>(index);
+    }
+
+    std::vector<CStringView> choiceOptionAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceOption>();
+    }
+
+    ParamChoice& setChoiceOption(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropChoiceOption>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamChoice& appendChoiceOption(const char* value) {
+        props_.set<PropId::OfxParamPropChoiceOption>(value, props_.getDimension<PropId::OfxParamPropChoiceOption>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamChoice& setChoiceOption(const Container& values) {
+        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamChoice& setChoiceOption(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
+        return *this;
+    }
+
+    // kOfxParamPropChoiceOrder
+    int choiceOrder(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceOrder>(index);
+    }
+
+    std::vector<int> choiceOrderAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceOrder>();
+    }
+
+    ParamChoice& setChoiceOrder(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropChoiceOrder>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamChoice& appendChoiceOrder(int value) {
+        props_.set<PropId::OfxParamPropChoiceOrder>(value, props_.getDimension<PropId::OfxParamPropChoiceOrder>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamChoice& setChoiceOrder(const Container& values) {
+        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamChoice& setChoiceOrder(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamChoice& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamChoice& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamChoice& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamChoice& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamChoice& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamChoice& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamChoice& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamChoice& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamChoice& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamChoice& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamChoice& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamChoice& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamChoice& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamChoice& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamChoice& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamChoice& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamChoice& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamChoice& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    int defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, int>(index);
+    }
+
+    std::vector<int> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
+    }
+
+    ParamChoice& setDefaultValue(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamChoice& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamChoice& setDefaultValue(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamChoice& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamChoice& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamChoice& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamChoice& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamChoice& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamChoice& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamCommon, part of
+//   ParamBoolean, ParamBytes, ParamChoice, ParamCustom, ParamDouble, ParamDouble2D,
+//   ParamDouble3D, ParamGroup, ParamInteger, ParamInteger2D, ParamInteger3D, ParamPage,
+//   ParamParametric, ParamPushButton, ParamRGB, ParamRGBA, ParamStrChoice, ParamString
+class ParamCommon : public PropertySetAccessor<ParamCommon> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamCommon& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamCommon& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamCommon& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamCommon& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamCommon& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamCommon& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamCommon& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamCommon& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamCommon& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamCommon& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamCommon& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamCustom
+class ParamCustom : public PropertySetAccessor<ParamCustom> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropCustomInterpCallbackV1 ("OfxParamPropCustomCallbackV1")
+    void* customInterpCallbackV1() const {
+        return props_.get<PropId::OfxParamPropCustomInterpCallbackV1>();
+    }
+
+    ParamCustom& setCustomInterpCallbackV1(void* value) {
+        props_.set<PropId::OfxParamPropCustomInterpCallbackV1>(value);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamCustom& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamCustom& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamCustom& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamCustom& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamCustom& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamCustom& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamCustom& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamCustom& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamCustom& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamCustom& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamCustom& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamCustom& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamCustom& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamCustom& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamCustom& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamCustom& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamCustom& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamCustom& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamCustom& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamCustom& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    CStringView defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
+    }
+
+    std::vector<CStringView> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
+    }
+
+    ParamCustom& setDefaultValue(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamCustom& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamCustom& setDefaultValue(std::initializer_list<const char*> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamCustom& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamCustom& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamCustom& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamCustom& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamCustom& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamCustom& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamDouble
+class ParamDouble : public PropertySetAccessor<ParamDouble> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropShowTimeMarker
+    bool showTimeMarker() const {
+        return props_.get<PropId::OfxParamPropShowTimeMarker>();
+    }
+
+    ParamDouble& setShowTimeMarker(bool value) {
+        props_.set<PropId::OfxParamPropShowTimeMarker>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDoubleType
+    CStringView doubleType() const {
+        return props_.get<PropId::OfxParamPropDoubleType>();
+    }
+
+    ParamDouble& setDoubleType(const char* value) {
+        props_.set<PropId::OfxParamPropDoubleType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    CStringView defaultCoordinateSystem() const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    ParamDouble& setDefaultCoordinateSystem(const char* value) {
+        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamDouble& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamDouble& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamDouble& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamDouble& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamDouble& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamDouble& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamDouble& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamDouble& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamDouble& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamDouble& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamDouble& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamDouble& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamDouble& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamDouble& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamDouble& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamDouble& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    double defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, double>(index);
+    }
+
+    std::vector<double> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
+    }
+
+    ParamDouble& setDefaultValue(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble& setDefaultValue(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamDouble& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamDouble& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamDouble& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamDouble& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamDouble& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamDouble& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    double min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, double>(index);
+    }
+
+    std::vector<double> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
+    }
+
+    ParamDouble& setMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble& setMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    double max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, double>(index);
+    }
+
+    std::vector<double> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
+    }
+
+    ParamDouble& setMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble& setMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    double displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
+    }
+
+    std::vector<double> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
+    }
+
+    ParamDouble& setDisplayMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble& setDisplayMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    double displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
+    }
+
+    std::vector<double> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
+    }
+
+    ParamDouble& setDisplayMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble& setDisplayMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropIncrement
+    double increment() const {
+        return props_.get<PropId::OfxParamPropIncrement>();
+    }
+
+    ParamDouble& setIncrement(double value) {
+        props_.set<PropId::OfxParamPropIncrement>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDigits
+    int digits() const {
+        return props_.get<PropId::OfxParamPropDigits>();
+    }
+
+    ParamDouble& setDigits(int value) {
+        props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamDouble2D
+class ParamDouble2D : public PropertySetAccessor<ParamDouble2D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDoubleType
+    CStringView doubleType() const {
+        return props_.get<PropId::OfxParamPropDoubleType>();
+    }
+
+    ParamDouble2D& setDoubleType(const char* value) {
+        props_.set<PropId::OfxParamPropDoubleType>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefaultCoordinateSystem
+    CStringView defaultCoordinateSystem() const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    ParamDouble2D& setDefaultCoordinateSystem(const char* value) {
+        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    ParamDouble2D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamDouble2D& appendDimensionLabel(const char* value) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, props_.getDimension<PropId::OfxParamPropDimensionLabel>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamDouble2D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamDouble2D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamDouble2D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamDouble2D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamDouble2D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamDouble2D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamDouble2D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamDouble2D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamDouble2D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamDouble2D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble2D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamDouble2D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamDouble2D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble2D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamDouble2D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamDouble2D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble2D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamDouble2D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamDouble2D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamDouble2D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    double defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, double>(index);
+    }
+
+    std::vector<double> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
+    }
+
+    ParamDouble2D& setDefaultValue(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setDefaultValue(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamDouble2D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamDouble2D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamDouble2D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamDouble2D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamDouble2D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamDouble2D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    double min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, double>(index);
+    }
+
+    std::vector<double> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
+    }
+
+    ParamDouble2D& setMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    double max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, double>(index);
+    }
+
+    std::vector<double> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
+    }
+
+    ParamDouble2D& setMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    double displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
+    }
+
+    std::vector<double> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
+    }
+
+    ParamDouble2D& setDisplayMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setDisplayMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    double displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
+    }
+
+    std::vector<double> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
+    }
+
+    ParamDouble2D& setDisplayMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamDouble2D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamDouble2D& setDisplayMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropIncrement
+    double increment() const {
+        return props_.get<PropId::OfxParamPropIncrement>();
+    }
+
+    ParamDouble2D& setIncrement(double value) {
+        props_.set<PropId::OfxParamPropIncrement>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDigits
+    int digits() const {
+        return props_.get<PropId::OfxParamPropDigits>();
+    }
+
+    ParamDouble2D& setDigits(int value) {
+        props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+};
+
+// ParamDouble3D has the same properties as ParamDouble2D
+using ParamDouble3D = ParamDouble2D;
+
+// Property set accessor for: ParamGroup
+class ParamGroup : public PropertySetAccessor<ParamGroup> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropGroupOpen
+    bool groupOpen() const {
+        return props_.get<PropId::OfxParamPropGroupOpen>();
+    }
+
+    ParamGroup& setGroupOpen(bool value) {
+        props_.set<PropId::OfxParamPropGroupOpen>(value);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamGroup& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamGroup& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamGroup& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamGroup& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamGroup& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamGroup& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamGroup& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamGroup& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamGroup& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamGroup& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamGroup& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamInteger
+class ParamInteger : public PropertySetAccessor<ParamInteger> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamInteger& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamInteger& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamInteger& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamInteger& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamInteger& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamInteger& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamInteger& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamInteger& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamInteger& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamInteger& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamInteger& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamInteger& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamInteger& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamInteger& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamInteger& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamInteger& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    int defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, int>(index);
+    }
+
+    std::vector<int> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
+    }
+
+    ParamInteger& setDefaultValue(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger& setDefaultValue(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamInteger& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamInteger& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamInteger& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamInteger& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamInteger& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamInteger& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    int min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, int>(index);
+    }
+
+    std::vector<int> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, int>();
+    }
+
+    ParamInteger& setMin(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger& setMin(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    int max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, int>(index);
+    }
+
+    std::vector<int> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, int>();
+    }
+
+    ParamInteger& setMax(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger& setMax(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    int displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, int>(index);
+    }
+
+    std::vector<int> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, int>();
+    }
+
+    ParamInteger& setDisplayMin(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger& setDisplayMin(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    int displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, int>(index);
+    }
+
+    std::vector<int> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, int>();
+    }
+
+    ParamInteger& setDisplayMax(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger& setDisplayMax(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamInteger2D
+class ParamInteger2D : public PropertySetAccessor<ParamInteger2D> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDimensionLabel
+    CStringView dimensionLabel(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
+    }
+
+    std::vector<CStringView> dimensionLabelAll() const {
+        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
+    }
+
+    ParamInteger2D& setDimensionLabel(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamInteger2D& appendDimensionLabel(const char* value) {
+        props_.set<PropId::OfxParamPropDimensionLabel>(value, props_.getDimension<PropId::OfxParamPropDimensionLabel>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setDimensionLabel(const Container& values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setDimensionLabel(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamInteger2D& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamInteger2D& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamInteger2D& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamInteger2D& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamInteger2D& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamInteger2D& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamInteger2D& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamInteger2D& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamInteger2D& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamInteger2D& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger2D& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamInteger2D& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamInteger2D& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger2D& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamInteger2D& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamInteger2D& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger2D& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamInteger2D& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamInteger2D& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamInteger2D& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    int defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, int>(index);
+    }
+
+    std::vector<int> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
+    }
+
+    ParamInteger2D& setDefaultValue(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setDefaultValue(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamInteger2D& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamInteger2D& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamInteger2D& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamInteger2D& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamInteger2D& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamInteger2D& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    int min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, int>(index);
+    }
+
+    std::vector<int> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, int>();
+    }
+
+    ParamInteger2D& setMin(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setMin(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    int max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, int>(index);
+    }
+
+    std::vector<int> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, int>();
+    }
+
+    ParamInteger2D& setMax(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setMax(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    int displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, int>(index);
+    }
+
+    std::vector<int> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, int>();
+    }
+
+    ParamInteger2D& setDisplayMin(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setDisplayMin(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    int displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, int>(index);
+    }
+
+    std::vector<int> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, int>();
+    }
+
+    ParamInteger2D& setDisplayMax(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, int>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamInteger2D& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamInteger2D& setDisplayMax(std::initializer_list<int> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
+        return *this;
+    }
+
+};
+
+// ParamInteger3D has the same properties as ParamInteger2D
+using ParamInteger3D = ParamInteger2D;
+
+// Property set accessor for: ParamPage
+class ParamPage : public PropertySetAccessor<ParamPage> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropPageChild
+    CStringView pageChild(int index = 0) const {
+        return props_.get<PropId::OfxParamPropPageChild>(index);
+    }
+
+    std::vector<CStringView> pageChildAll() const {
+        return props_.getAll<PropId::OfxParamPropPageChild>();
+    }
+
+    ParamPage& setPageChild(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropPageChild>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamPage& appendPageChild(const char* value) {
+        props_.set<PropId::OfxParamPropPageChild>(value, props_.getDimension<PropId::OfxParamPropPageChild>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamPage& setPageChild(const Container& values) {
+        props_.setAll<PropId::OfxParamPropPageChild>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamPage& setPageChild(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropPageChild>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamPage& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamPage& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamPage& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamPage& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamPage& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamPage& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamPage& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamPage& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamPage& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamPage& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamPage& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamParametric
+class ParamParametric : public PropertySetAccessor<ParamParametric> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropParametricDimension
+    int parametricDimension() const {
+        return props_.get<PropId::OfxParamPropParametricDimension>();
+    }
+
+    ParamParametric& setParametricDimension(int value) {
+        props_.set<PropId::OfxParamPropParametricDimension>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParametricUIColour
+    double parametricUIColour(int index = 0) const {
+        return props_.get<PropId::OfxParamPropParametricUIColour>(index);
+    }
+
+    std::vector<double> parametricUIColourAll() const {
+        return props_.getAll<PropId::OfxParamPropParametricUIColour>();
+    }
+
+    ParamParametric& setParametricUIColour(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropParametricUIColour>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamParametric& appendParametricUIColour(double value) {
+        props_.set<PropId::OfxParamPropParametricUIColour>(value, props_.getDimension<PropId::OfxParamPropParametricUIColour>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamParametric& setParametricUIColour(const Container& values) {
+        props_.setAll<PropId::OfxParamPropParametricUIColour>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamParametric& setParametricUIColour(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropParametricUIColour>(values);
+        return *this;
+    }
+
+    // kOfxParamPropParametricInteractBackground
+    void* parametricInteractBackground() const {
+        return props_.get<PropId::OfxParamPropParametricInteractBackground>();
+    }
+
+    ParamParametric& setParametricInteractBackground(void* value) {
+        props_.set<PropId::OfxParamPropParametricInteractBackground>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParametricRange
+    std::array<double, 2> parametricRange() const {
+        return props_.getAll<PropId::OfxParamPropParametricRange>();
+    }
+
+    ParamParametric& setParametricRange(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropParametricRange>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamParametric& setParametricRange(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropParametricRange>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamParametric& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamParametric& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamParametric& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamParametric& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamParametric& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamParametric& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamParametric& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamParametric& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamParametric& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamParametric& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamParametric& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamParametric& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamParametric& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamParametric& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamParametric& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamParametric& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamParametric& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamParametric& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamParametric& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamParametric& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamParametric& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamParametric& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamParametric& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamParametric& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamParametric& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamParametric& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamPushButton
+class ParamPushButton : public PropertySetAccessor<ParamPushButton> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamPushButton& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamPushButton& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamPushButton& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamPushButton& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamPushButton& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamPushButton& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamPushButton& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamPushButton& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamPushButton& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamPushButton& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamPushButton& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamPushButton& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamPushButton& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamPushButton& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamPushButton& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamPushButton& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamPushButton& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamPushButton& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamPushButton& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamPushButton& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamRGB
+class ParamRGB : public PropertySetAccessor<ParamRGB> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropColourManagement
+    CStringView colourManagement() const {
+        return props_.get<PropId::OfxParamPropColourManagement>();
+    }
+
+    ParamRGB& setColourManagement(const char* value) {
+        props_.set<PropId::OfxParamPropColourManagement>(value);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamRGB& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamRGB& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamRGB& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamRGB& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamRGB& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamRGB& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamRGB& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamRGB& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamRGB& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamRGB& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamRGB& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamRGB& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamRGB& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamRGB& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamRGB& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamRGB& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamRGB& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamRGB& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamRGB& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamRGB& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    double defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, double>(index);
+    }
+
+    std::vector<double> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
+    }
+
+    ParamRGB& setDefaultValue(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamRGB& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamRGB& setDefaultValue(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamRGB& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamRGB& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamRGB& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamRGB& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamRGB& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamRGB& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // kOfxParamPropMin
+    double min(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMin, double>(index);
+    }
+
+    std::vector<double> minAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
+    }
+
+    ParamRGB& setMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamRGB& setMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamRGB& setMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropMax
+    double max(int index = 0) const {
+        return props_.get<PropId::OfxParamPropMax, double>(index);
+    }
+
+    std::vector<double> maxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
+    }
+
+    ParamRGB& setMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamRGB& setMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamRGB& setMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin
+    double displayMin(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
+    }
+
+    std::vector<double> displayMinAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
+    }
+
+    ParamRGB& setDisplayMin(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamRGB& setDisplayMin(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamRGB& setDisplayMin(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMax
+    double displayMax(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
+    }
+
+    std::vector<double> displayMaxAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
+    }
+
+    ParamRGB& setDisplayMax(double value, int index = 0) {
+        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamRGB& setDisplayMax(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamRGB& setDisplayMax(std::initializer_list<double> values) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
+        return *this;
+    }
+
+};
+
+// ParamRGBA has the same properties as ParamRGB
+using ParamRGBA = ParamRGB;
+
+// Property set accessor for: ParamStrChoice
+class ParamStrChoice : public PropertySetAccessor<ParamStrChoice> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropChoiceOption
+    CStringView choiceOption(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceOption>(index);
+    }
+
+    std::vector<CStringView> choiceOptionAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceOption>();
+    }
+
+    ParamStrChoice& setChoiceOption(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropChoiceOption>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamStrChoice& appendChoiceOption(const char* value) {
+        props_.set<PropId::OfxParamPropChoiceOption>(value, props_.getDimension<PropId::OfxParamPropChoiceOption>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamStrChoice& setChoiceOption(const Container& values) {
+        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamStrChoice& setChoiceOption(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
+        return *this;
+    }
+
+    // kOfxParamPropChoiceEnum
+    CStringView choiceEnum(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceEnum>(index);
+    }
+
+    std::vector<CStringView> choiceEnumAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceEnum>();
+    }
+
+    ParamStrChoice& setChoiceEnum(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropChoiceEnum>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamStrChoice& appendChoiceEnum(const char* value) {
+        props_.set<PropId::OfxParamPropChoiceEnum>(value, props_.getDimension<PropId::OfxParamPropChoiceEnum>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamStrChoice& setChoiceEnum(const Container& values) {
+        props_.setAll<PropId::OfxParamPropChoiceEnum>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamStrChoice& setChoiceEnum(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxParamPropChoiceEnum>(values);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamStrChoice& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamStrChoice& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamStrChoice& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamStrChoice& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamStrChoice& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamStrChoice& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamStrChoice& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamStrChoice& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamStrChoice& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamStrChoice& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamStrChoice& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamStrChoice& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamStrChoice& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamStrChoice& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamStrChoice& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamStrChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamStrChoice& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamStrChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamStrChoice& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamStrChoice& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    CStringView defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
+    }
+
+    std::vector<CStringView> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
+    }
+
+    ParamStrChoice& setDefaultValue(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamStrChoice& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamStrChoice& setDefaultValue(std::initializer_list<const char*> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamStrChoice& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamStrChoice& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamStrChoice& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamStrChoice& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamStrChoice& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamStrChoice& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property set accessor for: ParamString
+class ParamString : public PropertySetAccessor<ParamString> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropStringMode
+    CStringView stringMode() const {
+        return props_.get<PropId::OfxParamPropStringMode>();
+    }
+
+    ParamString& setStringMode(const char* value) {
+        props_.set<PropId::OfxParamPropStringMode>(value);
+        return *this;
+    }
+
+    // kOfxParamPropStringFilePathExists
+    bool stringFilePathExists() const {
+        return props_.get<PropId::OfxParamPropStringFilePathExists>();
+    }
+
+    ParamString& setStringFilePathExists(bool value) {
+        props_.set<PropId::OfxParamPropStringFilePathExists>(value);
+        return *this;
+    }
+
+    // kOfxPropType
+    CStringView type() const {
+        return props_.get<PropId::OfxPropType>();
+    }
+
+    // kOfxPropName
+    CStringView name() const {
+        return props_.get<PropId::OfxPropName>();
+    }
+
+    // kOfxPropLabel
+    CStringView label() const {
+        return props_.get<PropId::OfxPropLabel>();
+    }
+
+    ParamString& setLabel(const char* value) {
+        props_.set<PropId::OfxPropLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropShortLabel
+    CStringView shortLabel() const {
+        return props_.get<PropId::OfxPropShortLabel>();
+    }
+
+    ParamString& setShortLabel(const char* value) {
+        props_.set<PropId::OfxPropShortLabel>(value);
+        return *this;
+    }
+
+    // kOfxPropLongLabel
+    CStringView longLabel() const {
+        return props_.get<PropId::OfxPropLongLabel>();
+    }
+
+    ParamString& setLongLabel(const char* value) {
+        props_.set<PropId::OfxPropLongLabel>(value);
+        return *this;
+    }
+
+    // kOfxParamPropType
+    CStringView paramType() const {
+        return props_.get<PropId::OfxParamPropType>();
+    }
+
+    // kOfxParamPropSecret
+    bool secret() const {
+        return props_.get<PropId::OfxParamPropSecret>();
+    }
+
+    ParamString& setSecret(bool value) {
+        props_.set<PropId::OfxParamPropSecret>(value);
+        return *this;
+    }
+
+    // kOfxParamPropHint
+    CStringView hint() const {
+        return props_.get<PropId::OfxParamPropHint>();
+    }
+
+    ParamString& setHint(const char* value) {
+        props_.set<PropId::OfxParamPropHint>(value);
+        return *this;
+    }
+
+    // kOfxParamPropScriptName
+    CStringView scriptName() const {
+        return props_.get<PropId::OfxParamPropScriptName>();
+    }
+
+    ParamString& setScriptName(const char* value) {
+        props_.set<PropId::OfxParamPropScriptName>(value);
+        return *this;
+    }
+
+    // kOfxParamPropParent
+    CStringView parent() const {
+        return props_.get<PropId::OfxParamPropParent>();
+    }
+
+    ParamString& setParent(const char* value) {
+        props_.set<PropId::OfxParamPropParent>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEnabled
+    bool enabled() const {
+        return props_.get<PropId::OfxParamPropEnabled>();
+    }
+
+    ParamString& setEnabled(bool value) {
+        props_.set<PropId::OfxParamPropEnabled>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDataPtr
+    void* dataPtr() const {
+        return props_.get<PropId::OfxParamPropDataPtr>();
+    }
+
+    ParamString& setDataPtr(void* value) {
+        props_.set<PropId::OfxParamPropDataPtr>(value);
+        return *this;
+    }
+
+    // kOfxPropIcon
+    std::array<CStringView, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    ParamString& setIcon(const std::array<CStringView, 2>& values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamString& setIcon(std::initializer_list<const char*> values) {
+        props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractV1
+    void* interactV1() const {
+        return props_.get<PropId::OfxParamPropInteractV1>();
+    }
+
+    ParamString& setInteractV1(void* value) {
+        props_.set<PropId::OfxParamPropInteractV1>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSize
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    ParamString& setInteractSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamString& setInteractSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractSizeAspect
+    double interactSizeAspect() const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
+    }
+
+    ParamString& setInteractSizeAspect(double value) {
+        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
+        return *this;
+    }
+
+    // kOfxParamPropInteractMinimumSize
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    ParamString& setInteractMinimumSize(const std::array<double, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamString& setInteractMinimumSize(std::initializer_list<double> values) {
+        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropInteractPreferedSize
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamString& setInteractPreferedSize(const std::array<int, 2>& values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2})
+    ParamString& setInteractPreferedSize(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+        return *this;
+    }
+
+    // kOfxParamPropHasHostOverlayHandle
+    bool hasHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
+    }
+
+    // kOfxParamPropUseHostOverlayHandle
+    bool useHostOverlayHandle() const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
+    }
+
+    ParamString& setUseHostOverlayHandle(bool value) {
+        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // kOfxParamPropDefault
+    CStringView defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
+    }
+
+    std::vector<CStringView> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
+    }
+
+    ParamString& setDefaultValue(const char* value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamString& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamString& setDefaultValue(std::initializer_list<const char*> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamString& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamString& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamString& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamString& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamString& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamString& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
+// Property group accessor for: ParamValue, part of
+//   ParamBoolean, ParamBytes, ParamChoice, ParamCustom, ParamDouble, ParamDouble2D,
+//   ParamDouble3D, ParamInteger, ParamInteger2D, ParamInteger3D, ParamRGB, ParamRGBA,
+//   ParamStrChoice, ParamString
+class ParamValue : public PropertySetAccessor<ParamValue> {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    // kOfxParamPropDefault
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T defaultValue(int index = 0) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index);
+    }
+
+    template<typename T>
+    std::vector<T> defaultValueAll() const {
+        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
+    }
+
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    ParamValue& setDefaultValue(T value, int index = 0) {
+        props_.set<PropId::OfxParamPropDefault, T>(value, index);
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only enabled for container types (not scalars)
+    template<typename T, typename Container,
+             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
+    ParamValue& setDefaultValue(const Container& values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    template<typename T>
+    ParamValue& setDefaultValue(std::initializer_list<T> values) {
+        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
+        return *this;
+    }
+
+    // kOfxParamPropAnimates
+    bool animates() const {
+        return props_.get<PropId::OfxParamPropAnimates>();
+    }
+
+    ParamValue& setAnimates(bool value) {
+        props_.set<PropId::OfxParamPropAnimates>(value);
+        return *this;
+    }
+
+    // kOfxParamPropIsAnimating
+    bool isAnimating() const {
+        return props_.get<PropId::OfxParamPropIsAnimating>();
+    }
+
+    // kOfxParamPropIsAutoKeying
+    bool isAutoKeying() const {
+        return props_.get<PropId::OfxParamPropIsAutoKeying>();
+    }
+
+    // kOfxParamPropPersistant
+    bool persistant() const {
+        return props_.get<PropId::OfxParamPropPersistant>();
+    }
+
+    ParamValue& setPersistant(bool value) {
+        props_.set<PropId::OfxParamPropPersistant>(value);
+        return *this;
+    }
+
+    // kOfxParamPropEvaluateOnChange
+    bool evaluateOnChange() const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
+    }
+
+    ParamValue& setEvaluateOnChange(bool value) {
+        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
+        return *this;
+    }
+
+    // kOfxParamPropPluginMayWrite
+    bool pluginMayWrite() const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>();
+    }
+
+    ParamValue& setPluginMayWrite(bool value) {
+        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCacheInvalidation
+    CStringView cacheInvalidation() const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    ParamValue& setCacheInvalidation(const char* value) {
+        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
+        return *this;
+    }
+
+    // kOfxParamPropCanUndo
+    bool canUndo() const {
+        return props_.get<PropId::OfxParamPropCanUndo>();
+    }
+
+    ParamValue& setCanUndo(bool value) {
+        props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+};
+
 // Property set accessor for: ParameterSet
 class ParameterSet : public PropertySetAccessor<ParameterSet> {
 public:
@@ -2505,5456 +7954,6 @@ public:
     // Set all values from an initializer list (e.g., {1, 2, 3})
     ParameterSet& setParamPageOrder(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPluginPropParamPageOrder>(values);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsBoolean
-class ParamsBoolean : public PropertySetAccessor<ParamsBoolean> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsBoolean& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsBoolean& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsBoolean& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsBoolean& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsBoolean& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsBoolean& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsBoolean& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsBoolean& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsBoolean& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsBoolean& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBoolean& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsBoolean& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsBoolean& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBoolean& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsBoolean& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsBoolean& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBoolean& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsBoolean& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBoolean& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsBoolean& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    int defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, int>(index);
-    }
-
-    std::vector<int> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
-    }
-
-    ParamsBoolean& setDefaultValue(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsBoolean& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsBoolean& setDefaultValue(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsBoolean& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsBoolean& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsBoolean& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsBoolean& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsBoolean& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsBoolean& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsBytes
-class ParamsBytes : public PropertySetAccessor<ParamsBytes> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsBytes& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsBytes& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsBytes& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsBytes& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsBytes& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsBytes& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsBytes& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsBytes& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsBytes& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsBytes& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBytes& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsBytes& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsBytes& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBytes& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsBytes& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsBytes& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBytes& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsBytes& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsBytes& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsBytes& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    void* defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, void*>(index);
-    }
-
-    std::vector<void*> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, void*>();
-    }
-
-    ParamsBytes& setDefaultValue(void* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, void*>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsBytes& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, void*>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsBytes& setDefaultValue(std::initializer_list<void*> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, void*>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsBytes& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsBytes& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsBytes& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsBytes& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsBytes& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsBytes& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsChoice
-class ParamsChoice : public PropertySetAccessor<ParamsChoice> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropChoiceOption
-    CStringView choiceOption(int index = 0) const {
-        return props_.get<PropId::OfxParamPropChoiceOption>(index);
-    }
-
-    std::vector<CStringView> choiceOptionAll() const {
-        return props_.getAll<PropId::OfxParamPropChoiceOption>();
-    }
-
-    ParamsChoice& setChoiceOption(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropChoiceOption>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsChoice& appendChoiceOption(const char* value) {
-        props_.set<PropId::OfxParamPropChoiceOption>(value, props_.getDimension<PropId::OfxParamPropChoiceOption>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsChoice& setChoiceOption(const Container& values) {
-        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsChoice& setChoiceOption(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
-        return *this;
-    }
-
-    // kOfxParamPropChoiceOrder
-    int choiceOrder(int index = 0) const {
-        return props_.get<PropId::OfxParamPropChoiceOrder>(index);
-    }
-
-    std::vector<int> choiceOrderAll() const {
-        return props_.getAll<PropId::OfxParamPropChoiceOrder>();
-    }
-
-    ParamsChoice& setChoiceOrder(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropChoiceOrder>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsChoice& appendChoiceOrder(int value) {
-        props_.set<PropId::OfxParamPropChoiceOrder>(value, props_.getDimension<PropId::OfxParamPropChoiceOrder>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsChoice& setChoiceOrder(const Container& values) {
-        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsChoice& setChoiceOrder(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsChoice& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsChoice& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsChoice& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsChoice& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsChoice& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsChoice& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsChoice& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsChoice& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsChoice& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsChoice& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsChoice& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsChoice& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsChoice& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsChoice& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsChoice& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsChoice& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsChoice& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsChoice& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    int defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, int>(index);
-    }
-
-    std::vector<int> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
-    }
-
-    ParamsChoice& setDefaultValue(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsChoice& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsChoice& setDefaultValue(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsChoice& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsChoice& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsChoice& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsChoice& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsChoice& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsChoice& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property group accessor for: ParamsCommon, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
-//   ParamsDouble3D, ParamsGroup, ParamsInteger, ParamsInteger2D, ParamsInteger3D,
-//   ParamsPage, ParamsParametric, ParamsPushButton, ParamsRGB, ParamsRGBA,
-//   ParamsStrChoice, ParamsString
-class ParamsCommon : public PropertySetAccessor<ParamsCommon> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsCommon& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsCommon& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsCommon& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsCommon& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsCommon& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsCommon& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsCommon& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsCommon& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsCommon& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsCommon& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsCommon& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsCustom
-class ParamsCustom : public PropertySetAccessor<ParamsCustom> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropCustomInterpCallbackV1 ("OfxParamPropCustomCallbackV1")
-    void* customInterpCallbackV1() const {
-        return props_.get<PropId::OfxParamPropCustomInterpCallbackV1>();
-    }
-
-    ParamsCustom& setCustomInterpCallbackV1(void* value) {
-        props_.set<PropId::OfxParamPropCustomInterpCallbackV1>(value);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsCustom& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsCustom& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsCustom& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsCustom& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsCustom& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsCustom& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsCustom& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsCustom& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsCustom& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsCustom& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsCustom& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsCustom& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsCustom& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsCustom& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsCustom& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsCustom& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsCustom& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsCustom& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsCustom& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsCustom& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    CStringView defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
-    }
-
-    std::vector<CStringView> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
-    }
-
-    ParamsCustom& setDefaultValue(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsCustom& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsCustom& setDefaultValue(std::initializer_list<const char*> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsCustom& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsCustom& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsCustom& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsCustom& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsCustom& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsCustom& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsDouble
-class ParamsDouble : public PropertySetAccessor<ParamsDouble> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropShowTimeMarker
-    bool showTimeMarker() const {
-        return props_.get<PropId::OfxParamPropShowTimeMarker>();
-    }
-
-    ParamsDouble& setShowTimeMarker(bool value) {
-        props_.set<PropId::OfxParamPropShowTimeMarker>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDoubleType
-    CStringView doubleType() const {
-        return props_.get<PropId::OfxParamPropDoubleType>();
-    }
-
-    ParamsDouble& setDoubleType(const char* value) {
-        props_.set<PropId::OfxParamPropDoubleType>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefaultCoordinateSystem
-    CStringView defaultCoordinateSystem() const {
-        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
-    }
-
-    ParamsDouble& setDefaultCoordinateSystem(const char* value) {
-        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsDouble& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsDouble& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsDouble& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsDouble& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsDouble& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsDouble& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsDouble& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsDouble& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsDouble& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsDouble& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsDouble& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsDouble& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsDouble& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsDouble& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsDouble& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsDouble& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    double defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, double>(index);
-    }
-
-    std::vector<double> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
-    }
-
-    ParamsDouble& setDefaultValue(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble& setDefaultValue(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsDouble& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsDouble& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsDouble& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsDouble& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsDouble& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsDouble& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-    // kOfxParamPropMin
-    double min(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMin, double>(index);
-    }
-
-    std::vector<double> minAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
-    }
-
-    ParamsDouble& setMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble& setMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble& setMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropMax
-    double max(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMax, double>(index);
-    }
-
-    std::vector<double> maxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
-    }
-
-    ParamsDouble& setMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble& setMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble& setMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMin
-    double displayMin(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
-    }
-
-    std::vector<double> displayMinAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
-    }
-
-    ParamsDouble& setDisplayMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble& setDisplayMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble& setDisplayMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMax
-    double displayMax(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
-    }
-
-    std::vector<double> displayMaxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
-    }
-
-    ParamsDouble& setDisplayMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble& setDisplayMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble& setDisplayMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropIncrement
-    double increment() const {
-        return props_.get<PropId::OfxParamPropIncrement>();
-    }
-
-    ParamsDouble& setIncrement(double value) {
-        props_.set<PropId::OfxParamPropIncrement>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDigits
-    int digits() const {
-        return props_.get<PropId::OfxParamPropDigits>();
-    }
-
-    ParamsDouble& setDigits(int value) {
-        props_.set<PropId::OfxParamPropDigits>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsDouble2D
-class ParamsDouble2D : public PropertySetAccessor<ParamsDouble2D> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropDoubleType
-    CStringView doubleType() const {
-        return props_.get<PropId::OfxParamPropDoubleType>();
-    }
-
-    ParamsDouble2D& setDoubleType(const char* value) {
-        props_.set<PropId::OfxParamPropDoubleType>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefaultCoordinateSystem
-    CStringView defaultCoordinateSystem() const {
-        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
-    }
-
-    ParamsDouble2D& setDefaultCoordinateSystem(const char* value) {
-        props_.set<PropId::OfxParamPropDefaultCoordinateSystem>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDimensionLabel
-    CStringView dimensionLabel(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
-    }
-
-    std::vector<CStringView> dimensionLabelAll() const {
-        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
-    }
-
-    ParamsDouble2D& setDimensionLabel(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsDouble2D& appendDimensionLabel(const char* value) {
-        props_.set<PropId::OfxParamPropDimensionLabel>(value, props_.getDimension<PropId::OfxParamPropDimensionLabel>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setDimensionLabel(const Container& values) {
-        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setDimensionLabel(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsDouble2D& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsDouble2D& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsDouble2D& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsDouble2D& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsDouble2D& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsDouble2D& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsDouble2D& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsDouble2D& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsDouble2D& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsDouble2D& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble2D& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsDouble2D& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsDouble2D& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble2D& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsDouble2D& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsDouble2D& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble2D& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsDouble2D& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsDouble2D& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsDouble2D& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    double defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, double>(index);
-    }
-
-    std::vector<double> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
-    }
-
-    ParamsDouble2D& setDefaultValue(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setDefaultValue(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsDouble2D& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsDouble2D& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsDouble2D& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsDouble2D& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsDouble2D& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsDouble2D& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-    // kOfxParamPropMin
-    double min(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMin, double>(index);
-    }
-
-    std::vector<double> minAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
-    }
-
-    ParamsDouble2D& setMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropMax
-    double max(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMax, double>(index);
-    }
-
-    std::vector<double> maxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
-    }
-
-    ParamsDouble2D& setMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMin
-    double displayMin(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
-    }
-
-    std::vector<double> displayMinAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
-    }
-
-    ParamsDouble2D& setDisplayMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setDisplayMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setDisplayMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMax
-    double displayMax(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
-    }
-
-    std::vector<double> displayMaxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
-    }
-
-    ParamsDouble2D& setDisplayMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsDouble2D& setDisplayMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsDouble2D& setDisplayMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropIncrement
-    double increment() const {
-        return props_.get<PropId::OfxParamPropIncrement>();
-    }
-
-    ParamsDouble2D& setIncrement(double value) {
-        props_.set<PropId::OfxParamPropIncrement>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDigits
-    int digits() const {
-        return props_.get<PropId::OfxParamPropDigits>();
-    }
-
-    ParamsDouble2D& setDigits(int value) {
-        props_.set<PropId::OfxParamPropDigits>(value);
-        return *this;
-    }
-
-};
-
-// ParamsDouble3D has the same properties as ParamsDouble2D
-using ParamsDouble3D = ParamsDouble2D;
-
-// Property set accessor for: ParamsGroup
-class ParamsGroup : public PropertySetAccessor<ParamsGroup> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropGroupOpen
-    bool groupOpen() const {
-        return props_.get<PropId::OfxParamPropGroupOpen>();
-    }
-
-    ParamsGroup& setGroupOpen(bool value) {
-        props_.set<PropId::OfxParamPropGroupOpen>(value);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsGroup& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsGroup& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsGroup& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsGroup& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsGroup& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsGroup& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsGroup& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsGroup& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsGroup& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsGroup& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsGroup& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsInteger
-class ParamsInteger : public PropertySetAccessor<ParamsInteger> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsInteger& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsInteger& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsInteger& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsInteger& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsInteger& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsInteger& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsInteger& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsInteger& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsInteger& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsInteger& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsInteger& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsInteger& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsInteger& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsInteger& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsInteger& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsInteger& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    int defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, int>(index);
-    }
-
-    std::vector<int> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
-    }
-
-    ParamsInteger& setDefaultValue(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger& setDefaultValue(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsInteger& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsInteger& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsInteger& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsInteger& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsInteger& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsInteger& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-    // kOfxParamPropMin
-    int min(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMin, int>(index);
-    }
-
-    std::vector<int> minAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMin, int>();
-    }
-
-    ParamsInteger& setMin(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropMin, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger& setMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger& setMin(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropMax
-    int max(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMax, int>(index);
-    }
-
-    std::vector<int> maxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMax, int>();
-    }
-
-    ParamsInteger& setMax(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropMax, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger& setMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger& setMax(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMin
-    int displayMin(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, int>(index);
-    }
-
-    std::vector<int> displayMinAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, int>();
-    }
-
-    ParamsInteger& setDisplayMin(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMin, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger& setDisplayMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger& setDisplayMin(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMax
-    int displayMax(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, int>(index);
-    }
-
-    std::vector<int> displayMaxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, int>();
-    }
-
-    ParamsInteger& setDisplayMax(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMax, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger& setDisplayMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger& setDisplayMax(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsInteger2D
-class ParamsInteger2D : public PropertySetAccessor<ParamsInteger2D> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropDimensionLabel
-    CStringView dimensionLabel(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDimensionLabel>(index);
-    }
-
-    std::vector<CStringView> dimensionLabelAll() const {
-        return props_.getAll<PropId::OfxParamPropDimensionLabel>();
-    }
-
-    ParamsInteger2D& setDimensionLabel(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDimensionLabel>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsInteger2D& appendDimensionLabel(const char* value) {
-        props_.set<PropId::OfxParamPropDimensionLabel>(value, props_.getDimension<PropId::OfxParamPropDimensionLabel>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setDimensionLabel(const Container& values) {
-        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setDimensionLabel(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropDimensionLabel>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsInteger2D& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsInteger2D& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsInteger2D& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsInteger2D& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsInteger2D& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsInteger2D& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsInteger2D& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsInteger2D& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsInteger2D& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsInteger2D& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger2D& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsInteger2D& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsInteger2D& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger2D& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsInteger2D& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsInteger2D& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger2D& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsInteger2D& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsInteger2D& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsInteger2D& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    int defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, int>(index);
-    }
-
-    std::vector<int> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, int>();
-    }
-
-    ParamsInteger2D& setDefaultValue(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setDefaultValue(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsInteger2D& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsInteger2D& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsInteger2D& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsInteger2D& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsInteger2D& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsInteger2D& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-    // kOfxParamPropMin
-    int min(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMin, int>(index);
-    }
-
-    std::vector<int> minAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMin, int>();
-    }
-
-    ParamsInteger2D& setMin(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropMin, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setMin(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropMax
-    int max(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMax, int>(index);
-    }
-
-    std::vector<int> maxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMax, int>();
-    }
-
-    ParamsInteger2D& setMax(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropMax, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setMax(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMin
-    int displayMin(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, int>(index);
-    }
-
-    std::vector<int> displayMinAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, int>();
-    }
-
-    ParamsInteger2D& setDisplayMin(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMin, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setDisplayMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setDisplayMin(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMax
-    int displayMax(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, int>(index);
-    }
-
-    std::vector<int> displayMaxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, int>();
-    }
-
-    ParamsInteger2D& setDisplayMax(int value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMax, int>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsInteger2D& setDisplayMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsInteger2D& setDisplayMax(std::initializer_list<int> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
-        return *this;
-    }
-
-};
-
-// ParamsInteger3D has the same properties as ParamsInteger2D
-using ParamsInteger3D = ParamsInteger2D;
-
-// Property set accessor for: ParamsPage
-class ParamsPage : public PropertySetAccessor<ParamsPage> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropPageChild
-    CStringView pageChild(int index = 0) const {
-        return props_.get<PropId::OfxParamPropPageChild>(index);
-    }
-
-    std::vector<CStringView> pageChildAll() const {
-        return props_.getAll<PropId::OfxParamPropPageChild>();
-    }
-
-    ParamsPage& setPageChild(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropPageChild>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsPage& appendPageChild(const char* value) {
-        props_.set<PropId::OfxParamPropPageChild>(value, props_.getDimension<PropId::OfxParamPropPageChild>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsPage& setPageChild(const Container& values) {
-        props_.setAll<PropId::OfxParamPropPageChild>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsPage& setPageChild(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropPageChild>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsPage& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsPage& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsPage& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsPage& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsPage& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsPage& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsPage& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsPage& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsPage& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsPage& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsPage& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsParametric
-class ParamsParametric : public PropertySetAccessor<ParamsParametric> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropParametricDimension
-    int parametricDimension() const {
-        return props_.get<PropId::OfxParamPropParametricDimension>();
-    }
-
-    ParamsParametric& setParametricDimension(int value) {
-        props_.set<PropId::OfxParamPropParametricDimension>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParametricUIColour
-    double parametricUIColour(int index = 0) const {
-        return props_.get<PropId::OfxParamPropParametricUIColour>(index);
-    }
-
-    std::vector<double> parametricUIColourAll() const {
-        return props_.getAll<PropId::OfxParamPropParametricUIColour>();
-    }
-
-    ParamsParametric& setParametricUIColour(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropParametricUIColour>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsParametric& appendParametricUIColour(double value) {
-        props_.set<PropId::OfxParamPropParametricUIColour>(value, props_.getDimension<PropId::OfxParamPropParametricUIColour>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsParametric& setParametricUIColour(const Container& values) {
-        props_.setAll<PropId::OfxParamPropParametricUIColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsParametric& setParametricUIColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropParametricUIColour>(values);
-        return *this;
-    }
-
-    // kOfxParamPropParametricInteractBackground
-    void* parametricInteractBackground() const {
-        return props_.get<PropId::OfxParamPropParametricInteractBackground>();
-    }
-
-    ParamsParametric& setParametricInteractBackground(void* value) {
-        props_.set<PropId::OfxParamPropParametricInteractBackground>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParametricRange
-    std::array<double, 2> parametricRange() const {
-        return props_.getAll<PropId::OfxParamPropParametricRange>();
-    }
-
-    ParamsParametric& setParametricRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropParametricRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsParametric& setParametricRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropParametricRange>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsParametric& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsParametric& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsParametric& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsParametric& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsParametric& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsParametric& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsParametric& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsParametric& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsParametric& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsParametric& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsParametric& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsParametric& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsParametric& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsParametric& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsParametric& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsParametric& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsParametric& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsParametric& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsParametric& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsParametric& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsParametric& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsParametric& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsParametric& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsParametric& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsParametric& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsParametric& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsPushButton
-class ParamsPushButton : public PropertySetAccessor<ParamsPushButton> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsPushButton& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsPushButton& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsPushButton& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsPushButton& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsPushButton& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsPushButton& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsPushButton& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsPushButton& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsPushButton& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsPushButton& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsPushButton& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsPushButton& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsPushButton& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsPushButton& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsPushButton& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsPushButton& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsPushButton& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsPushButton& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsPushButton& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsPushButton& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsRGB
-class ParamsRGB : public PropertySetAccessor<ParamsRGB> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropColourManagement
-    CStringView colourManagement() const {
-        return props_.get<PropId::OfxParamPropColourManagement>();
-    }
-
-    ParamsRGB& setColourManagement(const char* value) {
-        props_.set<PropId::OfxParamPropColourManagement>(value);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsRGB& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsRGB& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsRGB& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsRGB& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsRGB& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsRGB& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsRGB& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsRGB& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsRGB& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsRGB& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsRGB& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsRGB& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsRGB& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsRGB& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsRGB& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsRGB& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsRGB& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsRGB& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsRGB& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsRGB& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    double defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, double>(index);
-    }
-
-    std::vector<double> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, double>();
-    }
-
-    ParamsRGB& setDefaultValue(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsRGB& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsRGB& setDefaultValue(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsRGB& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsRGB& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsRGB& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsRGB& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsRGB& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsRGB& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-    // kOfxParamPropMin
-    double min(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMin, double>(index);
-    }
-
-    std::vector<double> minAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMin, double>();
-    }
-
-    ParamsRGB& setMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsRGB& setMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsRGB& setMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropMax
-    double max(int index = 0) const {
-        return props_.get<PropId::OfxParamPropMax, double>(index);
-    }
-
-    std::vector<double> maxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropMax, double>();
-    }
-
-    ParamsRGB& setMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsRGB& setMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsRGB& setMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropMax, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMin
-    double displayMin(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, double>(index);
-    }
-
-    std::vector<double> displayMinAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMin, double>();
-    }
-
-    ParamsRGB& setDisplayMin(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMin, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsRGB& setDisplayMin(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsRGB& setDisplayMin(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(values);
-        return *this;
-    }
-
-    // kOfxParamPropDisplayMax
-    double displayMax(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, double>(index);
-    }
-
-    std::vector<double> displayMaxAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDisplayMax, double>();
-    }
-
-    ParamsRGB& setDisplayMax(double value, int index = 0) {
-        props_.set<PropId::OfxParamPropDisplayMax, double>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsRGB& setDisplayMax(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsRGB& setDisplayMax(std::initializer_list<double> values) {
-        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(values);
-        return *this;
-    }
-
-};
-
-// ParamsRGBA has the same properties as ParamsRGB
-using ParamsRGBA = ParamsRGB;
-
-// Property set accessor for: ParamsStrChoice
-class ParamsStrChoice : public PropertySetAccessor<ParamsStrChoice> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropChoiceOption
-    CStringView choiceOption(int index = 0) const {
-        return props_.get<PropId::OfxParamPropChoiceOption>(index);
-    }
-
-    std::vector<CStringView> choiceOptionAll() const {
-        return props_.getAll<PropId::OfxParamPropChoiceOption>();
-    }
-
-    ParamsStrChoice& setChoiceOption(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropChoiceOption>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsStrChoice& appendChoiceOption(const char* value) {
-        props_.set<PropId::OfxParamPropChoiceOption>(value, props_.getDimension<PropId::OfxParamPropChoiceOption>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsStrChoice& setChoiceOption(const Container& values) {
-        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsStrChoice& setChoiceOption(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropChoiceOption>(values);
-        return *this;
-    }
-
-    // kOfxParamPropChoiceEnum
-    CStringView choiceEnum(int index = 0) const {
-        return props_.get<PropId::OfxParamPropChoiceEnum>(index);
-    }
-
-    std::vector<CStringView> choiceEnumAll() const {
-        return props_.getAll<PropId::OfxParamPropChoiceEnum>();
-    }
-
-    ParamsStrChoice& setChoiceEnum(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropChoiceEnum>(value, index);
-        return *this;
-    }
-
-    // Add a value after the last one
-    ParamsStrChoice& appendChoiceEnum(const char* value) {
-        props_.set<PropId::OfxParamPropChoiceEnum>(value, props_.getDimension<PropId::OfxParamPropChoiceEnum>());
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsStrChoice& setChoiceEnum(const Container& values) {
-        props_.setAll<PropId::OfxParamPropChoiceEnum>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsStrChoice& setChoiceEnum(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxParamPropChoiceEnum>(values);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsStrChoice& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsStrChoice& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsStrChoice& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsStrChoice& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsStrChoice& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsStrChoice& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsStrChoice& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsStrChoice& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsStrChoice& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsStrChoice& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsStrChoice& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsStrChoice& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsStrChoice& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsStrChoice& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsStrChoice& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsStrChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsStrChoice& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsStrChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsStrChoice& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsStrChoice& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    CStringView defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
-    }
-
-    std::vector<CStringView> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
-    }
-
-    ParamsStrChoice& setDefaultValue(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsStrChoice& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsStrChoice& setDefaultValue(std::initializer_list<const char*> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsStrChoice& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsStrChoice& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsStrChoice& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsStrChoice& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsStrChoice& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsStrChoice& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property set accessor for: ParamsString
-class ParamsString : public PropertySetAccessor<ParamsString> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropStringMode
-    CStringView stringMode() const {
-        return props_.get<PropId::OfxParamPropStringMode>();
-    }
-
-    ParamsString& setStringMode(const char* value) {
-        props_.set<PropId::OfxParamPropStringMode>(value);
-        return *this;
-    }
-
-    // kOfxParamPropStringFilePathExists
-    bool stringFilePathExists() const {
-        return props_.get<PropId::OfxParamPropStringFilePathExists>();
-    }
-
-    ParamsString& setStringFilePathExists(bool value) {
-        props_.set<PropId::OfxParamPropStringFilePathExists>(value);
-        return *this;
-    }
-
-    // kOfxPropType
-    CStringView type() const {
-        return props_.get<PropId::OfxPropType>();
-    }
-
-    // kOfxPropName
-    CStringView name() const {
-        return props_.get<PropId::OfxPropName>();
-    }
-
-    // kOfxPropLabel
-    CStringView label() const {
-        return props_.get<PropId::OfxPropLabel>();
-    }
-
-    ParamsString& setLabel(const char* value) {
-        props_.set<PropId::OfxPropLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropShortLabel
-    CStringView shortLabel() const {
-        return props_.get<PropId::OfxPropShortLabel>();
-    }
-
-    ParamsString& setShortLabel(const char* value) {
-        props_.set<PropId::OfxPropShortLabel>(value);
-        return *this;
-    }
-
-    // kOfxPropLongLabel
-    CStringView longLabel() const {
-        return props_.get<PropId::OfxPropLongLabel>();
-    }
-
-    ParamsString& setLongLabel(const char* value) {
-        props_.set<PropId::OfxPropLongLabel>(value);
-        return *this;
-    }
-
-    // kOfxParamPropType
-    CStringView paramType() const {
-        return props_.get<PropId::OfxParamPropType>();
-    }
-
-    // kOfxParamPropSecret
-    bool secret() const {
-        return props_.get<PropId::OfxParamPropSecret>();
-    }
-
-    ParamsString& setSecret(bool value) {
-        props_.set<PropId::OfxParamPropSecret>(value);
-        return *this;
-    }
-
-    // kOfxParamPropHint
-    CStringView hint() const {
-        return props_.get<PropId::OfxParamPropHint>();
-    }
-
-    ParamsString& setHint(const char* value) {
-        props_.set<PropId::OfxParamPropHint>(value);
-        return *this;
-    }
-
-    // kOfxParamPropScriptName
-    CStringView scriptName() const {
-        return props_.get<PropId::OfxParamPropScriptName>();
-    }
-
-    ParamsString& setScriptName(const char* value) {
-        props_.set<PropId::OfxParamPropScriptName>(value);
-        return *this;
-    }
-
-    // kOfxParamPropParent
-    CStringView parent() const {
-        return props_.get<PropId::OfxParamPropParent>();
-    }
-
-    ParamsString& setParent(const char* value) {
-        props_.set<PropId::OfxParamPropParent>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEnabled
-    bool enabled() const {
-        return props_.get<PropId::OfxParamPropEnabled>();
-    }
-
-    ParamsString& setEnabled(bool value) {
-        props_.set<PropId::OfxParamPropEnabled>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDataPtr
-    void* dataPtr() const {
-        return props_.get<PropId::OfxParamPropDataPtr>();
-    }
-
-    ParamsString& setDataPtr(void* value) {
-        props_.set<PropId::OfxParamPropDataPtr>(value);
-        return *this;
-    }
-
-    // kOfxPropIcon
-    std::array<CStringView, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    ParamsString& setIcon(const std::array<CStringView, 2>& values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsString& setIcon(std::initializer_list<const char*> values) {
-        props_.setAll<PropId::OfxPropIcon>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractV1
-    void* interactV1() const {
-        return props_.get<PropId::OfxParamPropInteractV1>();
-    }
-
-    ParamsString& setInteractV1(void* value) {
-        props_.set<PropId::OfxParamPropInteractV1>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    ParamsString& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsString& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractSizeAspect
-    double interactSizeAspect() const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>();
-    }
-
-    ParamsString& setInteractSizeAspect(double value) {
-        props_.set<PropId::OfxParamPropInteractSizeAspect>(value);
-        return *this;
-    }
-
-    // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    ParamsString& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsString& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    ParamsString& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamsString& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // kOfxParamPropHasHostOverlayHandle
-    bool hasHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>();
-    }
-
-    // kOfxParamPropUseHostOverlayHandle
-    bool useHostOverlayHandle() const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>();
-    }
-
-    ParamsString& setUseHostOverlayHandle(bool value) {
-        props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
-        return *this;
-    }
-
-    // kOfxParamPropDefault
-    CStringView defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, const char*>(index);
-    }
-
-    std::vector<CStringView> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, CStringView>();
-    }
-
-    ParamsString& setDefaultValue(const char* value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, const char*>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsString& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    ParamsString& setDefaultValue(std::initializer_list<const char*> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, const char*>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsString& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsString& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsString& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsString& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsString& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsString& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
-        return *this;
-    }
-
-};
-
-// Property group accessor for: ParamsValue, part of
-//   ParamsBoolean, ParamsBytes, ParamsChoice, ParamsCustom, ParamsDouble, ParamsDouble2D,
-//   ParamsDouble3D, ParamsInteger, ParamsInteger2D, ParamsInteger3D, ParamsRGB,
-//   ParamsRGBA, ParamsStrChoice, ParamsString
-class ParamsValue : public PropertySetAccessor<ParamsValue> {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    // kOfxParamPropDefault
-    // Multi-type property (supports: int, double, string, pointer)
-    template<typename T>
-    T defaultValue(int index = 0) const {
-        return props_.get<PropId::OfxParamPropDefault, T>(index);
-    }
-
-    template<typename T>
-    std::vector<T> defaultValueAll() const {
-        return props_.getAllTyped<PropId::OfxParamPropDefault, T>();
-    }
-
-    // Multi-type property (supports: int, double, string, pointer)
-    template<typename T>
-    ParamsValue& setDefaultValue(T value, int index = 0) {
-        props_.set<PropId::OfxParamPropDefault, T>(value, index);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename T, typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ParamsValue& setDefaultValue(const Container& values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    template<typename T>
-    ParamsValue& setDefaultValue(std::initializer_list<T> values) {
-        props_.setAllTyped<PropId::OfxParamPropDefault, T>(values);
-        return *this;
-    }
-
-    // kOfxParamPropAnimates
-    bool animates() const {
-        return props_.get<PropId::OfxParamPropAnimates>();
-    }
-
-    ParamsValue& setAnimates(bool value) {
-        props_.set<PropId::OfxParamPropAnimates>(value);
-        return *this;
-    }
-
-    // kOfxParamPropIsAnimating
-    bool isAnimating() const {
-        return props_.get<PropId::OfxParamPropIsAnimating>();
-    }
-
-    // kOfxParamPropIsAutoKeying
-    bool isAutoKeying() const {
-        return props_.get<PropId::OfxParamPropIsAutoKeying>();
-    }
-
-    // kOfxParamPropPersistant
-    bool persistant() const {
-        return props_.get<PropId::OfxParamPropPersistant>();
-    }
-
-    ParamsValue& setPersistant(bool value) {
-        props_.set<PropId::OfxParamPropPersistant>(value);
-        return *this;
-    }
-
-    // kOfxParamPropEvaluateOnChange
-    bool evaluateOnChange() const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>();
-    }
-
-    ParamsValue& setEvaluateOnChange(bool value) {
-        props_.set<PropId::OfxParamPropEvaluateOnChange>(value);
-        return *this;
-    }
-
-    // kOfxParamPropPluginMayWrite
-    bool pluginMayWrite() const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>();
-    }
-
-    ParamsValue& setPluginMayWrite(bool value) {
-        props_.set<PropId::OfxParamPropPluginMayWrite>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCacheInvalidation
-    CStringView cacheInvalidation() const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>();
-    }
-
-    ParamsValue& setCacheInvalidation(const char* value) {
-        props_.set<PropId::OfxParamPropCacheInvalidation>(value);
-        return *this;
-    }
-
-    // kOfxParamPropCanUndo
-    bool canUndo() const {
-        return props_.get<PropId::OfxParamPropCanUndo>();
-    }
-
-    ParamsValue& setCanUndo(bool value) {
-        props_.set<PropId::OfxParamPropCanUndo>(value);
         return *this;
     }
 

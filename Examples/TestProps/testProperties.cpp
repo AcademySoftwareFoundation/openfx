@@ -1202,11 +1202,11 @@ static OfxStatus describeInContext(OfxImageEffectHandle effect,
 
   // The parameter type's accessor sets the properties whose type depends on
   // the parameter's type, such as the default, with that type: double here.
-  plugin::propsets::ParamsDouble paramDesc(accessor);
+  plugin::propsets::ParamDouble paramDesc(accessor);
   paramDesc.setDefaultValue(1.0);  // the property's dimension varies, so index 0
   paramDesc.setMin(0.0, 0);        // the same, with the index given
   paramDesc.setMax(10.0, 0);
-  Logger::info("  Using ParamsDouble accessor with multi-type properties!");
+  Logger::info("  Using ParamDouble accessor with multi-type properties!");
 
   if (OfxStatus s =
           gParamSuite->paramDefine(paramSet, kOfxParamTypeString, "caption", &props);
