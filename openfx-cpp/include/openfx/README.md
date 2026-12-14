@@ -770,11 +770,11 @@ text.
 `CStringView` converts implicitly to `const char*` and `std::string_view`, so
 you can pass it straight to a C call or a `string_view` parameter.
 `std::string(s)` copies the text, and `<<` streams it, so `openfx::format()`
-and the `Logger` accept a `CStringView`. A `CStringView` is never null: a
-null from the host reads as `""`. Use `c_str()` for printf and other varargs
-functions, which can't take a class type. The raw
-calls and the multi-type getter return the type you ask for, so
-`getRaw<const char*>(name)` and `get<id, const char*>()` return a
+and the `Logger` accept a `CStringView`. `std::format` and fmt format it as a
+`std::string_view`. A `CStringView` is never null: a null from the host reads
+as `""`. Use `c_str()` for printf and other varargs functions, which can't
+take a class type. The raw calls and the multi-type getter return the type you
+ask for, so `getRaw<const char*>(name)` and `get<id, const char*>()` return a
 `const char*`.
 
 ```cpp

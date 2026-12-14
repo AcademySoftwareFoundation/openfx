@@ -85,6 +85,10 @@ class CStringView {
   friend std::ostream& operator<<(std::ostream& os, CStringView s) {
     return os << s.str_;
   }
+  // fmt formats a CStringView as this string_view: fmt 10 and later don't use
+  // the implicit conversion. std::format has the formatter at the end of this
+  // file.
+  friend constexpr std::string_view format_as(CStringView s) noexcept { return s.str_; }
 
  private:
   const char* str_ = "";
@@ -112,3 +116,21 @@ class StringArg {
 };
 
 }  // namespace openfx
+
+#if __has_include(<version>)
+#  include <version>
+#endif
+#ifdef __cpp_lib_format
+#  include <format>
+
+// std::format formats a CStringView as a std::string_view, with the same
+// format specifications.
+namespace std {
+template <>
+struct formatter<openfx::CStringView, char> : formatter<string_view, char> {
+  auto format(openfx::CStringView s, format_context& ctx) const {
+    return formatter<string_view, char>::format(s, ctx);
+  }
+};
+}  // namespace std
+#endif

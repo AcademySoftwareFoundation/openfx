@@ -20,6 +20,11 @@
 
 #include "harness.h"
 
+#if __has_include(<fmt/format.h>)
+#  include <fmt/format.h>
+#  define OFX_TEST_FMT 1
+#endif
+
 using openfx::CStringView;
 
 namespace {
@@ -126,6 +131,20 @@ TEST_CASE(cstring_view_streams_its_characters) {
   stream << CStringView(kText) << '|' << CStringView(nullptr) << '|';
   CHECK(stream.str() == "OfxBitDepthFloat||");
   CHECK(openfx::format("depth {}", CStringView(kText)) == "depth OfxBitDepthFloat");
+}
+
+TEST_CASE(cstring_view_formats_as_a_string) {
+  const Copy copy;
+  const CStringView text(copy.text);
+  CHECK(openfx::format("[{}]", text) == "[OfxBitDepthFloat]");
+  CHECK(format_as(text) == kText);  // what fmt formats
+#ifdef OFX_TEST_FMT
+  CHECK(fmt::format("[{:>18}]", text) == "[  OfxBitDepthFloat]");
+#endif
+#ifdef __cpp_lib_format
+  CHECK(std::format("[{:>18}]", text) == "[  OfxBitDepthFloat]");
+  CHECK(std::format("[{:.3}]", CStringView(nullptr)) == "[]");
+#endif
 }
 
 TEST_CASE(cstring_view_copies_into_a_std_string) {
