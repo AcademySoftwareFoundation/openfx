@@ -186,7 +186,10 @@ Every generated accessor also has a getter for each property, so a plugin can
 read back what it set. ``params.find<DoubleParam>(name)`` returns an empty
 ``std::optional`` if the set has no parameter of that name. A typed
 parameter's ``getDefault()`` returns its default as the parameter's value
-type, and ``resetToDefault()`` sets the value to the default.
+type, and ``resetToDefault()`` sets the value at the current time to the
+default. The specification doesn't say whether a reset removes a parameter's
+animation, so ``resetToDefault()`` leaves any keyframes; call
+``deleteAllKeys()`` first to remove them.
 
 A parameter's default and limits take its value type too:
 ``setDefaultValue``, ``setMin``, ``setMax``, ``setDisplayMin`` and

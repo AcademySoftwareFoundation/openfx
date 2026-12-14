@@ -59,6 +59,15 @@ inline ParamHandles fetchParam(const OfxParameterSuiteV1* suite, OfxParamSetHand
   return handles;
 }
 
+// Whether a parameter's property set has kOfxParamPropDefaultCoordinateSystem,
+// which only the double parameters' sets have.
+template <class Accessor, class = void>
+inline constexpr bool hasDefaultCoordinateSystem = false;
+template <class Accessor>
+inline constexpr bool hasDefaultCoordinateSystem<
+    Accessor, std::void_t<decltype(std::declval<Accessor>().defaultCoordinateSystem())>> =
+    true;
+
 inline ParamHandles paramPropSet(const OfxParameterSuiteV1* suite, OfxParamHandle param) {
   ParamHandles handles{param, nullptr};
   checkParamStatus(suite->paramGetPropertySet(param, &handles.propSet),
@@ -254,16 +263,21 @@ class TypedParam : public ParamBase {
   // Typed view of this parameter's properties.
   Accessor accessor() const { return Accessor(props()); }
 
-  // Set the current value to the parameter's default, from getDefault(). A
-  // spatial default that is normalised to the project's size is in other
-  // coordinates from the value, so for one of those this throws OfxException
-  // with kOfxStatErrValue.
+  // Sets the value at the current time to the parameter's default, from
+  // getDefault(), as setValue() does, so any keyframes stay. The specification
+  // doesn't say whether resetting a parameter removes its animation, and a
+  // plugin can't find out what its host does, so this leaves the keyframes
+  // alone. A plugin that wants them gone calls deleteAllKeys() first.
+  //
+  // A double parameter's default may be normalised to the project's size, and
+  // is then in other coordinates from the value, so for one of those this
+  // throws OfxException with kOfxStatErrValue.
   void resetToDefault() {
-    const PropertyAccessor props = this->props().soft();
-    if (props.getRaw<const char*>(kOfxParamPropDefaultCoordinateSystem) ==
-        std::string_view(kOfxParamCoordinatesNormalised))
-      throw OfxException(kOfxStatErrValue,
-                         format("parameter {} has a normalised default", name()));
+    if constexpr (detail::hasDefaultCoordinateSystem<Accessor>) {
+      if (accessor().soft().defaultCoordinateSystem() == kOfxParamCoordinatesNormalised)
+        throw OfxException(kOfxStatErrValue,
+                           format("parameter {} has a normalised default", name()));
+    }
     auto& self = static_cast<Derived&>(*this);
     self.setValue(self.getDefault());
   }

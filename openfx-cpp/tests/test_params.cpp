@@ -173,6 +173,44 @@ TEST_CASE(reset_to_default_sets_each_types_default) {
                   openfx::OfxException);
 }
 
+TEST_CASE(reset_to_default_keeps_the_keys) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  descriptor.defineDouble("gain").setDefaultValue(1.0);
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  auto gain = params.get<plugin::DoubleParam>("gain");
+  gain.setValueAtTime(1.0, 2.0);
+  gain.setValueAtTime(5.0, 3.0);
+  gain.resetToDefault();
+  CHECK(gain.numKeys() >= 2);
+  gain.deleteAllKeys();
+  gain.resetToDefault();
+  CHECK(gain.numKeys() == 0);
+  CHECK(gain.getValue() == 1.0);
+}
+
+TEST_CASE(only_a_double_parameter_has_a_normalised_default) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  // The coordinate system means nothing to a colour, so resetToDefault()
+  // doesn't read it, even where a set has it.
+  descriptor.defineRGB("tint")
+      .setDefaultValue(OfxRGBColourD{1, 0.5, 0})
+      .props()
+      .setRaw(kOfxParamPropDefaultCoordinateSystem, kOfxParamCoordinatesNormalised);
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  auto tint = params.get<plugin::RGBParam>("tint");
+  CHECK(tint.props().getRaw<const char*>(kOfxParamPropDefaultCoordinateSystem) ==
+        std::string_view(kOfxParamCoordinatesNormalised));
+  tint.setValue({0, 0, 0});
+  tint.resetToDefault();
+  CHECK(tint.getValue().g == 0.5);
+}
+
 TEST_CASE(defaults_and_limits_take_the_parameters_value_type) {
   tests::Effect effect;
   plugin::ParamSet descriptor(effect.handle(), effect.suites);
