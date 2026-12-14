@@ -176,51 +176,48 @@ def check_default(name: str, md: dict) -> None:
 # the result of Menu::define(), whose type is Choice or StrChoice.
 GROUP_ACCESSORS = ("ParamCommon", "ParamValue")
 
-# The type of each parameter type's values, as the parameter suite passes them.
-# In a parameter type's set, the properties whose type depends on the
-# parameter's type, such as the default and the range, take this type alone.
-PARAM_VALUE_TYPES = {
-    "kOfxParamTypeInteger": "int",
-    "kOfxParamTypeInteger2D": "int",
-    "kOfxParamTypeInteger3D": "int",
-    "kOfxParamTypeBoolean": "int",
-    "kOfxParamTypeChoice": "int",
-    "kOfxParamTypeDouble": "double",
-    "kOfxParamTypeDouble2D": "double",
-    "kOfxParamTypeDouble3D": "double",
-    "kOfxParamTypeRGB": "double",
-    "kOfxParamTypeRGBA": "double",
-    "kOfxParamTypeStrChoice": "string",
-    "kOfxParamTypeString": "string",
-    "kOfxParamTypeCustom": "string",
-    "kOfxParamTypeBytes": "pointer",
-}
-
 
 def param_value_types(
     param_types: list[dict], props_by_set: dict, props_metadata: dict
 ) -> dict[str, str]:
-    """Return the value type of each parameter type's property set, by set name,
-    from PARAM_VALUE_TYPES. Raises ValueError if PARAM_VALUE_TYPES gives a type
-    that isn't a parameter type, or if a set that has a property of several
-    types has no value type, or a value type the property doesn't take.
+    """Return the value type of each parameter type's property set, by set name.
+
+    A parameter type's @propset gives the type of the parameter's values, as
+    the parameter suite passes them, in its valueType entry. In that set, the
+    properties whose type depends on the parameter's type, such as the default
+    and the range, take this type alone. Raises ValueError if a set that isn't
+    a parameter type's has a valueType, if a set that has a property of
+    several types has no valueType or one the property doesn't take, or if a
+    set has a valueType but no such property.
     """
-    unknown = set(PARAM_VALUE_TYPES) - {t["name"] for t in param_types}
-    if unknown:
-        raise ValueError(f"not parameter types: {', '.join(sorted(unknown))}")
+    param_sets = [t["propset"] for t in param_types]
+    stray = sorted(
+        name
+        for name, pset in props_by_set.items()
+        if isinstance(pset, dict) and "valueType" in pset and name not in param_sets
+    )
+    if stray:
+        raise ValueError(
+            f"valueType is only for parameter types' sets: {', '.join(stray)}"
+        )
     value_types = {}
-    for param_type in param_types:
-        pset = param_type["propset"]
-        value_type = PARAM_VALUE_TYPES.get(param_type["name"])
+    for pset in param_sets:
+        value_type = props_by_set[pset].get("valueType")
+        typed_by_value = False
         for prop in props_for_set(pset, props_by_set):
             types = props_metadata.get(prop, {}).get("type")
             if not isinstance(types, list) or len(types) < 2:
                 continue
+            typed_by_value = True
             if value_type not in types:
                 raise ValueError(
-                    f"{pset}: {prop} takes {types}, but the parameter's values are "
-                    f"{value_type or 'not in PARAM_VALUE_TYPES'}"
+                    f"{pset}: {prop} takes {types}, but the set's valueType is "
+                    f"{value_type or 'missing'}"
                 )
+        if value_type and not typed_by_value:
+            raise ValueError(
+                f"{pset}: has a valueType, but no property whose type depends on it"
+            )
         if value_type:
             value_types[pset] = value_type
     return value_types

@@ -360,7 +360,10 @@ def generate_property_set_documentation(
 
             # Write access information
             write_access = props_by_set[pset].get("write", "unknown")
-            outfile.write(f"- **Write Access**: {write_access}\n\n")
+            outfile.write(f"- **Write Access**: {write_access}\n")
+            if value_type := props_by_set[pset].get("valueType"):
+                outfile.write(f"- **Value Type**: {value_type}\n")
+            outfile.write("\n")
 
             # List all properties in this set
             outfile.write("**Properties**\n\n")

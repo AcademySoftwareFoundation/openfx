@@ -316,6 +316,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: int
 
 **Properties**
 
@@ -355,6 +356,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: pointer
 
 **Properties**
 
@@ -394,6 +396,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: int
 
 **Properties**
 
@@ -435,6 +438,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: string
 
 **Properties**
 
@@ -475,6 +479,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: double
 
 **Properties**
 
@@ -523,6 +528,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: double
 
 **Properties**
 
@@ -571,6 +577,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: double
 
 **Properties**
 
@@ -643,6 +650,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: int
 
 **Properties**
 
@@ -686,6 +694,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: int
 
 **Properties**
 
@@ -730,6 +739,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: int
 
 **Properties**
 
@@ -870,6 +880,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: double
 
 **Properties**
 
@@ -914,6 +925,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: double
 
 **Properties**
 
@@ -958,6 +970,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: string
 
 **Properties**
 
@@ -999,6 +1012,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
+- **Value Type**: string
 
 **Properties**
 

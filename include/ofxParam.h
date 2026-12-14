@@ -1522,6 +1522,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamDouble
     write: plugin
+    valueType: double
     props:
       - OfxParamPropShowTimeMarker
       - OfxParamPropDoubleType
@@ -1535,18 +1536,21 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamDouble2D
     write: plugin
+    valueType: double
     props:
       - ParamDouble2D3D_REF
 */
 
 /** @propset ParamDouble3D
     write: plugin
+    valueType: double
     props:
       - ParamDouble2D3D_REF
 */
 
 /** @propset ParamInteger
     write: plugin
+    valueType: int
     props:
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
@@ -1556,18 +1560,21 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamInteger2D
     write: plugin
+    valueType: int
     props:
       - ParamInteger2D3D_REF
 */
 
 /** @propset ParamInteger3D
     write: plugin
+    valueType: int
     props:
       - ParamInteger2D3D_REF
 */
 
 /** @propset ParamBoolean
     write: plugin
+    valueType: int
     props:
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
@@ -1576,6 +1583,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamString
     write: plugin
+    valueType: string
     props:
       - OfxParamPropStringMode
       - OfxParamPropStringFilePathExists
@@ -1586,6 +1594,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamBytes
     write: plugin
+    valueType: pointer
     props:
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
@@ -1594,6 +1603,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamRGB
     write: plugin
+    valueType: double
     props:
       - OfxParamPropColourManagement
       - ParamCommon_REF
@@ -1604,6 +1614,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamRGBA
     write: plugin
+    valueType: double
     props:
       - OfxParamPropColourManagement
       - ParamCommon_REF
@@ -1614,6 +1625,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamChoice
     write: plugin
+    valueType: int
     props:
       - OfxParamPropChoiceOption
       - OfxParamPropChoiceOrder
@@ -1624,6 +1636,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamStrChoice
     write: plugin
+    valueType: string
     props:
       - OfxParamPropChoiceOption
       - OfxParamPropChoiceEnum
@@ -1634,6 +1647,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propset ParamCustom
     write: plugin
+    valueType: string
     props:
       - OfxParamPropCustomCallbackV1
       - ParamCommon_REF

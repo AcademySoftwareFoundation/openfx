@@ -229,6 +229,11 @@ are standalone `/** ... */` comments, not attached to a `#define`.
 ```
 
 - `write:` sets the default write permission (`plugin` or `host`)
+- `valueType:`, only in a parameter type's set, gives the type of the
+  parameter's values (`int`, `double`, `string` or `pointer`). The
+  properties whose type depends on the parameter's type, such as
+  `OfxParamPropDefault` and `OfxParamPropMin`, take this type alone in
+  that set, and the generated accessors use it.
 - Each property in `props:` can be followed by `|` and comma-separated
   modifiers:
   - `write=host` (or `plugin`, or `all` for both) — override the write
@@ -249,8 +254,9 @@ When multiple property sets share a common subset of properties, use
     - OfxPropLabel
 */
 
-/** @propset IntParam
+/** @propset ParamInteger
     write: plugin
+    valueType: int
     props:
       - ParamCommon_REF
       - OfxParamPropDefault
