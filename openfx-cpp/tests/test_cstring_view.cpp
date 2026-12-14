@@ -142,7 +142,7 @@ TEST_CASE(cstring_view_formats_as_a_string) {
   CHECK(openfx::format("[{}]", text) == "[OfxBitDepthFloat]");
   CHECK(format_as(text) == kText);  // what fmt formats
 #ifdef OFX_TEST_FMT
-  CHECK(fmt::format("[{:>18}]", text) == "[  OfxBitDepthFloat]");
+  CHECK(fmt::format(FMT_STRING("[{:>18}]"), text) == "[  OfxBitDepthFloat]");
 #endif
 #ifdef __cpp_lib_format
   CHECK(std::format("[{:>18}]", text) == "[  OfxBitDepthFloat]");
