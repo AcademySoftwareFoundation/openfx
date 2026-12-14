@@ -398,12 +398,12 @@ Options parseArgs(int argc, char** argv) {
     else if (a == "--components") {
       auto c =
           openfx::pixelComponentsFromName("OfxImageComponent" + need(i, "--components"));
-      if (!c)
+      if (!c || *c == openfx::PixelComponents::None)
         throw std::runtime_error("--components needs RGBA, RGB or Alpha");
       o.components = *c;
     } else if (a == "--depth") {
       auto d = openfx::pixelDepthFromName("OfxBitDepth" + need(i, "--depth"));
-      if (!d)
+      if (!d || *d == openfx::PixelDepth::Half || *d == openfx::PixelDepth::None)
         throw std::runtime_error("--depth needs Byte, Short or Float");
       o.depth = *d;
     } else if (a == "--origin") {

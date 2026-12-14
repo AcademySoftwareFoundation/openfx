@@ -4,8 +4,9 @@
 
 // The pixel vocabulary shared by plugins and hosts: bit depth and component
 // layout, the kOfx* property values for each, and the arithmetic that follows
-// from them (channel counts, byte sizes). This covers the CPU formats that every
-// host supports. Half float, YUV and custom component layouts are out of scope.
+// from them (channel counts, byte sizes). This covers the CPU formats in the
+// specification, and None, which a host gives a clip with nothing to show.
+// YUV and custom component layouts are out of scope.
 
 #include <ofxImageEffect.h>
 
@@ -14,8 +15,8 @@
 
 namespace openfx {
 
-enum class PixelDepth { Byte, Short, Float };
-enum class PixelComponents { RGBA, RGB, Alpha };
+enum class PixelDepth { Byte, Short, Float, Half, None };
+enum class PixelComponents { RGBA, RGB, Alpha, None };
 
 constexpr const char* pixelDepthName(PixelDepth d) {
   switch (d) {
@@ -25,6 +26,10 @@ constexpr const char* pixelDepthName(PixelDepth d) {
       return kOfxBitDepthShort;
     case PixelDepth::Float:
       return kOfxBitDepthFloat;
+    case PixelDepth::Half:
+      return kOfxBitDepthHalf;
+    case PixelDepth::None:
+      return kOfxBitDepthNone;
   }
   return kOfxBitDepthNone;
 }
@@ -37,20 +42,25 @@ constexpr const char* pixelComponentsName(PixelComponents c) {
       return kOfxImageComponentRGB;
     case PixelComponents::Alpha:
       return kOfxImageComponentAlpha;
+    case PixelComponents::None:
+      return kOfxImageComponentNone;
   }
   return kOfxImageComponentNone;
 }
 
+// The enum for a property value, or nothing for a value the enum doesn't
+// cover, such as a host's own components.
 inline std::optional<PixelDepth> pixelDepthFromName(std::string_view name) {
-  for (PixelDepth d : {PixelDepth::Byte, PixelDepth::Short, PixelDepth::Float})
+  for (PixelDepth d : {PixelDepth::Byte, PixelDepth::Short, PixelDepth::Float,
+                       PixelDepth::Half, PixelDepth::None})
     if (name == pixelDepthName(d))
       return d;
   return std::nullopt;
 }
 
 inline std::optional<PixelComponents> pixelComponentsFromName(std::string_view name) {
-  for (PixelComponents c :
-       {PixelComponents::RGBA, PixelComponents::RGB, PixelComponents::Alpha})
+  for (PixelComponents c : {PixelComponents::RGBA, PixelComponents::RGB,
+                            PixelComponents::Alpha, PixelComponents::None})
     if (name == pixelComponentsName(c))
       return c;
   return std::nullopt;
@@ -64,6 +74,8 @@ constexpr int channelCount(PixelComponents c) {
       return 3;
     case PixelComponents::Alpha:
       return 1;
+    case PixelComponents::None:
+      return 0;
   }
   return 0;
 }
@@ -73,9 +85,12 @@ constexpr int bytesPerChannel(PixelDepth d) {
     case PixelDepth::Byte:
       return 1;
     case PixelDepth::Short:
+    case PixelDepth::Half:
       return 2;
     case PixelDepth::Float:
       return 4;
+    case PixelDepth::None:
+      return 0;
   }
   return 0;
 }

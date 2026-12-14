@@ -284,6 +284,9 @@ class EffectInstance : public openfx::host::EffectInstance {
   // The host declares no support for multiple clip depths, so the host warns
   // when a plugin's clip preferences put clips at different depths.
   void checkClipDepths(const openfx::host::ClipPreferences& answer) const;
+  // The host has no half-float images, and gives a clip no components only
+  // when it offers none, so it refuses a reply that asks for either.
+  void refuseUnsupportedFormats(openfx::host::ClipPreferences& answer) const;
   // Whether the host will connect any input clip. A generator has no input
   // clips, and --no-input leaves an optional input unconnected.
   bool connectsInputs() const;

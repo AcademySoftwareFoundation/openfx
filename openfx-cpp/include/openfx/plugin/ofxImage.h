@@ -125,7 +125,9 @@ class Image {
   CStringView components() const { return propsets::Image(acc()).components(); }
   // The depth and components as enums. Compare these rather than the strings
   // above, because the plugin's next suite call may end a host's string. Empty
-  // for a value that the enums don't cover, such as a host's own components.
+  // for a value that the enums don't cover, such as a host's own components,
+  // so two different values of that kind compare equal here; compare the
+  // strings to tell them apart.
   std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
   std::optional<PixelComponents> componentsEnum() const {
     return pixelComponentsFromName(components());

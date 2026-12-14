@@ -441,6 +441,23 @@ TEST_CASE(a_host_refuses_a_clip_preference_before_it_is_applied) {
   CHECK(!instance.applyClipPreferences(*answer));  // nothing left to change
 }
 
+TEST_CASE(a_host_reads_a_half_float_clip_preference) {
+  const std::string outputDepth =
+      openfx::clipPrefDepthProp(kOfxImageEffectOutputClipName);
+  Filter filter([&](std::string_view action, const void*, OfxPropertySetHandle,
+                    OfxPropertySetHandle outArgs) {
+    if (action != kOfxImageEffectActionGetClipPreferences)
+      return kOfxStatReplyDefault;
+    props()->propSetString(outArgs, outputDepth.c_str(), 0, kOfxBitDepthHalf);
+    return kOfxStatOK;
+  });
+  ExtendingInstance instance(*filter.descriptor);
+  instance.create();
+  const std::optional<host::ClipPreferences> answer = instance.queryClipPreferences();
+  CHECK(answer && answer->clips.at(kOfxImageEffectOutputClipName).depth ==
+                      openfx::PixelDepth::Half);
+}
+
 // ---------------------------------------------------------------------------
 // The region of definition
 // ---------------------------------------------------------------------------

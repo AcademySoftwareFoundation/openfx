@@ -133,9 +133,10 @@ class Clip {
   CStringView components() const { return propsets::ClipInstance(acc()).components(); }
   // The depth and components, as negotiated and as they were before the
   // host mapped them, as enums. Compare these rather than the strings, because
-  // the plugin's next suite call may end a host's string. Empty for a value
-  // that the enums don't cover: kOfxImageComponentNone on a clip with no
-  // input, or a host's own components.
+  // the plugin's next suite call may end a host's string. A clip with no input
+  // may have PixelComponents::None. Empty for a value that the enums don't
+  // cover, such as a host's own components, so two different values of that
+  // kind compare equal here; compare the strings to tell them apart.
   std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
   std::optional<PixelComponents> componentsEnum() const {
     return pixelComponentsFromName(components());

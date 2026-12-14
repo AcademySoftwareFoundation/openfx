@@ -798,9 +798,11 @@ if (src.depthEnum() == dst.depthEnum())            // safe: enums, not strings
 
 `Image` and `Clip` give the pixel depth and components as enums, which hold
 no host string: `depthEnum()` and `componentsEnum()`, and on `Clip` also
-`unmappedDepthEnum()` and `unmappedComponentsEnum()`. Each returns an empty
-`std::optional` for a value that the enums don't cover, such as
-`kOfxImageComponentNone`. A string argument that the dispatch passes to a
+`unmappedDepthEnum()` and `unmappedComponentsEnum()`. The enums cover every
+depth and component layout in the specification, including half float and
+`None`. Each returns an empty `std::optional` for a value that they don't
+cover, such as a host's own components, so two different values of that kind
+compare equal; compare the strings to tell them apart. A string argument that the dispatch passes to a
 virtual, such as the context of `describeInContext`, is a copy and lasts
 until the virtual returns.
 

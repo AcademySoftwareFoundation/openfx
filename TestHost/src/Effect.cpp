@@ -40,7 +40,7 @@ Components pickComponents(const PropertySet& clipDesc,
                              openfx::pixelComponentsName(*preferred)) != supported.end())
     return *preferred;
   for (const auto& name : supported) {
-    if (auto c = openfx::pixelComponentsFromName(name))
+    if (auto c = openfx::pixelComponentsFromName(name); c && *c != Components::None)
       return *c;
   }
   return Components::RGBA;
@@ -213,6 +213,10 @@ std::array<float, 4> ImageBuffer::pixel(int x, int y) const {
         return reinterpret_cast<const uint16_t*>(p)[c] / 65535.f;
       case Depth::Float:
         return reinterpret_cast<const float*>(p)[c];
+      case Depth::Half:
+        throw std::logic_error("this host has no half-float images");
+      case Depth::None:
+        break;
     }
     return 0.f;
   };
@@ -225,6 +229,8 @@ std::array<float, 4> ImageBuffer::pixel(int x, int y) const {
       float a = read(0);
       return {a, a, a, a};
     }
+    case Components::None:
+      break;
   }
   return {};
 }
@@ -244,6 +250,10 @@ void ImageBuffer::setPixel(int x, int y, std::array<float, 4> rgba) {
       case Depth::Float:
         reinterpret_cast<float*>(p)[c] = v;
         break;
+      case Depth::Half:
+        throw std::logic_error("this host has no half-float images");
+      case Depth::None:
+        break;
     }
   };
   switch (components_) {
@@ -255,6 +265,8 @@ void ImageBuffer::setPixel(int x, int y, std::array<float, 4> rgba) {
       break;
     case Components::Alpha:
       write(0, rgba[3]);
+      break;
+    case Components::None:
       break;
   }
 }
@@ -572,7 +584,7 @@ void EffectInstance::beforeAction(const char* action, PropertySet*,
 }
 
 void EffectInstance::updateClipPreferences() {
-  const auto answer = queryClipPreferences();
+  auto answer = queryClipPreferences();
   // An output left with no components, which a host may offer when there is no
   // input to follow, gets images with no pixels to render into.
   if (!project_.outputComponents.empty() && !connectsInputs()) {
@@ -587,10 +599,34 @@ void EffectInstance::updateClipPreferences() {
           "renders the plugin images with no pixels. An effect should ask for the "
           "output components it renders.");
   }
-  if (answer)
+  if (answer) {
+    refuseUnsupportedFormats(*answer);
     checkClipDepths(*answer);
+  }
   applyClipPreferences(answer.value_or(defaultClipPreferences()));
   negotiateOutputColourspace();
+}
+
+// A host may refuse a format it can't supply by changing the reply. This one
+// keeps what it offered instead.
+void EffectInstance::refuseUnsupportedFormats(
+    openfx::host::ClipPreferences& answer) const {
+  const auto offered = defaultClipPreferences();
+  for (auto& [name, preference] : answer.clips) {
+    const openfx::host::ClipPreference& was = offered.clips.at(name);
+    if (preference.depth == Depth::Half || preference.depth == Depth::None) {
+      openfx::Logger::warn(
+          "plugin asks for {} on clip {}, which this host does not supply",
+          openfx::pixelDepthName(preference.depth), name);
+      preference.depth = was.depth;
+    }
+    if (preference.components == Components::None && was.components != Components::None) {
+      openfx::Logger::warn(
+          "plugin asks for {} on clip {}, which this host does not supply",
+          openfx::pixelComponentsName(preference.components), name);
+      preference.components = was.components;
+    }
+  }
 }
 
 // A host that does not support multiple clip depths keeps every clip of an

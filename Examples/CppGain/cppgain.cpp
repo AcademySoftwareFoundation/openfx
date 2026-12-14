@@ -373,7 +373,10 @@ class GainPlugin : public ImageEffectPlugin {
 
     const auto depth = dst.depthEnum();
     const auto components = dst.componentsEnum();
-    if (!depth || !components || *components == PixelComponents::Alpha) {
+    const bool renderable =
+        depth && components && *depth != PixelDepth::Half && *depth != PixelDepth::None &&
+        (*components == PixelComponents::RGBA || *components == PixelComponents::RGB);
+    if (!renderable) {
       // A copy, because reading the components may end the depth's string.
       const std::string depthName(dst.pixelDepth());
       message(suites(), effect.handle(), kOfxMessageError, "cppgain.format",
@@ -404,6 +407,9 @@ class GainPlugin : public ImageEffectPlugin {
           case PixelDepth::Float:
             gainRows<float>(src, dst, window, nComps, adj, 1.0, first, y1, step);
             break;
+          case PixelDepth::Half:
+          case PixelDepth::None:
+            break;  // refused above
         }
       });
       if (!progress.update(static_cast<double>(band + 1) / kBands) || effect.abort())

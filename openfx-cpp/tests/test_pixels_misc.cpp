@@ -42,10 +42,13 @@ TEST_CASE(pixels_name_each_depth_and_round_trip) {
   CHECK(std::string_view(openfx::pixelDepthName(PixelDepth::Byte)) == kOfxBitDepthByte);
   CHECK(std::string_view(openfx::pixelDepthName(PixelDepth::Short)) == kOfxBitDepthShort);
   CHECK(std::string_view(openfx::pixelDepthName(PixelDepth::Float)) == kOfxBitDepthFloat);
-  for (PixelDepth depth : {PixelDepth::Byte, PixelDepth::Short, PixelDepth::Float})
+  CHECK(std::string_view(openfx::pixelDepthName(PixelDepth::Half)) == kOfxBitDepthHalf);
+  CHECK(std::string_view(openfx::pixelDepthName(PixelDepth::None)) == kOfxBitDepthNone);
+  for (PixelDepth depth : {PixelDepth::Byte, PixelDepth::Short, PixelDepth::Float,
+                           PixelDepth::Half, PixelDepth::None})
     CHECK(openfx::pixelDepthFromName(openfx::pixelDepthName(depth)) == depth);
-  CHECK(!openfx::pixelDepthFromName(kOfxBitDepthHalf).has_value());
   CHECK(!openfx::pixelDepthFromName("").has_value());
+  CHECK(!openfx::pixelDepthFromName("MyHostBitDepth").has_value());
 }
 
 TEST_CASE(pixels_name_each_component_layout_and_round_trip) {
@@ -55,11 +58,16 @@ TEST_CASE(pixels_name_each_component_layout_and_round_trip) {
         kOfxImageComponentRGB);
   CHECK(std::string_view(openfx::pixelComponentsName(PixelComponents::Alpha)) ==
         kOfxImageComponentAlpha);
-  for (PixelComponents components :
-       {PixelComponents::RGBA, PixelComponents::RGB, PixelComponents::Alpha})
+  CHECK(std::string_view(openfx::pixelComponentsName(PixelComponents::None)) ==
+        kOfxImageComponentNone);
+  for (PixelComponents components : {PixelComponents::RGBA, PixelComponents::RGB,
+                                     PixelComponents::Alpha, PixelComponents::None})
     CHECK(openfx::pixelComponentsFromName(openfx::pixelComponentsName(components)) ==
           components);
-  CHECK(!openfx::pixelComponentsFromName(kOfxImageComponentNone).has_value());
+  // Two values that the enum doesn't cover give the same empty result.
+  CHECK(openfx::pixelComponentsFromName("OfxImageComponentYUVA") ==
+        openfx::pixelComponentsFromName("MyHostComponents"));
+  CHECK(!openfx::pixelComponentsFromName("OfxImageComponentYUVA").has_value());
 }
 
 TEST_CASE(pixels_size_follows_from_the_depth_and_the_layout) {
@@ -69,6 +77,10 @@ TEST_CASE(pixels_size_follows_from_the_depth_and_the_layout) {
   CHECK(openfx::bytesPerChannel(PixelDepth::Byte) == 1);
   CHECK(openfx::bytesPerChannel(PixelDepth::Short) == 2);
   CHECK(openfx::bytesPerChannel(PixelDepth::Float) == 4);
+  CHECK(openfx::bytesPerChannel(PixelDepth::Half) == 2);
+  CHECK(openfx::bytesPerChannel(PixelDepth::None) == 0);
+  CHECK(openfx::channelCount(PixelComponents::None) == 0);
+  CHECK(openfx::bytesPerPixel(PixelComponents::RGBA, PixelDepth::Half) == 8);
   CHECK(openfx::bytesPerPixel(PixelComponents::RGBA, PixelDepth::Float) == 16);
   CHECK(openfx::bytesPerPixel(PixelComponents::RGB, PixelDepth::Byte) == 3);
   CHECK(openfx::bytesPerPixel(PixelComponents::Alpha, PixelDepth::Short) == 2);
