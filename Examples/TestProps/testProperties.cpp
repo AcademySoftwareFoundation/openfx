@@ -207,7 +207,7 @@ std::vector<PropRecord> getAllPropertiesOfSet(PropertyAccessor& accessor,
     bool status = readProperty(accessor, prop.def, values);
     if (status)
       result.push_back({prop.def, std::move(values)});
-    else
+    else if (!prop.host_optional)  // an optional property may be absent
       Logger::warn("Property not found: {}.{}", propertySetName, prop.def.name);
   }
   return result;

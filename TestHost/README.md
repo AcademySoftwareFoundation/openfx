@@ -434,9 +434,10 @@ Every property set the plugin sees is built from the generated metadata in
 `openfx-cpp/include/openfx/ofxPropsBySet.h`. The host looks up the property
 set by name (`EffectDescriptor`, `ClipInstance`, `Image`, the parameter sets,
 an action's `inArgs`...) and pre-defines every property with the type and
-dimension that the specification gives it. Host-written values are then set
-through the generated `openfx::host::propsets` accessor classes, so a mistake
-in a property's name or type in the host code is a compile error. An
+dimension that the specification gives it, except an optional property with
+no default, which stays unset until it is written. Host-written values are
+then set through the generated `openfx::host::propsets` accessor classes, so
+a mistake in a property's name or type in the host code is a compile error. An
 instance's property set falls back to the descriptor's property set for
 properties that the instance does not define, so a value set in Describe is
 visible on the instance.

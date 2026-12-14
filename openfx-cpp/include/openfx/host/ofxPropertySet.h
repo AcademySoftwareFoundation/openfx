@@ -27,8 +27,11 @@ namespace openfx::host {
 // Storage for one OFX property set, plus the host's OfxPropertySuiteV1.
 //
 // A set is normally created from the generated metadata (openfx::prop_sets or
-// openfx::action_props), which pre-defines every property the spec lists, with
-// its type, dimension and, where the spec gives one, its default value.
+// openfx::action_props) and starts with the properties the spec lists, each
+// with its type, dimension and, where the spec gives one, default value. The
+// exception is an optional property without a default: the spec lets it be
+// absent, so the set leaves it out until host code or the plugin writes it,
+// and reading it before then returns kOfxStatErrUnknown.
 // Through the suite, a plugin may also write a property that the set does not
 // pre-define but the metadata knows about. The set creates that property with
 // the type from the metadata. Writing any other name returns
@@ -61,9 +64,7 @@ class PropertySet {
     if (it == prop_sets.end())
       throw std::runtime_error("unknown property set " + std::string(setName));
     for (const auto& prop : it->second) {
-      // Multi-typed properties (e.g. OfxParamPropDefault) take the type of the first
-      // write.
-      if (prop.def.supportedTypes.size() != 1)
+      if (!preDefined(prop))
         continue;
       auto& p =
           create(prop.name, storageType(prop.def.supportedTypes[0]), prop.def.dimension);
@@ -83,7 +84,7 @@ class PropertySet {
       return set;
     for (const Prop& prop : it->second) {
       const PropDef& def = prop.def;
-      if (def.supportedTypes.size() == 1)
+      if (preDefined(prop))
         seedDefault(
             set.create(prop.name, storageType(def.supportedTypes[0]), def.dimension),
             def.defaults);
@@ -299,6 +300,15 @@ class PropertySet {
       if (const Property* inherited = parent_->find(name))
         it = props_.emplace(std::string(name), *inherited).first;
     return it;
+  }
+
+  // Whether a set created from the metadata starts with this property. A
+  // multi-typed property (e.g. OfxParamPropDefault) takes the type of its first
+  // write, and an optional property without a default stays absent until
+  // written.
+  static bool preDefined(const Prop& prop) {
+    return prop.def.supportedTypes.size() == 1 &&
+           !(prop.host_optional && prop.def.defaults.empty());
   }
 
   static Type storageType(openfx::PropType t) {

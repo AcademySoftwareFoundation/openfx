@@ -9,9 +9,11 @@
 #include <ofxParam.h>
 #include <ofxProperty.h>
 #include <openfx/host/ofxPropertySet.h>
+#include <openfx/ofxPropsAccess.h>
 
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "harness.h"
@@ -69,6 +71,85 @@ TEST_CASE(propertyset_seeds_the_spec_defaults_from_the_metadata) {
   CHECK(param.getDouble(kOfxParamPropInteractMinimumSize, 1) == 10.0);
   // A property with no default in the spec starts at zero.
   CHECK(param.getInt(kOfxParamPropSecret) == 0);
+}
+
+TEST_CASE(propertyset_predefines_a_required_property_without_a_default) {
+  PropertySet instance("EffectInstance");
+  CHECK(instance.has(kOfxImageEffectPropContext));
+  CHECK(instance.getString(kOfxImageEffectPropContext, 0, "unset").empty());
+  PropertySet host("ImageEffectHost");
+  CHECK(host.has(kOfxImageEffectPropSupportsOverlays));
+  CHECK(host.getInt(kOfxImageEffectPropSupportsOverlays, 0, -1) == 0);
+}
+
+TEST_CASE(propertyset_leaves_an_optional_property_without_a_default_unset) {
+  PropertySet host("ImageEffectHost");
+  const OfxPropertySuiteV1* suite = PropertySet::suite();
+  CHECK(!host.has(kOfxImageEffectHostPropNativeOrigin));
+  char* value = nullptr;
+  CHECK(suite->propGetString(host.handle(), kOfxImageEffectHostPropNativeOrigin, 0,
+                             &value) == kOfxStatErrUnknown);
+  int n = -1;
+  CHECK(suite->propGetDimension(host.handle(), kOfxImageEffectHostPropNativeOrigin, &n) ==
+        kOfxStatErrUnknown);
+  const openfx::PropertyAccessor props(host.handle(), suite);
+  CHECK(!props.find<openfx::PropId::OfxImageEffectHostPropNativeOrigin>());
+
+  // Host code that supports the property sets it.
+  const std::size_t before = host.writes();
+  CHECK(host.set(kOfxImageEffectHostPropNativeOrigin, 0,
+                 kOfxHostNativeOriginBottomLeft) == kOfxStatOK);
+  CHECK(host.writes() == before + 1);
+  CHECK(host.find(kOfxImageEffectHostPropNativeOrigin)->type ==
+        PropertySet::Type::String);
+  const auto origin = props.find<openfx::PropId::OfxImageEffectHostPropNativeOrigin>();
+  CHECK(origin && std::string_view(*origin) == kOfxHostNativeOriginBottomLeft);
+}
+
+TEST_CASE(propertyset_creates_an_optional_property_when_the_plugin_writes_it) {
+  PropertySet desc("EffectDescriptor");
+  const OfxPropertySuiteV1* suite = PropertySet::suite();
+  CHECK(!desc.has(kOfxImageEffectPropColourManagementStyle));
+  CHECK(!desc.has(kOfxPropVersion));
+  const std::size_t before = desc.writes();
+  CHECK(suite->propSetString(desc.handle(), kOfxImageEffectPropColourManagementStyle, 0,
+                             kOfxImageEffectColourManagementBasic) == kOfxStatOK);
+  const int version[3] = {1, 2, 3};
+  CHECK(suite->propSetIntN(desc.handle(), kOfxPropVersion, 3, version) == kOfxStatOK);
+  CHECK(desc.writes() == before + 4);
+  CHECK(desc.getString(kOfxImageEffectPropColourManagementStyle) ==
+        kOfxImageEffectColourManagementBasic);
+  int n = 0;
+  CHECK(desc.dimension(kOfxPropVersion, &n) == kOfxStatOK);
+  CHECK(n == 3);
+  CHECK(desc.getInt(kOfxPropVersion, 2) == 3);
+}
+
+TEST_CASE(propertyset_seeds_an_optional_property_that_has_a_default) {
+  PropertySet desc("EffectDescriptor");
+  CHECK(desc.getString(kOfxImageEffectPropCPURenderSupported) == "true");
+  CHECK(desc.getString(kOfxImageEffectPropMetalTextureSupported) == "false");
+  CHECK(desc.getString(kOfxImageEffectPropCudaRenderSupported) == "false");
+  PropertySet host("ImageEffectHost");
+  CHECK(host.getString(kOfxImageEffectPropCPURenderSupported) == "true");
+  CHECK(host.getString(kOfxImageEffectPropMetalTextureSupported) == "false");
+}
+
+TEST_CASE(propertyset_instance_reads_an_unset_optional_property_from_its_descriptor) {
+  PropertySet desc("EffectDescriptor");
+  PropertySet unset("EffectInstance", &desc);
+  char* style = nullptr;
+  CHECK(PropertySet::suite()->propGetString(unset.handle(),
+                                            kOfxImageEffectPropColourManagementStyle, 0,
+                                            &style) == kOfxStatErrUnknown);
+
+  desc.set(kOfxImageEffectPropColourManagementStyle, 0,
+           kOfxImageEffectColourManagementCore);
+  desc.set(kOfxImageEffectPropCPURenderSupported, 0, "false");
+  PropertySet instance("EffectInstance", &desc);
+  CHECK(instance.getString(kOfxImageEffectPropColourManagementStyle) ==
+        kOfxImageEffectColourManagementCore);
+  CHECK(instance.getString(kOfxImageEffectPropCPURenderSupported) == "false");
 }
 
 TEST_CASE(propertyset_reads_fall_through_to_the_parent) {
@@ -234,10 +315,23 @@ TEST_CASE(propertyset_for_an_unknown_action_is_empty) {
 }
 
 TEST_CASE(propertyset_seeds_action_arguments_with_their_defaults) {
+  PropertySet in = PropertySet::forAction(kOfxImageEffectActionRender, "inArgs");
+  CHECK(in.getString(kOfxImageEffectPropCudaRenderSupported) == "false");
+}
+
+TEST_CASE(propertyset_for_an_action_leaves_optional_arguments_without_a_default_unset) {
   PropertySet in =
       PropertySet::forAction(kOfxImageEffectActionGetRegionsOfInterest, "inArgs");
-  CHECK(in.getString(kOfxImageEffectPropThumbnailRender).empty() ||
-        in.getString(kOfxImageEffectPropThumbnailRender) == "false");
+  CHECK(in.has(kOfxPropTime));
+  CHECK(!in.has(kOfxImageEffectPropThumbnailRender));
+  PropertySet render = PropertySet::forAction(kOfxImageEffectActionRender, "inArgs");
+  CHECK(!render.has(kOfxImageEffectPropCudaEnabled));
+  int enabled = -1;
+  CHECK(PropertySet::suite()->propGetInt(render.handle(), kOfxImageEffectPropCudaEnabled,
+                                         0, &enabled) == kOfxStatErrUnknown);
+  CHECK(render.set(kOfxImageEffectPropCudaEnabled, 0, 1) == kOfxStatOK);
+  CHECK(render.find(kOfxImageEffectPropCudaEnabled)->type == PropertySet::Type::Int);
+  CHECK(render.getInt(kOfxImageEffectPropCudaEnabled) == 1);
 }
 
 TEST_CASE(propertyset_reads_convenience_values_with_a_fallback) {

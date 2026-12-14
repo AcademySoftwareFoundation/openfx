@@ -83,17 +83,20 @@ and `@actiondef` blocks in the headers) lists every property of every
 property set and every action's inArgs/outArgs, each with its `PropDef`
 (type, dimension, enum values, default).
 `openfx::host::PropertySet(setName)` looks up the set and pre-defines every
-single-typed property with the correct storage type and dimension.
-`PropertySet::forAction(action, "inArgs")` does the same for an action's
-arguments. The store contains no host-specific policy, so it belongs to
-openfx-cpp's host side, with the rest of the effect model, rather than to
-this host. Multi-typed properties such as `OfxParamPropDefault` are created
+single-typed property with the correct storage type and dimension, except an
+optional property that has no default, which stays unset until host code or
+the plugin writes it. `PropertySet::forAction(action, "inArgs")` does the
+same for an action's arguments. The store contains no host-specific policy,
+so it belongs to openfx-cpp's host side, with the rest of the effect model,
+rather than to this host. Multi-typed properties such as `OfxParamPropDefault` are created
 on first write with the writer's type.
 
 Consequences:
 
 - A plugin that reads a property the spec says the host must provide always
-  finds it defined, with a zero/empty value at worst.
+  finds it defined, with a zero/empty value at worst. A plugin that reads an
+  optional property the host has not set gets `kOfxStatErrUnknown`, so it can
+  tell that the host left the property out.
 - A plugin may write, through the suite, a property that the set does not
   list but the metadata knows; the property is created with the metadata's
   type. A name that the set does not define and the metadata does not know
@@ -278,10 +281,8 @@ colourspaces are all written before CreateInstance, because a plugin reads
 them from its first action onwards (the ColourSpace examples, for instance,
 read the style in GetClipPreferences). Colour management does not apply to a
 mask clip or to a clip that carries alpha alone, and
-`kOfxImageClipPropColourspace` is left untouched on those clips. (The
-specification says the property "must be unset". This host's metadata-driven
-store pre-defines every property of a set, so the best the host can do is
-never write that property.)
+`kOfxImageClipPropColourspace` stays unset on those clips, as the
+specification requires.
 
 The output colourspace is negotiated right after the clip preferences,
 because the plugin's own preferences arrive with the clip preferences, and
