@@ -942,13 +942,16 @@ results held at once, may leave the first one invalid:
 
 ``Image`` and ``Clip`` give the pixel depth and components as enums, which
 hold no host string: ``depthEnum()`` and ``componentsEnum()``, and on ``Clip``
-also ``unmappedDepthEnum()`` and ``unmappedComponentsEnum()``. The enums cover
-every depth and component layout in the specification, including half float
-and ``None``. Each returns an empty ``std::optional`` for a value that they
-don't cover, such as a host's own components, so two different values of that
-kind compare equal; compare the strings to tell them apart. A string argument
-that the dispatch passes to a virtual, such as the context of
-``describeInContext``, is a copy and lasts until the virtual returns.
+also ``unmappedDepthEnum()`` and ``unmappedComponentsEnum()``. So do the
+generated accessors of the property sets that have those properties, such as
+``propsets::OpenGLTexture`` for the texture that ``clipLoadTexture`` returns.
+The enums cover every depth and component layout in the specification,
+including half float and ``None``. Each returns an empty ``std::optional`` for
+a value that they don't cover, such as a host's own components, so two
+different values of that kind compare equal; compare the strings to tell them
+apart. A string argument that the dispatch passes to a virtual, such as the
+context of ``describeInContext``, is a copy and lasts until the virtual
+returns.
 
 Missing properties
 ~~~~~~~~~~~~~~~~~~

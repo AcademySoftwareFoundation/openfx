@@ -5,7 +5,9 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <vector>
+#include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
 
@@ -357,9 +359,21 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     // kOfxImageClipPropUnmappedPixelDepth
@@ -367,9 +381,21 @@ public:
         return props_.get<PropId::OfxImageClipPropUnmappedPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> unmappedDepthEnum() const {
+        return pixelDepthFromName(unmappedPixelDepth());
+    }
+
     // kOfxImageClipPropUnmappedComponents
     CStringView unmappedComponents() const {
         return props_.get<PropId::OfxImageClipPropUnmappedComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> unmappedComponentsEnum() const {
+        return pixelComponentsFromName(unmappedComponents());
     }
 
     // kOfxImageEffectPropPreMultiplication
@@ -1173,9 +1199,21 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     // kOfxImageEffectPropPreMultiplication
@@ -2405,9 +2443,21 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     // kOfxImageEffectPropPreMultiplication

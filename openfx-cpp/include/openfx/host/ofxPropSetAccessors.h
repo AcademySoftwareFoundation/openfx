@@ -5,7 +5,9 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <vector>
+#include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
 
@@ -433,6 +435,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     ClipInstance& setPixelDepth(StringArg value) {
         props_.set<PropId::OfxImageEffectPropPixelDepth>(value.c_str());
         return *this;
@@ -441,6 +449,12 @@ public:
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     ClipInstance& setComponents(StringArg value) {
@@ -453,6 +467,12 @@ public:
         return props_.get<PropId::OfxImageClipPropUnmappedPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> unmappedDepthEnum() const {
+        return pixelDepthFromName(unmappedPixelDepth());
+    }
+
     ClipInstance& setUnmappedPixelDepth(StringArg value) {
         props_.set<PropId::OfxImageClipPropUnmappedPixelDepth>(value.c_str());
         return *this;
@@ -461,6 +481,12 @@ public:
     // kOfxImageClipPropUnmappedComponents
     CStringView unmappedComponents() const {
         return props_.get<PropId::OfxImageClipPropUnmappedComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> unmappedComponentsEnum() const {
+        return pixelComponentsFromName(unmappedComponents());
     }
 
     ClipInstance& setUnmappedComponents(StringArg value) {
@@ -1133,6 +1159,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     Image& setPixelDepth(StringArg value) {
         props_.set<PropId::OfxImageEffectPropPixelDepth>(value.c_str());
         return *this;
@@ -1141,6 +1173,12 @@ public:
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     Image& setComponents(StringArg value) {
@@ -3332,6 +3370,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelDepth> depthEnum() const {
+        return pixelDepthFromName(pixelDepth());
+    }
+
     OpenGLTexture& setPixelDepth(StringArg value) {
         props_.set<PropId::OfxImageEffectPropPixelDepth>(value.c_str());
         return *this;
@@ -3340,6 +3384,12 @@ public:
     // kOfxImageEffectPropComponents
     CStringView components() const {
         return props_.get<PropId::OfxImageEffectPropComponents>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PixelComponents> componentsEnum() const {
+        return pixelComponentsFromName(components());
     }
 
     OpenGLTexture& setComponents(StringArg value) {

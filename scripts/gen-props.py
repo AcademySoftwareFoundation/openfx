@@ -810,6 +810,27 @@ CPP_KEYWORDS = {
     "using",
 }
 
+# The pixel properties that the accessors also read as an enum from
+# openfx/ofxPixels.h: the getter, the enum, and its conversion from the value.
+PIXEL_ENUMS = {
+    "OfxImageEffectPropPixelDepth": ("depthEnum", "PixelDepth", "pixelDepthFromName"),
+    "OfxImageEffectPropComponents": (
+        "componentsEnum",
+        "PixelComponents",
+        "pixelComponentsFromName",
+    ),
+    "OfxImageClipPropUnmappedPixelDepth": (
+        "unmappedDepthEnum",
+        "PixelDepth",
+        "pixelDepthFromName",
+    ),
+    "OfxImageClipPropUnmappedComponents": (
+        "unmappedComponentsEnum",
+        "PixelComponents",
+        "pixelComponentsFromName",
+    ),
+}
+
 # The categories of object that a property can belong to (kOfx<Category>Prop...),
 # longest first. An accessor class already identifies its object, so the class's
 # method names leave these categories out. Any other category, such as OpenGL,
@@ -958,7 +979,9 @@ def gen_propset_accessors(
 #pragma once
 
 #include <array>
+#include <optional>
 #include <vector>
+#include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
 
@@ -1183,6 +1206,15 @@ public:
                             outfile.write(f"    {value_type} {method}() const {{\n")
                             outfile.write(f"        return props_.get<{ids}>();\n")
                             outfile.write("    }\n\n")
+                            if prop_id in PIXEL_ENUMS:
+                                enum_getter, enum, from_name = PIXEL_ENUMS[prop_id]
+                                outfile.write(
+                                    "    // As an enum, which holds no host string; empty for\n"
+                                    "    // a value the enum doesn't cover\n"
+                                    f"    std::optional<{enum}> {enum_getter}() const {{\n"
+                                    f"        return {from_name}({method}());\n"
+                                    "    }\n\n"
+                                )
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(

@@ -137,15 +137,15 @@ class Clip {
   // may have PixelComponents::None. Empty for a value that the enums don't
   // cover, such as a host's own components, so two different values of that
   // kind compare equal here; compare the strings to tell them apart.
-  std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
+  std::optional<PixelDepth> depthEnum() const { return accessor().depthEnum(); }
   std::optional<PixelComponents> componentsEnum() const {
-    return pixelComponentsFromName(components());
+    return accessor().componentsEnum();
   }
   std::optional<PixelDepth> unmappedDepthEnum() const {
-    return pixelDepthFromName(accessor().unmappedPixelDepth());
+    return accessor().unmappedDepthEnum();
   }
   std::optional<PixelComponents> unmappedComponentsEnum() const {
-    return pixelComponentsFromName(accessor().unmappedComponents());
+    return accessor().unmappedComponentsEnum();
   }
   CStringView preMultiplication() const {
     return propsets::ClipInstance(acc()).preMultiplication();

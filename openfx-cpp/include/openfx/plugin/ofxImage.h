@@ -128,9 +128,11 @@ class Image {
   // for a value that the enums don't cover, such as a host's own components,
   // so two different values of that kind compare equal here; compare the
   // strings to tell them apart.
-  std::optional<PixelDepth> depthEnum() const { return pixelDepthFromName(pixelDepth()); }
+  std::optional<PixelDepth> depthEnum() const {
+    return propsets::Image(acc()).depthEnum();
+  }
   std::optional<PixelComponents> componentsEnum() const {
-    return pixelComponentsFromName(components());
+    return propsets::Image(acc()).componentsEnum();
   }
   CStringView field() const { return propsets::Image(acc()).field(); }
   CStringView preMultiplication() const {

@@ -294,6 +294,19 @@ TEST_CASE(generated_accessors_read_and_write_points_ranges_and_colours) {
   CHECK(background.b == 0.3);
 }
 
+TEST_CASE(an_opengl_texture_gives_its_depth_and_components_as_enums) {
+  Props texture("OpenGLTexture");
+  openfx::host::propsets::OpenGLTexture(texture.accessor)
+      .setPixelDepth(kOfxBitDepthHalf)
+      .setComponents(kOfxImageComponentRGBA);
+  const openfx::plugin::propsets::OpenGLTexture view(texture.accessor);
+  CHECK(view.depthEnum() == openfx::PixelDepth::Half);
+  CHECK(view.componentsEnum() == openfx::PixelComponents::RGBA);
+  openfx::host::propsets::OpenGLTexture(texture.accessor)
+      .setComponents("MyHostComponents");
+  CHECK(!view.componentsEnum().has_value());
+}
+
 TEST_CASE(accessor_sets_an_enum_value_the_metadata_does_not_list) {
   using Components = openfx::EnumValue<PropId::OfxImageEffectPropComponents>;
   // YUVA is in the specification (ofxOld.h) but not in the metadata's list,
