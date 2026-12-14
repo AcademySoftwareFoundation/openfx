@@ -10,6 +10,7 @@
 
 import argparse
 import difflib
+import json
 import logging
 import os
 import re
@@ -21,6 +22,7 @@ from pathlib import Path
 import yaml
 from ofx_prop_utils import (
     expand_propsets,
+    extract_all_inline_metadata,
     get_actions_from_headers,
     get_native_colourspaces,
     get_param_types,
@@ -1605,6 +1607,147 @@ def gen_suite_list(include_dir: Path, outfile_path: Path) -> None:
         )
 
 
+# The version of ofxMetadata.json's format. Raise it for any change that could
+# break a reader, such as a removed or renamed key, or a value of another type.
+METADATA_JSON_VERSION = 1
+
+
+def json_default(values: list[str], types: list[str]) -> list:
+    """Return a property's default values, kept as text in the metadata, as
+    JSON values of the property's type. A property of several types keeps
+    the text."""
+    if types in (["int"], ["bool"]):
+        return [int(v) for v in values]
+    if types == ["double"]:
+        return [float(v) for v in values]
+    return values
+
+
+def camel_case(key: str) -> str:
+    first, *rest = key.split("_")
+    return first + "".join(word.title() for word in rest)
+
+
+def gen_metadata_json(
+    include_dir: Path,
+    propsets: dict,
+    props_by_set: dict,
+    props_by_action: dict,
+    param_types: list[dict],
+    value_types: dict[str, str],
+    props_metadata: dict,
+    value_to_cname: dict[str, str],
+    outfile_path: Path,
+) -> None:
+    """Write the headers' metadata as JSON, for bindings in other languages.
+
+    Properties, actions and parameter types are keyed by their C names, and
+    each gives its string value. Every reference to a property, in a set, a
+    fragment or an action's arguments, is by C name too.
+    """
+    docs = {
+        prop: data["doc"].removeprefix("@brief").strip()
+        for prop, data in extract_all_inline_metadata(include_dir).items()
+    }
+
+    def cname(prop: str) -> str:
+        return get_cname(prop, props_metadata)
+
+    def entry(prop: str, options: dict) -> dict:
+        result = {"name": cname(prop)}
+        if "write" in options:
+            result["write"] = options["write"]
+        if options.get("host_optional") == "true":
+            result["hostOptional"] = True
+        return result
+
+    def entries(items: list[str]) -> list[dict]:
+        return [entry(*parse_prop_entry(item)) for item in items or []]
+
+    def includes(items: list[str]) -> list[str]:
+        return [i.removesuffix("_REF") for i in items or [] if i.endswith("_REF")]
+
+    properties = {}
+    for prop in sorted(props_metadata, key=cname):
+        md = props_metadata[prop]
+        types = md["type"] if isinstance(md["type"], list) else [md["type"]]
+        out = {"value": prop, "type": types, "dimension": md["dimension"]}
+        if "values" in md:
+            out["values"] = [
+                {"name": value_to_cname.get(v), "value": v} for v in md["values"]
+            ]
+        if "default" in md:
+            out["default"] = json_default(md["default"], types)
+        for key in ("introduced", "deprecated"):
+            if key in md:
+                out[key] = str(md[key])
+        if md.get("hostOptional"):
+            out["hostOptional"] = True
+        out["doc"] = docs[prop]
+        properties[cname(prop)] = out
+
+    property_sets = {}
+    for name in sorted(props_by_set):
+        out = {"write": props_by_set[name]["write"]}
+        if name in value_types:
+            out["valueType"] = value_types[name]
+        out["includes"] = includes(propsets[name].get("props"))
+        out["props"] = [
+            entry(p["name"], p)
+            for p in props_for_set(name, props_by_set, name_only=False)
+        ]
+        property_sets[name] = out
+
+    fragments = {
+        name: {
+            "includes": includes(propsets[name + "_DEF"]),
+            "props": entries(fragment["props"]),
+            "users": fragment["users"],
+        }
+        for name, fragment in sorted(get_propset_fragments(propsets).items())
+    }
+
+    # An action is a #define, except the custom parameter interpolation
+    # function, which is a typedef and has no string value.
+    actions = {
+        value_to_cname.get(action, action): {
+            "value": action if action in value_to_cname else None,
+            "inArgs": entries(args.get("inArgs")),
+            "outArgs": entries(args.get("outArgs")),
+        }
+        for action, args in sorted(
+            props_by_action.items(), key=lambda a: value_to_cname.get(a[0], a[0])
+        )
+    }
+
+    param_type_json = {}
+    for param_type in param_types:
+        out = {"value": param_type["value"], "propertySet": param_type["propset"]}
+        if param_type["propset"] in value_types:
+            out["valueType"] = value_types[param_type["propset"]]
+        param_type_json[param_type["name"]] = out
+
+    colour_config = get_native_colourspaces(include_dir)
+    colour_config["colourspaces"] = [
+        {camel_case(key): value for key, value in colourspace.items()}
+        for colourspace in colour_config["colourspaces"]
+    ]
+
+    metadata = {
+        "formatVersion": METADATA_JSON_VERSION,
+        "generatedBy": "scripts/gen-props.py from include/*.h; do not edit",
+        "properties": properties,
+        "propertySets": property_sets,
+        "fragments": fragments,
+        "actions": actions,
+        "paramTypes": param_type_json,
+        "suites": get_suites(include_dir),
+        "statusCodes": get_status_codes_from_headers(include_dir),
+        "nativeColourConfig": colour_config,
+    }
+    outfile_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
+
+
 def main(args):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     include_dir = Path(script_dir).parent / "include"
@@ -1698,6 +1841,20 @@ def main(args):
         for_host=True,
     )
 
+    if args.verbose:
+        print(f"=== Generating {args.metadata_json}")
+    gen_metadata_json(
+        include_dir,
+        propsets,
+        props_by_set,
+        props_by_action,
+        param_types,
+        value_types,
+        props_metadata,
+        value_to_cname,
+        Path(args.metadata_json),
+    )
+
 
 def host_metadata_main(args):
     """Generate metadata header from a host-specific YAML file."""
@@ -1762,6 +1919,11 @@ if __name__ == "__main__":
         "--propset-accessors-host",
         default=dest_path / "host" / "ofxPropSetAccessors.h",
         help="Generate property set accessor classes for hosts into this file",
+    )
+    parser.add_argument(
+        "--metadata-json",
+        default=Path(script_dir).parent / "include" / "ofxMetadata.json",
+        help="Write the headers' metadata, for other language bindings, to this JSON file",
     )
 
     # Subcommand: host-metadata

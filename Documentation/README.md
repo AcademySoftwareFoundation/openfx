@@ -173,8 +173,9 @@ The Breathe extension bridges Doxygen and Sphinx, enabling:
 Properties, property sets, and actions are documented using inline YAML
 metadata blocks embedded in doxygen comments in the C header files
 (`include/ofx*.h`). These blocks are parsed by `scripts/gen-props.py`
-(to generate C++ metadata headers) and `scripts/gen-props-doc.py` (to
-generate RST reference pages). A doxygen input filter
+(to generate C++ metadata headers, and `include/ofxMetadata.json` for
+other languages) and `scripts/gen-props-doc.py` (to generate RST
+reference pages). A doxygen input filter
 (`include/doxy-filter.sh`) strips them from the doxygen output so they
 don't appear in the API reference HTML.
 
@@ -318,3 +319,32 @@ Run `scripts/gen-props.py` to validate the metadata. It checks that:
 - All property names referenced in `@propset` and `@actiondef` blocks
   have corresponding `@propdef` definitions
 - No duplicate property or property set names exist
+
+### `include/ofxMetadata.json` — the Metadata for Other Languages
+
+`scripts/gen-props.py` also writes all of this metadata, with what it
+reads from the headers' `#define`s, to `include/ofxMetadata.json`, so
+that bindings in other languages need not parse the headers. Like the
+generated C++ headers it is committed, and the release's include
+archive carries it. Everything is keyed by C name (`kOfxPropLabel`),
+and gives its string value (`OfxPropLabel`) as `value`:
+
+- `properties`: each property's `type` (a list), `dimension` (0 for any
+  number), and, where it has them, `values` (each enum value's C name,
+  or null if no `#define` gives it, and string value), `default`,
+  `introduced`, `deprecated` and `hostOptional`; and `doc`, the text of
+  its doxygen comment.
+- `propertySets`: each set's `write` side, its parameter type's
+  `valueType` if it is one, the fragments it `includes`, and its
+  `props`, in order, with the fragments expanded. Each entry gives the
+  property's C name, the side that writes it, and `hostOptional` where
+  a host may leave it out.
+- `fragments`: each `@propsetdef`, with the sets that use it.
+- `actions`: each action's `inArgs` and `outArgs`.
+  `CustomParamInterpFunc`, the custom parameter interpolation function,
+  is a typedef rather than a `#define`, so its `value` is null.
+- `paramTypes`: each parameter type's property set and value type.
+- `suites`, `statusCodes` and `nativeColourConfig`: the suite versions,
+  the status codes and the native colour config's colourspaces.
+
+`formatVersion` goes up with any change that could break a reader.

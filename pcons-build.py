@@ -1622,7 +1622,7 @@ GENERATED_HEADERS = {
 
 @project.cli_command()
 def gen_props() -> None:
-    """Regenerate openfx-cpp property headers and the property reference docs from include/*.h."""
+    """Regenerate the openfx-cpp property headers, include/ofxMetadata.json and the property reference docs from include/*.h."""
     for script in ["gen-props.py", "gen-props-doc.py"]:
         subprocess.run(
             ["uv", "run", str(root / "scripts" / script), "-v"], cwd=root, check=True
