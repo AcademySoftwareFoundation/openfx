@@ -211,6 +211,21 @@ Supported YAML fields:
 | `introduced`  | Version when this property was added                 | `"1.4"`                              |
 | `deprecated`  | Version when this property was deprecated            | `"1.4"`                              |
 | `hostOptional` | A host need not support this property; give it only when true | `true`                  |
+| `struct`      | The struct the values form, in order, for a property of fixed dimension | `point`, `range`, `rect`, `rgb` |
+
+A `struct` is one of these, with the C type that holds a property of
+each type it may have:
+
+| `struct` | Dimension | Members      | C type                   |
+|----------|-----------|--------------|--------------------------|
+| `point`  | 2         | x, y         | `OfxPointD`, `OfxPointI` |
+| `range`  | 2         | min, max     | `OfxRangeD`, `OfxRangeI` |
+| `rect`   | 4         | x1, y1, x2, y2 | `OfxRectD`, `OfxRectI` |
+| `rgb`    | 3         | r, g, b      | `OfxRGBColourD`          |
+
+The dimension alone doesn't say which struct two numbers form, so a
+property of two numbers gives `struct` when they are a point or a range.
+The C++ bindings read and write such a property as its C type.
 
 The property's C name and string value come from the `#define` that
 follows the block. `gen-props.py` rejects any other field, and the same
@@ -332,8 +347,8 @@ and gives its string value (`OfxPropLabel`) as `value`:
 - `properties`: each property's `type` (a list), `dimension` (0 for any
   number), and, where it has them, `values` (each enum value's C name,
   or null if no `#define` gives it, and string value), `default`,
-  `introduced`, `deprecated` and `hostOptional`; and `doc`, the text of
-  its doxygen comment.
+  `introduced`, `deprecated`, `hostOptional` and `struct`; and `doc`, the
+  text of its doxygen comment.
 - `propertySets`: each set's `write` side, its parameter type's
   `valueType` if it is one, the fragments it `includes`, and its
   `props`, in order, with the fragments expanded. Each entry gives the

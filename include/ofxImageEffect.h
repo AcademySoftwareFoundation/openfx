@@ -1354,6 +1354,7 @@ Dimension 1 is the last frame for which the clip can produce valid data.
    @propdef
    type: double
    dimension: 2
+   struct: range
 */
 #define kOfxImageEffectPropFrameRange "OfxImageEffectPropFrameRange"
 
@@ -1370,6 +1371,7 @@ of the output clip, this property allows a plugin to get to the original value.
    @propdef
    type: double
    dimension: 2
+   struct: range
 */
 #define kOfxImageEffectPropUnmappedFrameRange "OfxImageEffectPropUnmappedFrameRange"
 
@@ -1403,6 +1405,7 @@ This should be applied to any spatial parameters to position them correctly. Not
     @propdef
     type: double
     dimension: 2
+    struct: point
 */
 #define kOfxImageEffectPropRenderScale "OfxImageEffectPropRenderScale"
 
@@ -1472,6 +1475,7 @@ For example a PAL SD project would have an extent of 768, 576.
     @propdef
     type: double
     dimension: 2
+    struct: point
  */
 #define kOfxImageEffectPropProjectExtent "OfxImageEffectPropProjectExtent"
 
@@ -1486,6 +1490,7 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 2
+    struct: point
  */
 #define kOfxImageEffectPropProjectSize "OfxImageEffectPropProjectSize"
 
@@ -1502,6 +1507,7 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 2
+    struct: point
 */
 #define kOfxImageEffectPropProjectOffset "OfxImageEffectPropProjectOffset"
 
@@ -1580,6 +1586,7 @@ For less than full frame images, the pixel bounds will be contained by the ::kOf
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImagePropBounds "OfxImagePropBounds"
 
@@ -1597,6 +1604,7 @@ The ::kOfxImagePropBounds property contains the actual addressable pixels in an 
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImagePropRegionOfDefinition "OfxImagePropRegionOfDefinition"
 
@@ -1698,6 +1706,7 @@ This will be in \ref CanonicalCoordinates
     @propdef
     type: double
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRegionOfDefinition "OfxImageEffectPropRegionOfDefinition"
 
@@ -1712,6 +1721,7 @@ This will be in \ref CanonicalCoordinates.
     @propdef
     type: double
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRegionOfInterest "OfxImageEffectPropRegionOfInterest"
 
@@ -1724,6 +1734,7 @@ This will be in \ref PixelCoordinates
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRenderWindow "OfxImageEffectPropRenderWindow"
 

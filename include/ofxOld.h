@@ -60,6 +60,7 @@ V1.4: Removed
     @propdef
     type: int
     dimension: 2
+    struct: point
     deprecated: "1.3"
  */
 #define kOfxInteractPropViewportSize "OfxInteractPropViewport"

@@ -159,31 +159,31 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
   }
 
   OfxStatus draw(Interact& interact, ActionArgs& in) override {
-    const auto scale = in.as<propsets::InteractActionDraw_InArgs>()
-                           .pixelScale();  // canonical per screen pixel
+    const OfxPointD scale = in.as<propsets::InteractActionDraw_InArgs>()
+                                .pixelScale();  // canonical per screen pixel
     const OfxPointD centre = centreOf(interact);
     Draw draw(in, suites());
 
     draw.setColour(draw.getColour(state(interact)->grabbed
                                       ? kOfxStandardColourOverlaySelected
                                       : kOfxStandardColourOverlayDeselected));
-    const std::array<OfxPointD, 4> arms{{{centre.x - kArm * scale[0], centre.y},
-                                         {centre.x + kArm * scale[0], centre.y},
-                                         {centre.x, centre.y - kArm * scale[1]},
-                                         {centre.x, centre.y + kArm * scale[1]}}};
+    const std::array<OfxPointD, 4> arms{{{centre.x - kArm * scale.x, centre.y},
+                                         {centre.x + kArm * scale.x, centre.y},
+                                         {centre.x, centre.y - kArm * scale.y},
+                                         {centre.x, centre.y + kArm * scale.y}}};
     draw.drawLines(arms);
-    draw.drawRectangle({centre.x - kBox * scale[0], centre.y - kBox * scale[1]},
-                       {centre.x + kBox * scale[0], centre.y + kBox * scale[1]});
+    draw.drawRectangle({centre.x - kBox * scale.x, centre.y - kBox * scale.y},
+                       {centre.x + kBox * scale.x, centre.y + kBox * scale.y});
     return kOfxStatOK;
   }
 
   OfxStatus penDown(Interact& interact, ActionArgs& in) override {
     const auto args = in.as<propsets::InteractActionPenDown_InArgs>();
-    const auto pen = args.penPosition();
-    const auto scale = args.pixelScale();
+    const OfxPointD pen = args.penPosition();
+    const OfxPointD scale = args.pixelScale();
     const OfxPointD centre = centreOf(interact);
-    if (std::abs(pen[0] - centre.x) > kGrab * scale[0] ||
-        std::abs(pen[1] - centre.y) > kGrab * scale[1])
+    if (std::abs(pen.x - centre.x) > kGrab * scale.x ||
+        std::abs(pen.y - centre.y) > kGrab * scale.y)
       return kOfxStatReplyDefault;  // the pen is elsewhere; the host may use the event
     state(interact)->grabbed = true;
     interact.redraw();
@@ -193,8 +193,8 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
   OfxStatus penMotion(Interact& interact, ActionArgs& in) override {
     if (!state(interact)->grabbed)
       return kOfxStatReplyDefault;
-    const auto pen = in.as<propsets::InteractActionPenMotion_InArgs>().penPosition();
-    centreParam(interact).setValue({pen[0], pen[1]});
+    centreParam(interact).setValue(
+        in.as<propsets::InteractActionPenMotion_InArgs>().penPosition());
     return kOfxStatOK;
   }
 

@@ -26,8 +26,8 @@ using openfx::host::InteractDescriptor;
 
 // The view the test host pretends to draw the overlay in: a neutral dark
 // background and a white suggested colour, both of which a plugin may read.
-constexpr std::array<double, 3> kBackgroundColour{0.2, 0.2, 0.2};
-constexpr std::array<double, 3> kSuggestedColour{1.0, 1.0, 1.0};
+constexpr OfxRGBColourD kBackgroundColour{0.2, 0.2, 0.2};
+constexpr OfxRGBColourD kSuggestedColour{1.0, 1.0, 1.0};
 constexpr double kPenPressureDown = 1.0;
 constexpr double kPenPressureUp = 0.0;
 
@@ -255,9 +255,9 @@ void Overlay::writeDrawOut(const std::filesystem::path& path) const {
   }
   auto image = ImageBuffer::create({0, 0, mapping_.size.x, mapping_.size.y},
                                    Components::RGBA, Depth::Float);
-  const std::array<float, 4> background{float(kBackgroundColour[0]),
-                                        float(kBackgroundColour[1]),
-                                        float(kBackgroundColour[2]), 1.0f};
+  const std::array<float, 4> background{float(kBackgroundColour.r),
+                                        float(kBackgroundColour.g),
+                                        float(kBackgroundColour.b), 1.0f};
   for (int y = 0; y < mapping_.size.y; ++y)
     for (int x = 0; x < mapping_.size.x; ++x) image->setPixel(x, y, background);
 

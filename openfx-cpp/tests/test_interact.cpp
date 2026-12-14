@@ -46,8 +46,8 @@ OfxStatus thrownStatus(F&& f) {
 class Recorder : public plugin::InteractPlugin<Recorder> {
  public:
   std::vector<std::string> ran;
-  std::array<double, 2> penPosition{};
-  std::array<int, 2> penViewportPosition{};
+  OfxPointD penPosition{};
+  OfxPointI penViewportPosition{};
   double penPressure = -1;
   int keySym = 0;
   std::string keyString;
@@ -206,8 +206,8 @@ TEST_CASE(each_interact_action_reaches_its_virtual) {
                                              "loseFocus", "destroyInstance"};
   CHECK(recorder.ran == expected);
   // What the last pen and key actions carried.
-  CHECK(recorder.penPosition[0] == 5 && recorder.penPosition[1] == 6);
-  CHECK(recorder.penViewportPosition[0] == 50 && recorder.penViewportPosition[1] == 60);
+  CHECK(recorder.penPosition.x == 5 && recorder.penPosition.y == 6);
+  CHECK(recorder.penViewportPosition.x == 50 && recorder.penViewportPosition.y == 60);
   CHECK(recorder.penPressure == 0.0);
   CHECK(recorder.keySym == kOfxKey_Escape);
   CHECK(recorder.keyString.empty());

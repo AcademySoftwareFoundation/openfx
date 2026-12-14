@@ -709,13 +709,18 @@ try {
 
 `PropertyAccessor` (`ofxPropsAccess.h`) reads and writes one property set
 through the C property suite. `get<id>()`, `set<id>()`, `getAll<id>()`,
-`setAll<id>()` and the `getPointD<id>()`, `getRectD<id>()` family take a
-`PropId`, which carries the property's name, type and dimension from the
-metadata, so a wrong name or type is a compile error. For a property with more
-than one type, give the type too:
+`setAll<id>()` and `getStruct<id, S>()` take a `PropId`, which carries the
+property's name, type and dimension from the metadata, so a wrong name or type
+is a compile error. For a property with more than one type, give the type too:
 `get<PropId::OfxParamPropDefault, double>()`. The raw calls take any property
 by name (see
 [Mixing the wrappers with C calls](#mixing-the-wrappers-with-c-calls)).
+
+`getStruct<id, S>()` reads a property of two, three or four numbers as a
+struct with as many members, such as `OfxPointD`, `OfxRangeI` or `OfxRectD`,
+and `set<id>()` of such a struct writes it. `getPointD<id>()`,
+`getPointI<id>()`, `getRectD<id>()` and `getRectI<id>()` are short for the most
+common structs.
 
 `setAll<id>()` leaves a property of variable dimension with exactly the values
 given. If the property held more values, `setAll` resets it first, so a
@@ -902,8 +907,11 @@ has a getter that takes an index and another that returns all values:
 set, such as `ParamDouble`, reads and writes the default and the ranges as
 the parameter's value type: `setDefaultValue(1.0)` and `defaultValueAll()`.
 `ParamValue` serves parameters of every type, so there the call gives the
-type: `defaultValue<double>(i)` and `defaultValueAll<double>()`. A property of
-four numbers is a rectangle, read and written as an `OfxRectD` or `OfxRectI`.
+type: `defaultValue<double>(i)` and `defaultValueAll<double>()`. A property whose
+values form a point, a range, a rectangle or a colour is read and written as
+the struct: `OfxPointD`, `OfxRangeD`, `OfxRectI`, `OfxRGBColourD` and so on, as
+in `renderScale()` and `setFrameRange({1, 100})`. The `struct` key of the
+property's `@propdef` says which.
 
 A host with its own properties lists them in a YAML file and generates their
 metadata in its own namespace with `gen-props.py host-metadata`.

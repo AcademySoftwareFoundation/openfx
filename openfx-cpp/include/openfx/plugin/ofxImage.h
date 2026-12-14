@@ -143,9 +143,7 @@ class Image {
     return propsets::Image(acc()).regionOfDefinition();
   }
 
-  OfxPointD renderScale() const {
-    return openfx::toOfxPointD(propsets::Image(acc()).renderScale());
-  }
+  OfxPointD renderScale() const { return propsets::Image(acc()).renderScale(); }
 
   // Typed accessor for this image's properties.
   propsets::Image accessor() const { return propsets::Image(acc()); }

@@ -21,6 +21,7 @@ from ofx_prop_utils import (
     get_properties_from_headers,
     get_propsets_from_headers,
     parse_prop_entry,
+    struct_ctype,
 )
 
 # Set up basic configuration for logging
@@ -176,6 +177,10 @@ def generate_property_documentation(props_metadata, props_by_set, outfile_path):
                     outfile.write("- **Dimension**: Variable (0 or more)\n")
                 else:
                     outfile.write(f"- **Dimension**: {dim}\n")
+
+                if struct := metadata.get("struct"):
+                    ctype = struct_ctype(cname, struct, metadata["type"], dim)
+                    outfile.write(f"- **Struct**: {struct} (``{ctype}``)\n")
 
                 # Write property sets where this is used, with write-side info
                 if prop in prop_to_sets:

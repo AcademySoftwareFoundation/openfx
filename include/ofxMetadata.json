@@ -572,6 +572,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "range",
       "doc": "The frame range over which a clip has images.\n\nDimension 0 is the first frame for which the clip can produce valid data.\n\nDimension 1 is the last frame for which the clip can produce valid data."
     },
     "kOfxImageEffectPropFrameRate": {
@@ -907,6 +908,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The extent of the current project in canonical coordinates.\n\nThe extent is the size of the 'output' for the current project. See \\ref NormalisedCoordinateSystem for more information on the project extent.\n\nThe extent is in canonical coordinates and only returns the top right position, as the extent is always rooted at 0,0.\n\nFor example a PAL SD project would have an extent of 768, 576."
     },
     "kOfxImageEffectPropProjectOffset": {
@@ -915,6 +917,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The offset of the current project in canonical coordinates.\n\nThe offset is related to the ::kOfxImageEffectPropProjectSize and is the offset from the origin of the project 'subwindow'.\n\nFor example for a PAL SD project that is in letterbox form, the project offset is the offset to the bottom left hand corner of the letter box.\n\nThe project offset is in canonical coordinates.\n\nSee \\ref NormalisedCoordinateSystem for more information on the project extent."
     },
     "kOfxImageEffectPropProjectPixelAspectRatio": {
@@ -931,6 +934,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The size of the current project in canonical coordinates.\n\nThe size of a project is a sub set of the ::kOfxImageEffectPropProjectExtent. For example a project may be a PAL SD project, but only be a letter-box within that. The project size is the size of this sub window.\n\nThe project size is in canonical coordinates.\n\nSee \\ref NormalisedCoordinateSystem for more information on the project extent."
     },
     "kOfxImageEffectPropRegionOfDefinition": {
@@ -939,6 +943,7 @@
         "double"
       ],
       "dimension": 4,
+      "struct": "rect",
       "doc": "Used to indicate the region of definition of a plug-in\n\nThe order of the values is x1, y1, x2, y2.\n\nThis will be in \\ref CanonicalCoordinates"
     },
     "kOfxImageEffectPropRegionOfInterest": {
@@ -947,6 +952,7 @@
         "double"
       ],
       "dimension": 4,
+      "struct": "rect",
       "doc": "The value of a region of interest.\n\nA host passes this value into the region of interest action to specify the region it is interested in rendering.\n\nThe order of the values is x1, y1, x2, y2.\n\nThis will be in \\ref CanonicalCoordinates."
     },
     "kOfxImageEffectPropRenderQualityDraft": {
@@ -963,6 +969,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The proxy render scale currently being applied.\n\nThis should be applied to any spatial parameters to position them correctly. Not that the 'x' value does not include any pixel aspect ratios."
     },
     "kOfxImageEffectPropRenderWindow": {
@@ -971,6 +978,7 @@
         "int"
       ],
       "dimension": 4,
+      "struct": "rect",
       "doc": "The region to be rendered.\n\nThe order of the values is x1, y1, x2, y2.\n\nThis will be in \\ref PixelCoordinates"
     },
     "kOfxImageEffectPropSequentialRenderStatus": {
@@ -1166,6 +1174,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "range",
       "doc": "The unmaped frame range over which an output clip has images.\n\nDimension 0 is the first frame for which the clip can produce valid data.\n\nDimension 1 is the last frame for which the clip can produce valid data.\n\nIf a plugin changes the output frame rate in the pixel preferences action, it will affect the frame range\nof the output clip, this property allows a plugin to get to the original value."
     },
     "kOfxImageEffectPropUnmappedFrameRate": {
@@ -1182,6 +1191,7 @@
         "int"
       ],
       "dimension": 4,
+      "struct": "rect",
       "doc": "The bounds of an image's pixels.\n\nThe bounds, in \\ref PixelCoordinates, are of the addressable pixels in an image's data pointer.\n\nThe order of the values is x1, y1, x2, y2.\n\nX values are x1 <= X < x2\nY values are y1 <= Y < y2\n\nFor less than full frame images, the pixel bounds will be contained by the ::kOfxImagePropRegionOfDefinition bounds."
     },
     "kOfxImagePropData": {
@@ -1232,6 +1242,7 @@
         "int"
       ],
       "dimension": 4,
+      "struct": "rect",
       "doc": "The full region of definition of an image.\n\nAn image's region of definition, in \\ref PixelCoordinates, is the full frame area of the image plane that the image covers.\n\nThe order of the values is x1, y1, x2, y2.\n\nX values are x1 <= X < x2\nY values are y1 <= Y < y2\n\nThe ::kOfxImagePropBounds property contains the actual addressable pixels in an image, which may be less than its full region of definition."
     },
     "kOfxImagePropRowBytes": {
@@ -1256,6 +1267,7 @@
         "double"
       ],
       "dimension": 3,
+      "struct": "rgb",
       "doc": "The background colour of the application behind an interact instance\n\nThe components are in the order red, green then blue.\n\n- Valid Values - from 0 to 1"
     },
     "kOfxInteractPropBitDepth": {
@@ -1288,6 +1300,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The position of the pen in an interact.\n\nThis value passes the position of the pen into an interact. This is in the interact's canonical coordinates."
     },
     "kOfxInteractPropPenPressure": {
@@ -1304,6 +1317,7 @@
         "int"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The position of the pen in an interact in viewport coordinates.\n\nThis value passes the position of the pen into an interact. This is in the interact's openGL viewport coordinates, with 0,0 being at the bottom left."
     },
     "kOfxInteractPropPixelScale": {
@@ -1312,6 +1326,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The size of a real screen pixel under the interact's canonical projection."
     },
     "kOfxInteractPropSlaveToParam": {
@@ -1328,6 +1343,7 @@
         "double"
       ],
       "dimension": 3,
+      "struct": "rgb",
       "doc": "The suggested colour to draw a widget in an interact, typically for overlays.\n\nSome applications allow the user to specify colours of any overlay via a colour picker, this\nproperty represents the value of that colour. Plugins are at liberty to use this or not when\nthey draw an overlay.\n\nIf a host does not support such a colour, it should return kOfxStatReplyDefault\n\n- Valid Values - greater than or equal to 0.0"
     },
     "kOfxInteractPropViewportSize": {
@@ -1337,6 +1353,7 @@
       ],
       "dimension": 2,
       "deprecated": "1.3",
+      "struct": "point",
       "doc": "The size of an interact's openGL viewport\n-- ofxInteract.h\n@deprecated - V1.3: This property is the redundant and its use will be deprecated in future releases.\nV1.4: Removed"
     },
     "kOfxOpenGLPropPixelDepth": {
@@ -1775,6 +1792,7 @@
         10.0,
         10.0
       ],
+      "struct": "point",
       "doc": "The minimum size of a parameter's custom interface, in screen pixels.\n\nAny custom interface will not be less than this size.\n\n- Valid Values - greater than (0, 0)"
     },
     "kOfxParamPropInteractPreferedSize": {
@@ -1787,6 +1805,7 @@
         10,
         10
       ],
+      "struct": "point",
       "doc": "The preferred size of a parameter's custom interface.\n\nA host should attempt to set a parameter's custom interface on a parameter to be this size if possible, otherwise it will be of ::kOfxParamPropInteractSizeAspect aspect but larger than ::kOfxParamPropInteractMinimumSize.\n\n- Valid Values - greater than (0, 0)"
     },
     "kOfxParamPropInteractSize": {
@@ -1795,6 +1814,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "point",
       "doc": "The size of a parameter instance's custom interface in screen pixels.\n\nThis is set by a host to indicate the current size of a custom interface if the plug-in has one. If not this is set to (0,0)."
     },
     "kOfxParamPropInteractSizeAspect": {
@@ -1830,6 +1850,7 @@
         "double"
       ],
       "dimension": 2,
+      "struct": "range",
       "doc": "Used by interpolating custom parameters to indicate the time a key occurs at.\n\nThe two values indicate the absolute times the surrounding keyframes occur at. The keyframes are encoded in a ::kOfxParamPropCustomValue property."
     },
     "kOfxParamPropIsAnimating": {
@@ -1903,6 +1924,7 @@
         0.0,
         1.0
       ],
+      "struct": "range",
       "doc": "Property to indicate the min and max range of the parametric input value.\n\nThis controls the min and max values that the parameter will be evaluated at.\n\n- Valid Values - any pair of numbers so that  the first is less than the second."
     },
     "kOfxParamPropParametricUIColour": {

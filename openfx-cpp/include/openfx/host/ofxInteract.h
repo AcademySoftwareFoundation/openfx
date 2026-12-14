@@ -25,7 +25,6 @@
 #include <ofxInteract.h>
 #include <ofxKeySyms.h>
 
-#include <array>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -187,11 +186,11 @@ class InteractInstance : public InteractBase {
     pixelScale_ = pixelScale;
     writeView();
   }
-  void setBackgroundColour(const std::array<double, 3>& c) {
+  void setBackgroundColour(const OfxRGBColourD& c) {
     background_ = c;
     writeView();
   }
-  void setSuggestedColour(const std::array<double, 3>& c) {
+  void setSuggestedColour(const OfxRGBColourD& c) {
     suggested_ = c;
     writeView();
   }
@@ -201,8 +200,8 @@ class InteractInstance : public InteractBase {
 
   OfxPointI viewportSize() const { return viewportSize_; }
   OfxPointD pixelScale() const { return pixelScale_; }
-  const std::array<double, 3>& backgroundColour() const { return background_; }
-  const std::array<double, 3>& suggestedColour() const { return suggested_; }
+  const OfxRGBColourD& backgroundColour() const { return background_; }
+  const OfxRGBColourD& suggestedColour() const { return suggested_; }
   OfxTime time() const { return time_; }
 
   // The parameters that the plugin slaved this interact to. A change to any of
@@ -332,9 +331,11 @@ class InteractInstance : public InteractBase {
       in.set(kOfxInteractPropPixelScale, 0, pixelScale_.x);
       in.set(kOfxInteractPropPixelScale, 1, pixelScale_.y);
     }
-    if (in.has(kOfxInteractPropBackgroundColour))
-      for (int i = 0; i < 3; ++i)
-        in.set(kOfxInteractPropBackgroundColour, i, background_[size_t(i)]);
+    if (in.has(kOfxInteractPropBackgroundColour)) {
+      in.set(kOfxInteractPropBackgroundColour, 0, background_.r);
+      in.set(kOfxInteractPropBackgroundColour, 1, background_.g);
+      in.set(kOfxInteractPropBackgroundColour, 2, background_.b);
+    }
     return in;
   }
 
@@ -366,7 +367,7 @@ class InteractInstance : public InteractBase {
     props_.set(kOfxInteractPropViewportSize, 0, viewportSize_.x);
     props_.set(kOfxInteractPropViewportSize, 1, viewportSize_.y);
     accessor()
-        .setPixelScale({pixelScale_.x, pixelScale_.y})
+        .setPixelScale(pixelScale_)
         .setBackgroundColour(background_)
         .setSuggestedColour(suggested_);
   }
@@ -375,8 +376,8 @@ class InteractInstance : public InteractBase {
   EffectInstance& effect_;
   OfxPointI viewportSize_{0, 0};
   OfxPointD pixelScale_{1, 1};
-  std::array<double, 3> background_{0, 0, 0};
-  std::array<double, 3> suggested_{1, 1, 1};
+  OfxRGBColourD background_{0, 0, 0};
+  OfxRGBColourD suggested_{1, 1, 1};
   OfxTime time_ = 0;
   OfxPointD renderScale_{1, 1};
   bool created_ = false;

@@ -156,18 +156,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ActionInstanceChanged_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ActionInstanceChanged_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ActionInstanceChanged_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -505,18 +499,12 @@ public:
     }
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
-    ClipInstance& setFrameRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ClipInstance& setFrameRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
+    ClipInstance& setFrameRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxImageEffectPropFrameRange>(value);
         return *this;
     }
 
@@ -541,18 +529,12 @@ public:
     }
 
     // kOfxImageEffectPropUnmappedFrameRange
-    std::array<double, 2> unmappedFrameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropUnmappedFrameRange>();
+    OfxRangeD unmappedFrameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropUnmappedFrameRange, OfxRangeD>();
     }
 
-    ClipInstance& setUnmappedFrameRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropUnmappedFrameRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ClipInstance& setUnmappedFrameRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropUnmappedFrameRange>(values);
+    ClipInstance& setUnmappedFrameRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxImageEffectPropUnmappedFrameRange>(value);
         return *this;
     }
 
@@ -630,18 +612,12 @@ public:
     }
 
     // kOfxParamPropInterpolationTime
-    std::array<double, 2> interpolationTime() const {
-        return props_.getAll<PropId::OfxParamPropInterpolationTime>();
+    OfxRangeD interpolationTime() const {
+        return props_.getStruct<PropId::OfxParamPropInterpolationTime, OfxRangeD>();
     }
 
-    CustomParamInterpFunc_InArgs& setInterpolationTime(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInterpolationTime>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    CustomParamInterpFunc_InArgs& setInterpolationTime(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInterpolationTime>(values);
+    CustomParamInterpFunc_InArgs& setInterpolationTime(const OfxRangeD& value) {
+        props_.set<PropId::OfxParamPropInterpolationTime>(value);
         return *this;
     }
 
@@ -926,50 +902,32 @@ public:
     }
 
     // kOfxImageEffectPropProjectSize
-    std::array<double, 2> projectSize() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectSize>();
+    OfxPointD projectSize() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectSize, OfxPointD>();
     }
 
-    EffectInstance& setProjectSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    EffectInstance& setProjectSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectSize>(values);
+    EffectInstance& setProjectSize(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropProjectSize>(value);
         return *this;
     }
 
     // kOfxImageEffectPropProjectOffset
-    std::array<double, 2> projectOffset() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectOffset>();
+    OfxPointD projectOffset() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectOffset, OfxPointD>();
     }
 
-    EffectInstance& setProjectOffset(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectOffset>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    EffectInstance& setProjectOffset(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectOffset>(values);
+    EffectInstance& setProjectOffset(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropProjectOffset>(value);
         return *this;
     }
 
     // kOfxImageEffectPropProjectExtent
-    std::array<double, 2> projectExtent() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectExtent>();
+    OfxPointD projectExtent() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectExtent, OfxPointD>();
     }
 
-    EffectInstance& setProjectExtent(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectExtent>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    EffectInstance& setProjectExtent(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropProjectExtent>(values);
+    EffectInstance& setProjectExtent(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropProjectExtent>(value);
         return *this;
     }
 
@@ -1201,18 +1159,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    Image& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    Image& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    Image& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -1238,7 +1190,7 @@ public:
 
     // kOfxImagePropBounds
     OfxRectI bounds() const {
-        return props_.getRectI<PropId::OfxImagePropBounds>();
+        return props_.getStruct<PropId::OfxImagePropBounds, OfxRectI>();
     }
 
     Image& setBounds(const OfxRectI& value) {
@@ -1248,7 +1200,7 @@ public:
 
     // kOfxImagePropRegionOfDefinition
     OfxRectI regionOfDefinition() const {
-        return props_.getRectI<PropId::OfxImagePropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImagePropRegionOfDefinition, OfxRectI>();
     }
 
     Image& setRegionOfDefinition(const OfxRectI& value) {
@@ -1294,18 +1246,12 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setFrameRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionBeginSequenceRender_InArgs& setFrameRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
+    ImageEffectActionBeginSequenceRender_InArgs& setFrameRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxImageEffectPropFrameRange>(value);
         return *this;
     }
 
@@ -1330,18 +1276,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionBeginSequenceRender_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionBeginSequenceRender_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -1580,18 +1520,12 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setFrameRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionEndSequenceRender_InArgs& setFrameRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
+    ImageEffectActionEndSequenceRender_InArgs& setFrameRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxImageEffectPropFrameRange>(value);
         return *this;
     }
 
@@ -1616,18 +1550,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionEndSequenceRender_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionEndSequenceRender_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -1942,18 +1870,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionGetRegionOfDefinition_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionGetRegionOfDefinition_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionGetRegionOfDefinition_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -1976,7 +1898,7 @@ public:
 
     // kOfxImageEffectPropRegionOfDefinition
     OfxRectD regionOfDefinition() const {
-        return props_.getRectD<PropId::OfxImageEffectPropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImageEffectPropRegionOfDefinition, OfxRectD>();
     }
 
 };
@@ -1997,24 +1919,18 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionGetRegionsOfInterest_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionGetRegionsOfInterest_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionGetRegionsOfInterest_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
     // kOfxImageEffectPropRegionOfInterest
     OfxRectD regionOfInterest() const {
-        return props_.getRectD<PropId::OfxImageEffectPropRegionOfInterest>();
+        return props_.getStruct<PropId::OfxImageEffectPropRegionOfInterest, OfxRectD>();
     }
 
     ImageEffectActionGetRegionsOfInterest_InArgs& setRegionOfInterest(const OfxRectD& value) {
@@ -2040,8 +1956,8 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
 };
@@ -2073,7 +1989,7 @@ public:
 
     // kOfxImageEffectPropRenderWindow
     OfxRectI renderWindow() const {
-        return props_.getRectI<PropId::OfxImageEffectPropRenderWindow>();
+        return props_.getStruct<PropId::OfxImageEffectPropRenderWindow, OfxRectI>();
     }
 
     ImageEffectActionIsIdentity_InArgs& setRenderWindow(const OfxRectI& value) {
@@ -2082,18 +1998,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionIsIdentity_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionIsIdentity_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionIsIdentity_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -2153,7 +2063,7 @@ public:
 
     // kOfxImageEffectPropRenderWindow
     OfxRectI renderWindow() const {
-        return props_.getRectI<PropId::OfxImageEffectPropRenderWindow>();
+        return props_.getStruct<PropId::OfxImageEffectPropRenderWindow, OfxRectI>();
     }
 
     ImageEffectActionRender_InArgs& setRenderWindow(const OfxRectI& value) {
@@ -2162,18 +2072,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    ImageEffectActionRender_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionRender_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    ImageEffectActionRender_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -3018,34 +2922,22 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
-    InteractActionDraw_InArgs& setPixelScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionDraw_InArgs& setPixelScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
+    InteractActionDraw_InArgs& setPixelScale(const OfxPointD& value) {
+        props_.set<PropId::OfxInteractPropPixelScale>(value);
         return *this;
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
-    InteractActionDraw_InArgs& setBackgroundColour(const std::array<double, 3>& values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionDraw_InArgs& setBackgroundColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
+    InteractActionDraw_InArgs& setBackgroundColour(const OfxRGBColourD& value) {
+        props_.set<PropId::OfxInteractPropBackgroundColour>(value);
         return *this;
     }
 
@@ -3060,18 +2952,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    InteractActionDraw_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionDraw_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    InteractActionDraw_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -3093,34 +2979,22 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
-    InteractActionGainFocus_InArgs& setPixelScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionGainFocus_InArgs& setPixelScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
+    InteractActionGainFocus_InArgs& setPixelScale(const OfxPointD& value) {
+        props_.set<PropId::OfxInteractPropPixelScale>(value);
         return *this;
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
-    InteractActionGainFocus_InArgs& setBackgroundColour(const std::array<double, 3>& values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionGainFocus_InArgs& setBackgroundColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
+    InteractActionGainFocus_InArgs& setBackgroundColour(const OfxRGBColourD& value) {
+        props_.set<PropId::OfxInteractPropBackgroundColour>(value);
         return *this;
     }
 
@@ -3135,18 +3009,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    InteractActionGainFocus_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionGainFocus_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    InteractActionGainFocus_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -3198,18 +3066,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    InteractActionKeyDown_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionKeyDown_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    InteractActionKeyDown_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -3240,34 +3102,22 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
-    InteractActionPenDown_InArgs& setPixelScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionPenDown_InArgs& setPixelScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
+    InteractActionPenDown_InArgs& setPixelScale(const OfxPointD& value) {
+        props_.set<PropId::OfxInteractPropPixelScale>(value);
         return *this;
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
-    InteractActionPenDown_InArgs& setBackgroundColour(const std::array<double, 3>& values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionPenDown_InArgs& setBackgroundColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
+    InteractActionPenDown_InArgs& setBackgroundColour(const OfxRGBColourD& value) {
+        props_.set<PropId::OfxInteractPropBackgroundColour>(value);
         return *this;
     }
 
@@ -3282,50 +3132,32 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    InteractActionPenDown_InArgs& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionPenDown_InArgs& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    InteractActionPenDown_InArgs& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
     // kOfxInteractPropPenPosition
-    std::array<double, 2> penPosition() const {
-        return props_.getAll<PropId::OfxInteractPropPenPosition>();
+    OfxPointD penPosition() const {
+        return props_.getStruct<PropId::OfxInteractPropPenPosition, OfxPointD>();
     }
 
-    InteractActionPenDown_InArgs& setPenPosition(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPenPosition>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionPenDown_InArgs& setPenPosition(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropPenPosition>(values);
+    InteractActionPenDown_InArgs& setPenPosition(const OfxPointD& value) {
+        props_.set<PropId::OfxInteractPropPenPosition>(value);
         return *this;
     }
 
     // kOfxInteractPropPenViewportPosition
-    std::array<int, 2> penViewportPosition() const {
-        return props_.getAll<PropId::OfxInteractPropPenViewportPosition>();
+    OfxPointI penViewportPosition() const {
+        return props_.getStruct<PropId::OfxInteractPropPenViewportPosition, OfxPointI>();
     }
 
-    InteractActionPenDown_InArgs& setPenViewportPosition(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPenViewportPosition>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractActionPenDown_InArgs& setPenViewportPosition(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxInteractPropPenViewportPosition>(values);
+    InteractActionPenDown_InArgs& setPenViewportPosition(const OfxPointI& value) {
+        props_.set<PropId::OfxInteractPropPenViewportPosition>(value);
         return *this;
     }
 
@@ -3400,34 +3232,22 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
-    InteractInstance& setPixelScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractInstance& setPixelScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropPixelScale>(values);
+    InteractInstance& setPixelScale(const OfxPointD& value) {
+        props_.set<PropId::OfxInteractPropPixelScale>(value);
         return *this;
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
-    InteractInstance& setBackgroundColour(const std::array<double, 3>& values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractInstance& setBackgroundColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropBackgroundColour>(values);
+    InteractInstance& setBackgroundColour(const OfxRGBColourD& value) {
+        props_.set<PropId::OfxInteractPropBackgroundColour>(value);
         return *this;
     }
 
@@ -3461,18 +3281,12 @@ public:
     }
 
     // kOfxInteractPropSuggestedColour
-    std::array<double, 3> suggestedColour() const {
-        return props_.getAll<PropId::OfxInteractPropSuggestedColour>();
+    OfxRGBColourD suggestedColour() const {
+        return props_.getStruct<PropId::OfxInteractPropSuggestedColour, OfxRGBColourD>();
     }
 
-    InteractInstance& setSuggestedColour(const std::array<double, 3>& values) {
-        props_.setAll<PropId::OfxInteractPropSuggestedColour>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    InteractInstance& setSuggestedColour(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxInteractPropSuggestedColour>(values);
+    InteractInstance& setSuggestedColour(const OfxRGBColourD& value) {
+        props_.set<PropId::OfxInteractPropSuggestedColour>(value);
         return *this;
     }
 
@@ -3544,18 +3358,12 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
-    OpenGLTexture& setRenderScale(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    OpenGLTexture& setRenderScale(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropRenderScale>(values);
+    OpenGLTexture& setRenderScale(const OfxPointD& value) {
+        props_.set<PropId::OfxImageEffectPropRenderScale>(value);
         return *this;
     }
 
@@ -3571,7 +3379,7 @@ public:
 
     // kOfxImagePropBounds
     OfxRectI bounds() const {
-        return props_.getRectI<PropId::OfxImagePropBounds>();
+        return props_.getStruct<PropId::OfxImagePropBounds, OfxRectI>();
     }
 
     OpenGLTexture& setBounds(const OfxRectI& value) {
@@ -3581,7 +3389,7 @@ public:
 
     // kOfxImagePropRegionOfDefinition
     OfxRectI regionOfDefinition() const {
-        return props_.getRectI<PropId::OfxImagePropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImagePropRegionOfDefinition, OfxRectI>();
     }
 
     OpenGLTexture& setRegionOfDefinition(const OfxRectI& value) {
@@ -3712,8 +3520,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -3722,13 +3530,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -3898,8 +3706,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -3908,13 +3716,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -4102,8 +3910,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4112,13 +3920,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -4383,8 +4191,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4393,13 +4201,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -4584,8 +4392,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4594,13 +4402,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -4835,8 +4643,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4845,13 +4653,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -5162,8 +4970,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5172,13 +4980,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -5393,8 +5201,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5403,13 +5211,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -5648,8 +5456,8 @@ public:
     }
 
     // kOfxParamPropParametricRange
-    std::array<double, 2> parametricRange() const {
-        return props_.getAll<PropId::OfxParamPropParametricRange>();
+    OfxRangeD parametricRange() const {
+        return props_.getStruct<PropId::OfxParamPropParametricRange, OfxRangeD>();
     }
 
     // kOfxPropType
@@ -5738,8 +5546,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5748,13 +5556,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -5915,8 +5723,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5925,13 +5733,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -6047,8 +5855,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -6057,13 +5865,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -6290,8 +6098,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -6300,13 +6108,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle
@@ -6486,8 +6294,8 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -6496,13 +6304,13 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
     // kOfxParamPropHasHostOverlayHandle

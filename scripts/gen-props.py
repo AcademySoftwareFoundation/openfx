@@ -32,6 +32,7 @@ from ofx_prop_utils import (
     get_status_codes_from_headers,
     get_suites,
     parse_prop_entry,
+    struct_ctype,
 )
 
 # Set up basic configuration for logging
@@ -1106,10 +1107,11 @@ public:
                 ids = f"PropId::{prop_id}" + (f", {cpp_type}" if narrowed else "")
                 all_ids = f"PropId::{prop_id}" + (f", {value_type}" if narrowed else "")
                 typed = "Typed" if narrowed else ""
-                # Every property of four numbers is a rectangle.
-                rect = (
-                    {"double": "OfxRectD", "int": "OfxRectI"}.get(cpp_type)
-                    if dimension == 4
+                # A property whose values form a struct, such as a point, is
+                # read and written as the struct.
+                struct = (
+                    struct_ctype(propname, prop_def["struct"], types[0], dimension)
+                    if "struct" in prop_def
                     else None
                 )
 
@@ -1181,10 +1183,10 @@ public:
                                 f"        return props_.getAll{typed}<{all_ids}>();\n"
                             )
                             outfile.write("    }\n\n")
-                        elif rect:
-                            outfile.write(f"    {rect} {method}() const {{\n")
+                        elif struct:
+                            outfile.write(f"    {struct} {method}() const {{\n")
                             outfile.write(
-                                f"        return props_.get{rect.removeprefix('Ofx')}<PropId::{prop_id}>();\n"
+                                f"        return props_.getStruct<PropId::{prop_id}, {struct}>();\n"
                             )
                             outfile.write("    }\n\n")
                         else:
@@ -1328,9 +1330,9 @@ public:
                             )
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
-                        elif rect:
+                        elif struct:
                             outfile.write(
-                                f"    {class_name}& {setter_name}(const {rect}& value) {{\n"
+                                f"    {class_name}& {setter_name}(const {struct}& value) {{\n"
                             )
                             outfile.write(
                                 f"        props_.set<PropId::{prop_id}>(value);\n"
@@ -1683,6 +1685,8 @@ def gen_metadata_json(
                 out[key] = str(md[key])
         if md.get("hostOptional"):
             out["hostOptional"] = True
+        if "struct" in md:
+            out["struct"] = md["struct"]
         out["doc"] = docs[prop]
         properties[cname(prop)] = out
 

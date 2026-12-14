@@ -1110,9 +1110,9 @@ inline EffectInstance::EffectInstance(const EffectDescriptor& contextDescriptor,
       .setContext(contextDescriptor.context().c_str())
       .setPluginHandle(contextDescriptor.plugin().ofxPlugin())
       .setInstanceData(nullptr)
-      .setProjectSize({project.size.x, project.size.y})
-      .setProjectOffset({project.offset.x, project.offset.y})
-      .setProjectExtent({project.extent.x, project.extent.y})
+      .setProjectSize(project.size)
+      .setProjectOffset(project.offset)
+      .setProjectExtent(project.extent)
       .setProjectPixelAspectRatio(project.pixelAspectRatio)
       .setEffectDuration(project.duration)
       .setSequentialRender(project.sequentialRender)
@@ -1142,9 +1142,9 @@ inline void EffectInstance::createClips() {
         .setPreMultiplication(premultiplicationFor(cp.components))
         .setPixelAspectRatio(cp.pixelAspectRatio)
         .setFrameRate(cp.frameRate)
-        .setFrameRange({cp.frameRange.min, cp.frameRange.max})
+        .setFrameRange(cp.frameRange)
         .setUnmappedFrameRate(cp.frameRate)
-        .setUnmappedFrameRange({cp.frameRange.min, cp.frameRange.max})
+        .setUnmappedFrameRange(cp.frameRange)
         .setFieldOrder(cp.fieldOrder)
         .setConnected(clip->isOutput())
         .setContinuousSamples(cp.continuousSamples);
@@ -1185,7 +1185,7 @@ inline OfxStatus EffectInstance::paramChanged(Param& param, const char* reason,
       .setName(param.name().c_str())
       .setChangeReason(reason)
       .setTime(time)
-      .setRenderScale({renderScale.x, renderScale.y});
+      .setRenderScale(renderScale);
   const OfxStatus status = action(kOfxActionInstanceChanged, &changed, nullptr);
 
   PropertySet end = PropertySet::forAction(kOfxActionEndInstanceChanged, "inArgs");
@@ -1338,7 +1338,7 @@ inline OfxRectD EffectInstance::regionOfDefinition(OfxTime time, OfxPointD rende
       PropertySet::forAction(kOfxImageEffectActionGetRegionOfDefinition, "inArgs");
   propsets::ImageEffectActionGetRegionOfDefinition_InArgs args(in.handle(),
                                                                PropertySet::hostSuite());
-  args.setTime(time).setRenderScale({renderScale.x, renderScale.y});
+  args.setTime(time).setRenderScale(renderScale);
   // The out-args start at the default, as the specification has them.
   const OfxRectD fallback = defaultRegionOfDefinition(time);
   PropertySet out =
@@ -1380,7 +1380,7 @@ inline Identity EffectInstance::isIdentity(OfxTime time, const OfxRectI& window,
   propsets::ImageEffectActionIsIdentity_InArgs args(in.handle(),
                                                     PropertySet::hostSuite());
   args.setTime(time).setFieldToRender(field).setRenderWindow(window).setRenderScale(
-      {renderScale.x, renderScale.y});
+      renderScale);
   // The time starts as the time asked about, so if the plugin leaves the time
   // unchanged, there is no time shift.
   PropertySet out = PropertySet::forAction(kOfxImageEffectActionIsIdentity, "outArgs");
@@ -1404,7 +1404,7 @@ inline std::map<std::string, OfxRectD> EffectInstance::getRegionsOfInterest(
   propsets::ImageEffectActionGetRegionsOfInterest_InArgs args(in.handle(),
                                                               PropertySet::hostSuite());
   args.setTime(time)
-      .setRenderScale({renderScale.x, renderScale.y})
+      .setRenderScale(renderScale)
       .setRegionOfInterest(regionOfInterest)
       .setThumbnailRender("false");
 
@@ -1480,8 +1480,7 @@ inline std::optional<OfxRangeD> EffectInstance::getTimeDomain() {
     return std::nullopt;
   propsets::ImageEffectActionGetTimeDomain_OutArgs args(out.handle(),
                                                         PropertySet::hostSuite());
-  const std::array<double, 2> range = args.frameRange();
-  return OfxRangeD{range[0], range[1]};
+  return args.frameRange();
 }
 
 inline std::optional<std::string> EffectInstance::getOutputColourspace(
@@ -1522,10 +1521,10 @@ template <typename InArgs>
 PropertySet sequenceRenderArgs(const char* action, const RenderArgs& a) {
   PropertySet in = PropertySet::forAction(action, "inArgs");
   InArgs args(in.handle(), PropertySet::hostSuite());
-  args.setFrameRange({a.frameRange.min, a.frameRange.max})
+  args.setFrameRange(a.frameRange)
       .setFrameStep(a.frameStep)
       .setIsInteractive(a.interactiveRender)
-      .setRenderScale({a.renderScale.x, a.renderScale.y})
+      .setRenderScale(a.renderScale)
       .setSequentialRenderStatus(a.sequentialRender)
       .setInteractiveRenderStatus(a.interactiveRender);
   setRenderDevice(args, a);
@@ -1552,9 +1551,8 @@ inline OfxStatus EffectInstance::render(const RenderArgs& a) {
   PropertySet in = PropertySet::forAction(kOfxImageEffectActionRender, "inArgs");
   propsets::ImageEffectActionRender_InArgs args(in.handle(), PropertySet::hostSuite());
   args.setTime(a.time)
-      .setRenderWindow(
-          {a.renderWindow.x1, a.renderWindow.y1, a.renderWindow.x2, a.renderWindow.y2})
-      .setRenderScale({a.renderScale.x, a.renderScale.y})
+      .setRenderWindow(a.renderWindow)
+      .setRenderScale(a.renderScale)
       .setFieldToRender(a.field)
       .setSequentialRenderStatus(a.sequentialRender)
       .setInteractiveRenderStatus(a.interactiveRender)

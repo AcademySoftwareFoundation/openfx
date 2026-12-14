@@ -1189,7 +1189,7 @@ Image* EffectInstance::fetchImage(Clip& clip, OfxTime time, const OfxRectD* regi
       .setPixelDepth(openfx::pixelDepthName(buffer->depth()))
       .setComponents(openfx::pixelComponentsName(buffer->components()))
       .setPreMultiplication(openfx::host::premultiplicationFor(buffer->components()))
-      .setRenderScale({renderScale_.x, renderScale_.y})
+      .setRenderScale(renderScale_)
       .setPixelAspectRatio(pixelAspectRatio(clip))
       .setData(data)
       .setBounds(b)

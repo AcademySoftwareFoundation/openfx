@@ -618,6 +618,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropFrameRange`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: range (``OfxRangeD``)
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropFrameRange`.
 
@@ -661,6 +662,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropProjectExtent`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`EffectInstance <propset_EffectInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropProjectExtent`.
 
@@ -672,6 +674,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropProjectOffset`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`EffectInstance <propset_EffectInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropProjectOffset`.
 
@@ -683,6 +686,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropProjectSize`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`EffectInstance <propset_EffectInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropProjectSize`.
 
@@ -694,6 +698,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropRegionOfDefinition`
 - **Type**: double
 - **Dimension**: 4
+- **Struct**: rect (``OfxRectD``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropRegionOfDefinition`.
 
 .. _prop_OfxImageEffectPropRegionOfInterest:
@@ -704,6 +709,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropRegionOfInterest`
 - **Type**: double
 - **Dimension**: 4
+- **Struct**: rect (``OfxRectD``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropRegionOfInterest`.
 
 .. _prop_OfxImageEffectPropRenderScale:
@@ -714,6 +720,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropRenderScale`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropRenderScale`.
 
@@ -725,6 +732,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropUnmappedFrameRange`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: range (``OfxRangeD``)
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropUnmappedFrameRange`.
 
@@ -758,6 +766,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxInteractPropBackgroundColour`
 - **Type**: double
 - **Dimension**: 3
+- **Struct**: rgb (``OfxRGBColourD``)
 - **Used in Property Sets**: :ref:`InteractInstance <propset_InteractInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropBackgroundColour`.
 
@@ -769,6 +778,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxInteractPropPenPosition`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropPenPosition`.
 
 .. _prop_OfxInteractPropPenPressure:
@@ -789,6 +799,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxInteractPropPixelScale`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`InteractInstance <propset_InteractInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropPixelScale`.
 
@@ -800,6 +811,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxInteractPropSuggestedColour`
 - **Type**: double
 - **Dimension**: 3
+- **Struct**: rgb (``OfxRGBColourD``)
 - **Used in Property Sets**: :ref:`InteractInstance <propset_InteractInstance>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropSuggestedColour`.
 
@@ -823,6 +835,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractMinimumSize`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
 - **Default**: ``10.0``, ``10.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractMinimumSize`.
@@ -835,6 +848,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractSize`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: point (``OfxPointD``)
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractSize`.
 
@@ -868,6 +882,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropInterpolationTime`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: range (``OfxRangeD``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInterpolationTime`.
 
 .. _prop_OfxParamPropParametricRange:
@@ -878,6 +893,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxParamPropParametricRange`
 - **Type**: double
 - **Dimension**: 2
+- **Struct**: range (``OfxRangeD``)
 - **Used in Property Sets**: :ref:`ParamParametric <propset_ParamParametric>` (plugin)
 - **Default**: ``0.0``, ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropParametricRange`.
@@ -1515,6 +1531,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropRenderWindow`
 - **Type**: int
 - **Dimension**: 4
+- **Struct**: rect (``OfxRectI``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropRenderWindow`.
 
 .. _prop_OfxImagePropBounds:
@@ -1525,6 +1542,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxImagePropBounds`
 - **Type**: int
 - **Dimension**: 4
+- **Struct**: rect (``OfxRectI``)
 - **Used in Property Sets**: :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImagePropBounds`.
 
@@ -1536,6 +1554,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxImagePropRegionOfDefinition`
 - **Type**: int
 - **Dimension**: 4
+- **Struct**: rect (``OfxRectI``)
 - **Used in Property Sets**: :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImagePropRegionOfDefinition`.
 
@@ -1569,6 +1588,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxInteractPropPenViewportPosition`
 - **Type**: int
 - **Dimension**: 2
+- **Struct**: point (``OfxPointI``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropPenViewportPosition`.
 
 .. _prop_OfxInteractPropViewport:
@@ -1579,6 +1599,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxInteractPropViewportSize`
 - **Type**: int
 - **Dimension**: 2
+- **Struct**: point (``OfxPointI``)
 - **Deprecated in**: version 1.3
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropViewportSize`.
 
@@ -1646,6 +1667,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxParamPropInteractPreferedSize`
 - **Type**: int
 - **Dimension**: 2
+- **Struct**: point (``OfxPointI``)
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
 - **Default**: ``10``, ``10``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropInteractPreferedSize`.

@@ -104,6 +104,7 @@ This controls the min and max values that the parameter will be evaluated at.
     @propdef
     type: double
     dimension: 2
+    struct: range
     default: [0.0, 1.0]
 */
 #define kOfxParamPropParametricRange "OfxParamPropParametricRange"

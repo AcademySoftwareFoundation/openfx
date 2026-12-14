@@ -4,6 +4,8 @@
 #pragma once
 
 #include <ofxCore.h>
+#include <ofxPixels.h>
+
 #include "ofxExceptions.h"
 
 #include <array>
@@ -11,6 +13,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace openfx {
 
@@ -56,35 +59,69 @@ inline std::optional<std::string_view> clipColourspaceRefTarget(std::string_view
 }
 
 namespace detail {
-// Element count traits
-template <typename T>
-inline constexpr size_t ofx_elem_count = 0;
-template <>
-inline constexpr size_t ofx_elem_count<OfxRectI> = 4;
-template <>
-inline constexpr size_t ofx_elem_count<OfxRectD> = 4;
-template <>
-inline constexpr size_t ofx_elem_count<OfxPointI> = 2;
-template <>
-inline constexpr size_t ofx_elem_count<OfxPointD> = 2;
 
-// Generic conversion implementation
+// The structs that a property's values may form, each with the type and number
+// of its members. A struct's members take the values in order.
+template <typename S>
+struct ValueStruct {
+  static constexpr int size = 0;
+};
+template <typename T, int N>
+struct ValueStructOf {
+  using type = T;
+  static constexpr int size = N;
+};
+template <>
+struct ValueStruct<OfxPointD> : ValueStructOf<double, 2> {};
+template <>
+struct ValueStruct<OfxPointI> : ValueStructOf<int, 2> {};
+template <>
+struct ValueStruct<OfxRangeD> : ValueStructOf<double, 2> {};
+template <>
+struct ValueStruct<OfxRangeI> : ValueStructOf<int, 2> {};
+template <>
+struct ValueStruct<OfxRectD> : ValueStructOf<double, 4> {};
+template <>
+struct ValueStruct<OfxRectI> : ValueStructOf<int, 4> {};
+template <>
+struct ValueStruct<OfxRGBColourD> : ValueStructOf<double, 3> {};
+
+// A struct from the first of a container's values, converted to the struct's
+// member type.
+template <typename S, typename Container, size_t... I>
+S toStruct(const Container& values, std::index_sequence<I...>) {
+  using T = typename ValueStruct<S>::type;
+  return S{static_cast<T>(values[I])...};
+}
+template <typename S, typename Container>
+S toStruct(const Container& values) {
+  return toStruct<S>(values, std::make_index_sequence<ValueStruct<S>::size>());
+}
+
+// A struct's members as an array.
+template <typename S>
+auto toArray(const S& s) {
+  using T = typename ValueStruct<S>::type;
+  constexpr int size = ValueStruct<S>::size;
+  if constexpr (size == 2) {
+    const auto& [a, b] = s;
+    return std::array<T, 2>{a, b};
+  } else if constexpr (size == 3) {
+    const auto& [a, b, c] = s;
+    return std::array<T, 3>{a, b, c};
+  } else {
+    static_assert(size == 4, "Not a struct of a property's values");
+    const auto& [a, b, c, d] = s;
+    return std::array<T, 4>{a, b, c, d};
+  }
+}
+
+// A struct from a container, which must have at least as many values.
 template <typename Result, typename Container>
 Result toOfx(const Container& container) {
-  if (container.size() < ofx_elem_count<Result>)
+  if (container.size() < static_cast<size_t>(ValueStruct<Result>::size))
     throw OfxException(kOfxStatErrValue, "Container has too few elements");
-
-  Result result;
-  if constexpr (ofx_elem_count<Result> == 4) {
-    result.x1 = container[0];
-    result.y1 = container[1];
-    result.x2 = container[2];
-    result.y2 = container[3];
-  } else {
-    result.x = container[0];
-    result.y = container[1];
-  }
-  return result;
+  return toStruct<Result>(container);
 }
 }  // namespace detail
 

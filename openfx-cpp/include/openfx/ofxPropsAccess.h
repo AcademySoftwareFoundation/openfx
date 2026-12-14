@@ -19,6 +19,7 @@
 
 #include "ofxCStringView.h"
 #include "ofxExceptions.h"
+#include "ofxMisc.h"
 #include "ofxPropsMetadata.h"
 #include "ofxSuites.h"
 
@@ -39,6 +40,7 @@
  *     bool isGain = label == "Gain";
  *     int connected = props.get<PropId::OfxImageClipPropConnected>();  // a bool
  *     OfxRectD rod = props.getRectD<PropId::OfxImageEffectPropRegionOfDefinition>();
+ *     props.set<PropId::OfxImageEffectPropFrameRange>(OfxRangeD{1, 100});
  *     props.setAll<PropId::OfxPropVersion>({1, 0, 0});
  *     std::vector<int> version = props.getAll<PropId::OfxPropVersion>();
  *
@@ -448,112 +450,42 @@ class PropertyAccessor {
     return *this;
   }
 
-  // For 2-d (PointD) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 2 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, double>,
-                             int> = 0>
-  PropertyAccessor& set(OfxPointD values) {
-    assert(propset_ != nullptr);
-    this->template set<id>(values.x, 0);
-    this->template set<id>(values.y, 1);
-    return *this;
+  // A property of two, three or four numbers, read as the struct with that many
+  // members of the property's type, such as OfxPointD, OfxRangeI or OfxRectD, in
+  // one suite call. The struct's members take the values in order. Works with any
+  // PropId enum (openfx::PropId or host-defined).
+  //   OfxRangeD frames =
+  //       props.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
+  template <auto id, typename Struct>
+  Struct getStruct() const {
+    checkStruct<id, Struct>();
+    return detail::toStruct<Struct>(getAll<id>());
   }
 
-  // For 2-d (PointD) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 2 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, double>,
-                             int> = 0>
+  // Sets all the values of such a property from a struct.
+  template <auto id, typename Struct,
+            std::enable_if_t<detail::ValueStruct<Struct>::size != 0, int> = 0>
+  PropertyAccessor& set(const Struct& value) {
+    checkStruct<id, Struct>();
+    return setAll<id>(detail::toArray(value));
+  }
+
+  // getStruct() for the most common structs.
+  template <auto id>
   OfxPointD getPointD() const {
-    assert(propset_ != nullptr);
-    return OfxPointD{get<id>(0), get<id>(1)};
+    return getStruct<id, OfxPointD>();
   }
-
-  // For 2-d (PointI) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 2 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, int>,
-                             int> = 0>
-  PropertyAccessor& set(OfxPointI values) {
-    assert(propset_ != nullptr);
-    this->template set<id>(values.x, 0);
-    this->template set<id>(values.y, 1);
-    return *this;
-  }
-
-  // For 2-d (PointI) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 2 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, int>,
-                             int> = 0>
+  template <auto id>
   OfxPointI getPointI() const {
-    assert(propset_ != nullptr);
-    return OfxPointI{get<id>(0), get<id>(1)};
+    return getStruct<id, OfxPointI>();
   }
-
-  // For 4-d (RectD) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 4 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, double>,
-                             int> = 0>
-  PropertyAccessor& set(OfxRectD values) {
-    assert(propset_ != nullptr);
-    this->template set<id>(values.x1, 0);
-    this->template set<id>(values.y1, 1);
-    this->template set<id>(values.x2, 2);
-    this->template set<id>(values.y2, 3);
-    return *this;
-  }
-
-  // For 4-d (RectD) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 4 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, double>,
-                             int> = 0>
+  template <auto id>
   OfxRectD getRectD() const {
-    assert(propset_ != nullptr);
-    return OfxRectD{get<id>(0), get<id>(1), get<id>(2), get<id>(3)};
+    return getStruct<id, OfxRectD>();
   }
-
-  // For 4-d (RectI) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 4 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, int>,
-                             int> = 0>
-  PropertyAccessor& set(OfxRectI values) {
-    assert(propset_ != nullptr);
-    this->template set<id>(values.x1, 0);
-    this->template set<id>(values.y1, 1);
-    this->template set<id>(values.x2, 2);
-    this->template set<id>(values.y2, 3);
-    return *this;
-  }
-
-  // For 4-d (RectI) single-type properties.
-  // Works with any PropId enum (openfx::PropId or host-defined).
-  template <auto id,
-            std::enable_if_t<PropTraits_t<id>::dimension == 4 &&
-                                 !PropTraits_t<id>::is_multitype &&
-                                 std::is_same_v<typename PropTraits_t<id>::type, int>,
-                             int> = 0>
+  template <auto id>
   OfxRectI getRectI() const {
-    assert(propset_ != nullptr);
-    return OfxRectI{get<id>(0), get<id>(1), get<id>(2), get<id>(3)};
+    return getStruct<id, OfxRectI>();
   }
 
   // For multi-type properties - require explicit ElementType.
@@ -799,6 +731,18 @@ class PropertyAccessor {
     if (status == kOfxStatErrUnknown)
       throw PropertyNotFoundException(status, what);
     throw OfxException(status, what);
+  }
+
+  // Fails to compile unless the values of the property make a Struct.
+  template <auto id, typename Struct>
+  static constexpr void checkStruct() {
+    using Traits = PropTraits_t<id>;
+    static_assert(!Traits::is_multitype, "A struct needs a property of one type");
+    static_assert(Traits::dimension == detail::ValueStruct<Struct>::size,
+                  "The struct has a member for each of the property's values");
+    static_assert(
+        std::is_same_v<typename Traits::type, typename detail::ValueStruct<Struct>::type>,
+        "The struct's members have the property's type");
   }
 
   // Whether get<id, T>() can read a property of this id as a T.

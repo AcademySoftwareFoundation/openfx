@@ -203,6 +203,7 @@ This is set by a host to indicate the current size of a custom interface if the 
   @propdef
   type: double
   dimension: 2
+  struct: point
 */
 #define kOfxParamPropInteractSize "OfxParamPropInteractSize"
 
@@ -226,6 +227,7 @@ Any custom interface will not be less than this size.
     @propdef
     type: double
     dimension: 2
+    struct: point
     default: [10.0, 10.0]
 */
 #define kOfxParamPropInteractMinimumSize "OfxParamPropInteractMinimumSize"
@@ -238,6 +240,7 @@ Any custom interface will not be less than this size.
     @propdef
     type: int
     dimension: 2
+    struct: point
     default: [10, 10]
 */
 #define kOfxParamPropInteractPreferedSize "OfxParamPropInteractPreferedSize"
@@ -989,6 +992,7 @@ The two values indicate the absolute times the surrounding keyframes occur at. T
    @propdef
    type: double
    dimension: 2
+   struct: range
  */
 #define kOfxParamPropInterpolationTime "OfxParamPropInterpolationTime"
 

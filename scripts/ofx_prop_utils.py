@@ -22,7 +22,9 @@ The optional `default:` key holds the property's spec default, either as a
 scalar (`default: 1`, `default: OfxFieldDoubled`, `default: "false"`) or, for
 a multi-dimensional property, as a list of one value per dimension
 (`default: [10, 10]`). Values are carried as text; the property's type says
-how to read them.
+how to read them. The optional `struct:` key says which struct the values of a
+property of fixed dimension form, in order: `point`, `range`, `rect` or `rgb`
+(see STRUCTS).
 
     /** @propset EffectDescriptor
         write: plugin
@@ -73,9 +75,50 @@ PROPDEF_KEYS = (
     "introduced",
     "deprecated",
     "hostOptional",
+    "struct",
 )
 PROPSET_KEYS = ("write", "valueType", "props")
 ACTIONDEF_KEYS = ("inArgs", "outArgs")
+
+# The structs that a property's values may form, given by a @propdef's
+# `struct` key. Each has its members, in the order of the property's values,
+# and the C type for each property type it may have.
+STRUCTS = {
+    "point": {
+        "members": ("x", "y"),
+        "ctypes": {"double": "OfxPointD", "int": "OfxPointI"},
+    },
+    "range": {
+        "members": ("min", "max"),
+        "ctypes": {"double": "OfxRangeD", "int": "OfxRangeI"},
+    },
+    "rect": {
+        "members": ("x1", "y1", "x2", "y2"),
+        "ctypes": {"double": "OfxRectD", "int": "OfxRectI"},
+    },
+    "rgb": {"members": ("r", "g", "b"), "ctypes": {"double": "OfxRGBColourD"}},
+}
+
+
+def struct_ctype(owner: str, struct: str, value_type: str, count: int | None) -> str:
+    """Return the C type of a struct of `value_type` values, checking that the
+    struct exists, takes that type, and, unless count is None, has `count`
+    members. Raises ValueError otherwise."""
+    if struct not in STRUCTS:
+        raise ValueError(
+            f"{owner}: unknown struct '{struct}'; it may be one of {', '.join(STRUCTS)}"
+        )
+    members = STRUCTS[struct]["members"]
+    if count is not None and len(members) != count:
+        raise ValueError(
+            f"{owner}: a {struct} has {len(members)} values, but the dimension is {count}"
+        )
+    ctypes = STRUCTS[struct]["ctypes"]
+    if not isinstance(value_type, str) or value_type not in ctypes:
+        raise ValueError(
+            f"{owner}: a {struct} holds {' or '.join(ctypes)} values, not {value_type}"
+        )
+    return ctypes[value_type]
 
 
 def check_keys(kind: str, name: str, block: dict, allowed: tuple[str, ...]) -> None:
@@ -243,6 +286,10 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
             metadata["dimension"] = 0
 
         _normalize_default(metadata, string_name)
+        if "struct" in metadata:
+            struct_ctype(
+                cname, metadata["struct"], metadata["type"], metadata["dimension"]
+            )
 
         # Determine the YAML-style key for this property.
         # Normally, the YAML key is the string value (e.g., "OfxPropName")

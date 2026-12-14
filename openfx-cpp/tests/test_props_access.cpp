@@ -260,6 +260,40 @@ TEST_CASE(accessor_sets_and_gets_a_point) {
   CHECK(size.y == 30);
 }
 
+TEST_CASE(accessor_sets_and_gets_a_range) {
+  Props clip("ClipInstance");
+  clip.accessor.set<PropId::OfxImageEffectPropFrameRange>(OfxRangeD{1, 100});
+  const auto frames =
+      clip.accessor.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
+  CHECK(frames.min == 1);
+  CHECK(frames.max == 100);
+  CHECK(clip.accessor.get<PropId::OfxImageEffectPropFrameRange>(1) == 100);
+}
+
+TEST_CASE(generated_accessors_read_and_write_points_ranges_and_colours) {
+  Props clip("ClipInstance");
+  openfx::host::propsets::ClipInstance(clip.accessor)
+      .setFrameRange({10, 20})
+      .setUnmappedFrameRange(OfxRangeD{0, 30});
+  const openfx::plugin::propsets::ClipInstance instance(clip.accessor);
+  const OfxRangeD frames = instance.frameRange();
+  CHECK(frames.min == 10);
+  CHECK(frames.max == 20);
+  CHECK(instance.unmappedFrameRange().max == 30);
+
+  Props interact("InteractInstance");
+  openfx::host::propsets::InteractInstance(interact.accessor)
+      .setPixelScale({0.5, 2})
+      .setBackgroundColour({0.1, 0.2, 0.3});
+  const openfx::plugin::propsets::InteractInstance view(interact.accessor);
+  const OfxPointD scale = view.pixelScale();
+  CHECK(scale.x == 0.5);
+  CHECK(scale.y == 2);
+  const OfxRGBColourD background = view.backgroundColour();
+  CHECK(background.r == 0.1);
+  CHECK(background.b == 0.3);
+}
+
 TEST_CASE(accessor_sets_an_enum_value_the_metadata_does_not_list) {
   using Components = openfx::EnumValue<PropId::OfxImageEffectPropComponents>;
   // YUVA is in the specification (ofxOld.h) but not in the metadata's list,
@@ -824,9 +858,9 @@ TEST_CASE(a_plugin_may_set_its_render_support_on_an_instance) {
 TEST_CASE(generated_list_getters_read_a_missing_property_softly) {
   Props props("Image");  // declares neither of the properties read below
   const openfx::plugin::propsets::EffectInstance instance(props.accessor);
-  const std::array<double, 2> size = instance.soft().projectSize();
-  CHECK(size[0] == 0.0);
-  CHECK(size[1] == 0.0);
+  const OfxPointD size = instance.soft().projectSize();
+  CHECK(size.x == 0.0);
+  CHECK(size.y == 0.0);
   CHECK_THROWS_AS(instance.projectSize(), openfx::PropertyNotFoundException);
 
   const openfx::host::propsets::ParamDouble param(props.accessor);

@@ -121,8 +121,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropThumbnailRender (optional)
@@ -388,8 +388,8 @@ public:
     }
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
     // kOfxImageClipPropFieldOrder
@@ -403,8 +403,8 @@ public:
     }
 
     // kOfxImageEffectPropUnmappedFrameRange
-    std::array<double, 2> unmappedFrameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropUnmappedFrameRange>();
+    OfxRangeD unmappedFrameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropUnmappedFrameRange, OfxRangeD>();
     }
 
     // kOfxImageEffectPropUnmappedFrameRate
@@ -445,8 +445,8 @@ public:
     }
 
     // kOfxParamPropInterpolationTime
-    std::array<double, 2> interpolationTime() const {
-        return props_.getAll<PropId::OfxParamPropInterpolationTime>();
+    OfxRangeD interpolationTime() const {
+        return props_.getStruct<PropId::OfxParamPropInterpolationTime, OfxRangeD>();
     }
 
     // kOfxParamPropInterpolationAmount
@@ -1027,18 +1027,18 @@ public:
     }
 
     // kOfxImageEffectPropProjectSize
-    std::array<double, 2> projectSize() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectSize>();
+    OfxPointD projectSize() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectSize, OfxPointD>();
     }
 
     // kOfxImageEffectPropProjectOffset
-    std::array<double, 2> projectOffset() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectOffset>();
+    OfxPointD projectOffset() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectOffset, OfxPointD>();
     }
 
     // kOfxImageEffectPropProjectExtent
-    std::array<double, 2> projectExtent() const {
-        return props_.getAll<PropId::OfxImageEffectPropProjectExtent>();
+    OfxPointD projectExtent() const {
+        return props_.getStruct<PropId::OfxImageEffectPropProjectExtent, OfxPointD>();
     }
 
     // kOfxImageEffectPropProjectPixelAspectRatio ("OfxImageEffectPropPixelAspectRatio")
@@ -1184,8 +1184,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImagePropPixelAspectRatio
@@ -1200,12 +1200,12 @@ public:
 
     // kOfxImagePropBounds
     OfxRectI bounds() const {
-        return props_.getRectI<PropId::OfxImagePropBounds>();
+        return props_.getStruct<PropId::OfxImagePropBounds, OfxRectI>();
     }
 
     // kOfxImagePropRegionOfDefinition
     OfxRectI regionOfDefinition() const {
-        return props_.getRectI<PropId::OfxImagePropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImagePropRegionOfDefinition, OfxRectI>();
     }
 
     // kOfxImagePropRowBytes
@@ -1231,8 +1231,8 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
     // kOfxImageEffectPropFrameStep
@@ -1246,8 +1246,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropSequentialRenderStatus
@@ -1375,8 +1375,8 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
     // kOfxImageEffectPropFrameStep
@@ -1390,8 +1390,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropSequentialRenderStatus
@@ -1604,8 +1604,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropThumbnailRender (optional)
@@ -1622,7 +1622,7 @@ public:
 
     // kOfxImageEffectPropRegionOfDefinition
     OfxRectD regionOfDefinition() const {
-        return props_.getRectD<PropId::OfxImageEffectPropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImageEffectPropRegionOfDefinition, OfxRectD>();
     }
 
     ImageEffectActionGetRegionOfDefinition_OutArgs& setRegionOfDefinition(const OfxRectD& value) {
@@ -1643,13 +1643,13 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropRegionOfInterest
     OfxRectD regionOfInterest() const {
-        return props_.getRectD<PropId::OfxImageEffectPropRegionOfInterest>();
+        return props_.getStruct<PropId::OfxImageEffectPropRegionOfInterest, OfxRectD>();
     }
 
     // kOfxImageEffectPropThumbnailRender (optional)
@@ -1665,18 +1665,12 @@ public:
     using PropertySetAccessor::PropertySetAccessor;
 
     // kOfxImageEffectPropFrameRange
-    std::array<double, 2> frameRange() const {
-        return props_.getAll<PropId::OfxImageEffectPropFrameRange>();
+    OfxRangeD frameRange() const {
+        return props_.getStruct<PropId::OfxImageEffectPropFrameRange, OfxRangeD>();
     }
 
-    ImageEffectActionGetTimeDomain_OutArgs& setFrameRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ImageEffectActionGetTimeDomain_OutArgs& setFrameRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxImageEffectPropFrameRange>(values);
+    ImageEffectActionGetTimeDomain_OutArgs& setFrameRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxImageEffectPropFrameRange>(value);
         return *this;
     }
 
@@ -1699,12 +1693,12 @@ public:
 
     // kOfxImageEffectPropRenderWindow
     OfxRectI renderWindow() const {
-        return props_.getRectI<PropId::OfxImageEffectPropRenderWindow>();
+        return props_.getStruct<PropId::OfxImageEffectPropRenderWindow, OfxRectI>();
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropThumbnailRender (optional)
@@ -1758,12 +1752,12 @@ public:
 
     // kOfxImageEffectPropRenderWindow
     OfxRectI renderWindow() const {
-        return props_.getRectI<PropId::OfxImageEffectPropRenderWindow>();
+        return props_.getStruct<PropId::OfxImageEffectPropRenderWindow, OfxRectI>();
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImageEffectPropSequentialRenderStatus
@@ -2140,13 +2134,13 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
     // kOfxPropTime
@@ -2155,8 +2149,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
 };
@@ -2172,13 +2166,13 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
     // kOfxPropTime
@@ -2187,8 +2181,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
 };
@@ -2219,8 +2213,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
 };
@@ -2245,13 +2239,13 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
     // kOfxPropTime
@@ -2260,18 +2254,18 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxInteractPropPenPosition
-    std::array<double, 2> penPosition() const {
-        return props_.getAll<PropId::OfxInteractPropPenPosition>();
+    OfxPointD penPosition() const {
+        return props_.getStruct<PropId::OfxInteractPropPenPosition, OfxPointD>();
     }
 
     // kOfxInteractPropPenViewportPosition
-    std::array<int, 2> penViewportPosition() const {
-        return props_.getAll<PropId::OfxInteractPropPenViewportPosition>();
+    OfxPointI penViewportPosition() const {
+        return props_.getStruct<PropId::OfxInteractPropPenViewportPosition, OfxPointI>();
     }
 
     // kOfxInteractPropPenPressure
@@ -2325,13 +2319,13 @@ public:
     }
 
     // kOfxInteractPropPixelScale
-    std::array<double, 2> pixelScale() const {
-        return props_.getAll<PropId::OfxInteractPropPixelScale>();
+    OfxPointD pixelScale() const {
+        return props_.getStruct<PropId::OfxInteractPropPixelScale, OfxPointD>();
     }
 
     // kOfxInteractPropBackgroundColour
-    std::array<double, 3> backgroundColour() const {
-        return props_.getAll<PropId::OfxInteractPropBackgroundColour>();
+    OfxRGBColourD backgroundColour() const {
+        return props_.getStruct<PropId::OfxInteractPropBackgroundColour, OfxRGBColourD>();
     }
 
     // kOfxInteractPropHasAlpha
@@ -2380,8 +2374,8 @@ public:
     }
 
     // kOfxInteractPropSuggestedColour
-    std::array<double, 3> suggestedColour() const {
-        return props_.getAll<PropId::OfxInteractPropSuggestedColour>();
+    OfxRGBColourD suggestedColour() const {
+        return props_.getStruct<PropId::OfxInteractPropSuggestedColour, OfxRGBColourD>();
     }
 
 };
@@ -2422,8 +2416,8 @@ public:
     }
 
     // kOfxImageEffectPropRenderScale
-    std::array<double, 2> renderScale() const {
-        return props_.getAll<PropId::OfxImageEffectPropRenderScale>();
+    OfxPointD renderScale() const {
+        return props_.getStruct<PropId::OfxImageEffectPropRenderScale, OfxPointD>();
     }
 
     // kOfxImagePropPixelAspectRatio
@@ -2433,12 +2427,12 @@ public:
 
     // kOfxImagePropBounds
     OfxRectI bounds() const {
-        return props_.getRectI<PropId::OfxImagePropBounds>();
+        return props_.getStruct<PropId::OfxImagePropBounds, OfxRectI>();
     }
 
     // kOfxImagePropRegionOfDefinition
     OfxRectI regionOfDefinition() const {
-        return props_.getRectI<PropId::OfxImagePropRegionOfDefinition>();
+        return props_.getStruct<PropId::OfxImagePropRegionOfDefinition, OfxRectI>();
     }
 
     // kOfxImagePropRowBytes
@@ -2595,18 +2589,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamBoolean& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBoolean& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamBoolean& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -2621,34 +2609,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamBoolean& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBoolean& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamBoolean& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamBoolean& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBoolean& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamBoolean& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -2905,18 +2881,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamBytes& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBytes& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamBytes& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -2931,34 +2901,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamBytes& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBytes& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamBytes& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamBytes& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamBytes& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamBytes& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -3285,18 +3243,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamChoice& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamChoice& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamChoice& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -3311,34 +3263,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamChoice& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamChoice& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamChoice& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamChoice& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -3736,18 +3676,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamCustom& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamCustom& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamCustom& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -3762,34 +3696,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamCustom& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamCustom& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamCustom& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamCustom& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamCustom& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamCustom& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -4076,18 +3998,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamDouble& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamDouble& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -4102,34 +4018,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamDouble& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamDouble& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamDouble& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamDouble& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -4577,18 +4481,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamDouble2D& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble2D& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamDouble2D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -4603,34 +4501,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamDouble2D& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble2D& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamDouble2D& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamDouble2D& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamDouble2D& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamDouble2D& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -5164,18 +5050,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamInteger& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamInteger& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -5190,34 +5070,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamInteger& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamInteger& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamInteger& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamInteger& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -5625,18 +5493,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamInteger2D& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger2D& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamInteger2D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -5651,34 +5513,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamInteger2D& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger2D& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamInteger2D& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamInteger2D& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamInteger2D& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamInteger2D& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -6141,18 +5991,12 @@ public:
     }
 
     // kOfxParamPropParametricRange
-    std::array<double, 2> parametricRange() const {
-        return props_.getAll<PropId::OfxParamPropParametricRange>();
+    OfxRangeD parametricRange() const {
+        return props_.getStruct<PropId::OfxParamPropParametricRange, OfxRangeD>();
     }
 
-    ParamParametric& setParametricRange(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropParametricRange>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamParametric& setParametricRange(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropParametricRange>(values);
+    ParamParametric& setParametricRange(const OfxRangeD& value) {
+        props_.set<PropId::OfxParamPropParametricRange>(value);
         return *this;
     }
 
@@ -6288,18 +6132,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamParametric& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamParametric& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamParametric& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -6314,34 +6152,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamParametric& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamParametric& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamParametric& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamParametric& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamParametric& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamParametric& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -6569,18 +6395,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamPushButton& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamPushButton& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamPushButton& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -6595,34 +6415,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamPushButton& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamPushButton& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamPushButton& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamPushButton& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamPushButton& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamPushButton& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -6790,18 +6598,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamRGB& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamRGB& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamRGB& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -6816,34 +6618,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamRGB& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamRGB& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamRGB& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamRGB& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamRGB& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamRGB& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -7289,18 +7079,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamStrChoice& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamStrChoice& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamStrChoice& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -7315,34 +7099,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamStrChoice& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamStrChoice& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamStrChoice& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamStrChoice& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamStrChoice& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamStrChoice& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
@@ -7619,18 +7391,12 @@ public:
     }
 
     // kOfxParamPropInteractSize
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    OfxPointD interactSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
-    ParamString& setInteractSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamString& setInteractSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractSize>(values);
+    ParamString& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
         return *this;
     }
 
@@ -7645,34 +7411,22 @@ public:
     }
 
     // kOfxParamPropInteractMinimumSize
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    OfxPointD interactMinimumSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractMinimumSize, OfxPointD>();
     }
 
-    ParamString& setInteractMinimumSize(const std::array<double, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamString& setInteractMinimumSize(std::initializer_list<double> values) {
-        props_.setAll<PropId::OfxParamPropInteractMinimumSize>(values);
+    ParamString& setInteractMinimumSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractMinimumSize>(value);
         return *this;
     }
 
     // kOfxParamPropInteractPreferedSize
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    OfxPointI interactPreferedSize() const {
+        return props_.getStruct<PropId::OfxParamPropInteractPreferedSize, OfxPointI>();
     }
 
-    ParamString& setInteractPreferedSize(const std::array<int, 2>& values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2})
-    ParamString& setInteractPreferedSize(std::initializer_list<int> values) {
-        props_.setAll<PropId::OfxParamPropInteractPreferedSize>(values);
+    ParamString& setInteractPreferedSize(const OfxPointI& value) {
+        props_.set<PropId::OfxParamPropInteractPreferedSize>(value);
         return *this;
     }
 
