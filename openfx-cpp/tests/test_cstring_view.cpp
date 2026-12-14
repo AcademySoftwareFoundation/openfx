@@ -20,7 +20,10 @@
 
 #include "harness.h"
 
+// The tests don't link a fmt library, so use whatever fmt headers are
+// installed in their header-only form.
 #if __has_include(<fmt/format.h>)
+#  define FMT_HEADER_ONLY
 #  include <fmt/format.h>
 #  define OFX_TEST_FMT 1
 #endif
