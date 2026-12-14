@@ -107,8 +107,11 @@ OfxStatus regionsAndFramesMainEntry(const char* action, const void*,
   if (name == kOfxImageEffectActionGetFramesNeeded) {
     const OfxTime time =
         in.as<plugin::propsets::ImageEffectActionGetFramesNeeded_InArgs>().time();
-    out.as<plugin::FramesNeededOutArgs>().setClipFrameRanges(
-        kOfxImageEffectSimpleSourceClipName, {{time - 1, time + 1}, {10, 10}});
+    // The out-args classes have the accessors' constructors and soft().
+    plugin::FramesNeededOutArgs(outArgs, host::PropertySet::suite())
+        .soft()
+        .setClipFrameRanges(kOfxImageEffectSimpleSourceClipName,
+                            {{time - 1, time + 1}, {10, 10}});
     return kOfxStatOK;
   }
   return kOfxStatReplyDefault;

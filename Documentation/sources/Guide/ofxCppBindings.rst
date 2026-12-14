@@ -215,7 +215,8 @@ same way, one property per input clip.
 ``RegionsOfInterestOutArgs::setClipRoI(clip, region)`` sets the region that
 the effect needs of a clip, and
 ``FramesNeededOutArgs::setClipFrameRanges(clip, {{time - 1, time + 1}})`` sets
-the ranges of frames that it needs.
+the ranges of frames that it needs. Like ``ClipPreferencesOutArgs``, both are
+property set accessors, with ``props()`` and ``soft()``.
 
 Render code works in pixels, while regions of definition and interest are
 canonical. ``openfx/ofxCoords.h`` converts between the two with the render

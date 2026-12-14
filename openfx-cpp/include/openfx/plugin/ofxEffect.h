@@ -254,20 +254,18 @@ class ClipPreferencesOutArgs
 // (see clipRoIProp()):
 //   out.as<RegionsOfInterestOutArgs>().setClipRoI(kOfxImageEffectSimpleSourceClipName,
 //                                                 region);
-class RegionsOfInterestOutArgs {
+// The action has no other properties, so there is no generated accessor for
+// its outArgs, and this class derives from the accessors' common base.
+class RegionsOfInterestOutArgs
+    : public propsets::PropertySetAccessor<RegionsOfInterestOutArgs> {
  public:
-  explicit RegionsOfInterestOutArgs(PropertyAccessor props) : props_(props) {}
+  using PropertySetAccessor::PropertySetAccessor;
 
   RegionsOfInterestOutArgs& setClipRoI(std::string_view clip, const OfxRectD& region) {
     const double values[] = {region.x1, region.y1, region.x2, region.y2};
     props_.setRawN(clipRoIProp(clip).c_str(), 4, values);
     return *this;
   }
-
-  PropertyAccessor& props() { return props_; }
-
- private:
-  PropertyAccessor props_;
 };
 
 // The GetFramesNeeded outArgs: for each input clip, the ranges of frames that
@@ -275,9 +273,10 @@ class RegionsOfInterestOutArgs {
 // clipFrameRangeProp()):
 //   out.as<FramesNeededOutArgs>().setClipFrameRanges(kOfxImageEffectSimpleSourceClipName,
 //                                                    {{time - 1, time + 1}});
-class FramesNeededOutArgs {
+// Like RegionsOfInterestOutArgs, this derives from the accessors' common base.
+class FramesNeededOutArgs : public propsets::PropertySetAccessor<FramesNeededOutArgs> {
  public:
-  explicit FramesNeededOutArgs(PropertyAccessor props) : props_(props) {}
+  using PropertySetAccessor::PropertySetAccessor;
 
   template <typename Container>
   FramesNeededOutArgs& setClipFrameRanges(std::string_view clip,
@@ -294,11 +293,6 @@ class FramesNeededOutArgs {
                                           std::initializer_list<OfxRangeD> ranges) {
     return setClipFrameRanges<std::initializer_list<OfxRangeD>>(clip, ranges);
   }
-
-  PropertyAccessor& props() { return props_; }
-
- private:
-  PropertyAccessor props_;
 };
 
 // Where a render runs, read from the in-args of the Render, BeginSequenceRender
