@@ -173,6 +173,58 @@ TEST_CASE(reset_to_default_sets_each_types_default) {
                   openfx::OfxException);
 }
 
+TEST_CASE(defaults_and_limits_take_the_parameters_value_type) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  descriptor.defineRGB("tint")
+      .setDefaultValue(OfxRGBColourD{0.25, 0.5, 0.75})
+      .setMin(OfxRGBColourD{0, 0, 0})
+      .setMax(OfxRGBColourD{2, 2, 2});
+  descriptor.defineRGBA("fill").setDefaultValue(OfxRGBAColourD{0.1, 0.2, 0.3, 0.4});
+  descriptor.defineDouble2D("centre")
+      .setDefaultValue(OfxPointD{0.5, 0.25})
+      .setDisplayMin(OfxPointD{-1, -2})
+      .setDisplayMax(OfxPointD{1, 2});
+  descriptor.defineInt2D("origin").setDefaultValue(OfxPointI{3, 4});
+  descriptor.defineDouble3D("rotation").setDefaultValue(openfx::Ofx3DPointD{1, 2, 3});
+  descriptor.defineInt3D("cell").setDefaultValue(openfx::Ofx3DPointI{5, 6, 7});
+  descriptor.defineBoolean("on").setDefaultValue(true);
+  const std::string title = "Title";
+  descriptor.defineString("title").setDefaultValue(title);
+  descriptor.defineString("note").setDefaultValue(
+      std::string_view("Note, cut").substr(0, 4));
+  descriptor.defineStrChoice("mode")
+      .setChoiceOption(std::string("Add"), 0)
+      .setChoiceEnum(std::string_view("add"), 0)
+      .setDefaultValue(std::string("add"));
+  // The earlier forms still work: a list of values, and a container.
+  descriptor.defineDouble2D("size").setDefaultValue({10.0, 20.0});
+  descriptor.defineInt3D("steps").setDefaultValue(std::vector<int>{1, 2, 3});
+
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  const auto tint = params.get<plugin::RGBParam>("tint");
+  CHECK(tint.getDefault().g == 0.5);
+  CHECK(tint.accessor().maxAll() == std::vector<double>{2, 2, 2});
+  CHECK(params.get<plugin::RGBAParam>("fill").getDefault().a == 0.4);
+  const auto centre = params.get<plugin::Double2DParam>("centre");
+  CHECK(centre.getDefault().x == 0.5 && centre.getDefault().y == 0.25);
+  CHECK(centre.accessor().displayMin(1) == -2);
+  CHECK(params.get<plugin::Int2DParam>("origin").getDefault().y == 4);
+  CHECK(params.get<plugin::Double3DParam>("rotation").getDefault().z == 3);
+  const openfx::Ofx3DPointI cell = params.get<plugin::Int3DParam>("cell").getValue();
+  CHECK(cell.x == 5 && cell.y == 6 && cell.z == 7);
+  const auto on = params.get<plugin::BooleanParam>("on");
+  CHECK(on.getDefault());
+  CHECK(on.accessor().defaultValue());
+  CHECK(params.get<plugin::StringParam>("title").getDefault() == "Title");
+  CHECK(params.get<plugin::StringParam>("note").getDefault() == "Note");
+  CHECK(params.get<plugin::StrChoiceParam>("mode").getValue() == "add");
+  CHECK(params.get<plugin::Double2DParam>("size").getDefault().y == 20.0);
+  CHECK(params.get<plugin::Int3DParam>("steps").getDefault().z == 3);
+}
+
 TEST_CASE(a_menu_is_a_str_choice_where_the_host_takes_one) {
   tests::Effect effect;
   plugin::ParamSet descriptor(effect.handle(), effect.suites);

@@ -222,6 +222,8 @@ each type it may have:
 | `range`  | 2         | min, max     | `OfxRangeD`, `OfxRangeI` |
 | `rect`   | 4         | x1, y1, x2, y2 | `OfxRectD`, `OfxRectI` |
 | `rgb`    | 3         | r, g, b      | `OfxRGBColourD`          |
+| `rgba`   | 4         | r, g, b, a   | `OfxRGBAColourD`         |
+| `point3D` | 3        | x, y, z      | none; `Ofx3DPointD`, `Ofx3DPointI` in C++ |
 
 The dimension alone doesn't say which struct two numbers form, so a
 property of two numbers gives `struct` when they are a point or a range.
@@ -250,10 +252,16 @@ are standalone `/** ... */` comments, not attached to a `#define`.
 
 - `write:` sets the default write permission (`plugin` or `host`)
 - `valueType:`, only in a parameter type's set, gives the type of the
-  parameter's values (`int`, `double`, `string` or `pointer`). The
-  properties whose type depends on the parameter's type, such as
-  `OfxParamPropDefault` and `OfxParamPropMin`, take this type alone in
-  that set, and the generated accessors use it.
+  parameter's values (`int`, `double`, `string` or `pointer`, or `bool`
+  for an `int` that holds 0 or 1). The properties whose type depends on
+  the parameter's type, such as `OfxParamPropDefault` and
+  `OfxParamPropMin`, take this type alone in that set, and the generated
+  accessors use it.
+- `valueStruct:`, only in the set of a parameter type with several
+  values, gives the struct they form, as `struct` does for a property:
+  `point`, `rgb`, `rgba` or `point3D`. The C API has no struct for a 3D
+  point, so the C++ bindings define `Ofx3DPointD` and `Ofx3DPointI`. The
+  generated accessors set the default and the ranges from the struct too.
 - Each property in `props:` can be followed by `|` and comma-separated
   modifiers:
   - `write=host` (or `plugin`, or `all` for both) — override the write
@@ -350,7 +358,7 @@ and gives its string value (`OfxPropLabel`) as `value`:
   `introduced`, `deprecated`, `hostOptional` and `struct`; and `doc`, the
   text of its doxygen comment.
 - `propertySets`: each set's `write` side, its parameter type's
-  `valueType` if it is one, the fragments it `includes`, and its
+  `valueType` and `valueStruct` if it is one, the fragments it `includes`, and its
   `props`, in order, with the fragments expanded. Each entry gives the
   property's C name, the side that writes it, and `hostOptional` where
   a host may leave it out.
@@ -358,7 +366,8 @@ and gives its string value (`OfxPropLabel`) as `value`:
 - `actions`: each action's `inArgs` and `outArgs`.
   `CustomParamInterpFunc`, the custom parameter interpolation function,
   is a typedef rather than a `#define`, so its `value` is null.
-- `paramTypes`: each parameter type's property set and value type.
+- `paramTypes`: each parameter type's property set, value type and
+  value struct.
 - `suites`, `statusCodes` and `nativeColourConfig`: the suite versions,
   the status codes and the native colour config's colourspaces.
 

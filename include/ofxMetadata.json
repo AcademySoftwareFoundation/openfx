@@ -3046,7 +3046,7 @@
     },
     "ParamBoolean": {
       "write": "plugin",
-      "valueType": "int",
+      "valueType": "bool",
       "includes": [
         "ParamCommon",
         "ParamAllButGroupPage",
@@ -3732,6 +3732,7 @@
     "ParamDouble2D": {
       "write": "plugin",
       "valueType": "double",
+      "valueStruct": "point",
       "includes": [
         "ParamDouble2D3D"
       ],
@@ -3893,6 +3894,7 @@
     "ParamDouble3D": {
       "write": "plugin",
       "valueType": "double",
+      "valueStruct": "point3D",
       "includes": [
         "ParamDouble2D3D"
       ],
@@ -4262,6 +4264,7 @@
     "ParamInteger2D": {
       "write": "plugin",
       "valueType": "int",
+      "valueStruct": "point",
       "includes": [
         "ParamInteger2D3D"
       ],
@@ -4407,6 +4410,7 @@
     "ParamInteger3D": {
       "write": "plugin",
       "valueType": "int",
+      "valueStruct": "point3D",
       "includes": [
         "ParamInteger2D3D"
       ],
@@ -4843,6 +4847,7 @@
     "ParamRGB": {
       "write": "plugin",
       "valueType": "double",
+      "valueStruct": "rgb",
       "includes": [
         "ParamCommon",
         "ParamAllButGroupPage",
@@ -4991,6 +4996,7 @@
     "ParamRGBA": {
       "write": "plugin",
       "valueType": "double",
+      "valueStruct": "rgba",
       "includes": [
         "ParamCommon",
         "ParamAllButGroupPage",
@@ -6727,7 +6733,7 @@
     "kOfxParamTypeBoolean": {
       "value": "OfxParamTypeBoolean",
       "propertySet": "ParamBoolean",
-      "valueType": "int"
+      "valueType": "bool"
     },
     "kOfxParamTypeChoice": {
       "value": "OfxParamTypeChoice",
@@ -6742,32 +6748,38 @@
     "kOfxParamTypeRGBA": {
       "value": "OfxParamTypeRGBA",
       "propertySet": "ParamRGBA",
-      "valueType": "double"
+      "valueType": "double",
+      "valueStruct": "rgba"
     },
     "kOfxParamTypeRGB": {
       "value": "OfxParamTypeRGB",
       "propertySet": "ParamRGB",
-      "valueType": "double"
+      "valueType": "double",
+      "valueStruct": "rgb"
     },
     "kOfxParamTypeDouble2D": {
       "value": "OfxParamTypeDouble2D",
       "propertySet": "ParamDouble2D",
-      "valueType": "double"
+      "valueType": "double",
+      "valueStruct": "point"
     },
     "kOfxParamTypeInteger2D": {
       "value": "OfxParamTypeInteger2D",
       "propertySet": "ParamInteger2D",
-      "valueType": "int"
+      "valueType": "int",
+      "valueStruct": "point"
     },
     "kOfxParamTypeDouble3D": {
       "value": "OfxParamTypeDouble3D",
       "propertySet": "ParamDouble3D",
-      "valueType": "double"
+      "valueType": "double",
+      "valueStruct": "point3D"
     },
     "kOfxParamTypeInteger3D": {
       "value": "OfxParamTypeInteger3D",
       "propertySet": "ParamInteger3D",
-      "valueType": "int"
+      "valueType": "int",
+      "valueStruct": "point3D"
     },
     "kOfxParamTypeString": {
       "value": "OfxParamTypeString",

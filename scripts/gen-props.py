@@ -185,23 +185,29 @@ def param_value_types(
 ) -> dict[str, str]:
     """Return the value type of each parameter type's property set, by set name.
 
-    A parameter type's @propset gives the type of the parameter's values, as
-    the parameter suite passes them, in its valueType entry. In that set, the
-    properties whose type depends on the parameter's type, such as the default
-    and the range, take this type alone. Raises ValueError if a set that isn't
-    a parameter type's has a valueType, if a set that has a property of
-    several types has no valueType or one the property doesn't take, or if a
-    set has a valueType but no such property.
+    A parameter type's @propset gives the type of the parameter's values in
+    its valueType entry: the type the parameter suite passes them as, or bool
+    for an int that holds 0 or 1. In that set, the properties whose type
+    depends on the parameter's type, such as the default and the range, take
+    this type alone. A parameter of several values also gives the struct they
+    form in a valueStruct entry. Raises ValueError if a set that isn't a
+    parameter type's has a valueType or valueStruct, if a set that has a
+    property of several types has no valueType or one the property doesn't
+    take, if a set has a valueType but no such property, or if its
+    valueStruct doesn't hold values of its valueType.
     """
     param_sets = [t["propset"] for t in param_types]
     stray = sorted(
         name
         for name, pset in props_by_set.items()
-        if isinstance(pset, dict) and "valueType" in pset and name not in param_sets
+        if isinstance(pset, dict)
+        and ("valueType" in pset or "valueStruct" in pset)
+        and name not in param_sets
     )
     if stray:
         raise ValueError(
-            f"valueType is only for parameter types' sets: {', '.join(stray)}"
+            f"valueType and valueStruct are only for parameter types' sets: "
+            f"{', '.join(stray)}"
         )
     value_types = {}
     for pset in param_sets:
@@ -212,7 +218,8 @@ def param_value_types(
             if not isinstance(types, list) or len(types) < 2:
                 continue
             typed_by_value = True
-            if value_type not in types:
+            suite_type = "int" if value_type == "bool" else value_type
+            if suite_type not in types:
                 raise ValueError(
                     f"{pset}: {prop} takes {types}, but the set's valueType is "
                     f"{value_type or 'missing'}"
@@ -221,6 +228,8 @@ def param_value_types(
             raise ValueError(
                 f"{pset}: has a valueType, but no property whose type depends on it"
             )
+        if struct := props_by_set[pset].get("valueStruct"):
+            struct_ctype(pset, struct, value_type, None)
         if value_type:
             value_types[pset] = value_type
     return value_types
@@ -1021,6 +1030,7 @@ public:
                 pset.get("write"),
                 tuple(pset.get("props") or ()),
                 value_types.get(pset_name),
+                pset.get("valueStruct"),
             )
             if not pset.get("users") and (same := first_set.get(key)):
                 outfile.write(
@@ -1048,6 +1058,12 @@ public:
             )
             outfile.write("public:\n")
             outfile.write("    using PropertySetAccessor::PropertySetAccessor;\n\n")
+
+            # A parameter of several values also takes its default and range
+            # as the struct they form, such as OfxPointD.
+            value_struct = pset.get("valueStruct") and struct_ctype(
+                pset_name, pset["valueStruct"], value_types[pset_name], None
+            )
 
             set_props = dict.fromkeys(
                 p for p in props_for_set(pset_name, props_by_set) if p in props_metadata
@@ -1236,13 +1252,13 @@ public:
                                 "    // Set all values from a container (vector, array, span, etc.)\n"
                             )
                             outfile.write(
-                                "    // SFINAE: only enabled for container types (not scalars)\n"
+                                "    // SFINAE: only for a container, not a number, string or struct\n"
                             )
                             outfile.write(
                                 "    template<typename T, typename Container,\n"
                             )
                             outfile.write(
-                                "             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>\n"
+                                "             typename = std::enable_if_t<::openfx::detail::is_value_list_v<Container>>>\n"
                             )
                             outfile.write(
                                 f"    {class_name}& {setter_name}(const Container& values) {{\n"
@@ -1267,21 +1283,27 @@ public:
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
                     else:
-                        # Single-type property
+                        # Single-type property. A string setter takes any
+                        # string, as a StringArg.
+                        arg_type, arg = (
+                            ("StringArg", "value.c_str()")
+                            if cpp_type == "const char*"
+                            else (cpp_type, "value")
+                        )
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
                             outfile.write(
-                                f"    {class_name}& {setter_name}({cpp_type} value) {{\n"
+                                f"    {class_name}& {setter_name}({arg_type} value) {{\n"
                             )
-                            outfile.write(f"        props_.set<{ids}>(value);\n")
+                            outfile.write(f"        props_.set<{ids}>({arg});\n")
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(
-                                f"    {class_name}& {setter_name}({cpp_type} value, int index = 0) {{\n"
+                                f"    {class_name}& {setter_name}({arg_type} value, int index = 0) {{\n"
                             )
-                            outfile.write(f"        props_.set<{ids}>(value, index);\n")
+                            outfile.write(f"        props_.set<{ids}>({arg}, index);\n")
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
 
@@ -1290,10 +1312,10 @@ public:
                                 append_name = "append" + method[0].upper() + method[1:]
                                 outfile.write("    // Add a value after the last one\n")
                                 outfile.write(
-                                    f"    {class_name}& {append_name}({cpp_type} value) {{\n"
+                                    f"    {class_name}& {append_name}({arg_type} value) {{\n"
                                 )
                                 outfile.write(
-                                    f"        props_.set<{ids}>(value, props_.getDimension<PropId::{prop_id}>());\n"
+                                    f"        props_.set<{ids}>({arg}, props_.getDimension<PropId::{prop_id}>());\n"
                                 )
                                 outfile.write("        return *this;\n")
                                 outfile.write("    }\n\n")
@@ -1303,11 +1325,11 @@ public:
                                 "    // Set all values from a container (vector, array, span, etc.)\n"
                             )
                             outfile.write(
-                                "    // SFINAE: only enabled for container types (not scalars)\n"
+                                "    // SFINAE: only for a container, not a number, string or struct\n"
                             )
                             outfile.write("    template<typename Container,\n")
                             outfile.write(
-                                "             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>\n"
+                                "             typename = std::enable_if_t<::openfx::detail::is_value_list_v<Container>>>\n"
                             )
                             outfile.write(
                                 f"    {class_name}& {setter_name}(const Container& values) {{\n"
@@ -1330,6 +1352,15 @@ public:
                             )
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
+
+                            if narrowed and value_struct:
+                                outfile.write(
+                                    "    // Set all values from the parameter's value type\n"
+                                    f"    {class_name}& {setter_name}(const {value_struct}& value) {{\n"
+                                    f"        props_.setAll{typed}<{ids}>(::openfx::detail::toArray(value));\n"
+                                    "        return *this;\n"
+                                    "    }\n\n"
+                                )
                         elif struct:
                             outfile.write(
                                 f"    {class_name}& {setter_name}(const {struct}& value) {{\n"
@@ -1695,6 +1726,8 @@ def gen_metadata_json(
         out = {"write": props_by_set[name]["write"]}
         if name in value_types:
             out["valueType"] = value_types[name]
+        if "valueStruct" in props_by_set[name]:
+            out["valueStruct"] = props_by_set[name]["valueStruct"]
         out["includes"] = includes(propsets[name].get("props"))
         out["props"] = [
             entry(p["name"], p)
@@ -1729,6 +1762,8 @@ def gen_metadata_json(
         out = {"value": param_type["value"], "propertySet": param_type["propset"]}
         if param_type["propset"] in value_types:
             out["valueType"] = value_types[param_type["propset"]]
+        if struct := props_by_set[param_type["propset"]].get("valueStruct"):
+            out["valueStruct"] = struct
         param_type_json[param_type["name"]] = out
 
     colour_config = get_native_colourspaces(include_dir)

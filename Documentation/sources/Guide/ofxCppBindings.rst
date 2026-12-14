@@ -137,10 +137,12 @@ A minimal filter needs three actions:
     setters (``setLabel``, ``setSupportedContexts``,
     ``setSupportedPixelDepths``, ``setSupportsTiles`` and so on) are generated
     from the property metadata. They take the property's type, and you can
-    chain calls to them. Set optional properties, such as the plugin
-    description, through ``soft()`` (see `Missing properties`_). A list, such
-    as the supported pixel depths, can also be built one value at a time with
-    its ``append`` setter: ``appendSupportedPixelDepths(kOfxBitDepthHalf)``.
+    chain calls to them. A string setter takes a ``const char*``,
+    ``CStringView``, ``std::string`` or ``std::string_view``. Set optional
+    properties, such as the plugin description, through ``soft()`` (see
+    `Missing properties`_). A list, such as the supported pixel depths, can
+    also be built one value at a time with its ``append`` setter:
+    ``appendSupportedPixelDepths(kOfxBitDepthHalf)``.
 
 ``describeInContext``
     Defines each clip with ``effect.defineClip(name)``, and each parameter
@@ -185,6 +187,16 @@ read back what it set. ``params.find<DoubleParam>(name)`` returns an empty
 ``std::optional`` if the set has no parameter of that name. A typed
 parameter's ``getDefault()`` returns its default as the parameter's value
 type, and ``resetToDefault()`` sets the value to the default.
+
+A parameter's default and limits take its value type too:
+``setDefaultValue``, ``setMin``, ``setMax``, ``setDisplayMin`` and
+``setDisplayMax`` take an ``OfxRGBColourD`` for an RGB parameter, an
+``OfxRGBAColourD`` for RGBA, an ``OfxPointD`` or ``OfxPointI`` for 2D, an
+``Ofx3DPointD`` or ``Ofx3DPointI`` for 3D (``ofxMisc.h``, since the C API has
+no 3D point), a ``bool`` for a Boolean, and any string for a string or
+StrChoice parameter. A list of values works too:
+``defineRGB("tint").setDefaultValue({1, 0.5, 0})``. ``getValue()`` and
+``getDefault()`` return the same types.
 
 In ``getClipPreferences``, the out-args have a few properties for each clip,
 and each property name includes the clip's name. ``ClipPreferencesOutArgs``

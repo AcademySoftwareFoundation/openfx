@@ -150,6 +150,15 @@ struct PropTypeToNative<PropType::Pointer> {
   using type = void*;
 };
 
+namespace detail {
+// Whether a setter takes a C as a list of values: not a number, a pointer, a
+// string or a struct of values, which have setters of their own.
+template <typename C>
+inline constexpr bool is_value_list_v =
+    !std::is_arithmetic_v<C> && !std::is_pointer_v<C> &&
+    !std::is_convertible_v<const C&, std::string_view> && ValueStruct<C>::size == 0;
+}  // namespace detail
+
 // The type a typed getter returns for a property whose C type is T. A string is
 // returned as a CStringView, which compares by content, and any other type as T.
 template <typename T>

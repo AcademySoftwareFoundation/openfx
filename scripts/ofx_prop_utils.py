@@ -77,12 +77,13 @@ PROPDEF_KEYS = (
     "hostOptional",
     "struct",
 )
-PROPSET_KEYS = ("write", "valueType", "props")
+PROPSET_KEYS = ("write", "valueType", "valueStruct", "props")
 ACTIONDEF_KEYS = ("inArgs", "outArgs")
 
 # The structs that a property's values may form, given by a @propdef's
-# `struct` key. Each has its members, in the order of the property's values,
-# and the C type for each property type it may have.
+# `struct` key, and that a parameter's value may form, given by its @propset's
+# `valueStruct` key. Each has its members, in the order of the values, and the
+# C type for each value type it may have.
 STRUCTS = {
     "point": {
         "members": ("x", "y"),
@@ -97,6 +98,12 @@ STRUCTS = {
         "ctypes": {"double": "OfxRectD", "int": "OfxRectI"},
     },
     "rgb": {"members": ("r", "g", "b"), "ctypes": {"double": "OfxRGBColourD"}},
+    "rgba": {"members": ("r", "g", "b", "a"), "ctypes": {"double": "OfxRGBAColourD"}},
+    # The C API has no struct for a 3D point; the C++ bindings define these.
+    "point3D": {
+        "members": ("x", "y", "z"),
+        "ctypes": {"double": "Ofx3DPointD", "int": "Ofx3DPointI"},
+    },
 }
 
 

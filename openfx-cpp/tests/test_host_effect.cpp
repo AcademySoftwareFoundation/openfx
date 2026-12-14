@@ -817,7 +817,7 @@ TEST_CASE(typed_parameters_round_trip_their_values) {
 
   auto rotation = fixture.get<plugin::Double3DParam>("rotation");
   rotation.setValue({1.0, 2.0, 3.0});
-  CHECK(rotation.getValue()[2] == 3.0);
+  CHECK(rotation.getValue().z == 3.0);
 
   auto count = fixture.get<plugin::IntParam>("count");
   count.setValue(7);
@@ -829,7 +829,7 @@ TEST_CASE(typed_parameters_round_trip_their_values) {
 
   auto cell = fixture.get<plugin::Int3DParam>("cell");
   cell.setValue({5, 6, 7});
-  CHECK(cell.getValue()[0] == 5);
+  CHECK(cell.getValue().x == 5);
 
   auto invert = fixture.get<plugin::BooleanParam>("invert");
   invert.setValue(true);

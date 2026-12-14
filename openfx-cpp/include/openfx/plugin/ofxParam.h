@@ -193,6 +193,13 @@ class ParamBase {
     props_.getRawN(kOfxParamPropDefault, static_cast<int>(N), values.data());
     return values;
   }
+  // The default of a parameter whose value is a struct, such as OfxPointD.
+  template <typename S>
+  S defaultStruct() const {
+    using Struct = openfx::detail::ValueStruct<S>;
+    return openfx::detail::toStruct<S>(
+        defaults<typename Struct::type, static_cast<size_t>(Struct::size)>());
+  }
   std::string defaultString() const {
     return std::string(props_.getRaw<const char*>(kOfxParamPropDefault));
   }
@@ -368,10 +375,7 @@ class Double2DParam : public TypedParam<Double2DParam, propsets::ParamDouble2D> 
     return v;
   }
   void setValue(OfxPointD v) { setValues(v.x, v.y); }
-  OfxPointD getDefault() const {
-    const auto d = defaults<double, 2>();
-    return {d[0], d[1]};
-  }
+  OfxPointD getDefault() const { return defaultStruct<OfxPointD>(); }
   void setValueAtTime(OfxTime time, OfxPointD v) { setValuesAtTime(time, v.x, v.y); }
   OfxPointD getDerivative(OfxTime time) const {
     OfxPointD v{};
@@ -388,32 +392,31 @@ class Double2DParam : public TypedParam<Double2DParam, propsets::ParamDouble2D> 
 class Double3DParam : public TypedParam<Double3DParam, propsets::ParamDouble3D> {
  public:
   using TypedParam::TypedParam;
-  using Value = std::array<double, 3>;
   static constexpr const char* kParamType = kOfxParamTypeDouble3D;
 
-  Value getValue() const {
-    Value v{};
-    getValues(&v[0], &v[1], &v[2]);
+  Ofx3DPointD getValue() const {
+    Ofx3DPointD v{};
+    getValues(&v.x, &v.y, &v.z);
     return v;
   }
-  Value getValueAtTime(OfxTime time) const {
-    Value v{};
-    getValuesAtTime(time, &v[0], &v[1], &v[2]);
+  Ofx3DPointD getValueAtTime(OfxTime time) const {
+    Ofx3DPointD v{};
+    getValuesAtTime(time, &v.x, &v.y, &v.z);
     return v;
   }
-  void setValue(const Value& v) { setValues(v[0], v[1], v[2]); }
-  Value getDefault() const { return defaults<Value::value_type, 3>(); }
-  void setValueAtTime(OfxTime time, const Value& v) {
-    setValuesAtTime(time, v[0], v[1], v[2]);
+  void setValue(const Ofx3DPointD& v) { setValues(v.x, v.y, v.z); }
+  Ofx3DPointD getDefault() const { return defaultStruct<Ofx3DPointD>(); }
+  void setValueAtTime(OfxTime time, const Ofx3DPointD& v) {
+    setValuesAtTime(time, v.x, v.y, v.z);
   }
-  Value getDerivative(OfxTime time) const {
-    Value v{};
-    getDerivatives(time, &v[0], &v[1], &v[2]);
+  Ofx3DPointD getDerivative(OfxTime time) const {
+    Ofx3DPointD v{};
+    getDerivatives(time, &v.x, &v.y, &v.z);
     return v;
   }
-  Value getIntegral(OfxTime time1, OfxTime time2) const {
-    Value v{};
-    getIntegrals(time1, time2, &v[0], &v[1], &v[2]);
+  Ofx3DPointD getIntegral(OfxTime time1, OfxTime time2) const {
+    Ofx3DPointD v{};
+    getIntegrals(time1, time2, &v.x, &v.y, &v.z);
     return v;
   }
 };
@@ -440,33 +443,29 @@ class Int2DParam : public TypedParam<Int2DParam, propsets::ParamInteger2D> {
     return v;
   }
   void setValue(OfxPointI v) { setValues(v.x, v.y); }
-  OfxPointI getDefault() const {
-    const auto d = defaults<int, 2>();
-    return {d[0], d[1]};
-  }
+  OfxPointI getDefault() const { return defaultStruct<OfxPointI>(); }
   void setValueAtTime(OfxTime time, OfxPointI v) { setValuesAtTime(time, v.x, v.y); }
 };
 
 class Int3DParam : public TypedParam<Int3DParam, propsets::ParamInteger3D> {
  public:
   using TypedParam::TypedParam;
-  using Value = std::array<int, 3>;
   static constexpr const char* kParamType = kOfxParamTypeInteger3D;
 
-  Value getValue() const {
-    Value v{};
-    getValues(&v[0], &v[1], &v[2]);
+  Ofx3DPointI getValue() const {
+    Ofx3DPointI v{};
+    getValues(&v.x, &v.y, &v.z);
     return v;
   }
-  Value getValueAtTime(OfxTime time) const {
-    Value v{};
-    getValuesAtTime(time, &v[0], &v[1], &v[2]);
+  Ofx3DPointI getValueAtTime(OfxTime time) const {
+    Ofx3DPointI v{};
+    getValuesAtTime(time, &v.x, &v.y, &v.z);
     return v;
   }
-  void setValue(const Value& v) { setValues(v[0], v[1], v[2]); }
-  Value getDefault() const { return defaults<Value::value_type, 3>(); }
-  void setValueAtTime(OfxTime time, const Value& v) {
-    setValuesAtTime(time, v[0], v[1], v[2]);
+  void setValue(const Ofx3DPointI& v) { setValues(v.x, v.y, v.z); }
+  Ofx3DPointI getDefault() const { return defaultStruct<Ofx3DPointI>(); }
+  void setValueAtTime(OfxTime time, const Ofx3DPointI& v) {
+    setValuesAtTime(time, v.x, v.y, v.z);
   }
 };
 
@@ -520,10 +519,7 @@ class RGBParam : public TypedParam<RGBParam, propsets::ParamRGB> {
     return v;
   }
   void setValue(const OfxRGBColourD& v) { setValues(v.r, v.g, v.b); }
-  OfxRGBColourD getDefault() const {
-    const auto d = defaults<double, 3>();
-    return {d[0], d[1], d[2]};
-  }
+  OfxRGBColourD getDefault() const { return defaultStruct<OfxRGBColourD>(); }
   void setValueAtTime(OfxTime time, const OfxRGBColourD& v) {
     setValuesAtTime(time, v.r, v.g, v.b);
   }
@@ -555,10 +551,7 @@ class RGBAParam : public TypedParam<RGBAParam, propsets::ParamRGBA> {
     return v;
   }
   void setValue(const OfxRGBAColourD& v) { setValues(v.r, v.g, v.b, v.a); }
-  OfxRGBAColourD getDefault() const {
-    const auto d = defaults<double, 4>();
-    return {d[0], d[1], d[2], d[3]};
-  }
+  OfxRGBAColourD getDefault() const { return defaultStruct<OfxRGBAColourD>(); }
   void setValueAtTime(OfxTime time, const OfxRGBAColourD& v) {
     setValuesAtTime(time, v.r, v.g, v.b, v.a);
   }
@@ -909,8 +902,8 @@ class ParamSet {
       return doubles(v.x, v.y);
     }
     if (type == kOfxParamTypeDouble3D) {
-      const auto v = get<Double3DParam>(name).getValueAtTime(time);
-      return doubles(v[0], v[1], v[2]);
+      const Ofx3DPointD v = get<Double3DParam>(name).getValueAtTime(time);
+      return doubles(v.x, v.y, v.z);
     }
     if (type == kOfxParamTypeInteger)
       return ints(get<IntParam>(name).getValueAtTime(time));
@@ -919,8 +912,8 @@ class ParamSet {
       return ints(v.x, v.y);
     }
     if (type == kOfxParamTypeInteger3D) {
-      const auto v = get<Int3DParam>(name).getValueAtTime(time);
-      return ints(v[0], v[1], v[2]);
+      const Ofx3DPointI v = get<Int3DParam>(name).getValueAtTime(time);
+      return ints(v.x, v.y, v.z);
     }
     if (type == kOfxParamTypeBoolean)
       return ints(get<BooleanParam>(name).getValueAtTime(time) ? 1 : 0);

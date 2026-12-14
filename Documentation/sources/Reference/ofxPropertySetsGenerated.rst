@@ -316,7 +316,7 @@ These property sets represent collections of properties associated with various 
 ^^^^^^^^^^^^^^^^
 
 - **Write Access**: plugin
-- **Value Type**: int
+- **Value Type**: bool
 
 **Properties**
 
@@ -529,6 +529,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: double
+- **Value Struct**: point (``OfxPointD``)
 
 **Properties**
 
@@ -578,6 +579,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: double
+- **Value Struct**: point3D (``Ofx3DPointD``)
 
 **Properties**
 
@@ -695,6 +697,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: int
+- **Value Struct**: point (``OfxPointI``)
 
 **Properties**
 
@@ -740,6 +743,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: int
+- **Value Struct**: point3D (``Ofx3DPointI``)
 
 **Properties**
 
@@ -881,6 +885,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: double
+- **Value Struct**: rgb (``OfxRGBColourD``)
 
 **Properties**
 
@@ -926,6 +931,7 @@ These property sets represent collections of properties associated with various 
 
 - **Write Access**: plugin
 - **Value Type**: double
+- **Value Struct**: rgba (``OfxRGBAColourD``)
 
 **Properties**
 

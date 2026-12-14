@@ -90,4 +90,25 @@ class CStringView {
   const char* str_ = "";
 };
 
+// A string passed to a generated setter: a const char*, a CStringView, a
+// std::string or a std::string_view. The C API needs a null-terminated string,
+// so a std::string_view is copied. A StringArg lasts only for the call it is
+// passed to, and can't be copied.
+class StringArg {
+ public:
+  StringArg(const char* str) noexcept : str_(str) {}
+  StringArg(CStringView str) noexcept : str_(str.c_str()) {}
+  StringArg(const std::string& str) noexcept : str_(str.c_str()) {}
+  StringArg(std::string_view str) : copy_(str), str_(copy_.c_str()) {}
+
+  StringArg(const StringArg&) = delete;
+  StringArg& operator=(const StringArg&) = delete;
+
+  const char* c_str() const noexcept { return str_; }
+
+ private:
+  std::string copy_;
+  const char* str_;
+};
+
 }  // namespace openfx

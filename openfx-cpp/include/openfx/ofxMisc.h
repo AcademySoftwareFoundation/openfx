@@ -17,6 +17,15 @@
 
 namespace openfx {
 
+// The value of a 3D parameter. The C API passes the three values separately, and
+// defines no struct for them.
+struct Ofx3DPointD {
+  double x, y, z;
+};
+struct Ofx3DPointI {
+  int x, y, z;
+};
+
 // The GetClipPreferences out-args carry three properties per clip whose names
 // are the clip's name appended to a fixed prefix (see
 // kOfxImageEffectActionGetClipPreferences).
@@ -60,8 +69,9 @@ inline std::optional<std::string_view> clipColourspaceRefTarget(std::string_view
 
 namespace detail {
 
-// The structs that a property's values may form, each with the type and number
-// of its members. A struct's members take the values in order.
+// The structs that a property's values, or a parameter's value, may form, each
+// with the type and number of its members. A struct's members take the values in
+// order.
 template <typename S>
 struct ValueStruct {
   static constexpr int size = 0;
@@ -85,6 +95,12 @@ template <>
 struct ValueStruct<OfxRectI> : ValueStructOf<int, 4> {};
 template <>
 struct ValueStruct<OfxRGBColourD> : ValueStructOf<double, 3> {};
+template <>
+struct ValueStruct<OfxRGBAColourD> : ValueStructOf<double, 4> {};
+template <>
+struct ValueStruct<Ofx3DPointD> : ValueStructOf<double, 3> {};
+template <>
+struct ValueStruct<Ofx3DPointI> : ValueStructOf<int, 3> {};
 
 // A struct from the first of a container's values, converted to the struct's
 // member type.

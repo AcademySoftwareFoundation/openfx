@@ -1539,6 +1539,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamDouble2D
     write: plugin
     valueType: double
+    valueStruct: point
     props:
       - ParamDouble2D3D_REF
 */
@@ -1546,6 +1547,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamDouble3D
     write: plugin
     valueType: double
+    valueStruct: point3D
     props:
       - ParamDouble2D3D_REF
 */
@@ -1563,6 +1565,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamInteger2D
     write: plugin
     valueType: int
+    valueStruct: point
     props:
       - ParamInteger2D3D_REF
 */
@@ -1570,13 +1573,14 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamInteger3D
     write: plugin
     valueType: int
+    valueStruct: point3D
     props:
       - ParamInteger2D3D_REF
 */
 
 /** @propset ParamBoolean
     write: plugin
-    valueType: int
+    valueType: bool
     props:
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
@@ -1606,6 +1610,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamRGB
     write: plugin
     valueType: double
+    valueStruct: rgb
     props:
       - OfxParamPropColourManagement
       - ParamCommon_REF
@@ -1617,6 +1622,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 /** @propset ParamRGBA
     write: plugin
     valueType: double
+    valueStruct: rgba
     props:
       - OfxParamPropColourManagement
       - ParamCommon_REF

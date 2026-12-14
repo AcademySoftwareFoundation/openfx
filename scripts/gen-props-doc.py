@@ -371,6 +371,9 @@ def generate_property_set_documentation(
             outfile.write(f"- **Write Access**: {write_access}\n")
             if value_type := props_by_set[pset].get("valueType"):
                 outfile.write(f"- **Value Type**: {value_type}\n")
+            if struct := props_by_set[pset].get("valueStruct"):
+                ctype = struct_ctype(pset, struct, value_type, None)
+                outfile.write(f"- **Value Struct**: {struct} (``{ctype}``)\n")
             outfile.write("\n")
 
             # List all properties in this set
