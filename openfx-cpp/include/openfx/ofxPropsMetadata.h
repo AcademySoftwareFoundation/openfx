@@ -305,11 +305,15 @@ inline constexpr std::array OfxImageEffectPluginPropHostFrameThreading =
   {"1"};
 inline constexpr std::array OfxImageEffectPluginRenderThreadSafety =
   {"OfxImageEffectRenderInstanceSafe"};
+inline constexpr std::array OfxImageEffectPropCPURenderSupported =
+  {"true"};
 inline constexpr std::array OfxImageEffectPropCudaRenderSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropCudaStreamSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropMetalRenderSupported =
+  {"false"};
+inline constexpr std::array OfxImageEffectPropMetalTextureSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropOpenCLRenderSupported =
   {"false"};
@@ -635,7 +639,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPropBehaviourWhenUnlicensed",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropBehaviourWhenUnlicensed_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropBehaviourWhenUnlicensed.data(), prop_enum_values::OfxImageEffectPropBehaviourWhenUnlicensed.size())},
 { "OfxImageEffectPropCPURenderSupported",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropCPURenderSupported_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropCPURenderSupported.data(), prop_enum_values::OfxImageEffectPropCPURenderSupported.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropCPURenderSupported_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropCPURenderSupported.data(), prop_enum_values::OfxImageEffectPropCPURenderSupported.size()),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropCPURenderSupported.data(), prop_default_values::OfxImageEffectPropCPURenderSupported.size())},
 { "OfxImageEffectPropClipPreferencesSlaveParam",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropClipPreferencesSlaveParam_types, 1), 0, openfx::span<const char* const>()},
 { "OfxImageEffectPropColourManagementAvailableConfigs",
@@ -682,7 +687,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPropMetalTextureEnabled",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMetalTextureEnabled_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropMetalTextureSupported",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMetalTextureSupported_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropMetalTextureSupported.data(), prop_enum_values::OfxImageEffectPropMetalTextureSupported.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMetalTextureSupported_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropMetalTextureSupported.data(), prop_enum_values::OfxImageEffectPropMetalTextureSupported.size()),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropMetalTextureSupported.data(), prop_default_values::OfxImageEffectPropMetalTextureSupported.size())},
 { "OfxImageEffectPropMultipleClipDepths",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMultipleClipDepths_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropNoSpatialAwareness",

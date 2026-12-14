@@ -1041,6 +1041,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``false``
   - ``true``
+- **Default**: ``true``
 - **Introduced in**: version 1.5.1
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCPURenderSupported`.
 
@@ -1169,6 +1170,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``false``
   - ``true``
+- **Default**: ``false``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropMetalTextureSupported`.
 
 .. _prop_OfxImageEffectPropNoSpatialAwareness:

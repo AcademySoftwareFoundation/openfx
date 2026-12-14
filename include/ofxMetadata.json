@@ -350,6 +350,9 @@
           "value": "true"
         }
       ],
+      "default": [
+        "true"
+      ],
       "introduced": "1.5.1",
       "doc": "Indicates whether a host or plug-in can (or more importantly cannot)\nsupport CPU rendering.\n\n@version added in version 1.5.1.\n\n- Valid Values -\n- \"false\"  - in which case the host or plug-in does not support CPU\nrendering\n- \"true\"   - which means a host or plug-in can support CPU rendering\n\nIn the render actions (::kOfxImageEffectActionBeginSequenceRender,\n::kOfxImageEffectActionRender and\n::kOfxImageEffectActionEndSequenceRender), a host SHOULD render a\nplug-in that sets this property to \"false\" only with a GPU API that the\nplug-in supports, never with images in CPU memory: OpenGL\n(::kOfxImageEffectPropOpenGLRenderSupported \"true\" or \"needed\"), or\n::kOfxImageEffectPropCudaRenderSupported,\n::kOfxImageEffectPropMetalRenderSupported,\n::kOfxImageEffectPropMetalTextureSupported,\n::kOfxImageEffectPropOpenCLRenderSupported or\n::kOfxImageEffectPropOpenCLSupported \"true\".\nFor example, a plug-in that sets this property to \"false\" and\n::kOfxImageEffectPropOpenGLRenderSupported to \"true\" should be rendered\nonly with OpenGL. The other actions are not restricted: in\n::kOfxActionInstanceChanged, for example, such a plug-in may still fetch\nimages with clipGetImage, and they are in CPU memory.\n\nA host SHOULD NOT offer a plug-in that sets this property to \"false\" if\nnone of these GPU APIs is supported by both the host (on its descriptor)\nand the plug-in.\n\nHosts before version 1.6 may render such a plug-in without a GPU API. A\nplug-in that sets this property to \"false\" SHOULD return an error, such\nas ::kOfxStatFailed, from a render action in which the host enabled no\nGPU API (::kOfxImageEffectPropOpenGLEnabled,\n::kOfxImageEffectPropCudaEnabled, ::kOfxImageEffectPropMetalEnabled,\n::kOfxImageEffectPropMetalTextureEnabled and\n::kOfxImageEffectPropOpenCLEnabled all 0 or missing)."
     },
@@ -667,6 +670,9 @@
           "name": null,
           "value": "true"
         }
+      ],
+      "default": [
+        "false"
       ],
       "doc": "Indicates whether a host or plug-in can support Metal texture render\n\n- Valid Values -\n- \"false\"  - the host or plug-in does not support Metal texture render\n- \"true\"   - the host or plug-in can support Metal texture render\n\nThis property adds a second way of passing images to a Metal plug-in: as\nMetal textures (id<MTLTexture>) instead of Metal buffers (id<MTLBuffer>).\nIt is independent of ::kOfxImageEffectPropMetalRenderSupported, which\ncovers Metal buffers only. A plug-in may declare buffers, textures, both or\nneither, and so may a host:\n\n- buffers only: the host MAY set ::kOfxImageEffectPropMetalEnabled.\n- textures only: the host MAY set ::kOfxImageEffectPropMetalTextureEnabled.\n- both: the host chooses one of the two per action.\n- neither: images are passed as CPU memory.\n\nFor a given action the host MUST set at most one of the two enabled\nproperties, and only for a path that both host and plug-in declared as\nsupported. A host that does not know this property ignores it and keeps\npassing images as before, as CPU memory or Metal buffers, so declaring\ntexture support does not change how a plug-in works with existing hosts.\nA plug-in that supports only textures appears to such a host as a plug-in\nwithout Metal support.\n\nThe plug-in sets this property on its descriptor in ::kOfxActionDescribe; it\ndefaults to \"false\". The host sets it on the host descriptor.\n\nAn instance inherits the value set on the plug-in descriptor until the plug-in sets this property on the instance; a host must not substitute its own default at the instance level."
     },
