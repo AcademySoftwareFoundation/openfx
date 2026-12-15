@@ -357,6 +357,28 @@ TEST_CASE(a_descriptor_sets_its_labels_and_ranges_at_once) {
   CHECK(count.min() == 1 && count.max() == 10 && count.displayMax() == 5);
 }
 
+// A parameter of several values also takes its range as its value type, with a
+// minimum and a maximum for each value.
+TEST_CASE(a_descriptor_sets_its_range_as_its_value_type) {
+  tests::Effect effect;
+  plugin::ParamSet params(effect.handle(), effect.suites);
+  const auto size = params.defineInt2D("size")
+                        .setRange(OfxPointI{1, 2}, OfxPointI{100, 200})
+                        .setDisplayRange(OfxPointI{1, 2}, OfxPointI{10, 20});
+  CHECK(size.minAll() == std::vector<int>{1, 2});
+  CHECK(size.maxAll() == std::vector<int>{100, 200});
+  CHECK(size.displayMaxAll() == std::vector<int>{10, 20});
+  const auto offset = params.defineDouble3D("offset").setRange(
+      openfx::Ofx3DPointD{-1, -2, -3}, openfx::Ofx3DPointD{1, 2, 3});
+  CHECK(offset.maxAll() == std::vector<double>{1, 2, 3});
+  const auto tint = params.defineRGB("tint").setDisplayRange(OfxRGBColourD{0, 0, 0},
+                                                             OfxRGBColourD{1, 0.5, 0.25});
+  CHECK(tint.displayMaxAll() == std::vector<double>{1, 0.5, 0.25});
+  const auto gain =
+      params.defineRGBA("gain").setRange(OfxRGBAColourD{0, 0, 0, 0}, {4, 4, 4, 1});
+  CHECK(gain.maxAll() == std::vector<double>{4, 4, 4, 1});
+}
+
 TEST_CASE(a_page_takes_a_parameter_descriptor_as_a_child) {
   tests::Effect effect;
   plugin::ParamSet params(effect.handle(), effect.suites);

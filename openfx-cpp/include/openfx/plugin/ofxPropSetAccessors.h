@@ -14,6 +14,9 @@
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
+#include "openfx/ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin::propsets {
 
@@ -5318,12 +5321,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamDouble2D& setRange(const OfxPointD& min,
+        const OfxPointD& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 2 values at once
     ParamDouble2D& setDisplayRange(double min, double max) {
         for (int i = 0; i < 2; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamDouble2D& setDisplayRange(const OfxPointD& min,
+        const OfxPointD& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -5876,12 +5899,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamDouble3D& setRange(const Ofx3DPointD& min,
+        const Ofx3DPointD& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
     ParamDouble3D& setDisplayRange(double min, double max) {
         for (int i = 0; i < 3; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamDouble3D& setDisplayRange(const Ofx3DPointD& min,
+        const Ofx3DPointD& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -6966,12 +7009,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamInteger2D& setRange(const OfxPointI& min,
+        const OfxPointI& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 2 values at once
     ParamInteger2D& setDisplayRange(int min, int max) {
         for (int i = 0; i < 2; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, int>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, int>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamInteger2D& setDisplayRange(const OfxPointI& min,
+        const OfxPointI& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -7472,12 +7535,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamInteger3D& setRange(const Ofx3DPointI& min,
+        const Ofx3DPointI& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, int>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, int>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
     ParamInteger3D& setDisplayRange(int min, int max) {
         for (int i = 0; i < 3; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, int>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, int>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamInteger3D& setDisplayRange(const Ofx3DPointI& min,
+        const Ofx3DPointI& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, int>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -8685,12 +8768,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamRGB& setRange(const OfxRGBColourD& min,
+        const OfxRGBColourD& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
     ParamRGB& setDisplayRange(double min, double max) {
         for (int i = 0; i < 3; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamRGB& setDisplayRange(const OfxRGBColourD& min,
+        const OfxRGBColourD& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -9172,12 +9275,32 @@ public:
         return *this;
     }
 
+    // The same, a value each, from the parameter's value type
+    ParamRGBA& setRange(const OfxRGBAColourD& min,
+        const OfxRGBAColourD& max) {
+        props_.setAllTyped<PropId::OfxParamPropMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropMax, double>(
+            ::openfx::detail::toArray(max));
+        return *this;
+    }
+
     // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 4 values at once
     ParamRGBA& setDisplayRange(double min, double max) {
         for (int i = 0; i < 4; ++i) {
             props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
             props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
         }
+        return *this;
+    }
+
+    // The same, a value each, from the parameter's value type
+    ParamRGBA& setDisplayRange(const OfxRGBAColourD& min,
+        const OfxRGBAColourD& max) {
+        props_.setAllTyped<PropId::OfxParamPropDisplayMin, double>(
+            ::openfx::detail::toArray(min));
+        props_.setAllTyped<PropId::OfxParamPropDisplayMax, double>(
+            ::openfx::detail::toArray(max));
         return *this;
     }
 
@@ -10102,3 +10225,5 @@ public:
 };
 
 } // namespace openfx::plugin::propsets
+
+OPENFX_HIDDEN_END

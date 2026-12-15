@@ -9,6 +9,7 @@
 #include <unordered_map>
 
 #include "openfx/ofxSuiteList.h"
+#include "openfx/ofxVisibility.h"
 
 // clang-format off
 /***
@@ -54,6 +55,8 @@
       container.add(suiteName, suiteVersion, suite);                               \
     }                                                                              \
   } while (0)
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -153,3 +156,5 @@ struct SuiteContainer {
   }
 
 OPENFX_STANDARD_SUITES(OPENFX_DEFINE_SUITE)
+
+OPENFX_HIDDEN_END

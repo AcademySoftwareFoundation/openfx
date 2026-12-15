@@ -385,12 +385,12 @@ TEST_CASE(a_processor_gives_null_for_a_source_with_no_pixel_there) {
   a.fill([](int, int, int) { return 1; });
   b.fill([](int, int, int) { return 2; });
   const openfx::PixelView missing;
-  plugin::PixelProcessor().forEachPixel<float, 1>(
+  CHECK(plugin::PixelProcessor().forEachPixel<float, 1>(
       {0, 0, 8, 6},
       [](float* out, const float* p, const float* q, const float* none) {
         out[0] = (p ? p[0] : 0) + (q ? q[0] : 0) + (none ? 100 : 0);
       },
-      dst.view(), a.view(), b.view(), missing);
+      dst.view(), a.view(), b.view(), missing));
   bool right = true;
   for (int y = 0; y < 6; ++y)
     for (int x = 0; x < 8; ++x)
@@ -401,13 +401,13 @@ TEST_CASE(a_processor_gives_null_for_a_source_with_no_pixel_there) {
 
 TEST_CASE(a_processor_gives_a_kernel_coordinates_if_it_takes_them) {
   Buffer<float, 2> dst({-4, -4, 4, 4});
-  plugin::PixelProcessor().forEachPixel<float, 2>(
+  CHECK(plugin::PixelProcessor().forEachPixel<float, 2>(
       {-4, -4, 4, 4},
       [](int x, int y, float* out) {
         out[0] = static_cast<float>(x);
         out[1] = static_cast<float>(y);
       },
-      dst.view());
+      dst.view()));
   CHECK(dst.get(-4, 3, 0) == -4 && dst.get(-4, 3, 1) == 3);
   CHECK(dst.get(2, -1, 0) == 2 && dst.get(2, -1, 1) == -1);
 }
@@ -419,7 +419,8 @@ TEST_CASE(a_processor_writes_nothing_outside_the_destination) {
     out[0] = 1;
     ++calls;
   };
-  plugin::PixelProcessor().forEachPixel<float, 1>({-10, 2, 10, 10}, count, dst.view());
+  CHECK(plugin::PixelProcessor().forEachPixel<float, 1>({-10, 2, 10, 10}, count,
+                                                        dst.view()));
   CHECK(calls == 8);  // rows 2 and 3, clipped to the destination
   for (std::size_t i = 0; i < 2 * static_cast<std::size_t>(dst.stride); ++i)
     CHECK(dst.bytes[i] == std::byte{0});
@@ -436,7 +437,7 @@ TEST_CASE(a_processor_runs_a_row_kernel_over_runs_of_pixels) {
   src.fill([](int x, int y, int c) { return x + y + c; });
   std::vector<int> runs;
   std::mutex mutex;
-  plugin::PixelProcessor().forEachRow<unsigned char, 4>(
+  CHECK(plugin::PixelProcessor().forEachRow<unsigned char, 4>(
       {0, 0, 8, 4},
       [&](int x, int y, int n, unsigned char* out, const unsigned char* in) {
         {
@@ -448,7 +449,7 @@ TEST_CASE(a_processor_runs_a_row_kernel_over_runs_of_pixels) {
         (void)x;
         (void)y;
       },
-      dst.view(), src.view());
+      dst.view(), src.view()));
   CHECK(runs.size() == 12);  // three runs a row: before, over and after the source
   CHECK(dst.get(1, 2, 0) == 0);
   CHECK(dst.get(3, 2, 1) == 3 + 2 + 1 + 1);
@@ -461,13 +462,13 @@ TEST_CASE(a_processor_takes_images_of_different_types) {
   Buffer<unsigned char, 1> mask({0, 0, 3, 2});
   src.fill([](int, int, int) { return 1; });
   mask.fill([](int x, int, int) { return x * 100; });
-  plugin::PixelProcessor().forEachPixel(
+  CHECK(plugin::PixelProcessor().forEachPixel(
       {0, 0, 3, 2},
       [](float* out, const float* in, const unsigned char* m) {
         for (int c = 0; c < 4; ++c) out[c] = in[c] * static_cast<float>(m[0]);
       },
       dst.view().as<float, 4>(), src.view().as<const float, 4>(),
-      mask.view().as<const unsigned char, 1>());
+      mask.view().as<const unsigned char, 1>()));
   CHECK(dst.get(2, 1, 3) == 200.0f);
   CHECK(dst.get(0, 0, 0) == 0.0f);
 }
@@ -512,8 +513,8 @@ TEST_CASE(a_processor_handles_rows_misaligned_by_odd_padding) {
       for (int c = 0; c < 3; ++c) out[c] = in[c] + same[c] + 1;
     };
     // Writes a misaligned destination from a misaligned source.
-    plugin::PixelProcessor().forEachPixel<float, 3>({1, 0, 7, 5}, kernel, dst.view(),
-                                                    src.view(), src.view());
+    CHECK(plugin::PixelProcessor().forEachPixel<float, 3>(
+        {1, 0, 7, 5}, kernel, dst.view(), src.view(), src.view()));
     bool right = true;
     for (int y = 0; y < 5; ++y)
       for (int x = 1; x < 7; ++x)
@@ -690,15 +691,15 @@ TEST_CASE(an_inline_executor_runs_every_band_on_the_calling_thread) {
   CHECK(bands.coverExactly(window));
 
   Buffer<float, 1> dst(window);
-  plugin::PixelProcessor(effect.suites)
-      .setMinPixelsPerThread(1000)
-      .setExecutor(plugin::InlineExecutor())
-      .forEachPixel<float, 1>(
-          window,
-          [caller](float* out) {
-            out[0] = std::this_thread::get_id() == caller ? 1.0f : 0.0f;
-          },
-          dst.view());
+  CHECK(plugin::PixelProcessor(effect.suites)
+            .setMinPixelsPerThread(1000)
+            .setExecutor(plugin::InlineExecutor())
+            .forEachPixel<float, 1>(
+                window,
+                [caller](float* out) {
+                  out[0] = std::this_thread::get_id() == caller ? 1.0f : 0.0f;
+                },
+                dst.view()));
   bool onCaller = true;
   for (int y = 0; y < 120; ++y)
     for (int x = 0; x < 200; ++x) onCaller = onCaller && dst.get(x, y, 0) == 1.0f;
@@ -744,7 +745,7 @@ TEST_CASE(an_executor_rethrows_an_exception_from_a_band) {
   const auto throws = [](plugin::PixelProcessor processor) {
     Buffer<float, 1> dst({0, 0, 200, 120});
     try {
-      processor.setMinPixelsPerThread(1000).forEachPixel<float, 1>(
+      (void)processor.setMinPixelsPerThread(1000).forEachPixel<float, 1>(
           {0, 0, 200, 120},
           [](int, int y, float* out) {
             if (y == 0 || y == 100)

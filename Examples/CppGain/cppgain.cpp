@@ -307,8 +307,8 @@ class GainPlugin : public ImageEffectPlugin {
     return kOfxStatOK;
   }
 
-  OfxStatus changedParam(ImageEffect& effect, std::string_view name, ChangeReason,
-                         double) override {
+  OfxStatus changedParam(ImageEffect& effect, const std::string& name,
+                         const propsets::ActionInstanceChanged_InArgs&) override {
     if (name != kPerChannelParam)
       return kOfxStatReplyDefault;
     showGain(effect.params());

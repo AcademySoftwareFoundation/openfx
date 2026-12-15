@@ -18,12 +18,16 @@
  *   for (auto v : values) { ... }
  */
 
+#include "openfx/ofxVisibility.h"
+
 // Use std::span if available (C++20+). MSVC leaves __cplusplus at 199711L
 // unless it is given /Zc:__cplusplus, and reports the standard it is compiling
 // to in _MSVC_LANG instead.
 #if (__cplusplus >= 202002L || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L)) && \
     __has_include(<span>)
 #  include <span>
+
+OPENFX_HIDDEN_BEGIN
 namespace openfx {
 template <typename T, std::size_t Extent = std::dynamic_extent>
 using span = std::span<T, Extent>;
@@ -42,8 +46,18 @@ inline constexpr std::size_t dynamic_extent = std::dynamic_extent;
 #    define OPENFX_SPAN_HEADER <tcb/span.hpp>
 #  endif
 
+// The standard headers that tcbrindle/span includes come first, so that only
+// tcbrindle/span's own code is hidden (see ofxVisibility.h).
+#  include <array>
+#  include <cstddef>
+#  include <cstdint>
+#  include <cstdio>
+#  include <stdexcept>
+#  include <type_traits>
+
 // Configure tcbrindle/span to use openfx namespace
 #  define TCB_SPAN_NAMESPACE_NAME openfx
+OPENFX_HIDDEN_BEGIN
 #  include OPENFX_SPAN_HEADER
 #  undef TCB_SPAN_NAMESPACE_NAME
 
@@ -102,6 +116,8 @@ constexpr auto make_span(const Container& cont) noexcept
 
 }  // namespace openfx
 #endif  // OPENFX_HAS_STD_SPAN
+
+OPENFX_HIDDEN_END
 
 /**
  * Usage Examples:

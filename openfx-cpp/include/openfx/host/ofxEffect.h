@@ -42,6 +42,9 @@
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsBySet.h"
 #include "openfx/ofxStatusStrings.h"
+#include "openfx/ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -2134,3 +2137,5 @@ inline const OfxParameterSuiteV1* paramSuite() {
 }
 
 }  // namespace openfx::host
+
+OPENFX_HIDDEN_END

@@ -30,8 +30,11 @@
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxSpan.h"
 #include "openfx/ofxSuites.h"
+#include "openfx/ofxVisibility.h"
 #include "openfx/plugin/ofxEffect.h"
 #include "openfx/plugin/ofxPropSetAccessors.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -143,3 +146,5 @@ class Draw {
 };
 
 }  // namespace openfx::plugin
+
+OPENFX_HIDDEN_END

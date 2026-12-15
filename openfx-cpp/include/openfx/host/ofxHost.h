@@ -11,6 +11,9 @@
 #include "openfx/ofxLog.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxSuites.h"
+#include "openfx/ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -90,3 +93,5 @@ class Host {
 };
 
 }  // namespace openfx::host
+
+OPENFX_HIDDEN_END

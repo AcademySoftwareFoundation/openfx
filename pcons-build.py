@@ -64,6 +64,7 @@ from string import Template
 from pcons import Project, get_platform, get_var, get_variant, write_file
 from pcons.contrib.bundle import create_macos_bundle
 from pcons.packages.finders import ConanFinder
+from pcons.toolchains.gcc import GccToolchain
 from pcons.toolchains.llvm import LlvmToolchain
 
 # ---------------------------------------------------------------------------
@@ -208,7 +209,13 @@ if platform.is_macos:
     host_sources.append(root / "TestHost" / "src" / "Metal.mm")
     host_env.cxx.flags.append("-fobjc-arc")
     host_env.Framework("Metal", "Foundation")
-testhost = project.Program("ofxtesthost", host_env, sources=host_sources)
+# The test host and its tests are built with hidden visibility, as the
+# bindings' README advises for a host, so that GCC doesn't warn about each class
+# that derives from a bindings class.
+testhost_env = host_env.clone()
+if not platform.is_windows:
+    testhost_env.cxx.flags.append("-fvisibility=hidden")
+testhost = project.Program("ofxtesthost", testhost_env, sources=host_sources)
 
 
 def git_commit() -> str:
@@ -255,11 +262,42 @@ if cuda_include:
 # ---------------------------------------------------------------------------
 
 tests_dir = root / "openfx-cpp" / "tests"
-tests_env = host_env.clone()
-tests_env.cxx.includes.append(tests_dir)
+
+# The plugin that test_symbol_isolation.cpp loads. Like the test programs, it
+# has default symbol visibility, so that the test checks that the headers alone
+# keep the bindings' symbols apart.
+takes_over_log = project.SharedLibrary(
+    "openfx-cpp-test-takes-over-log",
+    env,
+    sources=[tests_dir / "plugins" / "takes_over_log.cpp"],
+)
+takes_over_log.output_prefix = ""
+takes_over_log.output_suffix = ".ofx"
+takes_over_log_path = (
+    project.build_dir / "openfx-cpp-test-takes-over-log.ofx"
+).resolve()
+
+
+def unit_tests_env(base):
+    """The environment of a unit test program: the tests' headers, the path of
+    the plugin above, and, for GCC, no warning about each test class that
+    derives from or holds a bindings class, whose visibility the headers make
+    hidden."""
+    e = base.clone()
+    e.cxx.includes.append(tests_dir)
+    e.cxx.defines.append(
+        f'OPENFX_TEST_TAKES_OVER_LOG="{takes_over_log_path.as_posix()}"'
+    )
+    if isinstance(e.toolchain, GccToolchain):
+        e.cxx.flags.append("-Wno-attributes")
+    return e
+
+
+tests_env = unit_tests_env(host_env)
 cpptests = project.Program(
     "openfx-cpp-tests", tests_env, sources=sorted(tests_dir.glob("*.cpp"))
 )
+cpptests.depends(takes_over_log, on_change=False)
 for source in sorted(tests_dir.glob("test_*.cpp")):
     project.Test(
         f"openfx-cpp.{source.stem.removeprefix('test_')}",
@@ -270,12 +308,12 @@ for source in sorted(tests_dir.glob("test_*.cpp")):
 
 # The same tests at C++17, the standard that the bindings promise. At C++17,
 # ofxSpan.h uses tcb-span in place of std::span.
-tests17_env = env.clone()
+tests17_env = unit_tests_env(env)
 tests17_env.cxx.set_standard("c++17")
-tests17_env.cxx.includes.append(tests_dir)
 cpptests17 = project.Program(
     "openfx-cpp-tests-cxx17", tests17_env, sources=sorted(tests_dir.glob("*.cpp"))
 )
+cpptests17.depends(takes_over_log, on_change=False)
 cpptests17.link(project.find_package("tcb-span"))
 for source in sorted(tests_dir.glob("test_*.cpp")):
     project.Test(
@@ -291,7 +329,7 @@ for source in sorted(tests_dir.glob("test_*.cpp")):
 # CUDA: they need no GPU, and with TestHost/src on the include path, MSVC would
 # find src/Cuda.h for <cuda.h>.
 testhost_tests_dir = root / "TestHost" / "tests"
-testhost_tests_env = host_env.clone()
+testhost_tests_env = testhost_env.clone()
 testhost_tests_env.cxx.includes.extend([root / "TestHost" / "src", tests_dir])
 testhost_tests = project.Program(
     "ofxtesthost-tests",
@@ -398,10 +436,28 @@ def ofx_plugin(target: str, source_dir: Path, *, env, link=(), sources=None):
     return plugin, bundle, plist
 
 
+# A plugin exports only the OFX entry points, as cmake/OpenFX.cmake arranges.
+# OfxSetHost is optional, so it is a pattern, which a linker doesn't require to
+# match. On Windows, a DLL exports only what is marked dllexport.
+if platform.is_macos:
+    PLUGIN_EXPORTS = write_file(
+        project.build_dir / "ofx-plugin-exports.txt",
+        "_OfxGetNumberOfPlugins\n_OfxGetPlugin\n_OfxSetHost*\n",
+    )
+    PLUGIN_EXPORTS_FLAG = f"-Wl,-exported_symbols_list,{PLUGIN_EXPORTS}"
+elif not platform.is_windows:
+    PLUGIN_EXPORTS = write_file(
+        project.build_dir / "ofx-plugin-exports.map",
+        "{\n  global: OfxGetNumberOfPlugins; OfxGetPlugin; OfxSetHost*;\n  local: *;\n};\n",
+    )
+    PLUGIN_EXPORTS_FLAG = f"-Wl,--version-script={PLUGIN_EXPORTS}"
+
+
 def plugin_env(base, *, opengl=False, opencl=False):
     e = base.clone()
     if not platform.is_windows:
         e.cxx.flags.append("-fvisibility=hidden")
+        e.link.flags.append(PLUGIN_EXPORTS_FLAG)
     if opengl:
         if platform.is_macos:
             e.Framework("OpenGL")

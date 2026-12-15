@@ -22,6 +22,7 @@
 #include "ofxMisc.h"
 #include "ofxPropsMetadata.h"
 #include "ofxSuites.h"
+#include "ofxVisibility.h"
 
 /**
  * PropertyAccessor: type-safe access to one property set through the C
@@ -68,6 +69,8 @@
  *     props.suite()->propGetDimension(props.handle(), "com.example.Colour", &n);
  *   }
  */
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -157,6 +160,15 @@ template <typename C>
 inline constexpr bool is_value_list_v =
     !std::is_arithmetic_v<C> && !std::is_pointer_v<C> &&
     !std::is_convertible_v<const C&, std::string_view> && ValueStruct<C>::size == 0;
+
+// Whether a container can be resized, as a std::vector can and a std::array
+// can't.
+template <typename C, typename = void>
+inline constexpr bool is_resizable_v = false;
+template <typename C>
+inline constexpr bool
+    is_resizable_v<C, std::void_t<decltype(std::declval<C&>().resize(std::size_t{}))>> =
+        true;
 }  // namespace detail
 
 // The type a typed getter returns for a property whose C type is T. A string is
@@ -383,8 +395,8 @@ class PropertyAccessor {
       return values;
     } else {
       // Otherwise use std::vector for dynamic sizing. From soft(), a property
-      // the set does not have has dimension 0, and so no values.
-      std::vector<ValueType> values(getDimension<id>());
+      // the set does not have has no values.
+      std::vector<ValueType> values;
       readAll(PropTraits_t<id>::def.name, values);
       return values;
     }
@@ -407,8 +419,8 @@ class PropertyAccessor {
       return values;
     } else {
       // Otherwise use std::vector for dynamic sizing. From soft(), a property
-      // the set does not have has dimension 0, and so no values.
-      std::vector<ElementType> values(getDimension<id>());
+      // the set does not have has no values.
+      std::vector<ElementType> values;
       readAll(PropTraits_t<id>::def.name, values);
       return values;
     }
@@ -805,16 +817,37 @@ class PropertyAccessor {
     return std::nullopt;
   }
 
-  // Fills values, an array or vector already of the size to read, with one
-  // propGet*N call, each value converted as read() converts it. One call keeps
-  // the strings valid together: under a next-call string lifetime, each further
-  // call would end the strings that the calls before it returned.
+  // Fills values with all the values of a property, in one propGet*N call,
+  // each value converted as read() converts it. A container that can be
+  // resized, such as a std::vector, is resized to the property's dimension. A
+  // container of fixed size, such as a std::array, must have room for exactly
+  // the property's values, or this throws OfxException with
+  // kOfxStatErrBadIndex. From soft(), a property that the set doesn't have
+  // leaves a resizable container empty and fills a fixed one with the
+  // fallback. One call keeps the strings valid together: under a next-call
+  // string lifetime, each further call would end the strings that the calls
+  // before it returned.
   template <typename Container>
   void readAll(const char* name, Container& values) const {
-    if (values.empty())
-      return;
+    assert(propset_ != nullptr);
     using T = typename Container::value_type;
     using C = std::remove_const_t<decltype(cValue(std::declval<T>()))>;
+    int dimension = 0;
+    const bool found =
+        check(propSuite_->propGetDimension(propset_, name, &dimension), name, soft_);
+    if constexpr (detail::is_resizable_v<Container>) {
+      values.resize(found ? static_cast<std::size_t>(dimension) : 0);
+    } else if (!found) {
+      std::fill(values.begin(), values.end(), T(fallback<C>()));
+      return;
+    } else if (static_cast<std::size_t>(dimension) != values.size()) {
+      throw OfxException(kOfxStatErrBadIndex,
+                         std::string(name) + " has " + std::to_string(dimension) +
+                             " values, where " + std::to_string(values.size()) +
+                             " are expected");
+    }
+    if (values.empty())
+      return;
     std::vector<C> raw(values.size());
     getRawN(name, static_cast<int>(raw.size()), raw.data());
     std::transform(raw.begin(), raw.end(), values.begin(),
@@ -920,3 +953,5 @@ constexpr bool supportsType() {
 }  // namespace prop
 
 }  // namespace openfx
+
+OPENFX_HIDDEN_END

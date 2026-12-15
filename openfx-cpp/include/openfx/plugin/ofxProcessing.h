@@ -39,8 +39,11 @@
 
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxSuites.h"
+#include "openfx/ofxVisibility.h"
 #include "openfx/plugin/ofxEffect.h"
 #include "openfx/plugin/ofxMultiThread.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -272,8 +275,8 @@ class PixelProcessor {
   // asked the effect to abort. Throws OfxException with kOfxStatErrImageFormat
   // if an image's pixels are not N PIX in size (see PixelView::as()).
   template <class PIX, int N, class Op, class... Sources>
-  bool forEachPixel(const OfxRectI& window, Op&& op, const PixelView& dst,
-                    const Sources&... srcs) const {
+  [[nodiscard]] bool forEachPixel(const OfxRectI& window, Op&& op, const PixelView& dst,
+                                  const Sources&... srcs) const {
     static_assert((std::is_same_v<Sources, PixelView> && ...),
                   "give the images as PixelViews, or all as TypedPixelViews");
     return forEachPixel(window, std::forward<Op>(op), dst.as<PIX, N>(),
@@ -283,8 +286,8 @@ class PixelProcessor {
   // The same for images of different types, each given as a TypedPixelView:
   //   forEachPixel(window, op, dst.as<float, 4>(), mask.as<const float, 1>())
   template <class Op, class Dst, class... Srcs>
-  bool forEachPixel(const OfxRectI& window, Op&& op, const Dst& dst,
-                    const Srcs&... srcs) const {
+  [[nodiscard]] bool forEachPixel(const OfxRectI& window, Op&& op, const Dst& dst,
+                                  const Srcs&... srcs) const {
     static_assert(detail::IsTypedPixelView<Dst>::value &&
                       (detail::IsTypedPixelView<Srcs>::value && ...),
                   "give the pixel type and channel count, as forEachPixel<float, 4>, "
@@ -298,7 +301,8 @@ class PixelProcessor {
         detail::pixelLoop<decltype(present)::value, Dst::kChannels, Srcs::kChannels...>(
             op, x, y, n, d, std::index_sequence_for<Srcs...>{}, s...);
       };
-      detail::withMask(mask, loop, std::make_integer_sequence<unsigned, (1u << sizeof...(Srcs))>{});
+      detail::withMask(mask, loop,
+                       std::make_integer_sequence<unsigned, (1u << sizeof...(Srcs))>{});
     };
     return forEachRun(window, run, dst, srcs...);
   }
@@ -310,8 +314,8 @@ class PixelProcessor {
   // is null for a run in which the source has no pixels. Returns false if the
   // host asked the effect to abort.
   template <class PIX, int N, class Fn, class... Sources>
-  bool forEachRow(const OfxRectI& window, Fn&& fn, const PixelView& dst,
-                  const Sources&... srcs) const {
+  [[nodiscard]] bool forEachRow(const OfxRectI& window, Fn&& fn, const PixelView& dst,
+                                const Sources&... srcs) const {
     static_assert((std::is_same_v<Sources, PixelView> && ...),
                   "give the images as PixelViews, or all as TypedPixelViews");
     return forEachRow(window, std::forward<Fn>(fn), dst.as<PIX, N>(),
@@ -320,8 +324,8 @@ class PixelProcessor {
 
   // The same for images of different types, each given as a TypedPixelView.
   template <class Fn, class Dst, class... Srcs>
-  bool forEachRow(const OfxRectI& window, Fn&& fn, const Dst& dst,
-                  const Srcs&... srcs) const {
+  [[nodiscard]] bool forEachRow(const OfxRectI& window, Fn&& fn, const Dst& dst,
+                                const Srcs&... srcs) const {
     static_assert(detail::IsTypedPixelView<Dst>::value &&
                       (detail::IsTypedPixelView<Srcs>::value && ...),
                   "give the pixel type and channel count, as forEachRow<float, 4>, "
@@ -387,3 +391,5 @@ class PixelProcessor {
 };
 
 }  // namespace openfx::plugin
+
+OPENFX_HIDDEN_END

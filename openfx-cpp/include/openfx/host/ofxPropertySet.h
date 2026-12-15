@@ -21,6 +21,9 @@
 #include "openfx/ofxLog.h"
 #include "openfx/ofxPropsBySet.h"
 #include "openfx/ofxPropsMetadata.h"
+#include "openfx/ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -637,3 +640,5 @@ class PropertySet {
 };
 
 }  // namespace openfx::host
+
+OPENFX_HIDDEN_END

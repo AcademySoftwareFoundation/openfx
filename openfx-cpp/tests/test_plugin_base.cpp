@@ -659,27 +659,31 @@ TEST_CASE(each_effect_instance_keeps_its_own_state) {
 namespace {
 
 // A plugin that implements the InstanceChanged hooks, not the action, and
-// records what each was given.
+// records what each was given. Each hook makes a suite call that returns a
+// string before it uses the name, as a hook that reads the reason does.
 class ChangeWatcher : public plugin::ImageEffectPlugin {
  public:
   std::vector<std::string> changes;
 
  protected:
-  OfxStatus changedParam(plugin::ImageEffect&, std::string_view name,
-                         openfx::ChangeReason reason, double time) override {
-    return record("param", name, reason, time);
+  using InArgs = plugin::propsets::ActionInstanceChanged_InArgs;
+  OfxStatus changedParam(plugin::ImageEffect&, const std::string& name,
+                         const InArgs& in) override {
+    return record("param", name, in);
   }
-  OfxStatus changedClip(plugin::ImageEffect&, std::string_view name,
-                        openfx::ChangeReason reason, double time) override {
-    return record("clip", name, reason, time);
+  OfxStatus changedClip(plugin::ImageEffect&, const std::string& name,
+                        const InArgs& in) override {
+    return record("clip", name, in);
   }
 
  private:
-  OfxStatus record(const char* what, std::string_view name, openfx::ChangeReason reason,
-                   double time) {
-    changes.push_back(std::string(what) + " " + std::string(name) + " " +
-                      openfx::changeReasonName(reason) + " " +
-                      std::to_string(static_cast<int>(time)));
+  OfxStatus record(const char* what, const std::string& name, const InArgs& in) {
+    const std::string reason(in.changeReason());
+    const bool known = in.changeReasonEnum().has_value();
+    changes.push_back(std::string(what) + " " + name + " " + reason +
+                      (known ? "" : " (unknown)") + " " +
+                      std::to_string(static_cast<int>(in.time())) + " " +
+                      std::to_string(in.renderScale().x));
     return kOfxStatOK;
   }
 };
@@ -687,6 +691,9 @@ class ChangeWatcher : public plugin::ImageEffectPlugin {
 }  // namespace
 
 TEST_CASE(instance_changed_reaches_the_hook_for_a_parameter_or_a_clip) {
+  // Each string the host returns ends at the plugin's next suite call that
+  // returns a string, so the name must be copied before the type is read.
+  const tests::Lifetime lifetime(host::StringLifetime::NextCall);
   Loaded<ChangeWatcher> loaded;
   const auto change = [&](const char* type, const char* name, const char* reason) {
     host::PropertySet in =
@@ -696,7 +703,7 @@ TEST_CASE(instance_changed_reaches_the_hook_for_a_parameter_or_a_clip) {
         .setName(name)
         .setChangeReason(reason)
         .setTime(3.0)
-        .setRenderScale({1.0, 1.0});
+        .setRenderScale({0.5, 0.5});
     return loaded.act(kOfxActionInstanceChanged, &in);
   };
   CHECK(change(kOfxTypeParameter, "gain", kOfxChangeUserEdited) == kOfxStatOK);
@@ -704,12 +711,12 @@ TEST_CASE(instance_changed_reaches_the_hook_for_a_parameter_or_a_clip) {
   CHECK(change(kOfxTypeParameter, "gain", kOfxChangeTime) == kOfxStatOK);
   CHECK(change("OfxTypeSomethingElse", "x", kOfxChangeUserEdited) ==
         kOfxStatReplyDefault);
-  const tests::LogCapture log(openfx::Logger::Level::Warning);
   CHECK(change(kOfxTypeParameter, "gain", "MyHostReason") == kOfxStatOK);
-  CHECK(log.messages.find("unknown change reason") != std::string::npos);
   const std::vector<std::string> expected = {
-      "param gain OfxChangeUserEdited 3", "clip Source OfxChangePluginEdited 3",
-      "param gain OfxChangeTime 3", "param gain OfxChangeUserEdited 3"};
+      "param gain OfxChangeUserEdited 3 0.500000",
+      "clip Source OfxChangePluginEdited 3 0.500000",
+      "param gain OfxChangeTime 3 0.500000",
+      "param gain MyHostReason (unknown) 3 0.500000"};
   CHECK(loaded.plugin.changes == expected);
 }
 

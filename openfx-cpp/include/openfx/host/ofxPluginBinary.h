@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "openfx/ofxLog.h"
+#include "openfx/ofxVisibility.h"
 
 #ifdef _WIN32
 #  ifndef WIN32_LEAN_AND_MEAN
@@ -26,6 +27,8 @@
 #else
 #  include <dlfcn.h>
 #endif
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -222,3 +225,5 @@ inline std::vector<std::filesystem::path> standardPluginPaths() {
 }
 
 }  // namespace openfx::host
+
+OPENFX_HIDDEN_END

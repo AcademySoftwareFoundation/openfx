@@ -14,6 +14,9 @@
 
 #include "ofxLog.h"
 #include "ofxStatusStrings.h"
+#include "ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -183,3 +186,5 @@ OfxStatus runAction(const char* kind, const char* action, F&& f) noexcept {
 }  // namespace detail
 
 }  // namespace openfx
+
+OPENFX_HIDDEN_END

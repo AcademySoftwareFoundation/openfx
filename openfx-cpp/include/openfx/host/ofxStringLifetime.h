@@ -15,6 +15,9 @@
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxGuardedText.h"
+#include "openfx/ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -270,3 +273,5 @@ class Strings {
 };
 
 }  // namespace openfx::host
+
+OPENFX_HIDDEN_END

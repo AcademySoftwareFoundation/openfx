@@ -8,6 +8,8 @@
 #include <string_view>
 #include <utility>
 
+#include "openfx/ofxVisibility.h"
+
 #ifdef _WIN32
 #  ifndef WIN32_LEAN_AND_MEAN
 #    define WIN32_LEAN_AND_MEAN
@@ -20,6 +22,8 @@
 #  include <sys/mman.h>
 #  include <unistd.h>
 #endif
+
+OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -104,3 +108,5 @@ class GuardedText {
 };
 
 }  // namespace openfx
+
+OPENFX_HIDDEN_END

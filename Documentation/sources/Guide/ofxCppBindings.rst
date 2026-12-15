@@ -68,7 +68,8 @@ for plugins only and one for hosts only. Each directory has its own namespace.
     strings; rect, point and per-clip property-name helpers (``ofxMisc.h``);
     canonical and pixel coordinates, and rectangle arithmetic
     (``ofxCoords.h``); ``GuardedText``, a string copy whose memory can be made
-    inaccessible, for test tools (``ofxGuardedText.h``); and the span shim.
+    inaccessible, for test tools (``ofxGuardedText.h``); the macros that give
+    every header hidden visibility (``ofxVisibility.h``); and the span shim.
 
 ``openfx/plugin/`` (namespace ``openfx::plugin``), for plugins only
     RAII ``Image`` and ``Clip`` wrappers for the image effect suite
@@ -302,7 +303,8 @@ kernel. The first image is the destination, and the rest are sources:
   count, and a single band runs on the calling thread. ``setMaxThreads()`` and
   ``setMinPixelsPerThread()`` change the split.
 * With the effect, the processor checks for abort once per row and returns
-  false once the host asks it to stop.
+  false once the host asks it to stop. The result is ``[[nodiscard]]``, so
+  that a render can't miss that it stopped early.
 
 The kernel is a template parameter, so it is inlined into the loop over each
 row, and each row is split into runs in which every source is present or
@@ -370,9 +372,9 @@ one throws, since the bands refer to the caller's stack:
      if (error)
        std::rethrow_exception(error);
    };
-   PixelProcessor(suites(), effect)
-       .setExecutor(onPool)
-       .forEachPixel<float, 4>(window, kernel, dst, src);
+   const bool finished = PixelProcessor(suites(), effect)
+                             .setExecutor(onPool)
+                             .forEachPixel<float, 4>(window, kernel, dst, src);
 
 Don't use it from one of the pool's own threads: a task that waits for tasks
 queued behind it can leave the pool with no thread free to run them.
@@ -404,23 +406,22 @@ Parameter and clip changes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Unless a plugin overrides ``instanceChanged()``, InstanceChanged goes to
-``changedParam(effect, name, reason, time)`` or `changedClip(effect, name,
-reason, time)`, as in Support. The name is a copy, so a hook may make any
-suite call and still use it, and the reason is a ``ChangeReason`` enum
-(``UserEdited``, ``PluginEdited`` or ``Time``):
+``changedParam(effect, name, in)`` or ``changedClip(effect, name, in)``, as in
+Support. The name is a copy, so a hook may make any suite call and still use
+it. ``in`` is the action's arguments, from which a hook reads the time, the
+reason and the render scale: ``in.time()``, ``in.changeReasonEnum()`` (a
+``ChangeReason``: ``UserEdited``, ``PluginEdited`` or ``Time``, or empty for a
+reason the specification doesn't list) and ``in.renderScale()``.
 
 .. code-block:: cpp
 
-   OfxStatus changedParam(ImageEffect& effect, std::string_view name, ChangeReason,
-                          double time) override {
+   OfxStatus changedParam(ImageEffect& effect, const std::string& name,
+                          const propsets::ActionInstanceChanged_InArgs& in) override {
      if (name != "mode")
        return kOfxStatReplyDefault;
-     showControlsFor(effect.params(), time);
+     showControlsFor(effect.params(), in.time());
      return kOfxStatOK;
    }
-
-A plugin that needs the raw arguments, such as the render scale, overrides
-``instanceChanged()`` itself.
 
 A property whose values are strings that the specification lists, such as
 the context, an image's field or a pixel depth, also has an enum getter:
@@ -725,7 +726,7 @@ Most of the Support library has a direct counterpart:
    * - ``getContext()``
      - ``effect.instance().contextEnum()``
    * - ``changedParam(args, name)``, ``changedClip(args, name)``
-     - ``changedParam(effect, name, reason, time)``, ``changedClip(...)``
+     - ``changedParam(effect, name, in)``, ``changedClip(effect, name, in)``
    * - ``redrawOverlays()``
      - ``Overlay::instance().redrawOverlays(effect.handle())``
    * - ``OverlayInteract`` and ``DefaultEffectOverlayDescriptor``
@@ -1154,6 +1155,43 @@ Code that must continue after a failure catches the exception itself:
      status = openfx::statusFromCurrentException(kOfxStatFailed);
    }
 
+Symbol visibility
+-----------------
+
+A plugin must not share symbols with its host or with other plugins. On macOS
+and Linux, when two binaries export the same symbol, the dynamic loader may
+bind both to one definition. A plugin can then share a function's static data
+with its host, or run the host's copy of a function, which may come from
+another version of the same library. Inline functions, templates and static
+members are such symbols even in a header-only library.
+
+The bindings keep their own symbols out of the way: each header gives its
+contents hidden visibility on GCC and Clang (``ofxVisibility.h``), whatever
+flags the plugin or host is built with, so each binary has its own ``Logger``
+and other state, and exports none of the bindings. With GCC, a class of
+default visibility that derives from or holds a bindings class gets a
+``-Wattributes`` warning, "declared with greater visibility than its base".
+Build with ``-fvisibility=hidden``, as a plugin should be anyway, or put the
+class in an anonymous namespace.
+
+A plugin should export only the OFX entry points, ``OfxGetNumberOfPlugins``,
+``OfxGetPlugin`` and ``OfxSetHost``. ``add_ofx_plugin()`` in ``cmake/OpenFX.cmake``
+builds with hidden visibility and links with an exported-symbols list on
+macOS and a version script on Linux, so nothing else is exported, not even
+from a static library built with default visibility. A Windows DLL exports
+only what is marked ``dllexport``, which ``OfxExport`` in ``ofxCore.h`` does for
+the entry points.
+
+Link a plugin's dependencies, such as fmt, spdlog or OpenCV, statically,
+built with hidden visibility. A dependency that has to be a shared library
+should be the plugin's own copy, in its bundle, found through an
+``@loader_path`` rpath on macOS or an ``$ORIGIN`` rpath on Linux. On Windows, put
+the DLL beside the ``.ofx`` and give it a name of its own: Windows uses a DLL
+of the same name that the process has already loaded, such as the host's
+copy. Whether Windows looks beside the ``.ofx`` at all depends on how the host
+loads the plugin, so a plugin that can't count on it loads the DLL itself,
+by its full path.
+
 Property access
 ---------------
 
@@ -1415,11 +1453,8 @@ level when that environment variable gives a file. At debug level, the plugin
 base classes log each action and the status it returned. Each line includes
 the ID of the thread that logged it, in the form the system's debugger shows.
 ``Logger::setLogHandler(nullptr)`` restores the default handler, which writes
-to standard output. The level and the handler are static members of
-``Logger``, which a plugin built with default symbol visibility on macOS or
-Linux may share with a host or another plugin that also uses openfx-cpp. Build
-a plugin with hidden visibility (``-fvisibility=hidden``, or CMake's
-``CXX_VISIBILITY_PRESET hidden``) so that it has a logger of its own.
+to standard output. Each plugin and host has a logger of its own (see
+`Symbol visibility`_).
 See ``openfx-cpp/include/openfx/README-logging.md`` for details.
 
 Testing

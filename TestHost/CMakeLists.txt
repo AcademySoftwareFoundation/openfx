@@ -27,6 +27,10 @@ endif()
 target_include_directories(ofxtesthost PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(ofxtesthost PRIVATE OpenFX::openfx-cpp Threads::Threads
                                           ${CMAKE_DL_LIBS})
+# Hidden visibility, as the bindings' README advises for a host, so that GCC
+# doesn't warn about each class that derives from a bindings class.
+set_target_properties(ofxtesthost PROPERTIES CXX_VISIBILITY_PRESET hidden
+                                             VISIBILITY_INLINES_HIDDEN ON)
 # CUDA rendering (--gpu cuda) needs the headers of CUDA 12 or later, and uses
 # the driver loaded at run time. Without those headers, CudaNone.cpp is used.
 if(NOT APPLE)
@@ -57,6 +61,8 @@ target_include_directories(
                             "${CMAKE_CURRENT_SOURCE_DIR}/src" "${OFX_CPP_TESTS_DIR}")
 target_link_libraries(ofxtesthost-tests PRIVATE OpenFX::openfx-cpp Threads::Threads
                                                 ${CMAKE_DL_LIBS})
+set_target_properties(ofxtesthost-tests PROPERTIES CXX_VISIBILITY_PRESET hidden
+                                                   VISIBILITY_INLINES_HIDDEN ON)
 if(APPLE)
   target_link_libraries(ofxtesthost-tests PRIVATE "-framework Metal"
                                                   "-framework Foundation")

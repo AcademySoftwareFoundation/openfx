@@ -6,6 +6,10 @@
 
 #include <ofxColour.h>
 
+#include "ofxVisibility.h"
+
+OPENFX_HIDDEN_BEGIN
+
 namespace openfx {
 
 // One colourspace or role of the native config, with the attributes that the
@@ -89,3 +93,5 @@ inline constexpr ColourspaceInfo kColourspaces[] = {
 };
 
 }  // namespace openfx
+
+OPENFX_HIDDEN_END

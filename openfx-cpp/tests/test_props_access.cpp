@@ -173,6 +173,42 @@ TEST_CASE(accessor_gets_all_of_a_missing_variable_dimension_property_softly) {
                   openfx::PropertyNotFoundException);
 }
 
+// A vector takes as many values as the property has.
+TEST_CASE(accessor_gets_all_values_into_a_vector_of_the_propertys_dimension) {
+  Props props("ParamDouble3D");
+  props.accessor.setAll<PropId::OfxParamPropDimensionLabel>({"x", "y", "z"});
+  const auto labels = props.accessor.getAll<PropId::OfxParamPropDimensionLabel>();
+  CHECK(labels.size() == 3);
+  CHECK(labels.at(2) == "z");
+}
+
+// A fixed-dimension property is read into an array of its dimension, and a
+// property that has more or fewer values than that is an error rather than a
+// partial read. A soft copy forgives only a missing property.
+TEST_CASE(accessor_refuses_a_fixed_dimension_property_with_another_number_of_values) {
+  for (const int dimension : {1, 3}) {
+    Props props("ClipDescriptor");  // has no render scale of its own
+    props.set.define(kOfxImageEffectPropRenderScale, PropertySet::Type::Double,
+                     dimension);
+    for (const PropertyAccessor& accessor : {props.accessor, props.accessor.soft()}) {
+      try {
+        (void)accessor.getAll<PropId::OfxImageEffectPropRenderScale>();
+        CHECK(false);
+      } catch (const openfx::OfxException& e) {
+        CHECK(e.code() == kOfxStatErrBadIndex);
+        CHECK(std::string(e.what()).find(kOfxImageEffectPropRenderScale) !=
+              std::string::npos);
+      }
+      CHECK_THROWS_AS(accessor.getPointD<PropId::OfxImageEffectPropRenderScale>(),
+                      openfx::OfxException);
+    }
+  }
+  Props props("ClipDescriptor");
+  const OfxPointD missing =
+      props.accessor.soft().getPointD<PropId::OfxImageEffectPropRenderScale>();
+  CHECK(missing.x == 0.0 && missing.y == 0.0);
+}
+
 TEST_CASE(accessor_sets_all_values_from_a_container) {
   Props props("Image");
   const std::array<int, 4> bounds{1, 2, 3, 4};
