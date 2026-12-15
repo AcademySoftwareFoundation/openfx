@@ -93,9 +93,10 @@ function(add_ofx_plugin TARGET)
   if(NOT _ofx_info_plist)
     message(FATAL_ERROR "add_ofx_plugin: could not find Info.plist.in")
   endif()
-  configure_file("${_ofx_info_plist}"
-                 "${PLUGIN_INSTALLDIR}/${TARGET}.ofx.bundle/Contents/Info.plist")
 
+  # The Info.plist goes in the build-tree bundle if there is one, otherwise
+  # next to the target's other generated files. Installing copies it into the
+  # installed bundle.
   if(OFX_PLUGIN_BUILD_DIR)
     set(_ofx_bundle "${OFX_PLUGIN_BUILD_DIR}/${TARGET}.ofx.bundle")
     # A DLL is a runtime output; a macOS module or Linux shared library is a
@@ -104,11 +105,13 @@ function(add_ofx_plugin TARGET)
       ${TARGET} PROPERTIES
       LIBRARY_OUTPUT_DIRECTORY "${_ofx_bundle}/Contents/${ARCHDIR}"
       RUNTIME_OUTPUT_DIRECTORY "${_ofx_bundle}/Contents/${ARCHDIR}")
-    file(READ "${_ofx_info_plist}" _ofx_plist)
-    string(CONFIGURE "${_ofx_plist}" _ofx_plist)
-    file(GENERATE OUTPUT "${_ofx_bundle}/Contents/Info.plist"
-         CONTENT "${_ofx_plist}")
+    set(_ofx_plist_file "${_ofx_bundle}/Contents/Info.plist")
+  else()
+    set(_ofx_plist_file "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}-Info.plist")
   endif()
+  file(READ "${_ofx_info_plist}" _ofx_plist)
+  string(CONFIGURE "${_ofx_plist}" _ofx_plist)
+  file(GENERATE OUTPUT "${_ofx_plist_file}" CONTENT "${_ofx_plist}")
 
   # Set symbol visibility hidden. Individual symbols are exposed via
   # __declspec(dllexport) or __attribute__((visibility("default")))
@@ -119,7 +122,7 @@ function(add_ofx_plugin TARGET)
   openfx_export_entry_points(${TARGET})
 
   # To install plugins: cmake --install Build
-  install(
-    TARGETS ${TARGET}
-    DESTINATION "${PLUGIN_INSTALLDIR}/${TARGET}.ofx.bundle/Contents/${ARCHDIR}")
+  set(_ofx_contents "${PLUGIN_INSTALLDIR}/${TARGET}.ofx.bundle/Contents")
+  install(TARGETS ${TARGET} DESTINATION "${_ofx_contents}/${ARCHDIR}")
+  install(FILES "${_ofx_plist_file}" DESTINATION "${_ofx_contents}")
 endfunction()
