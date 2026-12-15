@@ -5,7 +5,7 @@
 
 // Plugin-side wrappers over OfxMultiThreadSuiteV1: the CPU count, the SMP
 // entry point as a callable, a split of a window into bands of rows, one per
-// thread, and an RAII mutex.
+// thread, the executors that run those bands, and an RAII mutex.
 
 #include <ofxCore.h>
 #include <ofxMultiThread.h>
@@ -135,15 +135,48 @@ inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& windo
   return static_cast<unsigned>(std::max<std::uint64_t>(1, std::min(wanted, limit)));
 }
 
-// Split `window` into bands of whole rows and call fn(band) for each, one band
-// per thread, with the band count rowBandCount() gives. This is the split that
-// Support's ImageProcessor makes. The bands differ in height by at most a row.
-// A single band runs on the calling thread. An empty window calls nothing. As
-// for multiThread(), an exception from any band is rethrown here once every
-// band has finished.
-template <class Fn>
-void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& fn,
-                     unsigned minPixelsPerThread = 4096, unsigned maxThreads = 0) {
+// An executor runs the bands of multiThreadRows() and PixelProcessor. It is
+// any callable `exec(nBands, band)` that calls band(index, count) for each
+// index in [0, count) and returns once they have all returned, where count is
+// nBands, or fewer if the executor runs fewer bands. If a band throws, the
+// executor rethrows the exception once no band is still running.
+// HostExecutor, the default, runs the bands on the host's threads, and
+// InlineExecutor runs them on the calling thread. A plugin's own thread pool
+// needs only a few lines to become one.
+
+// Runs the bands on the host's threads, through multiThread(). The suites must
+// outlive the executor.
+class HostExecutor {
+ public:
+  explicit HostExecutor(const SuiteContainer& suites) : suites_(&suites) {}
+
+  template <class Band>
+  void operator()(unsigned nBands, Band&& band) const {
+    multiThread(*suites_, nBands, std::forward<Band>(band));
+  }
+
+ private:
+  const SuiteContainer* suites_;
+};
+
+// Runs the bands one after another on the calling thread.
+struct InlineExecutor {
+  template <class Band>
+  void operator()(unsigned nBands, Band&& band) const {
+    for (unsigned i = 0; i < nBands; ++i) band(i, nBands);
+  }
+};
+
+// Split `window` into bands of whole rows and call fn(band) for each, with the
+// band count rowBandCount() gives, running the bands with `exec`. This is the
+// split that Support's ImageProcessor makes. The bands differ in height by at
+// most a row. A single band runs on the calling thread, without the executor.
+// An empty window calls nothing. An exception from any band is rethrown here
+// once every band has finished.
+template <class Executor, class Fn>
+void multiThreadRows(Executor&& exec, const SuiteContainer& suites,
+                     const OfxRectI& window, Fn&& fn, unsigned minPixelsPerThread = 4096,
+                     unsigned maxThreads = 0) {
   if (window.x2 <= window.x1 || window.y2 <= window.y1)
     return;
   const unsigned bands = rowBandCount(suites, window, minPixelsPerThread, maxThreads);
@@ -152,13 +185,21 @@ void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& 
     return;
   }
   const auto height = static_cast<std::int64_t>(window.y2 - window.y1);
-  multiThread(suites, bands, [&](unsigned index, unsigned count) {
+  exec(bands, [&](unsigned index, unsigned count) {
     OfxRectI band = window;
     band.y1 = window.y1 + static_cast<int>(height * index / count);
     band.y2 = window.y1 + static_cast<int>(height * (index + 1) / count);
     if (band.y1 < band.y2)
       fn(band);
   });
+}
+
+// The same, with one band per thread of the host's multithread suite.
+template <class Fn>
+void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& fn,
+                     unsigned minPixelsPerThread = 4096, unsigned maxThreads = 0) {
+  multiThreadRows(HostExecutor(suites), suites, window, std::forward<Fn>(fn),
+                  minPixelsPerThread, maxThreads);
 }
 
 // A host mutex, which is destroyed with mutexDestroy along with the Mutex. A

@@ -272,6 +272,65 @@ split for code that runs its own loops, calling `fn(band)` for each band.
 Without the multithread suite, `multiThread()` and `multiThreadRows()` run
 on the calling thread, and `numCPUs()` returns 1.
 
+By default the bands run on the host's threads, through the multithread
+suite. `setExecutor(exec)` runs a processor's bands with another executor,
+and `multiThreadRows(exec, suites, window, fn)` does the same for
+`multiThreadRows()`. An executor is any callable `exec(nBands, band)` that
+calls `band(index, count)` for each index in `[0, count)`, where count is
+nBands or fewer, returns once every band has returned, and rethrows a band's
+exception once no band is still running. `HostExecutor(suites)` is the
+default, and `InlineExecutor` runs the bands one after another on the
+calling thread. The executor changes neither the split into bands nor the
+abort checks, and the kernel's loops stay inlined: the executor gets the band
+through one indirect call per band. A single band always runs on the calling
+thread.
+
+Prefer the host's threads. The host knows what else it is running: when it
+renders several frames at once, or other effects alongside this one, it can
+share its threads among them, whereas a private pool assumes that it has every
+CPU, and several such pools, or one pool used by several render threads,
+oversubscribe the machine. A private pool may pay off where a host's
+multithread suite starts new threads for every call, which can cost a hundred
+microseconds or more a call, against tens for a pool. That matters when a
+render calls the processor many times on small windows, and much less for
+large windows. For a small window, one thread (`setMaxThreads(1)`) is
+often faster than any of them.
+
+A plugin's own pool needs only a few lines to become an executor. With a pool
+whose `submit(task)` returns a `std::future<void>`, this runs band 0 on the
+calling thread and the rest on the pool, and waits for every band even after
+one throws, since the bands refer to the caller's stack:
+
+```cpp
+const auto onPool = [&pool](unsigned n, const auto& band) {
+  std::vector<std::future<void>> rest;
+  for (unsigned i = 1; i < n; ++i)
+    rest.push_back(pool.submit([&band, i, n] { band(i, n); }));
+  std::exception_ptr error;
+  try {
+    band(0, n);
+  } catch (...) {
+    error = std::current_exception();
+  }
+  for (std::future<void>& done : rest) {
+    try {
+      done.get();
+    } catch (...) {
+      if (!error)
+        error = std::current_exception();
+    }
+  }
+  if (error)
+    std::rethrow_exception(error);
+};
+PixelProcessor(suites(), effect)
+    .setExecutor(onPool)
+    .forEachPixel<float, 4>(window, kernel, dst, src);
+```
+
+Don't use it from one of the pool's own threads: a task that waits for tasks
+queued behind it can leave the pool with no thread free to run them.
+
 ### Per-instance state
 
 `ImageEffectPluginWithState<State>` is an `ImageEffectPlugin` whose instances

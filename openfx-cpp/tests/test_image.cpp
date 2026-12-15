@@ -3,8 +3,9 @@
 
 // The plugin-side Image and its pixels: the image's properties, including
 // those that a GPU render may leave out, the pixel views that address an
-// image's pixels, the split of a window into bands of rows, one per thread, and
-// the pixel processor that runs a kernel over the bands.
+// image's pixels, the split of a window into bands of rows, one per thread, the
+// pixel processor that runs a kernel over the bands, and the executors that run
+// the bands.
 
 #include <ofxCore.h>
 #include <ofxGPURender.h>
@@ -18,9 +19,16 @@
 
 #include <algorithm>
 #include <atomic>
+#include <condition_variable>
 #include <cstddef>
 #include <cstring>
+#include <exception>
+#include <functional>
+#include <future>
 #include <mutex>
+#include <queue>
+#include <set>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -514,4 +522,256 @@ TEST_CASE(a_processor_handles_rows_misaligned_by_odd_padding) {
         }
     CHECK(right);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Executors: what runs the bands
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// An executor that records each band count it gets and runs the bands in
+// reverse on the calling thread.
+struct RecordingExecutor {
+  template <class Band>
+  void operator()(unsigned nBands, Band&& band) {
+    counts.push_back(nBands);
+    for (unsigned i = nBands; i-- > 0;) band(i, nBands);
+  }
+  std::vector<unsigned> counts;
+};
+
+// A plugin's own thread pool, kept for the life of the process: persistent
+// threads that run tasks from a queue.
+class ThreadPool {
+ public:
+  explicit ThreadPool(unsigned nThreads) {
+    for (unsigned i = 0; i < nThreads; ++i) threads_.emplace_back([this] { work(); });
+  }
+  ~ThreadPool() {
+    {
+      const std::lock_guard<std::mutex> lock(mutex_);
+      done_ = true;
+    }
+    wake_.notify_all();
+    for (std::thread& t : threads_) t.join();
+  }
+  ThreadPool(const ThreadPool&) = delete;
+  ThreadPool& operator=(const ThreadPool&) = delete;
+
+  std::future<void> submit(std::function<void()> task) {
+    std::packaged_task<void()> job(std::move(task));
+    std::future<void> done = job.get_future();
+    {
+      const std::lock_guard<std::mutex> lock(mutex_);
+      tasks_.push(std::move(job));
+    }
+    wake_.notify_one();
+    return done;
+  }
+
+  bool owns(std::thread::id id) const {
+    return std::any_of(threads_.begin(), threads_.end(),
+                       [id](const std::thread& t) { return t.get_id() == id; });
+  }
+
+ private:
+  void work() {
+    for (;;) {
+      std::packaged_task<void()> job;
+      {
+        std::unique_lock<std::mutex> lock(mutex_);
+        wake_.wait(lock, [this] { return done_ || !tasks_.empty(); });
+        if (tasks_.empty())
+          return;
+        job = std::move(tasks_.front());
+        tasks_.pop();
+      }
+      job();
+    }
+  }
+
+  std::mutex mutex_;
+  std::condition_variable wake_;
+  std::queue<std::packaged_task<void()>> tasks_;
+  bool done_ = false;
+  std::vector<std::thread> threads_;
+};
+
+// The executor over a ThreadPool that the bindings documentation shows: band 0
+// runs on the calling thread, and the rest on the pool.
+struct PoolExecutor {
+  template <class Band>
+  void operator()(unsigned nBands, const Band& band) const {
+    std::vector<std::future<void>> rest;
+    for (unsigned i = 1; i < nBands; ++i)
+      rest.push_back(pool->submit([&band, i, nBands] { band(i, nBands); }));
+    std::exception_ptr error;
+    try {
+      band(0, nBands);
+    } catch (...) {
+      error = std::current_exception();
+    }
+    for (std::future<void>& done : rest) {
+      try {
+        done.get();
+      } catch (...) {
+        if (!error)
+          error = std::current_exception();
+      }
+    }
+    if (error)
+      std::rethrow_exception(error);
+  }
+  ThreadPool* pool;
+};
+
+// Applies a gain of 2 to src's pattern within `window` and checks dst.
+bool gainsThePattern(const plugin::PixelProcessor& processor) {
+  Buffer<float, 4> src({0, 0, 200, 120});
+  Buffer<float, 4> dst({0, 0, 200, 120});
+  src.fill(pattern);
+  const bool finished = processor.forEachPixel<float, 4>(
+      {0, 0, 200, 120},
+      [](float* out, const float* in) {
+        for (int c = 0; c < 4; ++c) out[c] = in[c] * 2;
+      },
+      dst.view(), src.view());
+  bool right = true;
+  for (int y = 0; y < 120; ++y)
+    for (int x = 0; x < 200; ++x)
+      for (int c = 0; c < 4; ++c)
+        right = right && dst.get(x, y, c) == pattern(x, y, c) * 2;
+  return finished && right;
+}
+
+}  // namespace
+
+TEST_CASE(row_bands_run_on_the_executor_given) {
+  tests::Effect effect;
+  const OfxRectI window{-5, 10, 300, 400};
+  const unsigned expected = plugin::rowBandCount(effect.suites, window, 1000);
+  RecordingExecutor exec;
+  Bands bands;
+  plugin::multiThreadRows(exec, effect.suites, window, bands, 1000);
+  CHECK(bands.coverExactly(window));
+  CHECK(exec.counts == (expected == 1 ? std::vector<unsigned>{} : std::vector{expected}));
+
+  // A single band runs on the calling thread without the executor.
+  plugin::multiThreadRows(exec, effect.suites, {0, 0, 10, 10}, [](const OfxRectI&) {});
+  CHECK(exec.counts.size() <= 1);
+
+  // A processor takes a copy of its executor; std::ref passes this one.
+  exec.counts.clear();
+  CHECK(gainsThePattern(plugin::PixelProcessor(effect.suites)
+                            .setMinPixelsPerThread(1000)
+                            .setExecutor(std::ref(exec))));
+  const unsigned processorBands =
+      plugin::rowBandCount(effect.suites, {0, 0, 200, 120}, 1000);
+  CHECK(exec.counts ==
+        (processorBands == 1 ? std::vector<unsigned>{} : std::vector{processorBands}));
+}
+
+TEST_CASE(an_inline_executor_runs_every_band_on_the_calling_thread) {
+  tests::Effect effect;
+  const OfxRectI window{0, 0, 200, 120};
+  const auto caller = std::this_thread::get_id();
+  bool elsewhere = false;
+  Bands bands;
+  plugin::multiThreadRows(
+      plugin::InlineExecutor(), effect.suites, window,
+      [&](const OfxRectI& band) {
+        elsewhere = elsewhere || std::this_thread::get_id() != caller;
+        bands(band);
+      },
+      1000);
+  CHECK(!elsewhere);
+  CHECK(bands.bands.size() == plugin::rowBandCount(effect.suites, window, 1000));
+  CHECK(bands.coverExactly(window));
+
+  Buffer<float, 1> dst(window);
+  plugin::PixelProcessor(effect.suites)
+      .setMinPixelsPerThread(1000)
+      .setExecutor(plugin::InlineExecutor())
+      .forEachPixel<float, 1>(
+          window,
+          [caller](float* out) {
+            out[0] = std::this_thread::get_id() == caller ? 1.0f : 0.0f;
+          },
+          dst.view());
+  bool onCaller = true;
+  for (int y = 0; y < 120; ++y)
+    for (int x = 0; x < 200; ++x) onCaller = onCaller && dst.get(x, y, 0) == 1.0f;
+  CHECK(onCaller);
+  CHECK(gainsThePattern(
+      plugin::PixelProcessor(effect.suites).setExecutor(plugin::InlineExecutor())));
+}
+
+TEST_CASE(a_processor_runs_bands_on_a_plugins_own_thread_pool) {
+  tests::Effect effect;
+  ThreadPool pool(3);
+  CHECK(gainsThePattern(plugin::PixelProcessor(effect.suites)
+                            .setMinPixelsPerThread(1000)
+                            .setExecutor(PoolExecutor{&pool})));
+
+  // Band 0 runs on the calling thread and the rest on the pool.
+  const OfxRectI window{0, 0, 200, 120};
+  const auto caller = std::this_thread::get_id();
+  std::mutex mutex;
+  std::set<std::thread::id> threads;
+  Bands bands;
+  plugin::multiThreadRows(
+      PoolExecutor{&pool}, effect.suites, window,
+      [&](const OfxRectI& band) {
+        {
+          const std::lock_guard<std::mutex> lock(mutex);
+          threads.insert(std::this_thread::get_id());
+        }
+        bands(band);
+      },
+      1000);
+  CHECK(bands.coverExactly(window));
+  CHECK(threads.count(caller) == 1);
+  CHECK(threads.size() >= std::min<std::size_t>(bands.bands.size(), 2));
+  for (const std::thread::id id : threads) CHECK(id == caller || pool.owns(id));
+}
+
+TEST_CASE(an_executor_rethrows_an_exception_from_a_band) {
+  tests::Effect effect;
+  ThreadPool pool(3);
+  // Rows 0 and 100 throw: the first band, on the calling thread, and a later
+  // one.
+  const auto throws = [](plugin::PixelProcessor processor) {
+    Buffer<float, 1> dst({0, 0, 200, 120});
+    try {
+      processor.setMinPixelsPerThread(1000).forEachPixel<float, 1>(
+          {0, 0, 200, 120},
+          [](int, int y, float* out) {
+            if (y == 0 || y == 100)
+              throw std::runtime_error("row " + std::to_string(y));
+            out[0] = 1;
+          },
+          dst.view());
+    } catch (const std::runtime_error&) {
+      return true;
+    }
+    return false;
+  };
+  CHECK(throws(plugin::PixelProcessor(effect.suites)));
+  CHECK(throws(plugin::PixelProcessor(effect.suites)
+                   .setExecutor(plugin::HostExecutor(effect.suites))));
+  CHECK(throws(
+      plugin::PixelProcessor(effect.suites).setExecutor(plugin::InlineExecutor())));
+  CHECK(throws(plugin::PixelProcessor(effect.suites).setExecutor(PoolExecutor{&pool})));
+
+  // A band on the pool that throws, while the calling thread's band does not.
+  if (plugin::rowBandCount(effect.suites, {0, 0, 200, 120}, 1000) > 1)
+    CHECK_THROWS_AS(plugin::multiThreadRows(
+                        PoolExecutor{&pool}, effect.suites, {0, 0, 200, 120},
+                        [](const OfxRectI& band) {
+                          if (band.y1 > 0)
+                            throw std::runtime_error("a later band");
+                        },
+                        1000),
+                    std::runtime_error);
 }

@@ -4,8 +4,9 @@
 #pragma once
 
 // Per-pixel and per-row processing of a render window, over a destination
-// image and any number of source images, on the host's threads. This does what
-// Support's ImageProcessor does, without a class per kernel or a virtual call:
+// image and any number of source images, on the host's threads or with another
+// executor (see ofxMultiThread.h). This does what Support's ImageProcessor
+// does, without a class per kernel or a virtual call:
 //
 //   const PixelView dst = dstImage.pixels(), src = srcImage.pixels();
 //   PixelProcessor(suites(), effect).forEachPixel<float, 4>(
@@ -30,6 +31,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstring>
+#include <functional>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -192,6 +194,25 @@ void withMask(unsigned mask, F& f, std::integer_sequence<unsigned, M...>) {
   (void)((mask == M ? (f(std::integral_constant<unsigned, M>{}), true) : false) || ...);
 }
 
+// A reference to a band, band(index, count), as an executor set with
+// PixelProcessor::setExecutor() gets it. It costs an indirect call per band,
+// not per row or pixel, and is valid until the executor returns.
+class BandRef {
+ public:
+  template <class Band,
+            class = std::enable_if_t<!std::is_same_v<std::decay_t<Band>, BandRef>>>
+  BandRef(Band&& band) noexcept
+      : band_(&band), call_([](const void* b, unsigned index, unsigned count) {
+          (*static_cast<const std::remove_reference_t<Band>*>(b))(index, count);
+        }) {}
+
+  void operator()(unsigned index, unsigned count) const { call_(band_, index, count); }
+
+ private:
+  const void* band_;
+  void (*call_)(const void*, unsigned, unsigned);
+};
+
 }  // namespace detail
 
 // Runs a kernel over the pixels of a render window, on bands of rows split as
@@ -208,6 +229,9 @@ void withMask(unsigned mask, F& f, std::integer_sequence<unsigned, M...>) {
 //
 // With an ImageEffect, a processor stops at the next row once the host asks
 // the effect to abort, and forEachPixel() and forEachRow() then return false.
+//
+// The bands run on the host's threads unless setExecutor() gives another
+// executor, such as InlineExecutor or the plugin's own thread pool.
 class PixelProcessor {
  public:
   // Runs on the calling thread, with no abort checks.
@@ -228,6 +252,16 @@ class PixelProcessor {
   // About how many pixels each thread gets, at least (see rowBandCount()).
   PixelProcessor& setMinPixelsPerThread(unsigned n) {
     minPixelsPerThread_ = n;
+    return *this;
+  }
+  // Runs the bands with `exec`, a copy of which the processor keeps, instead
+  // of the host's multithread suite. `exec` is an executor as multiThreadRows()
+  // takes, called with a band of type detail::BandRef. The band count still
+  // comes from the host's CPU count, so a processor made without suites runs a
+  // single band, on the calling thread.
+  template <class Executor>
+  PixelProcessor& setExecutor(Executor exec) {
+    executor_ = std::move(exec);
     return *this;
   }
 
@@ -321,10 +355,12 @@ class PixelProcessor {
         detail::forEachRunOfRow(y, rows.x1, rows.x2, each, dst, srcs...);
       }
     };
-    if (suites_)
-      multiThreadRows(*suites_, w, band, minPixelsPerThread_, maxThreads_);
-    else
+    if (!suites_)
       band(w);
+    else if (executor_)
+      multiThreadRows(executor_, *suites_, w, band, minPixelsPerThread_, maxThreads_);
+    else
+      multiThreadRows(*suites_, w, band, minPixelsPerThread_, maxThreads_);
     return !stopped;
   }
 
@@ -343,6 +379,7 @@ class PixelProcessor {
   }
 
   const SuiteContainer* suites_ = nullptr;
+  std::function<void(unsigned, detail::BandRef)> executor_;
   const OfxImageEffectSuiteV1* effectSuite_ = nullptr;
   OfxImageEffectHandle effect_ = nullptr;
   unsigned maxThreads_ = 0;
