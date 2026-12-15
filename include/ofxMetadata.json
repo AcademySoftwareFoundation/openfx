@@ -67,6 +67,7 @@
           "value": "OfxFieldDoubled"
         }
       ],
+      "enum": "Field",
       "default": [
         "OfxFieldDoubled"
       ],
@@ -92,6 +93,7 @@
           "value": "OfxFieldUpper"
         }
       ],
+      "enum": "Field",
       "doc": "Which spatial field occurs temporally first in a frame.\n\n- Valid Values - This must be one of\n- ::kOfxImageFieldNone  - the material is unfielded\n- ::kOfxImageFieldLower - the material is fielded, with image rows 0,2,4.... occurring first in a frame\n- ::kOfxImageFieldUpper - the material is fielded, with image rows line 1,3,5.... occurring first in a frame"
     },
     "kOfxImageClipPropIsMask": {
@@ -143,6 +145,7 @@
           "value": "OfxImageComponentAlpha"
         }
       ],
+      "enum": "PixelComponents",
       "doc": "Indicates the current 'raw' component type on a clip before any mapping by clip preferences\n\n- Valid Values - This must be one of\n- kOfxImageComponentNone (implying a clip is unconnected)\n- kOfxImageComponentRGBA\n- kOfxImageComponentRGB\n- kOfxImageComponentAlpha"
     },
     "kOfxImageClipPropUnmappedPixelDepth": {
@@ -173,6 +176,7 @@
           "value": "OfxBitDepthFloat"
         }
       ],
+      "enum": "PixelDepth",
       "doc": "Indicates the type of each component in a clip before any mapping by clip preferences\n\nThis is the actual value of the component depth, before any mapping by clip preferences.\n\n- Valid Values - This must be one of\n- kOfxBitDepthNone (implying a clip is unconnected image)\n- kOfxBitDepthByte\n- kOfxBitDepthShort\n- kOfxBitDepthHalf\n- kOfxBitDepthFloat"
     },
     "kOfxImageEffectFrameVarying": {
@@ -211,6 +215,7 @@
           "value": "kOfxImageEffectHostPropNativeOriginCenter"
         }
       ],
+      "enum": "NativeOrigin",
       "doc": "Property that indicates the host native UI space - this is only a UI hint, has no impact on pixel processing\n\nThis property is set to kOfxHostNativeOriginBottomLeft pre V1.4 and was to be discovered by plug-ins. This is useful for drawing overlay for points... so everything matches the rest of the app (for example expression linking to other tools, or simply match the reported location of the host viewer).\n\n- Valid Values -\n\"kOfxImageEffectHostPropNativeOriginBottomLeft\"  - 0,0 bottom left\n\"kOfxImageEffectHostPropNativeOriginTopLeft\" - 0,0 top left\n\"kOfxImageEffectHostPropNativeOriginCenter\"  - 0,0 center (screen space)"
     },
     "kOfxImageEffectInstancePropEffectDuration": {
@@ -311,6 +316,7 @@
           "value": "OfxImageEffectRenderFullySafe"
         }
       ],
+      "enum": "RenderThreadSafety",
       "default": [
         "OfxImageEffectRenderInstanceSafe"
       ],
@@ -332,6 +338,7 @@
           "value": "OfxUnlicensedFail"
         }
       ],
+      "enum": "UnlicensedBehaviour",
       "doc": "The host's behaviour when the plug-in is unlicensed\n\nIf the plug-in determines that it is unlicensed during a \\ref\nkOfxImageEffectActionBeginSequenceRender or \\ref kOfxImageEffectActionRender\naction, it should check this property.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is not set\n(indicating the host has not implemented this functionality):\n\n- plug-in should render an image (typically watermarked or\na placeholder) and return \\ref kOfxStatOK.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to\n\\ref kOfxUnlicensedContinue:\n\n- plug-in should render an image (typically watermarked or a\nplaceholder) and return \\ref kOfxStatUnlicensed, which allows the\nhost to (for example) warn the user, or fail an offline render.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to\n\\ref kOfxUnlicensedFail:\n\n- plug-in should return \\ref kOfxStatUnlicensed and may do this\nwithout any rendering, because it knows the host will fail the\nrender."
     },
     "kOfxImageEffectPropCPURenderSupported": {
@@ -410,6 +417,7 @@
           "value": "OfxImageEffectColourManagementOCIO"
         }
       ],
+      "enum": "ColourManagementStyle",
       "introduced": "1.5",
       "doc": "What style of colour management does the host or plug-in offer?\n\nHosts should set this property if they will provide colourspace information\nto plug-ins.\nPlug-ins should set this property if they can use host-provided colourspace\ninformation.\nCollectively, the full, core and basic styles are referred to as native\ncolour management. OCIO is used as the reference for the colour management\nAPI, but is not required to implement the native styles.\n\nThe colourspace strings used in the native styles are from an OFX-specific\nOCIO config which is currently based on the OCIO ACES Studio built-in config,\nstudio-config-v2.1.0_aces-v1.3_ocio-v2.3, and stored for OFX purposes in\nofx-native-v1.5_aces-v1.3_ocio-v2.3.h (referred to as the config header).\nAdditionally, there is a scheme for cross-referencing between clips, and a set\nof \"basic colourspaces\", which are designed to be generic names for a family of\ncolourspaces. When a basic colourspace is used, this means the host is free to\nchoose any colourspace with the same encoding and reference space (scene vs\ndisplay).\n\nThe assumption is that OCIO > Full > Core > Basic, so the highest style\nsupported by both host and plug-in should usually be chosen by the host.\nThe chosen style must be set by the host using this property on an image\neffect instance.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectColourManagementNone - no colour management\n- ::kOfxImageEffectColourManagementBasic - only basic colourspaces from the config header may be used\n- ::kOfxImageEffectColourManagementCore - only core colourspaces from the config header may be used\n- ::kOfxImageEffectColourManagementFull - any colourspace from the config header may be used\n- ::kOfxImageEffectColourManagementOCIO - any OCIO config may be used (implies use of the OCIO library)"
     },
@@ -437,6 +445,7 @@
           "value": "OfxImageComponentAlpha"
         }
       ],
+      "enum": "PixelComponents",
       "doc": "Indicates the current component type in a clip or image (after any mapping)\n\nNote that for a clip, this is the value set by the clip preferences action, not the raw 'actual' value of the clip.\n\n- Valid Values - This must be one of\n- kOfxImageComponentNone (implying a clip is unconnected, not valid for an image)\n- kOfxImageComponentRGBA\n- kOfxImageComponentRGB\n- kOfxImageComponentAlpha"
     },
     "kOfxImageEffectPropContext": {
@@ -471,6 +480,7 @@
           "value": "OfxImageEffectContextRetimer"
         }
       ],
+      "enum": "Context",
       "doc": "Indicates the context a plugin instance has been created for.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectContextGenerator\n- ::kOfxImageEffectContextFilter\n- ::kOfxImageEffectContextTransition\n- ::kOfxImageEffectContextPaint\n- ::kOfxImageEffectContextGeneral\n- ::kOfxImageEffectContextRetimer"
     },
     "kOfxImageEffectPropCudaEnabled": {
@@ -564,6 +574,7 @@
           "value": "OfxFieldUpper"
         }
       ],
+      "enum": "Field",
       "doc": "Indicates which field is being rendered.\n\n- Valid Values - this must be one of\n- kOfxImageFieldNone  - there are no fields to deal with, all images are full frame\n- kOfxImageFieldBoth  - the imagery is fielded and both scan lines should be rendered\n- kOfxImageFieldLower - the lower field is being rendered (lines 0,2,4...)\n- kOfxImageFieldUpper - the upper field is being rendered (lines 1,3,5...)"
     },
     "kOfxImageEffectPropFrameRange": {
@@ -870,6 +881,7 @@
           "value": "OfxBitDepthFloat"
         }
       ],
+      "enum": "PixelDepth",
       "doc": "Indicates the type of each component in a clip or image (after any mapping)\n\nNote that for a clip, this is the value set by the clip preferences action, not the raw 'actual' value of the clip.\n\n- Valid Values - This must be one of\n- kOfxBitDepthNone (implying a clip is unconnected, not valid for an image)\n- kOfxBitDepthByte\n- kOfxBitDepthShort\n- kOfxBitDepthHalf\n- kOfxBitDepthFloat"
     },
     "kOfxImageEffectPropPluginHandle": {
@@ -900,6 +912,7 @@
           "value": "OfxImageAlphaUnPremultiplied"
         }
       ],
+      "enum": "PreMultiplication",
       "doc": "Indicates the premultiplication state of a clip or image\n\nSee the documentation on clip preferences for more details on how this is used with the ::kOfxImageEffectActionGetClipPreferences action.\n\n- Valid Values - This must be one of\n- kOfxImageOpaque          - the image is opaque and so has no premultiplication state\n- kOfxImagePreMultiplied   - the image is premultiplied by its alpha\n- kOfxImageUnPreMultiplied - the image is unpremultiplied"
     },
     "kOfxImageEffectPropProjectExtent": {
@@ -1029,6 +1042,7 @@
           "value": "OfxImageComponentAlpha"
         }
       ],
+      "enum": "PixelComponents",
       "doc": "Indicates the components supported by a clip or host,\n\nThis list of strings indicate what component types are supported by a host or are expected as input to a clip.\n\nThe default for a clip descriptor is to have none set, the plugin \\em must define at least one in its define function\n\n- Valid Values - This must be one of\n- kOfxImageComponentNone (implying a clip is unconnected)\n- kOfxImageComponentRGBA\n- kOfxImageComponentRGB\n- kOfxImageComponentAlpha"
     },
     "kOfxImageEffectPropSupportedContexts": {
@@ -1063,6 +1077,7 @@
           "value": "OfxImageEffectContextRetimer"
         }
       ],
+      "enum": "Context",
       "doc": "Indicates to the host the contexts a plugin can be used in.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectContextGenerator\n- ::kOfxImageEffectContextFilter\n- ::kOfxImageEffectContextTransition\n- ::kOfxImageEffectContextPaint\n- ::kOfxImageEffectContextGeneral\n- ::kOfxImageEffectContextRetimer"
     },
     "kOfxImageEffectPropSupportedPixelDepths": {
@@ -1093,6 +1108,7 @@
           "value": "OfxBitDepthFloat"
         }
       ],
+      "enum": "PixelDepth",
       "doc": "Indicates the bit depths support by a plug-in or host\n\nThe default for a plugin is to have none set, the plugin \\em must define at least one in its describe action.\n\n- Valid Values - This must be one of\n- kOfxBitDepthNone (implying a clip is unconnected, not valid for an image)\n- kOfxBitDepthByte\n- kOfxBitDepthShort\n- kOfxBitDepthHalf\n- kOfxBitDepthFloat"
     },
     "kOfxImageEffectPropSupportsMultiResolution": {
@@ -1226,6 +1242,7 @@
           "value": "OfxFieldUpper"
         }
       ],
+      "enum": "Field",
       "doc": "Which fields are present in the image\n\n- Valid Values - This must be one of\n- ::kOfxImageFieldNone  - the image is an unfielded frame\n- ::kOfxImageFieldBoth  - the image is fielded and contains both interlaced fields\n- ::kOfxImageFieldLower - the image is fielded and contains a single field, being the lower field (rows 0,2,4...)\n- ::kOfxImageFieldUpper - the image is fielded and contains a single field, being the upper field (rows 1,3,5...)"
     },
     "kOfxImagePropPixelAspectRatio": {
@@ -1384,6 +1401,7 @@
           "value": "OfxBitDepthFloat"
         }
       ],
+      "enum": "PixelDepth",
       "doc": "Indicates the bit depths supported by a plug-in during OpenGL renders.\n\nThis is analogous to ::kOfxImageEffectPropSupportedPixelDepths. When a\nplug-in sets this property, the host will try to provide buffers/textures\nin one of the supported formats. Additionally, the target buffers where\nthe plug-in renders to will be set to one of the supported formats.\n\nUnlike ::kOfxImageEffectPropSupportedPixelDepths, this property is\noptional. Shader-based effects might not really care about any\nformat specifics when using OpenGL textures, so they can leave this unset\nand allow the host the decide the format.\n\n- Valid Values -\n- ::kOfxBitDepthNone (implying a clip is unconnected, not valid for an\nimage)\n- ::kOfxBitDepthByte\n- ::kOfxBitDepthShort\n- ::kOfxBitDepthHalf\n- ::kOfxBitDepthFloat"
     },
     "kOfxParamHostPropMaxPages": {
@@ -1504,6 +1522,7 @@
           "value": "OfxParamInvalidateAll"
         }
       ],
+      "enum": "CacheInvalidation",
       "default": [
         "OfxParamInvalidateValueChange"
       ],
@@ -1566,6 +1585,7 @@
           "value": "OfxParamColourManagementSRGB"
         }
       ],
+      "enum": "ParamColourManagement",
       "default": [
         "OfxParamColourManagementNone"
       ],
@@ -1623,6 +1643,7 @@
           "value": "OfxParamCoordinatesNormalised"
         }
       ],
+      "enum": "CoordinateSystem",
       "default": [
         "OfxParamCoordinatesCanonical"
       ],
@@ -1717,6 +1738,7 @@
           "value": "OfxParamDoubleTypeXYAbsolute"
         }
       ],
+      "enum": "DoubleType",
       "default": [
         "OfxParamDoubleTypePlain"
       ],
@@ -2031,6 +2053,7 @@
           "value": "OfxParamStringIsRichTextFormat"
         }
       ],
+      "enum": "StringMode",
       "default": [
         "OfxParamStringIsSingleLine"
       ],
@@ -2096,6 +2119,7 @@
           "value": "OfxChangeTime"
         }
       ],
+      "enum": "ChangeReason",
       "doc": "Indicates why a plug-in changed.\n\nArgument property for the ::kOfxActionInstanceChanged action.\n\n- Valid Values - this can be...\n- ::kOfxChangeUserEdited - the user directly edited the instance somehow and caused a change to something, this includes undo/redos and resets\n- ::kOfxChangePluginEdited - the plug-in itself has changed the value of the object in some action\n- ::kOfxChangeTime - the time has changed and this has affected the value of the object because it varies over time"
     },
     "kOfxPropEffectInstance": {
@@ -2236,6 +2260,447 @@
       ],
       "dimension": 1,
       "doc": "Unique user readable version string of a plugin or host.\n\nThis is purely for user feedback, a plugin or host should use ::kOfxPropVersion if they need\nto check for specific versions.\n\n- Valid Values - ASCII string"
+    }
+  },
+  "enums": {
+    "CacheInvalidation": {
+      "properties": [
+        "kOfxParamPropCacheInvalidation"
+      ],
+      "values": [
+        {
+          "name": "kOfxParamInvalidateValueChange",
+          "value": "OfxParamInvalidateValueChange",
+          "enumerator": "ValueChange"
+        },
+        {
+          "name": "kOfxParamInvalidateValueChangeToEnd",
+          "value": "OfxParamInvalidateValueChangeToEnd",
+          "enumerator": "ValueChangeToEnd"
+        },
+        {
+          "name": "kOfxParamInvalidateAll",
+          "value": "OfxParamInvalidateAll",
+          "enumerator": "All"
+        }
+      ]
+    },
+    "ChangeReason": {
+      "properties": [
+        "kOfxPropChangeReason"
+      ],
+      "values": [
+        {
+          "name": "kOfxChangeUserEdited",
+          "value": "OfxChangeUserEdited",
+          "enumerator": "UserEdited"
+        },
+        {
+          "name": "kOfxChangePluginEdited",
+          "value": "OfxChangePluginEdited",
+          "enumerator": "PluginEdited"
+        },
+        {
+          "name": "kOfxChangeTime",
+          "value": "OfxChangeTime",
+          "enumerator": "Time"
+        }
+      ]
+    },
+    "ColourManagementStyle": {
+      "properties": [
+        "kOfxImageEffectPropColourManagementStyle"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageEffectColourManagementNone",
+          "value": "OfxImageEffectColourManagementNone",
+          "enumerator": "None"
+        },
+        {
+          "name": "kOfxImageEffectColourManagementBasic",
+          "value": "OfxImageEffectColourManagementBasic",
+          "enumerator": "Basic"
+        },
+        {
+          "name": "kOfxImageEffectColourManagementCore",
+          "value": "OfxImageEffectColourManagementCore",
+          "enumerator": "Core"
+        },
+        {
+          "name": "kOfxImageEffectColourManagementFull",
+          "value": "OfxImageEffectColourManagementFull",
+          "enumerator": "Full"
+        },
+        {
+          "name": "kOfxImageEffectColourManagementOCIO",
+          "value": "OfxImageEffectColourManagementOCIO",
+          "enumerator": "OCIO"
+        }
+      ]
+    },
+    "Context": {
+      "properties": [
+        "kOfxImageEffectPropContext",
+        "kOfxImageEffectPropSupportedContexts"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageEffectContextGenerator",
+          "value": "OfxImageEffectContextGenerator",
+          "enumerator": "Generator"
+        },
+        {
+          "name": "kOfxImageEffectContextFilter",
+          "value": "OfxImageEffectContextFilter",
+          "enumerator": "Filter"
+        },
+        {
+          "name": "kOfxImageEffectContextTransition",
+          "value": "OfxImageEffectContextTransition",
+          "enumerator": "Transition"
+        },
+        {
+          "name": "kOfxImageEffectContextPaint",
+          "value": "OfxImageEffectContextPaint",
+          "enumerator": "Paint"
+        },
+        {
+          "name": "kOfxImageEffectContextGeneral",
+          "value": "OfxImageEffectContextGeneral",
+          "enumerator": "General"
+        },
+        {
+          "name": "kOfxImageEffectContextRetimer",
+          "value": "OfxImageEffectContextRetimer",
+          "enumerator": "Retimer"
+        }
+      ]
+    },
+    "CoordinateSystem": {
+      "properties": [
+        "kOfxParamPropDefaultCoordinateSystem"
+      ],
+      "values": [
+        {
+          "name": "kOfxParamCoordinatesCanonical",
+          "value": "OfxParamCoordinatesCanonical",
+          "enumerator": "Canonical"
+        },
+        {
+          "name": "kOfxParamCoordinatesNormalised",
+          "value": "OfxParamCoordinatesNormalised",
+          "enumerator": "Normalised"
+        }
+      ]
+    },
+    "DoubleType": {
+      "properties": [
+        "kOfxParamPropDoubleType"
+      ],
+      "values": [
+        {
+          "name": "kOfxParamDoubleTypePlain",
+          "value": "OfxParamDoubleTypePlain",
+          "enumerator": "Plain"
+        },
+        {
+          "name": "kOfxParamDoubleTypeAngle",
+          "value": "OfxParamDoubleTypeAngle",
+          "enumerator": "Angle"
+        },
+        {
+          "name": "kOfxParamDoubleTypeScale",
+          "value": "OfxParamDoubleTypeScale",
+          "enumerator": "Scale"
+        },
+        {
+          "name": "kOfxParamDoubleTypeTime",
+          "value": "OfxParamDoubleTypeTime",
+          "enumerator": "Time"
+        },
+        {
+          "name": "kOfxParamDoubleTypeAbsoluteTime",
+          "value": "OfxParamDoubleTypeAbsoluteTime",
+          "enumerator": "AbsoluteTime"
+        },
+        {
+          "name": "kOfxParamDoubleTypeX",
+          "value": "OfxParamDoubleTypeX",
+          "enumerator": "X"
+        },
+        {
+          "name": "kOfxParamDoubleTypeXAbsolute",
+          "value": "OfxParamDoubleTypeXAbsolute",
+          "enumerator": "XAbsolute"
+        },
+        {
+          "name": "kOfxParamDoubleTypeY",
+          "value": "OfxParamDoubleTypeY",
+          "enumerator": "Y"
+        },
+        {
+          "name": "kOfxParamDoubleTypeYAbsolute",
+          "value": "OfxParamDoubleTypeYAbsolute",
+          "enumerator": "YAbsolute"
+        },
+        {
+          "name": "kOfxParamDoubleTypeXY",
+          "value": "OfxParamDoubleTypeXY",
+          "enumerator": "XY"
+        },
+        {
+          "name": "kOfxParamDoubleTypeXYAbsolute",
+          "value": "OfxParamDoubleTypeXYAbsolute",
+          "enumerator": "XYAbsolute"
+        }
+      ]
+    },
+    "Field": {
+      "properties": [
+        "kOfxImageClipPropFieldExtraction",
+        "kOfxImageClipPropFieldOrder",
+        "kOfxImageEffectPropFieldToRender",
+        "kOfxImagePropField"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageFieldNone",
+          "value": "OfxFieldNone",
+          "enumerator": "None"
+        },
+        {
+          "name": "kOfxImageFieldBoth",
+          "value": "OfxFieldBoth",
+          "enumerator": "Both"
+        },
+        {
+          "name": "kOfxImageFieldLower",
+          "value": "OfxFieldLower",
+          "enumerator": "Lower"
+        },
+        {
+          "name": "kOfxImageFieldUpper",
+          "value": "OfxFieldUpper",
+          "enumerator": "Upper"
+        },
+        {
+          "name": "kOfxImageFieldSingle",
+          "value": "OfxFieldSingle",
+          "enumerator": "Single"
+        },
+        {
+          "name": "kOfxImageFieldDoubled",
+          "value": "OfxFieldDoubled",
+          "enumerator": "Doubled"
+        }
+      ]
+    },
+    "NativeOrigin": {
+      "properties": [
+        "kOfxImageEffectHostPropNativeOrigin"
+      ],
+      "values": [
+        {
+          "name": "kOfxHostNativeOriginBottomLeft",
+          "value": "kOfxImageEffectHostPropNativeOriginBottomLeft",
+          "enumerator": "BottomLeft"
+        },
+        {
+          "name": "kOfxHostNativeOriginTopLeft",
+          "value": "kOfxImageEffectHostPropNativeOriginTopLeft",
+          "enumerator": "TopLeft"
+        },
+        {
+          "name": "kOfxHostNativeOriginCenter",
+          "value": "kOfxImageEffectHostPropNativeOriginCenter",
+          "enumerator": "Center"
+        }
+      ]
+    },
+    "ParamColourManagement": {
+      "properties": [
+        "kOfxParamPropColourManagement"
+      ],
+      "values": [
+        {
+          "name": "kOfxParamColourManagementNone",
+          "value": "OfxParamColourManagementNone",
+          "enumerator": "None"
+        },
+        {
+          "name": "kOfxParamColourManagementManaged",
+          "value": "OfxParamColourManagementManaged",
+          "enumerator": "Managed"
+        },
+        {
+          "name": "kOfxParamColourManagementSRGB",
+          "value": "OfxParamColourManagementSRGB",
+          "enumerator": "SRGB"
+        }
+      ]
+    },
+    "PixelComponents": {
+      "properties": [
+        "kOfxImageClipPropUnmappedComponents",
+        "kOfxImageEffectPropComponents",
+        "kOfxImageEffectPropSupportedComponents"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageComponentRGBA",
+          "value": "OfxImageComponentRGBA",
+          "enumerator": "RGBA"
+        },
+        {
+          "name": "kOfxImageComponentRGB",
+          "value": "OfxImageComponentRGB",
+          "enumerator": "RGB"
+        },
+        {
+          "name": "kOfxImageComponentAlpha",
+          "value": "OfxImageComponentAlpha",
+          "enumerator": "Alpha"
+        },
+        {
+          "name": "kOfxImageComponentNone",
+          "value": "OfxImageComponentNone",
+          "enumerator": "None"
+        }
+      ]
+    },
+    "PixelDepth": {
+      "properties": [
+        "kOfxImageClipPropUnmappedPixelDepth",
+        "kOfxImageEffectPropPixelDepth",
+        "kOfxImageEffectPropSupportedPixelDepths",
+        "kOfxOpenGLPropPixelDepth"
+      ],
+      "values": [
+        {
+          "name": "kOfxBitDepthByte",
+          "value": "OfxBitDepthByte",
+          "enumerator": "Byte"
+        },
+        {
+          "name": "kOfxBitDepthShort",
+          "value": "OfxBitDepthShort",
+          "enumerator": "Short"
+        },
+        {
+          "name": "kOfxBitDepthFloat",
+          "value": "OfxBitDepthFloat",
+          "enumerator": "Float"
+        },
+        {
+          "name": "kOfxBitDepthHalf",
+          "value": "OfxBitDepthHalf",
+          "enumerator": "Half"
+        },
+        {
+          "name": "kOfxBitDepthNone",
+          "value": "OfxBitDepthNone",
+          "enumerator": "None"
+        }
+      ]
+    },
+    "PreMultiplication": {
+      "properties": [
+        "kOfxImageEffectPropPreMultiplication"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageOpaque",
+          "value": "OfxImageOpaque",
+          "enumerator": "Opaque"
+        },
+        {
+          "name": "kOfxImagePreMultiplied",
+          "value": "OfxImageAlphaPremultiplied",
+          "enumerator": "PreMultiplied"
+        },
+        {
+          "name": "kOfxImageUnPreMultiplied",
+          "value": "OfxImageAlphaUnPremultiplied",
+          "enumerator": "UnPreMultiplied"
+        }
+      ]
+    },
+    "RenderThreadSafety": {
+      "properties": [
+        "kOfxImageEffectPluginRenderThreadSafety"
+      ],
+      "values": [
+        {
+          "name": "kOfxImageEffectRenderUnsafe",
+          "value": "OfxImageEffectRenderUnsafe",
+          "enumerator": "Unsafe"
+        },
+        {
+          "name": "kOfxImageEffectRenderInstanceSafe",
+          "value": "OfxImageEffectRenderInstanceSafe",
+          "enumerator": "InstanceSafe"
+        },
+        {
+          "name": "kOfxImageEffectRenderFullySafe",
+          "value": "OfxImageEffectRenderFullySafe",
+          "enumerator": "FullySafe"
+        }
+      ]
+    },
+    "StringMode": {
+      "properties": [
+        "kOfxParamPropStringMode"
+      ],
+      "values": [
+        {
+          "name": "kOfxParamStringIsSingleLine",
+          "value": "OfxParamStringIsSingleLine",
+          "enumerator": "SingleLine"
+        },
+        {
+          "name": "kOfxParamStringIsMultiLine",
+          "value": "OfxParamStringIsMultiLine",
+          "enumerator": "MultiLine"
+        },
+        {
+          "name": "kOfxParamStringIsFilePath",
+          "value": "OfxParamStringIsFilePath",
+          "enumerator": "FilePath"
+        },
+        {
+          "name": "kOfxParamStringIsDirectoryPath",
+          "value": "OfxParamStringIsDirectoryPath",
+          "enumerator": "DirectoryPath"
+        },
+        {
+          "name": "kOfxParamStringIsLabel",
+          "value": "OfxParamStringIsLabel",
+          "enumerator": "Label"
+        },
+        {
+          "name": "kOfxParamStringIsRichTextFormat",
+          "value": "OfxParamStringIsRichTextFormat",
+          "enumerator": "RichTextFormat"
+        }
+      ]
+    },
+    "UnlicensedBehaviour": {
+      "properties": [
+        "kOfxImageEffectPropBehaviourWhenUnlicensed"
+      ],
+      "values": [
+        {
+          "name": "kOfxUnlicensedContinue",
+          "value": "OfxUnlicensedContinue",
+          "enumerator": "Continue"
+        },
+        {
+          "name": "kOfxUnlicensedFail",
+          "value": "OfxUnlicensedFail",
+          "enumerator": "Fail"
+        }
+      ]
     }
   },
   "propertySets": {

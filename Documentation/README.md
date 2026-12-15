@@ -212,6 +212,8 @@ Supported YAML fields:
 | `deprecated`  | Version when this property was deprecated            | `"1.4"`                              |
 | `hostOptional` | A host need not support this property; give it only when true | `true`                  |
 | `struct`      | The struct the values form, in order, for a property of fixed dimension | `point`, `range`, `rect`, `rgb` |
+| `enum`        | Required for `type: enum`: the enum the values belong to, or `none` (see [Enum properties](#enum-properties)) | `PixelDepth`, `none` |
+| `enumerators` | The enum's values in order, and any enumerator names; on one of the enum's properties only (see [Enum properties](#enum-properties)) | `[OfxBitDepthByte, OfxBitDepthShort]` |
 
 A `struct` is one of these, with the C type that holds a property of
 each type it may have:
@@ -232,6 +234,118 @@ The C++ bindings read and write such a property as its C type.
 The property's C name and string value come from the `#define` that
 follows the block. `gen-props.py` rejects any other field, and the same
 goes for keys that `@propset` and `@actiondef` blocks don't define.
+
+#### Enum properties
+
+Every property of `type: enum` gives an `enum` key: the name of the enum
+that its values belong to, such as `PixelDepth`, or `none`. The C++
+bindings generate each enum, as an `enum class` in
+`openfx-cpp/include/openfx/ofxEnums.h` with its conversions to and from the
+property values (`pixelDepthName()` and `pixelDepthFromName()`), and give
+each of its properties a getter that reads it as the enum (`depthEnum()`,
+`fieldOrderEnum()`, and `supportedPixelDepthsEnums()` for a list).
+`include/ofxMetadata.json` lists the enums too, for other languages'
+bindings. Several properties may share an enum: `Field` serves
+`kOfxImagePropField`, `kOfxImageEffectPropFieldToRender`,
+`kOfxImageClipPropFieldOrder` and `kOfxImageClipPropFieldExtraction`. An
+enum's name is CamelCase, and its values are those of all its properties.
+
+`enum: none` is for the flags whose values are "false" and "true", which a
+C++ setter also takes as a bool, including
+`kOfxImageEffectPropOpenGLRenderSupported`, which may also be "needed".
+
+An enumerator is named after its value's C name, without the prefix that
+the C names of all the enum's values share, up to a capital letter:
+`kOfxBitDepthByte` gives `PixelDepth::Byte`, and `kOfxImageFieldLower`
+gives `Field::Lower`.
+
+The properties of an enum list the same values in the same order, which is
+the order of the enumerators, unless one of them gives `enumerators`. That
+key lists the enum's values in the order of the enumerators, and each
+property's values must then be among them, in any order. An entry may also
+name its enumerator, as `value: Enumerator`, for a value that has no
+`#define`, or whose enumerator would otherwise be a poor name. `PixelDepth`
+lists its values this way to keep the order its enumerators had before they
+were generated:
+
+```yaml
+    enum: PixelDepth
+    enumerators:
+      - OfxBitDepthByte
+      - OfxBitDepthShort
+      - OfxBitDepthFloat
+      - OfxBitDepthHalf
+      - OfxBitDepthNone
+```
+
+A flag with an enum of its own would name its enumerators, since "false",
+"true" and "needed" have no `#define`:
+
+```yaml
+    enumerators:
+      - "false": Unsupported      # quote "false" and "true", which YAML reads as booleans
+      - "true": Supported
+      - needed: Needed
+```
+
+Code may depend on the order of the enumerators, so add a new value at the
+end. `gen-props.py` stops with an error that says what to change if an enum
+property has no `enum`, if the properties of an enum disagree about its
+values, or if an enumerator has no name or the same name as another.
+
+#### Adding a property
+
+Write the `@propdef` with the `#define`, then add the property to each
+`@propset` or `@actiondef` that has it, and regenerate. For an enum
+property, choose its `enum`:
+
+- **Values that an enum already has.** Give its name. `Field` lists its
+  values in `enumerators`, so a field property may take some of them, as a
+  field order takes three:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values:
+        - OfxFieldNone
+        - OfxFieldLower
+        - OfxFieldUpper
+      enum: Field
+  ```
+
+  If the enum has no `enumerators`, the new property must list the same
+  values, in the same order, as its other properties.
+
+- **Values of their own.** Give a new name; the enum is generated with an
+  enumerator for each value, named after its `#define`, as for
+  `kOfxImageEffectPluginRenderThreadSafety`:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values:
+        - OfxImageEffectRenderUnsafe
+        - OfxImageEffectRenderInstanceSafe
+        - OfxImageEffectRenderFullySafe
+      enum: RenderThreadSafety
+  ```
+
+- **A flag.** Give `enum: none`:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values: ["false", "true"]
+      enum: none
+  ```
+
+To add a value to an existing enum property, define its `#define` and add
+it at the end of the property's `values`. If the enum has `enumerators`, add
+the value at the end of that list too; if not, add it to every property of
+the enum, or give `enumerators` on one of them, listing the old values in
+their order and the new value after them. Hand-written C++ that switches on
+the enum, such as `bytesPerChannel()` for `PixelDepth`, needs a case for the
+new enumerator; compilers warn about a switch that misses one.
 
 ### `@propset` — Property Set Definitions
 
@@ -354,9 +468,14 @@ and gives its string value (`OfxPropLabel`) as `value`:
 
 - `properties`: each property's `type` (a list), `dimension` (0 for any
   number), and, where it has them, `values` (each enum value's C name,
-  or null if no `#define` gives it, and string value), `default`,
+  or null if no `#define` gives it, and string value), `enum`, `default`,
   `introduced`, `deprecated`, `hostOptional` and `struct`; and `doc`, the
   text of its doxygen comment.
+- `enums`: each enum, by name, with the C names of its `properties` and
+  its `values`, in enumerator order: each value's C name (or null), string
+  value and `enumerator`, the enumerator's name, which the C++ bindings
+  use and other languages' bindings can use too. An enum property
+  without `enum` has `enum: none` in its metadata.
 - `propertySets`: each set's `write` side, its parameter type's
   `valueType` and `valueStruct` if it is one, the fragments it `includes`, and its
   `props`, in order, with the fragments expanded. Each entry gives the

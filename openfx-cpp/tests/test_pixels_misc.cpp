@@ -1,9 +1,8 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// The vocabulary shared by hosts and plugins: pixel formats, the enums for
-// contexts, fields and change reasons, the rect and
-// point converters, the per-clip property names, status strings, the colour
+// The vocabulary shared by hosts and plugins: pixel formats, the generated
+// enums, the rect and point converters, the per-clip property names, status strings, the colour
 // management styles and colourspaces, and the logger.
 
 #include <ofxColour.h>
@@ -22,6 +21,7 @@
 
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -75,42 +75,52 @@ TEST_CASE(pixels_name_each_component_layout_and_round_trip) {
 
 namespace {
 
-// True if FromName converts every value that the metadata gives property `id`
-// to an enum, and Name converts each back to the same value.
-template <class FromName, class Name>
-bool coversEveryValue(openfx::PropId id, FromName fromName, Name name) {
-  bool covered = !openfx::prop_defs[id].enumValues.empty();
-  for (const char* value : openfx::prop_defs[id].enumValues) {
-    const auto e = fromName(value);
-    covered = covered && e && std::string_view(name(*e)) == value;
+// True if some enum property in the metadata has this value.
+bool isEnumPropertyValue(std::string_view value) {
+  for (const openfx::PropDef& def : openfx::prop_defs.data)
+    for (const char* v : def.enumValues)
+      if (value == v)
+        return true;
+  return false;
+}
+
+// True if each enumerator of Enum converts to a value of an enum property and
+// back, and a value that isn't one of the enum's converts to nothing.
+template <class Enum>
+bool roundTrips() {
+  const auto& values = openfx::EnumNames<Enum>::values;
+  bool ok = std::size(values) > 0;
+  for (std::size_t i = 0; i < std::size(values); ++i) {
+    const auto e = static_cast<Enum>(i);
+    ok = ok && isEnumPropertyValue(values[i]) &&
+         std::string_view(openfx::detail::enumName(e)) == values[i] &&
+         openfx::detail::enumFromName<Enum>(values[i]) == e;
   }
-  return covered;
+  return ok && !openfx::detail::enumFromName<Enum>("").has_value() &&
+         !openfx::detail::enumFromName<Enum>("MyHostValue").has_value();
+}
+
+template <class... Enums>
+void checkRoundTrips(openfx::EnumList<Enums...>) {
+  for (bool ok : {roundTrips<Enums>()...})
+    CHECK(ok);
 }
 
 }  // namespace
 
-// The enums cover every value that the specification lists for the
-// properties that the accessors read as enums.
-TEST_CASE(enums_cover_every_value_the_specification_lists) {
-  using openfx::PropId;
-  const auto context = [](std::string_view v) { return openfx::contextFromName(v); };
-  const auto field = [](std::string_view v) { return openfx::fieldFromName(v); };
-  const auto reason = [](std::string_view v) { return openfx::changeReasonFromName(v); };
-  const auto depth = [](std::string_view v) { return openfx::pixelDepthFromName(v); };
-  CHECK(
-      coversEveryValue(PropId::OfxImageEffectPropContext, context, openfx::contextName));
-  for (PropId id :
-       {PropId::OfxImagePropField, PropId::OfxImageEffectPropFieldToRender,
-        PropId::OfxImageClipPropFieldOrder, PropId::OfxImageClipPropFieldExtraction})
-    CHECK(coversEveryValue(id, field, openfx::fieldName));
-  CHECK(coversEveryValue(PropId::OfxPropChangeReason, reason, openfx::changeReasonName));
-  CHECK(coversEveryValue(PropId::OfxImageEffectPropPixelDepth, depth,
-                         openfx::pixelDepthName));
-  CHECK(!openfx::contextFromName("MyHostContext").has_value());
-  CHECK(!openfx::fieldFromName("").has_value());
+// Every generated enum converts each of its enumerators to a property value
+// and back.
+TEST_CASE(enums_round_trip_each_enumerator) {
+  checkRoundTrips(openfx::AllEnums{});
   CHECK(openfx::contextFromName(kOfxImageEffectContextFilter) == openfx::Context::Filter);
   CHECK(openfx::fieldFromName(kOfxImageFieldLower) == openfx::Field::Lower);
   CHECK(openfx::changeReasonFromName(kOfxChangeTime) == openfx::ChangeReason::Time);
+  CHECK(openfx::preMultiplicationFromName(kOfxImagePreMultiplied) ==
+        openfx::PreMultiplication::PreMultiplied);
+  CHECK(std::string_view(openfx::renderThreadSafetyName(
+            openfx::RenderThreadSafety::FullySafe)) == kOfxImageEffectRenderFullySafe);
+  // A value of another enum's properties is not this enum's.
+  CHECK(!openfx::contextFromName(kOfxBitDepthFloat).has_value());
 }
 
 TEST_CASE(pixels_size_follows_from_the_depth_and_the_layout) {

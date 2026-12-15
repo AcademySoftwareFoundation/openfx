@@ -384,6 +384,7 @@ rendered output. Think of the what happens when you add a new key frame.
      - OfxParamInvalidateValueChange
      - OfxParamInvalidateValueChangeToEnd
      - OfxParamInvalidateAll
+   enum: CacheInvalidation
 */
 #define kOfxParamPropCacheInvalidation "OfxParamPropCacheInvalidation"
 
@@ -505,6 +506,7 @@ to ::kOfxParamColourManagementNone, so existing plug-ins are unaffected.
       - OfxParamColourManagementNone
       - OfxParamColourManagementManaged
       - OfxParamColourManagementSRGB
+    enum: ParamColourManagement
 */
 #define kOfxParamPropColourManagement "OfxParamPropColourManagement"
 
@@ -557,6 +559,7 @@ as to the interface of the parameter.
      - OfxParamDoubleTypeYAbsolute
      - OfxParamDoubleTypeXY
      - OfxParamDoubleTypeXYAbsolute
+   enum: DoubleType
 */
 #define kOfxParamPropDoubleType "OfxParamPropDoubleType"
 
@@ -608,6 +611,7 @@ This allows a spatial param to specify what its default is, so by saying normali
    values:
      - OfxParamCoordinatesCanonical
      - OfxParamCoordinatesNormalised
+   enum: CoordinateSystem
 */
 #define kOfxParamPropDefaultCoordinateSystem "OfxParamPropDefaultCoordinateSystem"
 
@@ -940,6 +944,7 @@ It is an error not to set this property in a custom parameter during a plugin's 
       - OfxParamStringIsDirectoryPath
       - OfxParamStringIsLabel
       - OfxParamStringIsRichTextFormat
+    enum: StringMode
 */
 #define kOfxParamPropStringMode "OfxParamPropStringMode"
 

@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
-// The pixel vocabulary shared by plugins and hosts: bit depth and component
-// layout, the kOfx* property values for each, the arithmetic that follows
-// from them (channel counts, byte sizes), and views that address the pixels
-// of an image in CPU memory. This covers the CPU formats in the
+// The pixel vocabulary shared by plugins and hosts: the arithmetic that
+// follows from bit depth and component layout (channel counts, byte sizes), and
+// views that address the pixels of an image in CPU memory. The enums for depth
+// and layout, PixelDepth and PixelComponents, and their kOfx* property values
+// are generated in ofxEnums.h. This covers the CPU formats in the
 // specification, and None, which a host gives a clip with nothing to show.
 // YUV and custom component layouts are out of scope.
 
@@ -15,63 +16,12 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <type_traits>
 
+#include "openfx/ofxEnums.h"
 #include "openfx/ofxExceptions.h"
 
 namespace openfx {
-
-enum class PixelDepth { Byte, Short, Float, Half, None };
-enum class PixelComponents { RGBA, RGB, Alpha, None };
-
-constexpr const char* pixelDepthName(PixelDepth d) {
-  switch (d) {
-    case PixelDepth::Byte:
-      return kOfxBitDepthByte;
-    case PixelDepth::Short:
-      return kOfxBitDepthShort;
-    case PixelDepth::Float:
-      return kOfxBitDepthFloat;
-    case PixelDepth::Half:
-      return kOfxBitDepthHalf;
-    case PixelDepth::None:
-      return kOfxBitDepthNone;
-  }
-  return kOfxBitDepthNone;
-}
-
-constexpr const char* pixelComponentsName(PixelComponents c) {
-  switch (c) {
-    case PixelComponents::RGBA:
-      return kOfxImageComponentRGBA;
-    case PixelComponents::RGB:
-      return kOfxImageComponentRGB;
-    case PixelComponents::Alpha:
-      return kOfxImageComponentAlpha;
-    case PixelComponents::None:
-      return kOfxImageComponentNone;
-  }
-  return kOfxImageComponentNone;
-}
-
-// The enum for a property value, or nothing for a value the enum doesn't
-// cover, such as a host's own components.
-inline std::optional<PixelDepth> pixelDepthFromName(std::string_view name) {
-  for (PixelDepth d : {PixelDepth::Byte, PixelDepth::Short, PixelDepth::Float,
-                       PixelDepth::Half, PixelDepth::None})
-    if (name == pixelDepthName(d))
-      return d;
-  return std::nullopt;
-}
-
-inline std::optional<PixelComponents> pixelComponentsFromName(std::string_view name) {
-  for (PixelComponents c : {PixelComponents::RGBA, PixelComponents::RGB,
-                            PixelComponents::Alpha, PixelComponents::None})
-    if (name == pixelComponentsName(c))
-      return c;
-  return std::nullopt;
-}
 
 constexpr int channelCount(PixelComponents c) {
   switch (c) {

@@ -22,16 +22,19 @@ from pathlib import Path
 
 import yaml
 from ofx_prop_utils import (
+    NO_ENUM,
     STRUCTS,
     expand_propsets,
     extract_all_inline_metadata,
     get_actions_from_headers,
+    get_enums,
     get_native_colourspaces,
     get_param_types,
     get_properties_from_headers,
     get_propset_fragments,
     get_propsets_from_headers,
     get_status_codes_from_headers,
+    get_string_defines,
     get_suites,
     parse_prop_entry,
     struct_ctype,
@@ -105,30 +108,6 @@ def getPropertiesFromDir(dir):
                 file_path = os.path.join(root, file)
                 props |= getPropertiesFromFile(file_path)
     return list(props)
-
-
-def get_string_defines(dir):
-    """Collect every `#define kName "value"` macro and its string value.
-
-    Returns {value: cname}, mapping each string literal to the C macro that
-    defines it. Used to resolve enum @propdef values back to the #define they
-    name, so we can emit static_asserts and catch typo'd value names. If two
-    macros share a value the lexically-first cname wins (either asserts the
-    same string, so the choice is immaterial).
-    """
-    extensions = {".c", ".h", ".cxx", ".hxx", ".cpp", ".hpp"}
-    value_to_cname = {}
-    pattern = re.compile(r'#define\s+(k\w+)\s+"([^"]+)"')
-    for root, _dirs, files in os.walk(dir):
-        for file in sorted(files):
-            if os.path.splitext(file)[1] not in extensions:
-                continue
-            with open(os.path.join(root, file)) as f:
-                for m in pattern.finditer(f.read()):
-                    cname, value = m.group(1), m.group(2)
-                    if value not in value_to_cname or cname < value_to_cname[value]:
-                        value_to_cname[value] = cname
-    return value_to_cname
 
 
 def enum_value_cname(value, value_to_cname):
@@ -812,37 +791,20 @@ CPP_KEYWORDS = {
     "using",
 }
 
-# The properties that the accessors also read as an enum, from
-# openfx/ofxPixels.h or openfx/ofxEnums.h: the getter, the enum, and its
-# conversion from the value.
-ENUM_GETTERS = {
-    "OfxImageEffectPropPixelDepth": ("depthEnum", "PixelDepth", "pixelDepthFromName"),
-    "OfxImageEffectPropComponents": (
-        "componentsEnum",
-        "PixelComponents",
-        "pixelComponentsFromName",
-    ),
-    "OfxImageClipPropUnmappedPixelDepth": (
-        "unmappedDepthEnum",
-        "PixelDepth",
-        "pixelDepthFromName",
-    ),
-    "OfxImageClipPropUnmappedComponents": (
-        "unmappedComponentsEnum",
-        "PixelComponents",
-        "pixelComponentsFromName",
-    ),
-    "OfxImageEffectPropContext": ("contextEnum", "Context", "contextFromName"),
-    "OfxImagePropField": ("fieldEnum", "Field", "fieldFromName"),
-    "OfxImageEffectPropFieldToRender": ("fieldToRenderEnum", "Field", "fieldFromName"),
-    "OfxImageClipPropFieldOrder": ("fieldOrderEnum", "Field", "fieldFromName"),
-    "OfxImageClipPropFieldExtraction": (
-        "fieldExtractionEnum",
-        "Field",
-        "fieldFromName",
-    ),
-    "OfxPropChangeReason": ("changeReasonEnum", "ChangeReason", "changeReasonFromName"),
+# A property whose metadata gives an enum gets a getter that reads it as the
+# enum, named after its other getter with Enum added, as fieldOrderEnum(), or
+# Enums for a list. These getters have names of their own.
+ENUM_GETTER_NAMES = {
+    "OfxImageEffectPropPixelDepth": "depthEnum",
+    "OfxImageClipPropUnmappedPixelDepth": "unmappedDepthEnum",
 }
+
+
+def property_enum(prop_def: dict) -> str | None:
+    """Return the enum that a property's values belong to, if it has one."""
+    enum = prop_def.get("enum")
+    return None if enum == NO_ENUM else enum
+
 
 # The categories of object that a property can belong to (kOfx<Category>Prop...),
 # longest first. An accessor class already identifies its object, so the class's
@@ -1224,13 +1186,13 @@ public:
                             outfile.write(f"    {value_type} {method}() const {{\n")
                             outfile.write(f"        return props_.get<{ids}>();\n")
                             outfile.write("    }\n\n")
-                            if prop_id in ENUM_GETTERS:
-                                enum_getter, enum, from_name = ENUM_GETTERS[prop_id]
+                            if enum := property_enum(prop_def):
+                                getter = ENUM_GETTER_NAMES.get(prop_id, method + "Enum")
                                 outfile.write(
                                     "    // As an enum, which holds no host string; empty for\n"
                                     "    // a value the enum doesn't cover\n"
-                                    f"    std::optional<{enum}> {enum_getter}() const {{\n"
-                                    f"        return {from_name}({method}());\n"
+                                    f"    std::optional<{enum}> {getter}() const {{\n"
+                                    f"        return {enum_function(enum, 'FromName')}({method}());\n"
                                     "    }\n\n"
                                 )
                         elif dimension == 0:
@@ -1249,6 +1211,17 @@ public:
                                 f"        return props_.getAll{typed}<{all_ids}>();\n"
                             )
                             outfile.write("    }\n\n")
+                            if enum := property_enum(prop_def):
+                                outfile.write(
+                                    "    // As enums, leaving out any value the enum doesn't cover\n"
+                                    f"    std::vector<{enum}> {method}Enums() const {{\n"
+                                    f"        std::vector<{enum}> result;\n"
+                                    f"        for (const CStringView& value : {method}All())\n"
+                                    f"            if (auto e = {enum_function(enum, 'FromName')}(value))\n"
+                                    "                result.push_back(*e);\n"
+                                    "        return result;\n"
+                                    "    }\n\n"
+                                )
                         elif struct:
                             outfile.write(f"    {struct} {method}() const {{\n")
                             outfile.write(
@@ -1790,6 +1763,117 @@ def gen_suite_list(include_dir: Path, outfile_path: Path) -> None:
         )
 
 
+def enum_function(enum: str, suffix: str) -> str:
+    """Return the name of an enum's conversion function: pixelDepthName for
+    PixelDepth and Name, pixelDepthFromName for FromName."""
+    return lower_first_word(enum) + suffix
+
+
+def gen_enums(include_dir: Path, enums: dict, props_metadata: dict, outfile_path: Path):
+    """Generate an enum class for each enum of get_enums(), with its <name>Name()
+    and <name>FromName() conversions."""
+    texts = {h.name: h.read_text() for h in sorted(include_dir.glob("*.h"))}
+    headers = sorted(
+        {
+            next(h for h, text in texts.items() if re.search(rf"#define\s+{v}\b", text))
+            for enum in enums.values()
+            for v in (value["name"] for value in enum["values"])
+            if v
+        }
+    )
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write("""
+#pragma once
+
+// An enum for each set of enum property values that the specification lists,
+// as the `enum` key of each property's @propdef metadata gives it: PixelDepth
+// for kOfxImageEffectPropPixelDepth and the other pixel depth properties, for
+// example. <name>Name() gives the property value for an enumerator, and
+// <name>FromName() the enumerator for a property value, or nothing for a value
+// the enum doesn't cover, such as a host's own. An enum holds no host string, so
+// it stays valid however long a plugin keeps it. The generated accessors read
+// each such property as its enum too, with a getter such as contextEnum().
+
+""")
+        outfile.writelines(f"#include <{header}>\n" for header in headers)
+        outfile.write("""
+#include <cstddef>
+#include <iterator>
+#include <optional>
+#include <string_view>
+
+namespace openfx {
+
+// The property value of each enumerator of an enum, in enumerator order:
+// EnumNames<PixelDepth>::values[std::size_t(PixelDepth::Half)] is kOfxBitDepthHalf.
+template <class Enum>
+struct EnumNames;
+
+// A list of enums, as AllEnums below lists every enum in this header.
+template <class... Enums>
+struct EnumList {};
+
+namespace detail {
+
+template <class Enum>
+constexpr const char* enumName(Enum value) {
+  const auto& values = EnumNames<Enum>::values;
+  const auto i = static_cast<std::size_t>(value);
+  return i < std::size(values) ? values[i] : "";
+}
+
+template <class Enum>
+std::optional<Enum> enumFromName(std::string_view name) {
+  const auto& values = EnumNames<Enum>::values;
+  for (std::size_t i = 0; i < std::size(values); ++i)
+    if (name == values[i])
+      return static_cast<Enum>(i);
+  return std::nullopt;
+}
+
+}  // namespace detail
+""")
+        for name, enum in enums.items():
+            props = [get_cname(p, props_metadata) for p in enum["properties"]]
+            enumerators = ", ".join(v["enumerator"] for v in enum["values"])
+            names = ", ".join(v["name"] or f'"{v["value"]}"' for v in enum["values"])
+            outfile.write(f"""
+{cpp_wrap("// The values of " + ", ".join(props), "// ")}
+{cpp_wrap(f"enum class {name} {{ {enumerators} }};")}
+
+template <>
+struct EnumNames<{name}> {{
+{cpp_wrap(f"  static constexpr const char* values[] = {{{names}}};")}
+}};
+
+constexpr const char* {enum_function(name, "Name")}({name} value) {{
+  return detail::enumName(value);
+}}
+
+inline std::optional<{name}> {enum_function(name, "FromName")}(std::string_view name) {{
+  return detail::enumFromName<{name}>(name);
+}}
+""")
+        outfile.write(f"""
+{cpp_wrap(f"using AllEnums = EnumList<{', '.join(enums)}>;")}
+
+}}  // namespace openfx
+""")
+
+
+def cpp_wrap(line: str, indent: str = "    ") -> str:
+    """Wrap a line of generated C++ at spaces, indenting the lines after the
+    first."""
+    return textwrap.fill(
+        line,
+        width=88,
+        subsequent_indent=indent,
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+
+
 # The version of ofxMetadata.json's format. Raise it for any change that could
 # break a reader, such as a removed or renamed key, or a value of another type.
 METADATA_JSON_VERSION = 1
@@ -1820,6 +1904,7 @@ def gen_metadata_json(
     value_types: dict[str, str],
     props_metadata: dict,
     value_to_cname: dict[str, str],
+    enums: dict,
     outfile_path: Path,
 ) -> None:
     """Write the headers' metadata as JSON, for bindings in other languages.
@@ -1859,6 +1944,8 @@ def gen_metadata_json(
             out["values"] = [
                 {"name": value_to_cname.get(v), "value": v} for v in md["values"]
             ]
+        if enum := property_enum(md):
+            out["enum"] = enum
         if "default" in md:
             out["default"] = json_default(md["default"], types)
         for key in ("introduced", "deprecated"):
@@ -1926,6 +2013,13 @@ def gen_metadata_json(
         "formatVersion": METADATA_JSON_VERSION,
         "generatedBy": "scripts/gen-props.py from include/*.h; do not edit",
         "properties": properties,
+        "enums": {
+            name: {
+                "properties": [cname(p) for p in enum["properties"]],
+                "values": enum["values"],
+            }
+            for name, enum in enums.items()
+        },
         "propertySets": property_sets,
         "fragments": fragments,
         "actions": actions,
@@ -1975,6 +2069,16 @@ def check_metadata_json(metadata: dict, schema_path: Path) -> None:
             for i in data["includes"]
             if i not in fragments
         )
+    for name, data in props.items():
+        enum = metadata["enums"].get(data.get("enum"), {"properties": ()})
+        if "enum" in data and name not in enum["properties"]:
+            problems.append(f"properties/{name}: not among the properties of its enum")
+    for name, data in metadata["enums"].items():
+        problems.extend(
+            f"enums/{name}: property {p} has another enum or none"
+            for p in data["properties"]
+            if props.get(p, {}).get("enum") != name
+        )
     for name, data in metadata["actions"].items():
         check_entries(f"actions/{name}/inArgs", data["inArgs"])
         check_entries(f"actions/{name}/outArgs", data["outArgs"])
@@ -2005,6 +2109,7 @@ def main(args):
     value_types = param_value_types(param_types, props_by_set, props_metadata)
     props_by_action = get_actions_from_headers(include_dir)
     value_to_cname = get_string_defines(include_dir)
+    enums = get_enums(props_metadata, value_to_cname)
 
     # Convert action argument property sets to the same format as regular property sets
     action_propsets = actions_to_propsets(props_by_action)
@@ -2036,6 +2141,10 @@ def main(args):
     if args.verbose:
         print(f"=== Generating {args.props_metadata}")
     gen_props_metadata(props_metadata, value_to_cname, dest_path / args.props_metadata)
+
+    if args.verbose:
+        print(f"=== Generating {args.enums}")
+    gen_enums(include_dir, enums, props_metadata, dest_path / args.enums)
 
     if args.verbose:
         print(f"=== Generating {args.status_strings}")
@@ -2094,6 +2203,7 @@ def main(args):
         value_types,
         props_metadata,
         value_to_cname,
+        enums,
         Path(args.metadata_json),
     )
 
@@ -2131,6 +2241,11 @@ if __name__ == "__main__":
         "--props-metadata",
         default=dest_path / "ofxPropsMetadata.h",
         help="Generate property metadata into this file",
+    )
+    parser.add_argument(
+        "--enums",
+        default=dest_path / "ofxEnums.h",
+        help="Generate the enums of the enum properties into this file",
     )
     parser.add_argument(
         "--status-strings",

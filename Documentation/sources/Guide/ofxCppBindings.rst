@@ -60,9 +60,10 @@ for plugins only and one for hosts only. Each directory has its own namespace.
     Property metadata (``ofxPropsMetadata.h``, ``ofxPropsBySet.h``); the
     type-safe ``PropertyAccessor`` (``ofxPropsAccess.h``); ``CStringView``,
     the string type returned by ``PropertyAccessor``'s getters
-    (``ofxCStringView.h``); ``SuiteContainer`` (``ofxSuites.h``); pixel depths
-    and components, and views of an image's pixels (``ofxPixels.h``); enums
-    for contexts, fields and change reasons (``ofxEnums.h``); colour management styles and the native
+    (``ofxCStringView.h``); ``SuiteContainer`` (``ofxSuites.h``); pixel sizes,
+    and views of an image's pixels (``ofxPixels.h``); an enum for each enum
+    property's values, such as ``PixelDepth`` and ``Context``, generated from
+    the metadata (``ofxEnums.h``); colour management styles and the native
     config's colourspaces (``ofxColourspaces.h``); exceptions; logging; status
     strings; rect, point and per-clip property-name helpers (``ofxMisc.h``);
     canonical and pixel coordinates, and rectangle arithmetic
@@ -362,14 +363,19 @@ suite call and still use it, and the reason is a ``ChangeReason`` enum
 A plugin that needs the raw arguments, such as the render scale, overrides
 ``instanceChanged()`` itself.
 
-A property whose values are strings that a plugin compares, such as the
-context, an image's field or a pixel depth, also has an enum getter:
+A property whose values are strings that the specification lists, such as
+the context, an image's field or a pixel depth, also has an enum getter:
 ``contextEnum()``, ``fieldEnum()``, ``fieldToRenderEnum()``, ``fieldOrderEnum()``,
-``changeReasonEnum()``, ``depthEnum()`` and ``componentsEnum()``. An enum holds no
-host string, so it stays valid after the next suite call. The enums and their
-conversions to and from the property values are in ``ofxEnums.h`` and
-``ofxPixels.h``, and each getter returns an empty ``std::optional`` for a value
-the enum doesn't cover.
+``changeReasonEnum()``, ``depthEnum()``, ``componentsEnum()``,
+``preMultiplicationEnum()`` and the like. A list of such values has one that
+returns a ``std::vector`` of the enums, such as ``supportedPixelDepthsEnums()``,
+which leaves out any value the enum doesn't cover. An enum holds no host
+string, so it stays valid after the next suite call. The enums and their
+conversions to and from the property values, such as ``pixelDepthName()`` and
+``pixelDepthFromName()``, are generated in ``ofxEnums.h``, and each getter
+returns an empty ``std::optional`` for a value the enum doesn't cover. The
+flags whose values are "false" and "true" have no enum; their setters also
+take a bool.
 
 Several plugins, and a main entry of your own
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1273,7 +1279,7 @@ the Load action; a host's ``fetchSuite`` looks in ``Host::suites()``.
 Generated metadata
 ------------------
 
-``ofxPropsMetadata.h``, ``ofxPropsBySet.h`` and both
+``ofxPropsMetadata.h``, ``ofxPropsBySet.h``, ``ofxEnums.h`` and both
 ``ofxPropSetAccessors.h`` are generated from the ``@propdef``, ``@propset``
 and ``@actiondef`` blocks in ``include/*.h``, which are also the source of the
 :doc:`property reference <../Reference/ofxPropertiesReferenceGenerated>`.

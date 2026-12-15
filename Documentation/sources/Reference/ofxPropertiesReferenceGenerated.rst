@@ -943,13 +943,14 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Enum**: ``Field``, shared with :ref:`OfxImageClipPropFieldOrder <prop_OfxImageClipPropFieldOrder>`, :ref:`OfxImageEffectPropFieldToRender <prop_OfxImageEffectPropFieldToRender>`, :ref:`OfxImagePropField <prop_OfxImagePropField>`
 - **Valid Values**:
-  - ``OfxFieldNone``
-  - ``OfxFieldLower``
-  - ``OfxFieldUpper``
-  - ``OfxFieldBoth``
-  - ``OfxFieldSingle``
-  - ``OfxFieldDoubled``
+  - ``OfxFieldNone`` (``Field::None``)
+  - ``OfxFieldLower`` (``Field::Lower``)
+  - ``OfxFieldUpper`` (``Field::Upper``)
+  - ``OfxFieldBoth`` (``Field::Both``)
+  - ``OfxFieldSingle`` (``Field::Single``)
+  - ``OfxFieldDoubled`` (``Field::Doubled``)
 - **Default**: ``OfxFieldDoubled``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropFieldExtraction`.
 
@@ -962,10 +963,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Enum**: ``Field``, shared with :ref:`OfxImageClipPropFieldExtraction <prop_OfxImageClipPropFieldExtraction>`, :ref:`OfxImageEffectPropFieldToRender <prop_OfxImageEffectPropFieldToRender>`, :ref:`OfxImagePropField <prop_OfxImagePropField>`
 - **Valid Values**:
-  - ``OfxFieldNone``
-  - ``OfxFieldLower``
-  - ``OfxFieldUpper``
+  - ``OfxFieldNone`` (``Field::None``)
+  - ``OfxFieldLower`` (``Field::Lower``)
+  - ``OfxFieldUpper`` (``Field::Upper``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropFieldOrder`.
 
 .. _prop_OfxImageClipPropUnmappedComponents:
@@ -977,11 +979,12 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Enum**: ``PixelComponents``, shared with :ref:`OfxImageEffectPropComponents <prop_OfxImageEffectPropComponents>`, :ref:`OfxImageEffectPropSupportedComponents <prop_OfxImageEffectPropSupportedComponents>`
 - **Valid Values**:
-  - ``OfxImageComponentNone``
-  - ``OfxImageComponentRGBA``
-  - ``OfxImageComponentRGB``
-  - ``OfxImageComponentAlpha``
+  - ``OfxImageComponentNone`` (``PixelComponents::None``)
+  - ``OfxImageComponentRGBA`` (``PixelComponents::RGBA``)
+  - ``OfxImageComponentRGB`` (``PixelComponents::RGB``)
+  - ``OfxImageComponentAlpha`` (``PixelComponents::Alpha``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropUnmappedComponents`.
 
 .. _prop_OfxImageClipPropUnmappedPixelDepth:
@@ -993,12 +996,13 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Enum**: ``PixelDepth``, shared with :ref:`OfxImageEffectPropPixelDepth <prop_OfxImageEffectPropPixelDepth>`, :ref:`OfxImageEffectPropSupportedPixelDepths <prop_OfxImageEffectPropSupportedPixelDepths>`, :ref:`OfxOpenGLPropPixelDepth <prop_OfxOpenGLPropPixelDepth>`
 - **Valid Values**:
-  - ``OfxBitDepthNone``
-  - ``OfxBitDepthByte``
-  - ``OfxBitDepthShort``
-  - ``OfxBitDepthHalf``
-  - ``OfxBitDepthFloat``
+  - ``OfxBitDepthNone`` (``PixelDepth::None``)
+  - ``OfxBitDepthByte`` (``PixelDepth::Byte``)
+  - ``OfxBitDepthShort`` (``PixelDepth::Short``)
+  - ``OfxBitDepthHalf`` (``PixelDepth::Half``)
+  - ``OfxBitDepthFloat`` (``PixelDepth::Float``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropUnmappedPixelDepth`.
 
 .. _prop_OfxImageEffectHostPropNativeOrigin:
@@ -1010,10 +1014,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Enum**: ``NativeOrigin``
 - **Valid Values**:
-  - ``kOfxImageEffectHostPropNativeOriginBottomLeft``
-  - ``kOfxImageEffectHostPropNativeOriginTopLeft``
-  - ``kOfxImageEffectHostPropNativeOriginCenter``
+  - ``kOfxImageEffectHostPropNativeOriginBottomLeft`` (``NativeOrigin::BottomLeft``)
+  - ``kOfxImageEffectHostPropNativeOriginTopLeft`` (``NativeOrigin::TopLeft``)
+  - ``kOfxImageEffectHostPropNativeOriginCenter`` (``NativeOrigin::Center``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectHostPropNativeOrigin`.
 
 .. _prop_OfxImageEffectPluginRenderThreadSafety:
@@ -1025,10 +1030,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Enum**: ``RenderThreadSafety``
 - **Valid Values**:
-  - ``OfxImageEffectRenderUnsafe``
-  - ``OfxImageEffectRenderInstanceSafe``
-  - ``OfxImageEffectRenderFullySafe``
+  - ``OfxImageEffectRenderUnsafe`` (``RenderThreadSafety::Unsafe``)
+  - ``OfxImageEffectRenderInstanceSafe`` (``RenderThreadSafety::InstanceSafe``)
+  - ``OfxImageEffectRenderFullySafe`` (``RenderThreadSafety::FullySafe``)
 - **Default**: ``OfxImageEffectRenderInstanceSafe``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginRenderThreadSafety`.
 
@@ -1040,9 +1046,10 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropBehaviourWhenUnlicensed`
 - **Type**: enum
 - **Dimension**: 1
+- **Enum**: ``UnlicensedBehaviour``
 - **Valid Values**:
-  - ``OfxUnlicensedContinue``
-  - ``OfxUnlicensedFail``
+  - ``OfxUnlicensedContinue`` (``UnlicensedBehaviour::Continue``)
+  - ``OfxUnlicensedFail`` (``UnlicensedBehaviour::Fail``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropBehaviourWhenUnlicensed`.
 
 .. _prop_OfxImageEffectPropCPURenderSupported:
@@ -1070,12 +1077,13 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Enum**: ``ColourManagementStyle``
 - **Valid Values**:
-  - ``OfxImageEffectColourManagementNone``
-  - ``OfxImageEffectColourManagementBasic``
-  - ``OfxImageEffectColourManagementCore``
-  - ``OfxImageEffectColourManagementFull``
-  - ``OfxImageEffectColourManagementOCIO``
+  - ``OfxImageEffectColourManagementNone`` (``ColourManagementStyle::None``)
+  - ``OfxImageEffectColourManagementBasic`` (``ColourManagementStyle::Basic``)
+  - ``OfxImageEffectColourManagementCore`` (``ColourManagementStyle::Core``)
+  - ``OfxImageEffectColourManagementFull`` (``ColourManagementStyle::Full``)
+  - ``OfxImageEffectColourManagementOCIO`` (``ColourManagementStyle::OCIO``)
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropColourManagementStyle`.
 
@@ -1088,11 +1096,12 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
+- **Enum**: ``PixelComponents``, shared with :ref:`OfxImageClipPropUnmappedComponents <prop_OfxImageClipPropUnmappedComponents>`, :ref:`OfxImageEffectPropSupportedComponents <prop_OfxImageEffectPropSupportedComponents>`
 - **Valid Values**:
-  - ``OfxImageComponentNone``
-  - ``OfxImageComponentRGBA``
-  - ``OfxImageComponentRGB``
-  - ``OfxImageComponentAlpha``
+  - ``OfxImageComponentNone`` (``PixelComponents::None``)
+  - ``OfxImageComponentRGBA`` (``PixelComponents::RGBA``)
+  - ``OfxImageComponentRGB`` (``PixelComponents::RGB``)
+  - ``OfxImageComponentAlpha`` (``PixelComponents::Alpha``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropComponents`.
 
 .. _prop_OfxImageEffectPropContext:
@@ -1104,13 +1113,14 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectInstance <propset_EffectInstance>` (host)
+- **Enum**: ``Context``, shared with :ref:`OfxImageEffectPropSupportedContexts <prop_OfxImageEffectPropSupportedContexts>`
 - **Valid Values**:
-  - ``OfxImageEffectContextGenerator``
-  - ``OfxImageEffectContextFilter``
-  - ``OfxImageEffectContextTransition``
-  - ``OfxImageEffectContextPaint``
-  - ``OfxImageEffectContextGeneral``
-  - ``OfxImageEffectContextRetimer``
+  - ``OfxImageEffectContextGenerator`` (``Context::Generator``)
+  - ``OfxImageEffectContextFilter`` (``Context::Filter``)
+  - ``OfxImageEffectContextTransition`` (``Context::Transition``)
+  - ``OfxImageEffectContextPaint`` (``Context::Paint``)
+  - ``OfxImageEffectContextGeneral`` (``Context::General``)
+  - ``OfxImageEffectContextRetimer`` (``Context::Retimer``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropContext`.
 
 .. _prop_OfxImageEffectPropCudaRenderSupported:
@@ -1151,11 +1161,12 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropFieldToRender`
 - **Type**: enum
 - **Dimension**: 1
+- **Enum**: ``Field``, shared with :ref:`OfxImageClipPropFieldExtraction <prop_OfxImageClipPropFieldExtraction>`, :ref:`OfxImageClipPropFieldOrder <prop_OfxImageClipPropFieldOrder>`, :ref:`OfxImagePropField <prop_OfxImagePropField>`
 - **Valid Values**:
-  - ``OfxFieldNone``
-  - ``OfxFieldBoth``
-  - ``OfxFieldLower``
-  - ``OfxFieldUpper``
+  - ``OfxFieldNone`` (``Field::None``)
+  - ``OfxFieldBoth`` (``Field::Both``)
+  - ``OfxFieldLower`` (``Field::Lower``)
+  - ``OfxFieldUpper`` (``Field::Upper``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropFieldToRender`.
 
 .. _prop_OfxImageEffectPropMetalRenderSupported:
@@ -1260,12 +1271,13 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
+- **Enum**: ``PixelDepth``, shared with :ref:`OfxImageClipPropUnmappedPixelDepth <prop_OfxImageClipPropUnmappedPixelDepth>`, :ref:`OfxImageEffectPropSupportedPixelDepths <prop_OfxImageEffectPropSupportedPixelDepths>`, :ref:`OfxOpenGLPropPixelDepth <prop_OfxOpenGLPropPixelDepth>`
 - **Valid Values**:
-  - ``OfxBitDepthNone``
-  - ``OfxBitDepthByte``
-  - ``OfxBitDepthShort``
-  - ``OfxBitDepthHalf``
-  - ``OfxBitDepthFloat``
+  - ``OfxBitDepthNone`` (``PixelDepth::None``)
+  - ``OfxBitDepthByte`` (``PixelDepth::Byte``)
+  - ``OfxBitDepthShort`` (``PixelDepth::Short``)
+  - ``OfxBitDepthHalf`` (``PixelDepth::Half``)
+  - ``OfxBitDepthFloat`` (``PixelDepth::Float``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropPixelDepth`.
 
 .. _prop_OfxImageEffectPropPreMultiplication:
@@ -1277,10 +1289,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
+- **Enum**: ``PreMultiplication``
 - **Valid Values**:
-  - ``OfxImageOpaque``
-  - ``OfxImageAlphaPremultiplied``
-  - ``OfxImageAlphaUnPremultiplied``
+  - ``OfxImageOpaque`` (``PreMultiplication::Opaque``)
+  - ``OfxImageAlphaPremultiplied`` (``PreMultiplication::PreMultiplied``)
+  - ``OfxImageAlphaUnPremultiplied`` (``PreMultiplication::UnPreMultiplied``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropPreMultiplication`.
 
 .. _prop_OfxImageEffectPropSupportedComponents:
@@ -1292,11 +1305,12 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: Variable (0 or more)
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Enum**: ``PixelComponents``, shared with :ref:`OfxImageClipPropUnmappedComponents <prop_OfxImageClipPropUnmappedComponents>`, :ref:`OfxImageEffectPropComponents <prop_OfxImageEffectPropComponents>`
 - **Valid Values**:
-  - ``OfxImageComponentNone``
-  - ``OfxImageComponentRGBA``
-  - ``OfxImageComponentRGB``
-  - ``OfxImageComponentAlpha``
+  - ``OfxImageComponentNone`` (``PixelComponents::None``)
+  - ``OfxImageComponentRGBA`` (``PixelComponents::RGBA``)
+  - ``OfxImageComponentRGB`` (``PixelComponents::RGB``)
+  - ``OfxImageComponentAlpha`` (``PixelComponents::Alpha``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportedComponents`.
 
 .. _prop_OfxImageEffectPropSupportedContexts:
@@ -1308,13 +1322,14 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: Variable (0 or more)
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Enum**: ``Context``, shared with :ref:`OfxImageEffectPropContext <prop_OfxImageEffectPropContext>`
 - **Valid Values**:
-  - ``OfxImageEffectContextGenerator``
-  - ``OfxImageEffectContextFilter``
-  - ``OfxImageEffectContextTransition``
-  - ``OfxImageEffectContextPaint``
-  - ``OfxImageEffectContextGeneral``
-  - ``OfxImageEffectContextRetimer``
+  - ``OfxImageEffectContextGenerator`` (``Context::Generator``)
+  - ``OfxImageEffectContextFilter`` (``Context::Filter``)
+  - ``OfxImageEffectContextTransition`` (``Context::Transition``)
+  - ``OfxImageEffectContextPaint`` (``Context::Paint``)
+  - ``OfxImageEffectContextGeneral`` (``Context::General``)
+  - ``OfxImageEffectContextRetimer`` (``Context::Retimer``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportedContexts`.
 
 .. _prop_OfxImageEffectPropSupportedPixelDepths:
@@ -1326,12 +1341,13 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: Variable (0 or more)
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Enum**: ``PixelDepth``, shared with :ref:`OfxImageClipPropUnmappedPixelDepth <prop_OfxImageClipPropUnmappedPixelDepth>`, :ref:`OfxImageEffectPropPixelDepth <prop_OfxImageEffectPropPixelDepth>`, :ref:`OfxOpenGLPropPixelDepth <prop_OfxOpenGLPropPixelDepth>`
 - **Valid Values**:
-  - ``OfxBitDepthNone``
-  - ``OfxBitDepthByte``
-  - ``OfxBitDepthShort``
-  - ``OfxBitDepthHalf``
-  - ``OfxBitDepthFloat``
+  - ``OfxBitDepthNone`` (``PixelDepth::None``)
+  - ``OfxBitDepthByte`` (``PixelDepth::Byte``)
+  - ``OfxBitDepthShort`` (``PixelDepth::Short``)
+  - ``OfxBitDepthHalf`` (``PixelDepth::Half``)
+  - ``OfxBitDepthFloat`` (``PixelDepth::Float``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportedPixelDepths`.
 
 .. _prop_OfxImageEffectPropThumbnailRender:
@@ -1357,11 +1373,12 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`Image <propset_Image>` (host), :ref:`OpenGLTexture <propset_OpenGLTexture>` (host)
+- **Enum**: ``Field``, shared with :ref:`OfxImageClipPropFieldExtraction <prop_OfxImageClipPropFieldExtraction>`, :ref:`OfxImageClipPropFieldOrder <prop_OfxImageClipPropFieldOrder>`, :ref:`OfxImageEffectPropFieldToRender <prop_OfxImageEffectPropFieldToRender>`
 - **Valid Values**:
-  - ``OfxFieldNone``
-  - ``OfxFieldBoth``
-  - ``OfxFieldLower``
-  - ``OfxFieldUpper``
+  - ``OfxFieldNone`` (``Field::None``)
+  - ``OfxFieldBoth`` (``Field::Both``)
+  - ``OfxFieldLower`` (``Field::Lower``)
+  - ``OfxFieldUpper`` (``Field::Upper``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxImagePropField`.
 
 .. _prop_OfxOpenGLPropPixelDepth:
@@ -1373,12 +1390,13 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: Variable (0 or more)
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Enum**: ``PixelDepth``, shared with :ref:`OfxImageClipPropUnmappedPixelDepth <prop_OfxImageClipPropUnmappedPixelDepth>`, :ref:`OfxImageEffectPropPixelDepth <prop_OfxImageEffectPropPixelDepth>`, :ref:`OfxImageEffectPropSupportedPixelDepths <prop_OfxImageEffectPropSupportedPixelDepths>`
 - **Valid Values**:
-  - ``OfxBitDepthNone``
-  - ``OfxBitDepthByte``
-  - ``OfxBitDepthShort``
-  - ``OfxBitDepthHalf``
-  - ``OfxBitDepthFloat``
+  - ``OfxBitDepthNone`` (``PixelDepth::None``)
+  - ``OfxBitDepthByte`` (``PixelDepth::Byte``)
+  - ``OfxBitDepthShort`` (``PixelDepth::Short``)
+  - ``OfxBitDepthHalf`` (``PixelDepth::Half``)
+  - ``OfxBitDepthFloat`` (``PixelDepth::Float``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxOpenGLPropPixelDepth`.
 
 .. _prop_OfxParamPropCacheInvalidation:
@@ -1390,10 +1408,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Enum**: ``CacheInvalidation``
 - **Valid Values**:
-  - ``OfxParamInvalidateValueChange``
-  - ``OfxParamInvalidateValueChangeToEnd``
-  - ``OfxParamInvalidateAll``
+  - ``OfxParamInvalidateValueChange`` (``CacheInvalidation::ValueChange``)
+  - ``OfxParamInvalidateValueChangeToEnd`` (``CacheInvalidation::ValueChangeToEnd``)
+  - ``OfxParamInvalidateAll`` (``CacheInvalidation::All``)
 - **Default**: ``OfxParamInvalidateValueChange``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropCacheInvalidation`.
 
@@ -1406,10 +1425,11 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin)
+- **Enum**: ``ParamColourManagement``
 - **Valid Values**:
-  - ``OfxParamColourManagementNone``
-  - ``OfxParamColourManagementManaged``
-  - ``OfxParamColourManagementSRGB``
+  - ``OfxParamColourManagementNone`` (``ParamColourManagement::None``)
+  - ``OfxParamColourManagementManaged`` (``ParamColourManagement::Managed``)
+  - ``OfxParamColourManagementSRGB`` (``ParamColourManagement::SRGB``)
 - **Default**: ``OfxParamColourManagementNone``
 - **Introduced in**: version 1.5.1
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropColourManagement`.
@@ -1423,9 +1443,10 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin)
+- **Enum**: ``CoordinateSystem``
 - **Valid Values**:
-  - ``OfxParamCoordinatesCanonical``
-  - ``OfxParamCoordinatesNormalised``
+  - ``OfxParamCoordinatesCanonical`` (``CoordinateSystem::Canonical``)
+  - ``OfxParamCoordinatesNormalised`` (``CoordinateSystem::Normalised``)
 - **Default**: ``OfxParamCoordinatesCanonical``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDefaultCoordinateSystem`.
 
@@ -1438,18 +1459,19 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin)
+- **Enum**: ``DoubleType``
 - **Valid Values**:
-  - ``OfxParamDoubleTypePlain``
-  - ``OfxParamDoubleTypeAngle``
-  - ``OfxParamDoubleTypeScale``
-  - ``OfxParamDoubleTypeTime``
-  - ``OfxParamDoubleTypeAbsoluteTime``
-  - ``OfxParamDoubleTypeX``
-  - ``OfxParamDoubleTypeXAbsolute``
-  - ``OfxParamDoubleTypeY``
-  - ``OfxParamDoubleTypeYAbsolute``
-  - ``OfxParamDoubleTypeXY``
-  - ``OfxParamDoubleTypeXYAbsolute``
+  - ``OfxParamDoubleTypePlain`` (``DoubleType::Plain``)
+  - ``OfxParamDoubleTypeAngle`` (``DoubleType::Angle``)
+  - ``OfxParamDoubleTypeScale`` (``DoubleType::Scale``)
+  - ``OfxParamDoubleTypeTime`` (``DoubleType::Time``)
+  - ``OfxParamDoubleTypeAbsoluteTime`` (``DoubleType::AbsoluteTime``)
+  - ``OfxParamDoubleTypeX`` (``DoubleType::X``)
+  - ``OfxParamDoubleTypeXAbsolute`` (``DoubleType::XAbsolute``)
+  - ``OfxParamDoubleTypeY`` (``DoubleType::Y``)
+  - ``OfxParamDoubleTypeYAbsolute`` (``DoubleType::YAbsolute``)
+  - ``OfxParamDoubleTypeXY`` (``DoubleType::XY``)
+  - ``OfxParamDoubleTypeXYAbsolute`` (``DoubleType::XYAbsolute``)
 - **Default**: ``OfxParamDoubleTypePlain``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDoubleType`.
 
@@ -1462,13 +1484,14 @@ Enumeration Properties
 - **Type**: enum
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamString <propset_ParamString>` (plugin)
+- **Enum**: ``StringMode``
 - **Valid Values**:
-  - ``OfxParamStringIsSingleLine``
-  - ``OfxParamStringIsMultiLine``
-  - ``OfxParamStringIsFilePath``
-  - ``OfxParamStringIsDirectoryPath``
-  - ``OfxParamStringIsLabel``
-  - ``OfxParamStringIsRichTextFormat``
+  - ``OfxParamStringIsSingleLine`` (``StringMode::SingleLine``)
+  - ``OfxParamStringIsMultiLine`` (``StringMode::MultiLine``)
+  - ``OfxParamStringIsFilePath`` (``StringMode::FilePath``)
+  - ``OfxParamStringIsDirectoryPath`` (``StringMode::DirectoryPath``)
+  - ``OfxParamStringIsLabel`` (``StringMode::Label``)
+  - ``OfxParamStringIsRichTextFormat`` (``StringMode::RichTextFormat``)
 - **Default**: ``OfxParamStringIsSingleLine``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropStringMode`.
 
@@ -1480,10 +1503,11 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxPropChangeReason`
 - **Type**: enum
 - **Dimension**: 1
+- **Enum**: ``ChangeReason``
 - **Valid Values**:
-  - ``OfxChangeUserEdited``
-  - ``OfxChangePluginEdited``
-  - ``OfxChangeTime``
+  - ``OfxChangeUserEdited`` (``ChangeReason::UserEdited``)
+  - ``OfxChangePluginEdited`` (``ChangeReason::PluginEdited``)
+  - ``OfxChangeTime`` (``ChangeReason::Time``)
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropChangeReason`.
 
 

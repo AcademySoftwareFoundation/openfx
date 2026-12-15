@@ -18,8 +18,10 @@ from pathlib import Path
 from ofx_prop_utils import (
     expand_propsets,
     get_actions_from_headers,
+    get_enums,
     get_properties_from_headers,
     get_propsets_from_headers,
+    get_string_defines,
     parse_prop_entry,
     struct_ctype,
 )
@@ -67,7 +69,7 @@ def get_cname(propname, props_metadata):
     return props_metadata[propname].get("cname", "k" + propname)
 
 
-def generate_property_documentation(props_metadata, props_by_set, outfile_path):
+def generate_property_documentation(props_metadata, props_by_set, enums, outfile_path):
     """Generate RST documentation for all properties
 
     This creates a comprehensive property reference that includes:
@@ -76,9 +78,14 @@ def generate_property_documentation(props_metadata, props_by_set, outfile_path):
     - Type and dimension
     - Property sets where it's used
     - Description (if available)
-    - Valid values (for enums)
+    - Valid values (for enums), and the enum they belong to
     - Link to Doxygen documentation
     """
+    enumerators = {
+        (name, v["value"]): v["enumerator"]
+        for name, enum in enums.items()
+        for v in enum["values"]
+    }
     with open(outfile_path, "w") as outfile:
         outfile.write(".. _propertiesReferenceGenerated:\n\n")
         outfile.write(rst_heading("Properties Reference", "=") + "\n")
@@ -195,12 +202,26 @@ def generate_property_documentation(props_metadata, props_by_set, outfile_path):
                         f"- **Used in Property Sets**: {', '.join(set_parts)}\n"
                     )
 
-                # Write valid values for enums
+                # Write valid values for enums, with the enum they belong to
+                enum = metadata.get("enum")
+                if enum in enums:
+                    others = [
+                        f":ref:`{p} <prop_{p}>`"
+                        for p in enums[enum]["properties"]
+                        if p != prop
+                    ]
+                    shared = f", shared with {', '.join(others)}" if others else ""
+                    outfile.write(f"- **Enum**: ``{enum}``{shared}\n")
                 if metadata.get("type") == "enum" and metadata.get("values"):
                     outfile.write("- **Valid Values**:\n")
-                    outfile.writelines(
-                        f"  - ``{value}``\n" for value in metadata.get("values")
-                    )
+                    for value in metadata["values"]:
+                        if enum in enums:
+                            enumerator = enumerators[(enum, value)]
+                            outfile.write(
+                                f"  - ``{value}`` (``{enum}::{enumerator}``)\n"
+                            )
+                        else:
+                            outfile.write(f"  - ``{value}``\n")
 
                 # Write additional metadata
                 if metadata.get("default"):
@@ -454,10 +475,11 @@ def main():
     props_by_set = expand_propsets(get_propsets_from_headers(include_dir))
     actions_data = get_actions_from_headers(include_dir)
     props_metadata = get_properties_from_headers(include_dir)
+    enums = get_enums(props_metadata, get_string_defines(include_dir))
 
     if args.verbose:
         log.info(f"Generating property documentation in {args.props_doc}")
-    generate_property_documentation(props_metadata, props_by_set, args.props_doc)
+    generate_property_documentation(props_metadata, props_by_set, enums, args.props_doc)
 
     if args.verbose:
         log.info(f"Generating property sets documentation in {args.propsets_doc}")

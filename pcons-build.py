@@ -1611,6 +1611,7 @@ if BUILD_PLUGINS:
 
 # The openfx-cpp headers that gen-props writes. `format` and `coverage` skip them.
 GENERATED_HEADERS = {
+    "ofxEnums.h",
     "ofxPropSetAccessors.h",
     "ofxPropsMetadata.h",
     "ofxPropsBySet.h",

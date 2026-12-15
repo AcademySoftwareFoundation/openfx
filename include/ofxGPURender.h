@@ -63,6 +63,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
       - "false"
       - "true"
       - needed
+    enum: none
 */
 #define kOfxImageEffectPropOpenGLRenderSupported "OfxImageEffectPropOpenGLRenderSupported"
 
@@ -96,6 +97,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
       - OfxBitDepthShort
       - OfxBitDepthHalf
       - OfxBitDepthFloat
+    enum: PixelDepth
 */
 #define kOfxOpenGLPropPixelDepth "OfxOpenGLPropPixelDepth"
 
@@ -216,6 +218,7 @@ when performing OpenGL texture operations.
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5.1"
 */
 #define kOfxImageEffectPropCPURenderSupported "OfxImageEffectPropCPURenderSupported"
@@ -626,6 +629,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
  */
 #define kOfxImageEffectPropCudaRenderSupported "OfxImageEffectPropCudaRenderSupported"
 
@@ -672,6 +676,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
 */
 #define kOfxImageEffectPropCudaStreamSupported "OfxImageEffectPropCudaStreamSupported"
 
@@ -744,6 +749,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5"
  */
 #define kOfxImageEffectPropMetalRenderSupported "OfxImageEffectPropMetalRenderSupported"
@@ -833,6 +839,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
  */
 #define kOfxImageEffectPropMetalTextureSupported "OfxImageEffectPropMetalTextureSupported"
 
@@ -920,6 +927,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5"
  */
 #define kOfxImageEffectPropOpenCLRenderSupported "OfxImageEffectPropOpenCLRenderSupported"
@@ -937,6 +945,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5"
  */
 #define kOfxImageEffectPropOpenCLSupported				"OfxImageEffectPropOpenCLSupported"

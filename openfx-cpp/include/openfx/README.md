@@ -52,7 +52,7 @@ for plugins only and one for hosts only. Each directory has its own namespace.
 
 | Directory | Namespace | Used by | Contents |
 |---|---|---|---|
-| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components, and views of an image's pixels (`ofxPixels.h`); enums for contexts, fields and change reasons (`ofxEnums.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
+| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel sizes, and views of an image's pixels (`ofxPixels.h`); an enum for each enum property's values, such as `PixelDepth` and `Context`, generated from the metadata (`ofxEnums.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
 | `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `PixelProcessor`, which runs a kernel over a render window on the host's threads (`ofxProcessing.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
 | `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: getters for every property, and setters for the properties that the host writes. |
 
@@ -315,14 +315,18 @@ OfxStatus changedParam(ImageEffect& effect, std::string_view name, ChangeReason,
 A plugin that needs the raw arguments, such as the render scale, overrides
 `instanceChanged()` itself.
 
-A property whose values are strings that a plugin compares, such as the
-context, an image's field or a pixel depth, also has an enum getter:
+A property whose values are strings that the specification lists, such as
+the context, an image's field or a pixel depth, also has an enum getter:
 `contextEnum()`, `fieldEnum()`, `fieldToRenderEnum()`, `fieldOrderEnum()`,
-`changeReasonEnum()`, `depthEnum()` and `componentsEnum()`. An enum holds no
-host string, so it stays valid after the next suite call. The enums and their
-conversions to and from the property values are in `ofxEnums.h` and
-`ofxPixels.h`, and each getter returns an empty `std::optional` for a value
-the enum doesn't cover.
+`changeReasonEnum()`, `depthEnum()`, `componentsEnum()`,
+`preMultiplicationEnum()` and the like. A list of such values has one that
+returns a `std::vector` of the enums, such as `supportedPixelDepthsEnums()`,
+which leaves out any value the enum doesn't cover. An enum holds no host
+string, so it stays valid after the next suite call. The enums and their
+conversions to and from the property values, such as `pixelDepthName()` and
+`pixelDepthFromName()`, are generated in `ofxEnums.h`, and each getter returns
+an empty `std::optional` for a value the enum doesn't cover. The flags whose
+values are "false" and "true" have no enum; their setters also take a bool.
 
 ### Several plugins, and a main entry of your own
 
@@ -1086,8 +1090,8 @@ Load action; a host's `fetchSuite` looks in `Host::suites()`.
 
 ## Generated metadata
 
-`ofxPropsMetadata.h`, `ofxPropsBySet.h` and both `ofxPropSetAccessors.h` are
-generated from the `@propdef`, `@propset` and `@actiondef` blocks in
+`ofxPropsMetadata.h`, `ofxPropsBySet.h`, `ofxEnums.h` and both
+`ofxPropSetAccessors.h` are generated from the `@propdef`, `@propset` and `@actiondef` blocks in
 `include/*.h`, which are also the source of the property reference
 documentation. `ofxStatusStrings.h` is generated from the status codes
 defined in the C headers, `ofxSuiteList.h` from the suite structs and name

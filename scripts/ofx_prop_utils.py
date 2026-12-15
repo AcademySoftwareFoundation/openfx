@@ -24,7 +24,9 @@ a multi-dimensional property, as a list of one value per dimension
 (`default: [10, 10]`). Values are carried as text; the property's type says
 how to read them. The optional `struct:` key says which struct the values of a
 property of fixed dimension form, in order: `point`, `range`, `rect` or `rgb`
-(see STRUCTS).
+(see STRUCTS). An enum property's `enum:` key gives the enum its values belong
+to, or `none`, and `enumerators:` may give the enum's values in order (see
+get_enums).
 
     /** @propset EffectDescriptor
         write: plugin
@@ -55,6 +57,7 @@ followed by `|` and comma-separated options: `write=host`, `write=plugin` or
 accessors then read and write without treating its absence as an error.
 """
 
+import os
 import re
 from pathlib import Path
 
@@ -76,6 +79,8 @@ PROPDEF_KEYS = (
     "deprecated",
     "hostOptional",
     "struct",
+    "enum",
+    "enumerators",
 )
 PROPSET_KEYS = ("write", "valueType", "valueStruct", "props")
 ACTIONDEF_KEYS = ("inArgs", "outArgs")
@@ -287,6 +292,7 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
         metadata = dict(data["metadata"])
         cname = data["cname"]
         check_keys("@propdef", cname, metadata, PROPDEF_KEYS)
+        _check_enum_keys(cname, metadata)
 
         # Normalize dimension: "N" (variable) -> 0 for internal use
         if metadata.get("dimension") == "N":
@@ -315,6 +321,36 @@ def get_properties_from_headers(include_dir: str | Path) -> dict:
         props[yaml_key] = metadata
 
     return props
+
+
+def _check_enum_keys(cname: str, metadata: dict) -> None:
+    """Check that an enum property gives an `enum` key, and that no other
+    property gives `enum` or `enumerators`."""
+    if metadata.get("type") != "enum":
+        for key in ("enum", "enumerators"):
+            if key in metadata:
+                raise ValueError(
+                    f"{cname}: `{key}` is only for a property of type enum; {ENUM_DOC}"
+                )
+        return
+    if "enum" not in metadata:
+        raise ValueError(
+            f"{cname}: an enum property needs an `enum` key: the name of the enum "
+            f"its values belong to, such as `enum: PixelDepth`, a new name for a "
+            f"new enum, or `enum: {NO_ENUM}` for no enum; {ENUM_DOC}"
+        )
+    name = metadata["enum"]
+    if name != NO_ENUM and not (
+        isinstance(name, str) and re.fullmatch(r"[A-Z][A-Za-z0-9]*", name)
+    ):
+        raise ValueError(
+            f"{cname}: `enum: {name}` is neither a CamelCase enum name, such as "
+            f"PixelDepth, nor {NO_ENUM}; {ENUM_DOC}"
+        )
+    if name == NO_ENUM and "enumerators" in metadata:
+        raise ValueError(
+            f"{cname}: `enumerators` is only for a property that has an enum; {ENUM_DOC}"
+        )
 
 
 def _normalize_default(metadata: dict, prop_name: str) -> None:
@@ -381,6 +417,166 @@ def _clean_yaml_text(yaml_part: str) -> str:
         cleaned.pop()
 
     return "\n".join(cleaned)
+
+
+# ---------------------------------------------------------------------------
+# Enums (`enum` and `enumerators` in @propdef)
+# ---------------------------------------------------------------------------
+
+# Where the documentation explains the enum keys, for error messages.
+ENUM_DOC = 'see "Enum properties" in Documentation/README.md'
+
+# The `enum` of an enum property whose values get no enum.
+NO_ENUM = "none"
+
+
+def get_string_defines(include_dir: str | Path) -> dict[str, str]:
+    """Collect every `#define kName "value"` macro in the headers.
+
+    Returns {value: cname}, mapping each string literal to the C macro that
+    defines it. If two macros share a value, the lexically first cname wins.
+    """
+    value_to_cname = {}
+    pattern = re.compile(r'#define\s+(k\w+)\s+"([^"]+)"')
+    for header in sorted(Path(include_dir).glob("*.h")):
+        for m in pattern.finditer(header.read_text()):
+            cname, value = m.group(1), m.group(2)
+            if value not in value_to_cname or cname < value_to_cname[value]:
+                value_to_cname[value] = cname
+    return value_to_cname
+
+
+def get_enums(props_metadata: dict, value_to_cname: dict[str, str]) -> dict[str, dict]:
+    """Return the enums that the enum properties' `enum` keys give, by name, in
+    name order.
+
+    Each enum is a dict with `properties`, the string names of the properties
+    whose values it holds, and `values`, one dict for each of its values in
+    enumerator order: `name` (the C name of the value's #define, or None),
+    `value` and `enumerator`.
+
+    An enum's properties list the same values in the same order, unless one of
+    them gives `enumerators`: the enum's values in order, each a value, or
+    `value: Enumerator` to name its enumerator. Then each property's values
+    must be among them. An enumerator is otherwise named after its value's C
+    name, without the prefix that the C names of the enum's values share, up to
+    a capital letter: kOfxBitDepthByte gives Byte. Raises ValueError, saying
+    what to change, for an enum that these rules don't define.
+    """
+    by_enum: dict[str, list[str]] = {}
+    for prop, md in props_metadata.items():
+        if md.get("type") == "enum" and md["enum"] != NO_ENUM:
+            by_enum.setdefault(md["enum"], []).append(prop)
+
+    enums = {}
+    for name in sorted(by_enum):
+        cnames = {p: props_metadata[p].get("cname", "k" + p) for p in by_enum[name]}
+        props = sorted(by_enum[name], key=cnames.get)
+        givers = [p for p in props if "enumerators" in props_metadata[p]]
+        if len(givers) > 1:
+            raise ValueError(
+                f"{' and '.join(cnames[p] for p in givers)} both give `enumerators` "
+                f"for enum {name}; give them on one property only; {ENUM_DOC}"
+            )
+        if givers:
+            source = cnames[givers[0]]
+            order, names = _parse_enumerators(
+                source, props_metadata[givers[0]]["enumerators"]
+            )
+            values_of_props = {v for p in props for v in props_metadata[p]["values"]}
+            for p in props:
+                if missing := [
+                    v for v in props_metadata[p]["values"] if v not in order
+                ]:
+                    raise ValueError(
+                        f"{cnames[p]}: {', '.join(missing)} is not among the "
+                        f"`enumerators` of enum {name}, which {source} gives; add it "
+                        f"at the end of that list; {ENUM_DOC}"
+                    )
+            if unused := [v for v in order if v not in values_of_props]:
+                raise ValueError(
+                    f"{source}: the `enumerators` of enum {name} give "
+                    f"{', '.join(unused)}, which no property of the enum has; "
+                    f"{ENUM_DOC}"
+                )
+        else:
+            source = cnames[props[0]]
+            order, names = props_metadata[props[0]]["values"], {}
+            for p in props[1:]:
+                if props_metadata[p]["values"] != order:
+                    raise ValueError(
+                        f"{cnames[p]} and {source} both have enum {name}, but "
+                        f"different values; give them the same values in the same "
+                        f"order, or give `enumerators` on one of them to list the "
+                        f"enum's values in order; {ENUM_DOC}"
+                    )
+
+        values = [{"name": value_to_cname.get(v), "value": v} for v in order]
+        for entry in values:
+            if entry["name"] is None and entry["value"] not in names:
+                raise ValueError(
+                    f'{source}: value "{entry["value"]}" of enum {name} has no '
+                    f"#define to name its enumerator after; name it in "
+                    f'`enumerators`, as `- "{entry["value"]}": Name`; {ENUM_DOC}'
+                )
+        derived = [e for e in values if e["value"] not in names]
+        for entry, enumerator in zip(
+            derived, _strip_common_prefix([e["name"] for e in derived])
+        ):
+            entry["enumerator"] = enumerator
+        for entry in values:
+            entry.setdefault("enumerator", names.get(entry["value"]))
+        enumerators = [e["enumerator"] for e in values]
+        if repeated := sorted({e for e in enumerators if enumerators.count(e) > 1}):
+            raise ValueError(
+                f"{source}: enum {name} has these enumerators twice: "
+                f"{', '.join(repeated)}; give them different names in `enumerators`; "
+                f"{ENUM_DOC}"
+            )
+        enums[name] = {"properties": props, "values": values}
+    return enums
+
+
+def _parse_enumerators(cname: str, items) -> tuple[list[str], dict[str, str]]:
+    """Return the values that an `enumerators` list gives, in order, and the
+    enumerator names it gives some of them."""
+    if not isinstance(items, list) or not items:
+        raise ValueError(
+            f"{cname}: `enumerators` must be a list of the enum's values; {ENUM_DOC}"
+        )
+    order, names = [], {}
+    for item in items:
+        if isinstance(item, dict) and len(item) == 1:
+            ((value, enumerator),) = item.items()
+            if not isinstance(enumerator, str) or not re.fullmatch(
+                r"[A-Z]\w*", enumerator
+            ):
+                raise ValueError(
+                    f"{cname}: enumerator {enumerator!r} for {value!r} is not a "
+                    f"CamelCase C++ identifier; {ENUM_DOC}"
+                )
+            names[value] = enumerator
+        else:
+            value = item
+        if not isinstance(value, str):
+            raise TypeError(
+                f"{cname}: `enumerators` entry {item!r} is not a value or "
+                f'`value: Enumerator`; quote a value such as "true"; {ENUM_DOC}'
+            )
+        if value in order:
+            raise ValueError(f"{cname}: `enumerators` gives {value} twice")
+        order.append(value)
+    return order, names
+
+
+def _strip_common_prefix(cnames: list[str]) -> list[str]:
+    """Return each C name without the prefix that they all share, cut before a
+    capital letter: kOfxImageFieldNone and kOfxImageFieldLower give None and
+    Lower."""
+    cut = len(os.path.commonprefix(cnames))
+    while cut and not all(len(c) > cut and c[cut].isupper() for c in cnames):
+        cut -= 1
+    return [c[cut:] for c in cnames]
 
 
 # ---------------------------------------------------------------------------

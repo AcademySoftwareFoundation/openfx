@@ -3,47 +3,27 @@
 
 #pragma once
 
-// The colour management vocabulary of OFX 1.5 (ofxColour.h). The styles come from
-// the property metadata. The colourspaces and roles of the native config are in
-// kColourspaces, which is generated from the config header, along with the style of
-// each colourspace.
+// The colour management vocabulary of OFX 1.5 (ofxColour.h). The styles are
+// ColourManagementStyle, generated in ofxEnums.h from the property metadata. The
+// colourspaces and roles of the native config are in kColourspaces, which is
+// generated from the config header, along with the style of each colourspace.
 
 #include <ofxColour.h>
 
 #include "openfx/ofxColourspaceList.h"
-#include "openfx/ofxPropsMetadata.h"
+#include "openfx/ofxEnums.h"
 
-#include <cstddef>
-#include <optional>
 #include <string_view>
 
 namespace openfx {
 
-// The values of kOfxImageEffectPropColourManagementStyle, in the order the
-// specification lists them, which is increasing: OCIO > Full > Core > Basic.
-enum class ColourManagementStyle { None, Basic, Core, Full, OCIO };
-
-namespace detail {
-inline constexpr auto& kStyleNames =
-    prop_enum_values::OfxImageEffectPropColourManagementStyle;
-static_assert(
-    kStyleNames.size() == std::size_t(ColourManagementStyle::OCIO) + 1 &&
-        std::string_view(kStyleNames[std::size_t(ColourManagementStyle::OCIO)]) ==
-            kOfxImageEffectColourManagementOCIO,
-    "ColourManagementStyle must list the property's values in order");
-}  // namespace detail
-
-constexpr const char* colourManagementStyleName(ColourManagementStyle style) {
-  return detail::kStyleNames[std::size_t(style)];
-}
-
-inline std::optional<ColourManagementStyle> colourManagementStyleFromName(
-    std::string_view name) {
-  for (std::size_t i = 0; i < detail::kStyleNames.size(); ++i)
-    if (name == detail::kStyleNames[i])
-      return ColourManagementStyle(i);
-  return std::nullopt;
-}
+// colourspaceAllowedIn() compares styles, so they must be in increasing order,
+// as the specification lists them.
+static_assert(ColourManagementStyle::None < ColourManagementStyle::Basic &&
+                  ColourManagementStyle::Basic < ColourManagementStyle::Core &&
+                  ColourManagementStyle::Core < ColourManagementStyle::Full &&
+                  ColourManagementStyle::Full < ColourManagementStyle::OCIO,
+              "ColourManagementStyle must list the styles in increasing order");
 
 // The least capable style in which a colourspace or role may be used.
 constexpr ColourManagementStyle colourspaceStyle(const ColourspaceInfo& info) {

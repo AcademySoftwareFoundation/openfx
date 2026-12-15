@@ -729,6 +729,7 @@ These are the list of properties used by the Image Effects API.
      - OfxImageEffectContextPaint
      - OfxImageEffectContextGeneral
      - OfxImageEffectContextRetimer
+   enum: Context
 */
 #define kOfxImageEffectPropSupportedContexts "OfxImageEffectPropSupportedContexts"
 
@@ -780,6 +781,7 @@ Some plugins, for whatever reason, may only be able to have a single instance in
      - OfxImageEffectRenderUnsafe
      - OfxImageEffectRenderInstanceSafe
      - OfxImageEffectRenderFullySafe
+   enum: RenderThreadSafety
 */
 #define kOfxImageEffectPluginRenderThreadSafety "OfxImageEffectPluginRenderThreadSafety"
 
@@ -928,6 +930,7 @@ This property is set to kOfxHostNativeOriginBottomLeft pre V1.4 and was to be di
      - kOfxImageEffectHostPropNativeOriginBottomLeft
      - kOfxImageEffectHostPropNativeOriginTopLeft
      - kOfxImageEffectHostPropNativeOriginCenter
+   enum: NativeOrigin
 */
 #define kOfxImageEffectHostPropNativeOrigin  "OfxImageEffectHostPropNativeOrigin"
 
@@ -1068,6 +1071,7 @@ On a clip, it indicates that the clip needs temporal access to images.
      - OfxImageEffectContextPaint
      - OfxImageEffectContextGeneral
      - OfxImageEffectContextRetimer
+   enum: Context
  */
 #define kOfxImageEffectPropContext "OfxImageEffectPropContext"
 
@@ -1090,6 +1094,13 @@ Note that for a clip, this is the value set by the clip preferences action, not 
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
+   enumerators:
+     - OfxBitDepthByte
+     - OfxBitDepthShort
+     - OfxBitDepthFloat
+     - OfxBitDepthHalf
+     - OfxBitDepthNone
 */
 #define kOfxImageEffectPropPixelDepth "OfxImageEffectPropPixelDepth"
 
@@ -1110,6 +1121,12 @@ Note that for a clip, this is the value set by the clip preferences action, not 
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
+   enumerators:
+     - OfxImageComponentRGBA
+     - OfxImageComponentRGB
+     - OfxImageComponentAlpha
+     - OfxImageComponentNone
 */
 #define kOfxImageEffectPropComponents "OfxImageEffectPropComponents"
 
@@ -1180,6 +1197,7 @@ This is the actual value of the component depth, before any mapping by clip pref
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
 */
 #define kOfxImageClipPropUnmappedPixelDepth "OfxImageClipPropUnmappedPixelDepth"
 
@@ -1198,6 +1216,7 @@ This is the actual value of the component depth, before any mapping by clip pref
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
 */
 #define kOfxImageClipPropUnmappedComponents "OfxImageClipPropUnmappedComponents"
 
@@ -1216,6 +1235,7 @@ See the documentation on clip preferences for more details on how this is used w
      - OfxImageOpaque
      - OfxImageAlphaPremultiplied
      - OfxImageAlphaUnPremultiplied
+   enum: PreMultiplication
 */
 #define kOfxImageEffectPropPreMultiplication "OfxImageEffectPropPreMultiplication"
 
@@ -1252,6 +1272,7 @@ The default for a plugin is to have none set, the plugin \em must define at leas
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
 */
 #define kOfxImageEffectPropSupportedPixelDepths "OfxImageEffectPropSupportedPixelDepths"
 
@@ -1274,6 +1295,7 @@ The default for a clip descriptor is to have none set, the plugin \em must defin
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
 */
 #define kOfxImageEffectPropSupportedComponents "OfxImageEffectPropSupportedComponents"
 
@@ -1435,6 +1457,7 @@ If the plugin descriptor has this property set to "true", the plugin is expected
     values:
       - "false"
       - "true"
+    enum: none
  */
 #define kOfxImageEffectPropNoSpatialAwareness "OfxImageEffectPropNoSpatialAwareness"
 
@@ -1457,6 +1480,7 @@ A plugin could react to this property by
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5.1"
  */
 #define kOfxImageEffectPropThumbnailRender "OfxImageEffectPropThumbnailRender"
@@ -1539,6 +1563,7 @@ This contains the duration of the plug-in effect, in frames.
       - OfxFieldNone
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
  */
 #define kOfxImageClipPropFieldOrder "OfxImageClipPropFieldOrder"
 
@@ -1637,6 +1662,14 @@ Row bytes is not supported for OpenCL Images or Metal textures (see ::kOfxImageE
       - OfxFieldBoth
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
+    enumerators:
+      - OfxFieldNone
+      - OfxFieldBoth
+      - OfxFieldLower
+      - OfxFieldUpper
+      - OfxFieldSingle
+      - OfxFieldDoubled
  */
 #define kOfxImagePropField "OfxImagePropField"
 
@@ -1673,6 +1706,7 @@ Note that if it fetches kOfxImageFieldSingle and the host stores images natively
       - OfxFieldBoth
       - OfxFieldSingle
       - OfxFieldDoubled
+    enum: Field
  */
 #define kOfxImageClipPropFieldExtraction "OfxImageClipPropFieldExtraction"
 
@@ -1691,6 +1725,7 @@ Note that if it fetches kOfxImageFieldSingle and the host stores images natively
       - OfxFieldBoth
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
  */
 #define kOfxImageEffectPropFieldToRender "OfxImageEffectPropFieldToRender"
 
@@ -1785,6 +1820,7 @@ If \ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to
     values:
       - OfxUnlicensedContinue
       - OfxUnlicensedFail
+    enum: UnlicensedBehaviour
 */
 #define kOfxImageEffectPropBehaviourWhenUnlicensed "OfxImageEffectPropBehaviourWhenUnlicensed"
 

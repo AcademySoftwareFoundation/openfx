@@ -856,6 +856,7 @@ Argument property for the ::kOfxActionInstanceChanged action.
       - OfxChangeUserEdited
       - OfxChangePluginEdited
       - OfxChangeTime
+    enum: ChangeReason
 */
 #define kOfxPropChangeReason "OfxPropChangeReason"
 

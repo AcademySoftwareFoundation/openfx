@@ -220,6 +220,15 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropSupportedComponents>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelComponents> supportedComponentsEnums() const {
+        std::vector<PixelComponents> result;
+        for (const CStringView& value : supportedComponentsAll())
+            if (auto e = pixelComponentsFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     ClipDescriptor& setSupportedComponents(StringArg value, int index = 0) {
         props_.set<PropId::OfxImageEffectPropSupportedComponents>(value.c_str(), index);
         return *this;
@@ -352,6 +361,15 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropSupportedComponents>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelComponents> supportedComponentsEnums() const {
+        std::vector<PixelComponents> result;
+        for (const CStringView& value : supportedComponentsAll())
+            if (auto e = pixelComponentsFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     // kOfxImageEffectPropTemporalClipAccess
     bool temporalClipAccess() const {
         return props_.get<PropId::OfxImageEffectPropTemporalClipAccess>();
@@ -444,6 +462,12 @@ public:
     // kOfxImageEffectPropPreMultiplication
     CStringView preMultiplication() const {
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PreMultiplication> preMultiplicationEnum() const {
+        return preMultiplicationFromName(preMultiplication());
     }
 
     // kOfxImagePropPixelAspectRatio
@@ -663,6 +687,15 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropSupportedContexts>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<Context> supportedContextsEnums() const {
+        std::vector<Context> result;
+        for (const CStringView& value : supportedContextsAll())
+            if (auto e = contextFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     EffectDescriptor& setSupportedContexts(StringArg value, int index = 0) {
         props_.set<PropId::OfxImageEffectPropSupportedContexts>(value.c_str(), index);
         return *this;
@@ -722,6 +755,12 @@ public:
     // kOfxImageEffectPluginRenderThreadSafety
     CStringView renderThreadSafety() const {
         return props_.get<PropId::OfxImageEffectPluginRenderThreadSafety>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<RenderThreadSafety> renderThreadSafetyEnum() const {
+        return renderThreadSafetyFromName(renderThreadSafety());
     }
 
     EffectDescriptor& setRenderThreadSafety(StringArg value) {
@@ -821,6 +860,15 @@ public:
 
     std::vector<CStringView> supportedPixelDepthsAll() const {
         return props_.getAll<PropId::OfxImageEffectPropSupportedPixelDepths>();
+    }
+
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelDepth> supportedPixelDepthsEnums() const {
+        std::vector<PixelDepth> result;
+        for (const CStringView& value : supportedPixelDepthsAll())
+            if (auto e = pixelDepthFromName(value))
+                result.push_back(*e);
+        return result;
     }
 
     EffectDescriptor& setSupportedPixelDepths(StringArg value, int index = 0) {
@@ -1041,6 +1089,15 @@ public:
         return props_.getAll<PropId::OfxOpenGLPropPixelDepth>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelDepth> openGLPixelDepthEnums() const {
+        std::vector<PixelDepth> result;
+        for (const CStringView& value : openGLPixelDepthAll())
+            if (auto e = pixelDepthFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     EffectDescriptor& setOpenGLPixelDepth(StringArg value, int index = 0) {
         props_.set<PropId::OfxOpenGLPropPixelDepth>(value.c_str(), index);
         return *this;
@@ -1115,6 +1172,12 @@ public:
     // kOfxImageEffectPropColourManagementStyle (optional)
     CStringView colourManagementStyle() const {
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
+        return colourManagementStyleFromName(colourManagementStyle());
     }
 
     EffectDescriptor& setColourManagementStyle(StringArg value) {
@@ -1330,6 +1393,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
+        return colourManagementStyleFromName(colourManagementStyle());
+    }
+
     // kOfxImageEffectPropDisplayColourspace (optional)
     CStringView displayColourspace() const {
         return props_.get<PropId::OfxImageEffectPropDisplayColourspace>();
@@ -1377,6 +1446,12 @@ public:
     // kOfxImageEffectPropPreMultiplication
     CStringView preMultiplication() const {
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PreMultiplication> preMultiplicationEnum() const {
+        return preMultiplicationFromName(preMultiplication());
     }
 
     // kOfxImageEffectPropRenderScale
@@ -1557,6 +1632,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<UnlicensedBehaviour> behaviourWhenUnlicensedEnum() const {
+        return unlicensedBehaviourFromName(behaviourWhenUnlicensed());
+    }
+
 };
 
 // Property set accessor for: ImageEffectActionDescribeInContext_InArgs
@@ -1723,6 +1804,12 @@ public:
     // kOfxImageEffectPropPreMultiplication
     CStringView preMultiplication() const {
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PreMultiplication> preMultiplicationEnum() const {
+        return preMultiplicationFromName(preMultiplication());
     }
 
     ImageEffectActionGetClipPreferences_OutArgs& setPreMultiplication(StringArg value) {
@@ -2086,6 +2173,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<UnlicensedBehaviour> behaviourWhenUnlicensedEnum() const {
+        return unlicensedBehaviourFromName(behaviourWhenUnlicensed());
+    }
+
 };
 
 // Property set accessor for: ImageEffectHost
@@ -2165,6 +2258,15 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropSupportedComponents>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelComponents> supportedComponentsEnums() const {
+        std::vector<PixelComponents> result;
+        for (const CStringView& value : supportedComponentsAll())
+            if (auto e = pixelComponentsFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     // kOfxImageEffectPropSupportedContexts
     CStringView supportedContexts(int index = 0) const {
         return props_.get<PropId::OfxImageEffectPropSupportedContexts>(index);
@@ -2174,6 +2276,15 @@ public:
         return props_.getAll<PropId::OfxImageEffectPropSupportedContexts>();
     }
 
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<Context> supportedContextsEnums() const {
+        std::vector<Context> result;
+        for (const CStringView& value : supportedContextsAll())
+            if (auto e = contextFromName(value))
+                result.push_back(*e);
+        return result;
+    }
+
     // kOfxImageEffectPropSupportedPixelDepths
     CStringView supportedPixelDepths(int index = 0) const {
         return props_.get<PropId::OfxImageEffectPropSupportedPixelDepths>(index);
@@ -2181,6 +2292,15 @@ public:
 
     std::vector<CStringView> supportedPixelDepthsAll() const {
         return props_.getAll<PropId::OfxImageEffectPropSupportedPixelDepths>();
+    }
+
+    // As enums, leaving out any value the enum doesn't cover
+    std::vector<PixelDepth> supportedPixelDepthsEnums() const {
+        std::vector<PixelDepth> result;
+        for (const CStringView& value : supportedPixelDepthsAll())
+            if (auto e = pixelDepthFromName(value))
+                result.push_back(*e);
+        return result;
     }
 
     // kOfxImageEffectPropSupportsMultipleClipDepths ("OfxImageEffectPropMultipleClipDepths")
@@ -2318,6 +2438,12 @@ public:
         return props_.get<PropId::OfxImageEffectHostPropNativeOrigin>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<NativeOrigin> nativeOriginEnum() const {
+        return nativeOriginFromName(nativeOrigin());
+    }
+
     // kOfxImageEffectPropColourManagementAvailableConfigs (optional)
     CStringView colourManagementAvailableConfigs(int index = 0) const {
         return props_.get<PropId::OfxImageEffectPropColourManagementAvailableConfigs>(index);
@@ -2330,6 +2456,12 @@ public:
     // kOfxImageEffectPropColourManagementStyle (optional)
     CStringView colourManagementStyle() const {
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
+        return colourManagementStyleFromName(colourManagementStyle());
     }
 
 };
@@ -2641,6 +2773,12 @@ public:
     // kOfxImageEffectPropPreMultiplication
     CStringView preMultiplication() const {
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<PreMultiplication> preMultiplicationEnum() const {
+        return preMultiplicationFromName(preMultiplication());
     }
 
     // kOfxImageEffectPropRenderScale
@@ -2961,6 +3099,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamBoolean& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -3260,6 +3404,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamBytes& setCacheInvalidation(StringArg value) {
@@ -3631,6 +3781,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamChoice& setCacheInvalidation(StringArg value) {
@@ -4084,6 +4240,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamCustom& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -4130,6 +4292,12 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<DoubleType> doubleTypeEnum() const {
+        return doubleTypeFromName(doubleType());
+    }
+
     ParamDouble& setDoubleType(StringArg value) {
         props_.set<PropId::OfxParamPropDoubleType>(value.c_str());
         return *this;
@@ -4138,6 +4306,12 @@ public:
     // kOfxParamPropDefaultCoordinateSystem
     CStringView defaultCoordinateSystem() const {
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
+        return coordinateSystemFromName(defaultCoordinateSystem());
     }
 
     ParamDouble& setDefaultCoordinateSystem(StringArg value) {
@@ -4415,6 +4589,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamDouble& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -4601,6 +4781,12 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<DoubleType> doubleTypeEnum() const {
+        return doubleTypeFromName(doubleType());
+    }
+
     ParamDouble2D& setDoubleType(StringArg value) {
         props_.set<PropId::OfxParamPropDoubleType>(value.c_str());
         return *this;
@@ -4609,6 +4795,12 @@ public:
     // kOfxParamPropDefaultCoordinateSystem
     CStringView defaultCoordinateSystem() const {
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
+        return coordinateSystemFromName(defaultCoordinateSystem());
     }
 
     ParamDouble2D& setDefaultCoordinateSystem(StringArg value) {
@@ -4927,6 +5119,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamDouble2D& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -5141,6 +5339,12 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<DoubleType> doubleTypeEnum() const {
+        return doubleTypeFromName(doubleType());
+    }
+
     ParamDouble3D& setDoubleType(StringArg value) {
         props_.set<PropId::OfxParamPropDoubleType>(value.c_str());
         return *this;
@@ -5149,6 +5353,12 @@ public:
     // kOfxParamPropDefaultCoordinateSystem
     CStringView defaultCoordinateSystem() const {
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
+        return coordinateSystemFromName(defaultCoordinateSystem());
     }
 
     ParamDouble3D& setDefaultCoordinateSystem(StringArg value) {
@@ -5465,6 +5675,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamDouble3D& setCacheInvalidation(StringArg value) {
@@ -6093,6 +6309,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamInteger& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -6563,6 +6785,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamInteger2D& setCacheInvalidation(StringArg value) {
@@ -7063,6 +7291,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamInteger3D& setCacheInvalidation(StringArg value) {
@@ -7741,6 +7975,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamParametric& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -7977,6 +8217,12 @@ public:
     // kOfxParamPropColourManagement
     CStringView colourManagement() const {
         return props_.get<PropId::OfxParamPropColourManagement>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ParamColourManagement> colourManagementEnum() const {
+        return paramColourManagementFromName(colourManagement());
     }
 
     ParamRGB& setColourManagement(StringArg value) {
@@ -8260,6 +8506,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamRGB& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -8452,6 +8704,12 @@ public:
     // kOfxParamPropColourManagement
     CStringView colourManagement() const {
         return props_.get<PropId::OfxParamPropColourManagement>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ParamColourManagement> colourManagementEnum() const {
+        return paramColourManagementFromName(colourManagement());
     }
 
     ParamRGBA& setColourManagement(StringArg value) {
@@ -8733,6 +8991,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamRGBA& setCacheInvalidation(StringArg value) {
@@ -9299,6 +9563,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamStrChoice& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -9333,6 +9603,12 @@ public:
     // kOfxParamPropStringMode
     CStringView stringMode() const {
         return props_.get<PropId::OfxParamPropStringMode>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<StringMode> stringModeEnum() const {
+        return stringModeFromName(stringMode());
     }
 
     ParamString& setStringMode(StringArg value) {
@@ -9620,6 +9896,12 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
+    }
+
     ParamString& setCacheInvalidation(StringArg value) {
         props_.set<PropId::OfxParamPropCacheInvalidation>(value.c_str());
         return *this;
@@ -9742,6 +10024,12 @@ public:
     // kOfxParamPropCacheInvalidation
     CStringView cacheInvalidation() const {
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<CacheInvalidation> cacheInvalidationEnum() const {
+        return cacheInvalidationFromName(cacheInvalidation());
     }
 
     ParamValue& setCacheInvalidation(StringArg value) {

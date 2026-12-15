@@ -8,6 +8,7 @@
     "formatVersion",
     "generatedBy",
     "properties",
+    "enums",
     "propertySets",
     "fragments",
     "actions",
@@ -26,6 +27,12 @@
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/cname" },
       "additionalProperties": { "$ref": "#/$defs/property" }
+    },
+    "enums": {
+      "description": "The enums that enum properties' values belong to, by name.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/enumName" },
+      "additionalProperties": { "$ref": "#/$defs/enum" }
     },
     "propertySets": {
       "type": "object",
@@ -72,6 +79,47 @@
       "description": "The C name of an action, or a name for an action-like call that has no #define (such as CustomParamInterpFunc).",
       "type": "string",
       "pattern": "^(kOfx[A-Za-z0-9_]+|[A-Z][A-Za-z0-9]*)$"
+    },
+    "enumName": {
+      "description": "The name of an enum, as a property's @propdef gives it in its enum key.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "enum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["properties", "values"],
+      "properties": {
+        "properties": {
+          "description": "The C names of the properties whose values belong to the enum.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/cname" },
+          "uniqueItems": true
+        },
+        "values": {
+          "description": "The enum's values, the union of its properties' values, in enumerator order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "name", "enumerator"],
+            "properties": {
+              "value": { "type": "string" },
+              "name": {
+                "description": "The C name of the value's #define, or null if it has none.",
+                "oneOf": [{ "$ref": "#/$defs/cname" }, { "type": "null" }]
+              },
+              "enumerator": {
+                "description": "The enumerator's name: the C name without the prefix that the C names of the enum's values share, unless the metadata names it.",
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z0-9_]*$"
+              }
+            }
+          }
+        }
+      }
     },
     "version": {
       "type": "string",
@@ -130,6 +178,10 @@
               "value": { "type": "string" }
             }
           }
+        },
+        "enum": {
+          "description": "The enum, in enums, that the values of an enum property belong to. An enum property without one has no enum.",
+          "$ref": "#/$defs/enumName"
         },
         "default": {
           "description": "The default value: one element per dimension, or one element for all.",
