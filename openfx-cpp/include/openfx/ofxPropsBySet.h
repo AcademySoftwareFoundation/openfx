@@ -747,6 +747,7 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
 { "ParamStrChoice", {
    { "OfxParamPropChoiceOption", prop_defs[PropId::OfxParamPropChoiceOption], false, true, false },
    { "OfxParamPropChoiceEnum", prop_defs[PropId::OfxParamPropChoiceEnum], false, true, false },
+   { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], false, true, false },
    { "OfxPropType", prop_defs[PropId::OfxPropType], true, false, false },
    { "OfxPropName", prop_defs[PropId::OfxPropName], true, false, false },
    { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], false, true, false },

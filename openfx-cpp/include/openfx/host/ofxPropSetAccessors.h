@@ -6742,6 +6742,15 @@ public:
         return props_.getAll<PropId::OfxParamPropChoiceEnum>();
     }
 
+    // kOfxParamPropChoiceOrder
+    int choiceOrder(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceOrder>(index);
+    }
+
+    std::vector<int> choiceOrderAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceOrder>();
+    }
+
     // kOfxPropType
     CStringView type() const {
         return props_.get<PropId::OfxPropType>();

@@ -1644,7 +1644,8 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxParamPropChoiceOrder`
 - **Type**: int
 - **Dimension**: Variable (0 or more)
-- **Used in Property Sets**: :ref:`ParamChoice <propset_ParamChoice>` (plugin)
+- **Used in Property Sets**: :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin)
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropChoiceOrder`.
 
 .. _prop_OfxParamPropDigits:

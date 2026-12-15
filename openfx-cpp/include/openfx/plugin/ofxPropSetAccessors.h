@@ -8502,6 +8502,41 @@ public:
         return *this;
     }
 
+    // kOfxParamPropChoiceOrder
+    int choiceOrder(int index = 0) const {
+        return props_.get<PropId::OfxParamPropChoiceOrder>(index);
+    }
+
+    std::vector<int> choiceOrderAll() const {
+        return props_.getAll<PropId::OfxParamPropChoiceOrder>();
+    }
+
+    ParamStrChoice& setChoiceOrder(int value, int index = 0) {
+        props_.set<PropId::OfxParamPropChoiceOrder>(value, index);
+        return *this;
+    }
+
+    // Add a value after the last one
+    ParamStrChoice& appendChoiceOrder(int value) {
+        props_.set<PropId::OfxParamPropChoiceOrder>(value, props_.getDimension<PropId::OfxParamPropChoiceOrder>());
+        return *this;
+    }
+
+    // Set all values from a container (vector, array, span, etc.)
+    // SFINAE: only for a container, not a number, string or struct
+    template<typename Container,
+             typename = std::enable_if_t<::openfx::detail::is_value_list_v<Container>>>
+    ParamStrChoice& setChoiceOrder(const Container& values) {
+        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
+        return *this;
+    }
+
+    // Set all values from an initializer list (e.g., {1, 2, 3})
+    ParamStrChoice& setChoiceOrder(std::initializer_list<int> values) {
+        props_.setAll<PropId::OfxParamPropChoiceOrder>(values);
+        return *this;
+    }
+
     // kOfxPropType
     CStringView type() const {
         return props_.get<PropId::OfxPropType>();

@@ -320,3 +320,18 @@ TEST_CASE(a_menu_defaults_to_its_first_option_and_refuses_an_id_it_lacks) {
   CHECK(refused);
   CHECK(kMenu.valueOf(params) == "add");
 }
+
+TEST_CASE(a_str_choice_takes_a_choice_order) {
+  tests::Effect effect;
+  plugin::ParamSet descriptor(effect.handle(), effect.suites);
+  descriptor.defineStrChoice("mode")
+      .setChoiceOption({"Add", "Screen", "Multiply"})
+      .setChoiceEnum({"add", "screen", "multiply"})
+      .setChoiceOrder({0, 2, 1});
+
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  plugin::ParamSet params(instance.handle(), effect.suites);
+  CHECK(params.get<plugin::StrChoiceParam>("mode").accessor().choiceOrderAll() ==
+        std::vector<int>{0, 2, 1});
+}

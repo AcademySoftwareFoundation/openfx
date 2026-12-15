@@ -784,6 +784,7 @@ value occurs twice in the list; plugins should not do that.
     @propdef
     type: int
     dimension: N
+    introduced: "1.5"
 */
 #define kOfxParamPropChoiceOrder "OfxParamPropChoiceOrder"
 
@@ -1648,6 +1649,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     props:
       - OfxParamPropChoiceOption
       - OfxParamPropChoiceEnum
+      - OfxParamPropChoiceOrder
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
       - ParamValue_REF

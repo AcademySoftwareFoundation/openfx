@@ -986,6 +986,7 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxParamPropCanUndo <prop_OfxParamPropCanUndo>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropCanUndo`)
 - :ref:`OfxParamPropChoiceEnum <prop_OfxParamPropChoiceEnum>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropChoiceEnum`)
 - :ref:`OfxParamPropChoiceOption <prop_OfxParamPropChoiceOption>` - Type: string, Dimension: Variable (doc: :c:macro:`kOfxParamPropChoiceOption`)
+- :ref:`OfxParamPropChoiceOrder <prop_OfxParamPropChoiceOrder>` - Type: int, Dimension: Variable (doc: :c:macro:`kOfxParamPropChoiceOrder`)
 - :ref:`OfxParamPropDataPtr <prop_OfxParamPropDataPtr>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxParamPropDataPtr`)
 - :ref:`OfxParamPropDefault <prop_OfxParamPropDefault>` - Type: int/double/string/pointer, Dimension: Variable (doc: :c:macro:`kOfxParamPropDefault`)
 - :ref:`OfxParamPropEnabled <prop_OfxParamPropEnabled>` - Type: bool, Dimension: 1 (doc: :c:macro:`kOfxParamPropEnabled`)

@@ -1543,6 +1543,7 @@
         "int"
       ],
       "dimension": 0,
+      "introduced": "1.5",
       "doc": "Set values the host should store for a choice parameter.\n\n(read/write),\n`OfxParamPropChoiceOption`\n\nThis property specifies the order in which the options are presented.\nSee @ref \"Choice Parameters\" for more details.\nThis property is optional; if not set, the host will present the options in\ntheir natural order.\n\nThis property is useful when changing order of choice param options, or adding\nnew options in the middle, in a new version of the plugin.\n\n@verbatim\nPlugin v1:\nOption = {\"OptA\", \"OptB\", \"OptC\"}\nOrder = {1, 2, 3}\n\nPlugin v2:\n// will be shown as OptA / OptB / NewOpt / OptC\nOption = {\"OptA\", \"OptB\", \"OptC\", NewOpt\"}\nOrder = {1, 2, 4, 3}\n@endverbatim\n\nNote that this only affects the host UI's display order; the project still\nstores the index of the selected option as always. Plugins should never\nreorder existing options if they desire backward compatibility.\n\nValues may be arbitrary 32-bit integers. Behavior is undefined if the same\nvalue occurs twice in the list; plugins should not do that.\n\n\\since Version 1.5"
     },
     "kOfxParamPropColourManagement": {
@@ -5164,6 +5165,10 @@
         },
         {
           "name": "kOfxParamPropChoiceEnum",
+          "write": "plugin"
+        },
+        {
+          "name": "kOfxParamPropChoiceOrder",
           "write": "plugin"
         },
         {
