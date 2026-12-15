@@ -28,7 +28,14 @@ class Clip {
   std::unique_ptr<PropertyAccessor>
       clipProps_;  // Accessor: use a pointer to defer construction
 
-  const PropertyAccessor& acc() const { return *clipProps_; }
+  // The clip's properties. An empty Clip has none, and reading one is a bug in
+  // the plugin, so it throws rather than dereferencing null.
+  PropertyAccessor& acc() const {
+    if (!clipProps_)
+      throw ClipNotFoundException(kOfxStatErrBadHandle,
+                                  "empty Clip: there is no clip to read");
+    return *clipProps_;
+  }
 
   // Look up the clip by name with clipGetHandle. If the host returns kOfxStatOK
   // without a clip or its property set, the clip was not found either, and the
@@ -161,9 +168,10 @@ class Clip {
   // Typed accessor for this clip's properties.
   propsets::ClipInstance accessor() const { return propsets::ClipInstance(acc()); }
 
-  // Accessor for PropertyAccessor. Must not be called on an empty Clip.
-  PropertyAccessor& props() { return *clipProps_; }
-  const PropertyAccessor& props() const { return *clipProps_; }
+  // Accessor for PropertyAccessor. Like every getter here, this throws
+  // ClipNotFoundException on an empty Clip.
+  PropertyAccessor& props() { return acc(); }
+  const PropertyAccessor& props() const { return acc(); }
 
   // Explicit conversions to the handle types
   explicit operator OfxPropertySetHandle() const { return clipPropSet_; }

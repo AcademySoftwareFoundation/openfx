@@ -9,7 +9,10 @@
 #include <ofxImageEffect.h>
 #include <openfx/host/ofxEffect.h>
 #include <openfx/host/ofxPropertySet.h>
+#include <openfx/plugin/ofxClip.h>
 #include <openfx/plugin/ofxImage.h>
+
+#include <string>
 
 #include "harness.h"
 
@@ -57,4 +60,23 @@ TEST_CASE(a_cpu_image_has_data_and_no_opencl_image) {
   CHECK(cpu.wrapped.data() == pixels);
   CHECK(cpu.wrapped.rowBytes() == static_cast<int>(sizeof pixels[0]));
   CHECK(cpu.wrapped.openCLImage() == nullptr);
+}
+
+TEST_CASE(reading_an_empty_image_or_clip_throws) {
+  const plugin::Image empty;
+  CHECK(!empty);
+  CHECK_THROWS_AS(empty.bounds(), openfx::ImageNotFoundException);
+  CHECK_THROWS_AS(empty.data(), openfx::ImageNotFoundException);
+  CHECK_THROWS_AS(empty.depthEnum(), openfx::ImageNotFoundException);
+  CHECK_THROWS_AS(empty.props(), openfx::ImageNotFoundException);
+  try {
+    (void)empty.rowBytes();
+  } catch (const openfx::OfxException& e) {
+    CHECK(e.code() == kOfxStatErrBadHandle);
+    CHECK(std::string(e.what()).find("empty Image") != std::string::npos);
+  }
+
+  const plugin::Clip clip;
+  CHECK_THROWS_AS(clip.name(), openfx::ClipNotFoundException);
+  CHECK_THROWS_AS(clip.props(), openfx::ClipNotFoundException);
 }

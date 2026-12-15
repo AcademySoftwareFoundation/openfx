@@ -28,7 +28,15 @@ class Image {
   OfxPropertySetHandle image_{};  // the image's handle, which is its property set
   std::unique_ptr<PropertyAccessor> imageProps_;  // Use a pointer to defer construction
 
-  const PropertyAccessor& acc() const { return *imageProps_; }
+  // The image's properties. An empty Image has none, and reading one is a bug
+  // in the plugin, so it throws rather than dereferencing null.
+  PropertyAccessor& acc() const {
+    if (!imageProps_)
+      throw ImageNotFoundException(kOfxStatErrBadHandle,
+                                   "empty Image: there is no image to read; test "
+                                   "`if (image)` first");
+    return *imageProps_;
+  }
 
   // Return the image from clipGetImage, or null if clipGetImage returns
   // kOfxStatFailed. The specification defines that status as "the image does
@@ -161,9 +169,10 @@ class Image {
   // Typed accessor for this image's properties.
   propsets::Image accessor() const { return propsets::Image(acc()); }
 
-  // Get the PropertyAccessor. Must not be called on an empty Image.
-  PropertyAccessor& props() { return *imageProps_; }
-  const PropertyAccessor& props() const { return *imageProps_; }
+  // Get the PropertyAccessor. Like every getter here, this throws
+  // ImageNotFoundException on an empty Image.
+  PropertyAccessor& props() { return acc(); }
+  const PropertyAccessor& props() const { return acc(); }
 
   // Get the underlying handle
   OfxPropertySetHandle handle() const { return image_; }
