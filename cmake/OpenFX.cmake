@@ -22,6 +22,33 @@ else()
   set(ARCHDIR "unknown-arch")
 endif()
 
+# Make the plugin <target> export only the OFX entry points, whatever
+# visibility its code and its static libraries were built with, so that it
+# shares no symbols with its host or with other plugins. Hidden visibility
+# alone doesn't do this: libc++ typeinfo and static libraries built with
+# default visibility still export symbols.
+#
+# On Windows this does nothing, since a DLL exports only what is marked
+# dllexport, which ofxCore.h does for the entry points. OfxSetHost is
+# optional, so it is a pattern, which a linker doesn't require to match.
+function(openfx_export_entry_points TARGET)
+  if(APPLE)
+    set(_ofx_exports "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}-exports.txt")
+    file(GENERATE OUTPUT "${_ofx_exports}"
+         CONTENT "_OfxGetNumberOfPlugins\n_OfxGetPlugin\n_OfxSetHost*\n")
+    target_link_options(${TARGET} PRIVATE
+                        "LINKER:-exported_symbols_list,${_ofx_exports}")
+  elseif(UNIX)
+    set(_ofx_exports "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}-exports.map")
+    file(GENERATE OUTPUT "${_ofx_exports}"
+         CONTENT "{\n  global: OfxGetNumberOfPlugins; OfxGetPlugin; OfxSetHost*;\n  local: *;\n};\n")
+    target_link_options(${TARGET} PRIVATE "LINKER:--version-script=${_ofx_exports}")
+  else()
+    return()
+  endif()
+  set_property(TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS "${_ofx_exports}")
+endfunction()
+
 # Add a new OFX plugin "target".
 #
 # Arguments: TARGET
@@ -89,27 +116,7 @@ function(add_ofx_plugin TARGET)
                                              CXX_VISIBILITY_PRESET hidden
                                              VISIBILITY_INLINES_HIDDEN ON)
 
-  # Export only the OFX entry points, whatever visibility the plugin's code
-  # and its static libraries were built with, so that a plugin shares no
-  # symbols with its host or with other plugins. On Windows, a DLL exports
-  # only what is marked dllexport, which ofxCore.h does for the entry points.
-  # OfxSetHost is optional, so it is a pattern, which a linker doesn't
-  # require to match.
-  if(APPLE)
-    set(_ofx_exports "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}-exports.txt")
-    file(GENERATE OUTPUT "${_ofx_exports}"
-         CONTENT "_OfxGetNumberOfPlugins\n_OfxGetPlugin\n_OfxSetHost*\n")
-    target_link_options(${TARGET} PRIVATE
-                        "LINKER:-exported_symbols_list,${_ofx_exports}")
-  elseif(UNIX)
-    set(_ofx_exports "${CMAKE_CURRENT_BINARY_DIR}/${TARGET}-exports.map")
-    file(GENERATE OUTPUT "${_ofx_exports}"
-         CONTENT "{\n  global: OfxGetNumberOfPlugins; OfxGetPlugin; OfxSetHost*;\n  local: *;\n};\n")
-    target_link_options(${TARGET} PRIVATE "LINKER:--version-script=${_ofx_exports}")
-  endif()
-  if(_ofx_exports)
-    set_property(TARGET ${TARGET} APPEND PROPERTY LINK_DEPENDS "${_ofx_exports}")
-  endif()
+  openfx_export_entry_points(${TARGET})
 
   # To install plugins: cmake --install Build
   install(

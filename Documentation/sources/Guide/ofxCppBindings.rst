@@ -454,6 +454,15 @@ reason the specification doesn't list) and ``in.renderScale()``.
      return kOfxStatOK;
    }
 
+The hooks get the strict accessor, since the specification requires every
+InstanceChanged in-arg, so reading one that a host leaves out throws. A plugin
+that tolerates such a host reads through ``in.soft()`` (see
+`Missing properties`_):
+
+.. code-block:: cpp
+
+   ChangeReason reason = in.soft().changeReasonEnum().value_or(ChangeReason::UserEdited);
+
 A property whose values are strings that the specification lists, such as
 the context, an image's field or a pixel depth, also has an enum getter:
 ``contextEnum()``, ``fieldEnum()``, ``fieldToRenderEnum()``, ``fieldOrderEnum()``,
@@ -1223,12 +1232,35 @@ Build with ``-fvisibility=hidden``, as a plugin should be anyway, or put the
 class in an anonymous namespace.
 
 A plugin should export only the OFX entry points, ``OfxGetNumberOfPlugins``,
-``OfxGetPlugin`` and ``OfxSetHost``. ``add_ofx_plugin()`` in ``cmake/OpenFX.cmake``
-builds with hidden visibility and links with an exported-symbols list on
-macOS and a version script on Linux, so nothing else is exported, not even
-from a static library built with default visibility. A Windows DLL exports
-only what is marked ``dllexport``, which ``OfxExport`` in ``ofxCore.h`` does for
-the entry points.
+``OfxGetPlugin`` and ``OfxSetHost``. Hidden visibility alone doesn't ensure
+that: libc++ gives some of its types default visibility, so a plugin built
+with ``-fvisibility=hidden`` still exports their typeinfo, and a static
+library built with default visibility exports its symbols from any plugin that
+links it. So on macOS and Linux a plugin should link with a list of the
+symbols to export (an exported-symbols list on macOS, a version script on
+Linux), so that nothing else is exported. ``OfxSetHost`` is optional, so the
+list gives it as a pattern, which a linker doesn't require to match.
+
+With CMake, ``add_ofx_plugin()`` builds with hidden visibility and links with
+that list. For a plugin target made some other way, call
+``openfx_export_entry_points()``. Both are in ``cmake/OpenFX.cmake``, which
+``find_package(openfx)`` includes when the package comes from Conan.
+
+.. code-block:: cmake
+
+   add_library(MyPlugin MODULE plugin.cpp)
+   openfx_export_entry_points(MyPlugin)
+
+With pcons 0.34 or later, set the plugin target's ``exported_symbols`` option:
+
+.. code-block:: python
+
+   plugin.set_option("exported_symbols", ["OfxGetNumberOfPlugins", "OfxGetPlugin", "OfxSetHost*"])
+
+A Windows DLL exports only what is marked ``dllexport``, which ``OfxExport``
+in ``ofxCore.h`` does for the entry points, so neither is needed there.
+``openfx_export_entry_points()`` does nothing on Windows, and pcons refuses a
+pattern there, so set the option only on other platforms.
 
 Link a plugin's dependencies, such as fmt, spdlog or OpenCV, statically,
 built with hidden visibility. A dependency that has to be a shared library

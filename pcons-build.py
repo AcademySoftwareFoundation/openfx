@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pcons>=0.29"]
+# dependencies = ["pcons>=0.34"]
 # ///
 # Copyright OpenFX and contributors to the OpenFX project.
 # SPDX-License-Identifier: BSD-3-Clause
@@ -398,6 +398,14 @@ def plugin_library(target: str, source_dir: Path, *, env, link=(), sources=None)
     )
     plugin.output_prefix = ""
     plugin.output_suffix = ".ofx"
+    # Export only the OFX entry points, as openfx_export_entry_points does in
+    # cmake/OpenFX.cmake. OfxSetHost is optional, so it is a pattern, which a
+    # linker doesn't require to match. On Windows, a DLL exports only what is
+    # marked dllexport.
+    if not platform.is_windows:
+        plugin.set_option(
+            "exported_symbols", ["OfxGetNumberOfPlugins", "OfxGetPlugin", "OfxSetHost*"]
+        )
     for lib in link:
         plugin.link(lib)
     return plugin
@@ -436,28 +444,10 @@ def ofx_plugin(target: str, source_dir: Path, *, env, link=(), sources=None):
     return plugin, bundle, plist
 
 
-# A plugin exports only the OFX entry points, as cmake/OpenFX.cmake arranges.
-# OfxSetHost is optional, so it is a pattern, which a linker doesn't require to
-# match. On Windows, a DLL exports only what is marked dllexport.
-if platform.is_macos:
-    PLUGIN_EXPORTS = write_file(
-        project.build_dir / "ofx-plugin-exports.txt",
-        "_OfxGetNumberOfPlugins\n_OfxGetPlugin\n_OfxSetHost*\n",
-    )
-    PLUGIN_EXPORTS_FLAG = f"-Wl,-exported_symbols_list,{PLUGIN_EXPORTS}"
-elif not platform.is_windows:
-    PLUGIN_EXPORTS = write_file(
-        project.build_dir / "ofx-plugin-exports.map",
-        "{\n  global: OfxGetNumberOfPlugins; OfxGetPlugin; OfxSetHost*;\n  local: *;\n};\n",
-    )
-    PLUGIN_EXPORTS_FLAG = f"-Wl,--version-script={PLUGIN_EXPORTS}"
-
-
 def plugin_env(base, *, opengl=False, opencl=False):
     e = base.clone()
     if not platform.is_windows:
         e.cxx.flags.append("-fvisibility=hidden")
-        e.link.flags.append(PLUGIN_EXPORTS_FLAG)
     if opengl:
         if platform.is_macos:
             e.Framework("OpenGL")
