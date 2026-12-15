@@ -1306,8 +1306,8 @@ static OfxStatus actionDescribe(OfxImageEffectHandle effect) {
   testPropertySetCompliance(accessor, "EffectDescriptor");
 
   // Low-level PropertyAccessor API
-  accessor.set<PropId::OfxPropLabel>("Property Tester v2")
-      .set<PropId::OfxImageEffectPluginPropGrouping>("OFX Examples")
+  accessor.set<PropId::OfxPropLabel>("C++ Property Tester")
+      .set<PropId::OfxImageEffectPluginPropGrouping>("OFX Example (C++)")
       .set<PropId::OfxImageEffectPropSupportsMultipleClipDepths>(false)
       .setAll<PropId::OfxImageEffectPropSupportedContexts>(supportedContexts)
       .setAll<PropId::OfxImageEffectPropSupportedPixelDepths>(supportedPixelDepths);
@@ -1324,8 +1324,8 @@ static OfxStatus actionDescribe(OfxImageEffectHandle effect) {
 
   // Simplified setters via property set class (same as above, but more convenient)
   // Also chainable for fluent interface!
-  effectDesc.setLabel("Property Tester V2")
-      .setGrouping("OFX Examples")
+  effectDesc.setLabel("C++ Property Tester")
+      .setGrouping("OFX Example (C++)")
       .setSupportsMultipleClipDepths(false)
       .setSupportedContexts(supportedContexts)
       .setSupportedPixelDepths(supportedPixelDepths);
@@ -1507,7 +1507,7 @@ static void setHostFunc(OfxHost* hostStruct) {
 // the plugin struct
 static OfxPlugin basicPlugin = {kOfxImageEffectPluginApi,
                                 1,
-                                "net.sf.openfx:PropertyTestPluginV2",
+                                "org.openeffects.cpp.propertyTester",
                                 1,
                                 0,
                                 setHostFunc,

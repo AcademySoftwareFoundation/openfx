@@ -219,13 +219,13 @@ class CentreOverlay : public InteractPlugin<CentreOverlay, CentreOverlayState> {
 
 class GainPlugin : public ImageEffectPlugin {
  public:
-  static constexpr const char* kIdentifier = "org.openeffects.example.cppgain";
+  static constexpr const char* kIdentifier = "org.openeffects.cpp.gain";
 
  protected:
   OfxStatus describe(ImageEffect& effect) override {
     propsets::EffectDescriptor desc = effect.descriptor();
     desc.setLabel("C++ Gain")
-        .setGrouping("OFX Examples")
+        .setGrouping("OFX Example (C++)")
         .setSupportedContexts(
             {kOfxImageEffectContextFilter, kOfxImageEffectContextGeneral})
         .setSupportedPixelDepths({kOfxBitDepthFloat, kOfxBitDepthShort, kOfxBitDepthByte})

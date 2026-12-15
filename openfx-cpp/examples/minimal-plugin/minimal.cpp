@@ -29,14 +29,14 @@ float* rowOf(const ofx::Image& img, const OfxRectI& bounds, int y) {
 
 class MinimalPlugin : public ofx::ImageEffectPlugin {
  public:
-  static constexpr const char* kIdentifier = "org.openeffects.example.minimal";
+  static constexpr const char* kIdentifier = "org.openeffects.cpp.minimal";
 
  protected:
   // Describes what the plugin is and what it can do. Called once per binary.
   OfxStatus describe(ofx::ImageEffect& effect) override {
     effect.descriptor()
-        .setLabel("Minimal")
-        .setGrouping("OFX Examples")
+        .setLabel("C++ Minimal")
+        .setGrouping("OFX Example (C++)")
         .setSupportedContexts({kOfxImageEffectContextFilter})
         .setSupportedPixelDepths({kOfxBitDepthFloat});
     return kOfxStatOK;

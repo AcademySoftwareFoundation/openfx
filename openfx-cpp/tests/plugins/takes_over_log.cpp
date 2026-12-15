@@ -33,7 +33,7 @@ OfxStatus mainEntry(const char* action, const void*, OfxPropertySetHandle,
 
 OfxPlugin plugin = {kOfxImageEffectPluginApi,
                     1,
-                    "org.openeffects.test.takesOverLog",
+                    "org.openeffects.cpp.test.takesOverLog",
                     1,
                     0,
                     setHost,

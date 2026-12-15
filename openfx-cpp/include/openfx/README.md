@@ -83,7 +83,7 @@ hidden symbol visibility.
 ```cpp
 class MinimalPlugin : public ImageEffectPlugin {
  public:
-  static constexpr const char* kIdentifier = "org.openeffects.example.minimal";
+  static constexpr const char* kIdentifier = "org.openeffects.cpp.minimal";
 
  protected:
   // Describes what the plugin is and what it can do. Called once per binary.

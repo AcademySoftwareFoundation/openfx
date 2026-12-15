@@ -100,8 +100,8 @@ export OPENFX_TEST_CONFIG=/path/to/kit/config/ofxtest.toml
 /path/to/YourHost
 ```
 
-In the host, apply "Property Tester V2" (in the "OFX Examples" group) to a
-clip, change the effect's parameters and render. TestProps logs every
+In the host, apply "C++ Property Tester" (in the "OFX Example (C++)" group)
+to a clip, change the effect's parameters and render. TestProps logs every
 property it reads; to see only the audit, set `log = "warning"`. If your
 host discards its standard output, use `log-file`.
 
