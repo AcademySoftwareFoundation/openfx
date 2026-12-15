@@ -379,14 +379,13 @@ class PropertyAccessor {
     if constexpr (PropTraits_t<id>::dimension > 0) {
       constexpr int dim = PropTraits_t<id>::dimension;
       std::array<ValueType, dim> values;
-      readAll<ValueType>(PropTraits_t<id>::def.name, dim, values.begin());
+      readAll(PropTraits_t<id>::def.name, values);
       return values;
     } else {
       // Otherwise use std::vector for dynamic sizing. From soft(), a property
       // the set does not have has dimension 0, and so no values.
       std::vector<ValueType> values(getDimension<id>());
-      readAll<ValueType>(PropTraits_t<id>::def.name, static_cast<int>(values.size()),
-                         values.begin());
+      readAll(PropTraits_t<id>::def.name, values);
       return values;
     }
   }
@@ -404,14 +403,13 @@ class PropertyAccessor {
     if constexpr (PropTraits_t<id>::dimension > 0) {
       constexpr int dim = PropTraits_t<id>::dimension;
       std::array<ElementType, dim> values;
-      readAll<ElementType>(PropTraits_t<id>::def.name, dim, values.begin());
+      readAll(PropTraits_t<id>::def.name, values);
       return values;
     } else {
       // Otherwise use std::vector for dynamic sizing. From soft(), a property
       // the set does not have has dimension 0, and so no values.
       std::vector<ElementType> values(getDimension<id>());
-      readAll<ElementType>(PropTraits_t<id>::def.name, static_cast<int>(values.size()),
-                           values.begin());
+      readAll(PropTraits_t<id>::def.name, values);
       return values;
     }
   }
@@ -807,18 +805,20 @@ class PropertyAccessor {
     return std::nullopt;
   }
 
-  // Reads the first count values with one propGet*N call into out, each
-  // converted to T as read() converts it. One call keeps the strings valid
-  // together: under a next-call string lifetime, each further call would end
-  // the strings that the calls before it returned.
-  template <typename T, typename Out>
-  void readAll(const char* name, int count, Out out) const {
-    if (count == 0)
+  // Fills values, an array or vector already of the size to read, with one
+  // propGet*N call, each value converted as read() converts it. One call keeps
+  // the strings valid together: under a next-call string lifetime, each further
+  // call would end the strings that the calls before it returned.
+  template <typename Container>
+  void readAll(const char* name, Container& values) const {
+    if (values.empty())
       return;
+    using T = typename Container::value_type;
     using C = std::remove_const_t<decltype(cValue(std::declval<T>()))>;
-    std::vector<C> raw(count);
-    getRawN(name, count, raw.data());
-    std::transform(raw.begin(), raw.end(), out, [](C value) { return T(value); });
+    std::vector<C> raw(values.size());
+    getRawN(name, static_cast<int>(raw.size()), raw.data());
+    std::transform(raw.begin(), raw.end(), values.begin(),
+                   [](C value) { return T(value); });
   }
 
   // The same, but returns the fallback for a property that the set doesn't have.
