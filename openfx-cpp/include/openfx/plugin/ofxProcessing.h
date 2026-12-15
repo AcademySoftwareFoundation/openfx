@@ -74,7 +74,7 @@ void forEachRunOfRow(int y, int x1, int x2, const Run& run, const Dst& dst,
   const std::array<std::pair<int, int>, K> cover{coverage(srcs, y, x1, x2)...};
   const auto call = [&](int x, int n) {
     std::size_t i = 0;
-    const auto src = [&](const auto& view) {
+    [[maybe_unused]] const auto src = [&](const auto& view) {
       const std::pair<int, int>& c = cover[i++];
       return c.first <= x && x + n <= c.second ? view.pixel(x, y) : nullptr;
     };
