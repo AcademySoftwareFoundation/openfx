@@ -437,3 +437,31 @@ TEST_CASE(each_interact_instance_keeps_its_own_state) {
   CHECK(PenCount::alive == 0);
   Counter::instance().createStatus = kOfxStatOK;
 }
+
+// Effect code can redraw every live overlay of one effect instance, and no
+// other.
+TEST_CASE(an_effect_can_redraw_all_its_overlays) {
+  WithOverlay<Counter> overlay;
+  CountingInstance second(overlay.descriptor, overlay.instance);
+  tests::Instance otherEffect(*overlay.effect.contextDescriptor);
+  CountingInstance other(overlay.descriptor, otherEffect);
+  CHECK(overlay.interact.create() == kOfxStatOK);
+  CHECK(second.create() == kOfxStatOK);
+  CHECK(other.create() == kOfxStatOK);
+
+  Counter& counter = Counter::instance();
+  CHECK(counter.interactsOf(overlay.instance.handle()).size() == 2);
+  counter.redrawOverlays(overlay.instance.handle());
+  CHECK(overlay.interact.redraws == 1 && second.redraws == 1 && other.redraws == 0);
+
+  second.destroy();
+  counter.redrawOverlays(overlay.instance.handle());
+  CHECK(overlay.interact.redraws == 2 && second.redraws == 1 && other.redraws == 0);
+  counter.redrawOverlays(otherEffect.handle());
+  CHECK(other.redraws == 1);
+
+  overlay.interact.destroy();
+  other.destroy();
+  CHECK(counter.interactsOf(overlay.instance.handle()).empty());
+  CHECK(counter.interactsOf(otherEffect.handle()).empty());
+}

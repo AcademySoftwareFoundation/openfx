@@ -36,10 +36,14 @@
 #include <ofxInteract.h>
 #include <ofxKeySyms.h>
 
+#include <algorithm>
 #include <initializer_list>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
@@ -168,6 +172,11 @@ class Interact {
 // kOfxPropInstanceData, and deletes it after destroyInstance(), or after a
 // createInstance() that fails. state(interact) returns it. With State, the
 // overlay leaves kOfxPropInstanceData alone.
+//
+// The dispatcher also keeps track of the live interact instances of each
+// effect instance, so that effect code can have them redrawn, for example when
+// something that the overlay shows changes outside any parameter:
+//   MyOverlay::instance().redrawOverlays(effect.handle());
 template <class Derived, class State = void>
 class InteractPlugin {
  public:
@@ -219,6 +228,25 @@ class InteractPlugin {
     if (!state)
       throw OfxException(kOfxStatErrBadHandle, "the interact has no state");
     return *state;
+  }
+
+  // The live interact instances that this overlay object dispatches for, on
+  // the effect instance `effect`.
+  std::vector<OfxInteractHandle> interactsOf(OfxImageEffectHandle effect) const {
+    std::vector<OfxInteractHandle> found;
+    const std::lock_guard<std::mutex> lock(liveMutex_);
+    for (const auto& [owner, interact] : live_)
+      if (owner == effect)
+        found.push_back(interact);
+    return found;
+  }
+
+  // Ask the host to redraw every live interact instance of this overlay on the
+  // effect instance `effect`. Any thread may call this. Throws OfxException if
+  // a redraw fails.
+  void redrawOverlays(OfxImageEffectHandle effect) const {
+    for (OfxInteractHandle interact : interactsOf(effect))
+      Interact(interact, suites_).redraw();
   }
 
   // Map an action to its virtual, as ImageEffectPlugin::dispatch() does.
@@ -334,8 +362,8 @@ class InteractPlugin {
     return thunk(*this, interact, in);
   }
 
-  // createInstance(), with the instance's state made before it, and deleted
-  // again if it fails.
+  // createInstance(), with the instance's state made before it and the
+  // instance recorded as live after it succeeds.
   OfxStatus create(Interact& interact) {
     if constexpr (!std::is_void_v<State>) {
       if constexpr (std::is_constructible_v<State, Interact&>)
@@ -350,14 +378,26 @@ class InteractPlugin {
       deleteState(interact);
       throw;
     }
-    if (status != kOfxStatOK && status != kOfxStatReplyDefault)
+    if (status != kOfxStatOK && status != kOfxStatReplyDefault) {
       deleteState(interact);
+      return status;
+    }
+    const std::lock_guard<std::mutex> lock(liveMutex_);
+    live_.emplace_back(interact.effectHandle(), interact.handle());
     return status;
   }
 
-  // destroyInstance(), with the instance's state deleted after it, whatever it
-  // does.
+  // destroyInstance(), with the instance forgotten and its state deleted
+  // whatever destroyInstance() does.
   OfxStatus destroy(Interact& interact) {
+    {
+      const std::lock_guard<std::mutex> lock(liveMutex_);
+      live_.erase(std::remove_if(live_.begin(), live_.end(),
+                                 [&](const auto& entry) {
+                                   return entry.second == interact.handle();
+                                 }),
+                  live_.end());
+    }
     OfxStatus status = kOfxStatFailed;
     try {
       status = destroyInstance(interact);
@@ -377,6 +417,8 @@ class InteractPlugin {
   }
 
   SuiteContainer suites_;
+  mutable std::mutex liveMutex_;
+  std::vector<std::pair<OfxImageEffectHandle, OfxInteractHandle>> live_;
 };
 
 }  // namespace openfx::plugin
