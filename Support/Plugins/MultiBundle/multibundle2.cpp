@@ -274,6 +274,8 @@ bool DotExampleInteract::draw(const OFX::DrawArgs &args)
   glVertex2f( dx, -dy);
   glEnd();
   glPopMatrix();
+
+  glPushMatrix();
   glColor3f(1.0f - col.r, 1.0f - col.g, 1.0f - col.b);
   glTranslated(xpos, ypos, 0);
   glBegin(GL_LINE_LOOP);
