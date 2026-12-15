@@ -67,6 +67,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed entries in the Support library's debug-build property validation that disagreed with the spec, so it no longer reports a correct host: the default of `kOfxImageEffectPluginRenderThreadSafety` is `kOfxImageEffectRenderInstanceSafe` and of `kOfxImageEffectPluginPropHostFrameThreading` is 1; the default of `kOfxParamPropInteractMinimumSize` was read as garbage because it was given as ints; colour parameters' `kOfxParamPropMin` and `kOfxParamPropMax` default to the full double range (their display range is still 0 to 1) and have no `kOfxParamPropDimensionLabel`; the fixed `kOfxParamPropAnimates` default of 0 for string, custom, boolean, choice and string-choice parameters, which duplicated the check against the host's animation support, is removed; and RGBA parameters are reported as RGBA rather than RGB.
 - GPUGain example: the Metal, OpenCL and CUDA kernels now honour each image's row bytes and bounds and the render window, and a missing source image renders transparent black instead of crashing.
 - MultiBundle example: both overlays popped the OpenGL matrix stack once more than they pushed it, leaving their translation in place and removing an entry from the host's stack; each pass of the draw now has its own push and pop.
+- Dot example (MultiBundle): a colour component outside 0 to 1 no longer overflows 8- and 16-bit output; integer results are clamped before conversion, as in the other Support examples.
 
 ## Documentation Improvements
 
