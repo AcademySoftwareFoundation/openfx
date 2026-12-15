@@ -419,8 +419,9 @@ to audit the host's own strings.
    BeginInstanceChanged / InstanceChanged / EndInstanceChanged actions).
 4. Connects the source image to the `Source` clip (or the first non-mask input)
    and any `--clip` images to their clips, then calls GetClipPreferences, and
-   GetOutputColourspace when colour management is on. For a general or
-   generator effect it calls GetTimeDomain and logs the result.
+   GetOutputColourspace when colour management is on. For a general effect,
+   the only context in which the specification allows it, it calls
+   GetTimeDomain and logs the result.
 5. Renders: GetRegionOfDefinition, GetRegionsOfInterest, GetFramesNeeded,
    IsIdentity, BeginSequenceRender, one Render per tile, EndSequenceRender,
    PurgeCaches. The render window is the region of definition clipped

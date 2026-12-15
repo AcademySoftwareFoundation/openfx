@@ -1168,9 +1168,9 @@ if BUILD_PLUGINS:
     )
     host_test(
         "time-domain",
-        bundle("example-Generator-support"),
+        bundle("example-Basic"),
         "--context",
-        "OfxImageEffectContextGenerator",
+        "OfxImageEffectContextGeneral",
         "--size",
         "32x32",
         "--verbose",

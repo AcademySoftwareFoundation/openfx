@@ -227,7 +227,9 @@ back:
 - GetFramesNeeded, for the frame: a 2N-dimensional list of frame ranges per
   input, defaulting to the single frame. An odd dimension is a plugin bug and
   is reported.
-- GetTimeDomain, once per instance, for a general or generator effect.
+- GetTimeDomain, once per instance, for a general effect alone, as the
+  specification requires. In any other context, or when the plugin returns
+  no range, the host's own frame range stands.
 
 The first two are then used as conformance checks. `fetchImage` warns when
 the plugin fetches a clip at a time outside the ranges it declared, or
@@ -235,14 +237,11 @@ fetches a clip for which it declared an empty region of interest. A host that
 only materialised what was asked for would give that plugin nothing; this
 host reports the mismatch instead.
 
-Two deviations from the letter of the specification, both deliberate in a test
+One deviation from the letter of the specification, deliberate in a test
 host. GetFramesNeeded need only be called when the plugin sets
 `kOfxImageEffectPropTemporalClipAccess`; this host always calls it, because a
 plugin that replies to it without claiming temporal access is worth knowing
 about.
-GetTimeDomain is specified for the general context alone; this host also
-calls it on a generator, because a generator may have a duration of its own
-to report.
 
 ## Colour management
 

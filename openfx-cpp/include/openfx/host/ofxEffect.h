@@ -942,7 +942,8 @@ class EffectInstance : public EffectBase {
   std::map<std::string, std::vector<OfxRangeD>> getFramesNeeded(OfxTime time);
 
   // kOfxImageEffectActionGetTimeDomain: the frame range over which the plugin
-  // can produce images, if the plugin returns one.
+  // can produce images, if the plugin returns one. The specification lets a
+  // host call it only on an instance in the general context.
   std::optional<OfxRangeD> getTimeDomain();
 
   // kOfxImageEffectActionGetOutputColourspace: the colourspace that the plugin

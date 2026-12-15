@@ -1207,6 +1207,23 @@ static OfxStatus getRegionsOfInterest(OfxImageEffectHandle instance,
   return kOfxStatReplyDefault;
 }
 
+// The specification lets a host call GetTimeDomain only on an instance in the
+// general context; in every other context the host controls the frame range.
+// A call in another context is logged, and the host keeps its own range.
+static OfxStatus getTimeDomain(OfxImageEffectHandle instance) {
+  OfxPropertySetHandle effectProps;
+  gEffectSuite->getPropertySet(instance, &effectProps);
+  char* context = nullptr;
+  if (gPropSuite->propGetString(effectProps, kOfxImageEffectPropContext, 0, &context) ==
+          kOfxStatOK &&
+      context && strcmp(context, kOfxImageEffectContextGeneral) != 0)
+    Logger::error(
+        "host support: {} called in the {} context, but a host may call it "
+        "only in the general context",
+        kOfxImageEffectActionGetTimeDomain, context);
+  return kOfxStatReplyDefault;
+}
+
 // Defines the parameters that the parameter checks use.
 static void defineParams(OfxImageEffectHandle effect) {
   OfxParamSetHandle paramSet;
@@ -1447,6 +1464,7 @@ static OfxStatus pluginMain(const char* action, const void* handle,
       stat = getRegionsOfInterest(effectHandle, inArgsHandle, outArgsHandle);
     } else if (!strcmp(action, kOfxImageEffectActionGetTimeDomain)) {
       checkMainHandles(action, handle, inArgsHandle, outArgsHandle, false, true, false);
+      stat = getTimeDomain(effectHandle);
     } else if (!strcmp(action, kOfxImageEffectActionGetFramesNeeded)) {
       checkMainHandles(action, handle, inArgsHandle, outArgsHandle, false, false, false);
     } else if (!strcmp(action, kOfxImageEffectActionGetClipPreferences)) {

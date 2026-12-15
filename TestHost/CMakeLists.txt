@@ -252,8 +252,8 @@ ofx_host_test(roi-frames-needed $<TARGET_FILE:example-Basic-support>
   --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
 ofx_host_test(roi-frames-needed-filter $<TARGET_FILE:example-Invert-support>
   --verbose --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,0)
-ofx_host_test(time-domain $<TARGET_FILE:example-Generator-support>
-  --context OfxImageEffectContextGenerator --size 32x32 --verbose)
+ofx_host_test(time-domain $<TARGET_FILE:example-Basic>
+  --context OfxImageEffectContextGeneral --size 32x32 --verbose)
 
 # Colour management (OFX 1.5). A basic-style plugin under a core-style host,
 # and a core-style plugin under a basic-style host, both fall back to basic.

@@ -1264,9 +1264,10 @@ int run(Options o) {
     if (overlay)
       failures += overlay->runScript();
     failures += checkParamExpects(spec.expectParams, *inst, range.min);
-    // The effect's own frame range, which only a general or generator effect has.
-    if (spec.context == kOfxImageEffectContextGeneral ||
-        spec.context == kOfxImageEffectContextGenerator) {
+    // The effect's own frame range. The specification lets a host ask for it
+    // only in the general context; in every other context the host's own frame
+    // range stands.
+    if (spec.context == kOfxImageEffectContextGeneral) {
       if (auto domain = inst->getTimeDomain())
         openfx::Logger::info("time domain: {} .. {}", domain->min, domain->max);
       else
