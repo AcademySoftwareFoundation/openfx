@@ -76,6 +76,21 @@ TEST_CASE(a_cpu_image_has_data_and_no_opencl_image) {
   CHECK(cpu.wrapped.openCLImage() == nullptr);
 }
 
+TEST_CASE(an_image_gives_its_field_as_an_enum) {
+  LooseImage image;
+  image.props.setField(kOfxImageFieldUpper);
+  CHECK(image.wrapped.fieldEnum() == openfx::Field::Upper);
+  image.props.setField("MyHostField");
+  CHECK(!image.wrapped.fieldEnum().has_value());
+}
+
+TEST_CASE(an_effect_instance_gives_its_context_as_an_enum) {
+  tests::Effect general(kOfxImageEffectContextGeneral);
+  tests::Instance instance(*general.contextDescriptor);
+  const plugin::ImageEffect effect(instance.handle(), general.suites);
+  CHECK(effect.instance().contextEnum() == openfx::Context::General);
+}
+
 TEST_CASE(reading_an_empty_image_or_clip_throws) {
   const plugin::Image empty;
   CHECK(!empty);

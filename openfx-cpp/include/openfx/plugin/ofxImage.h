@@ -152,6 +152,7 @@ class Image {
     return propsets::Image(acc()).componentsEnum();
   }
   CStringView field() const { return propsets::Image(acc()).field(); }
+  std::optional<Field> fieldEnum() const { return propsets::Image(acc()).fieldEnum(); }
   CStringView preMultiplication() const {
     return propsets::Image(acc()).preMultiplication();
   }

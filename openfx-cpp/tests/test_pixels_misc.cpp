@@ -1,7 +1,8 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// The vocabulary shared by hosts and plugins: pixel formats, the rect and
+// The vocabulary shared by hosts and plugins: pixel formats, the enums for
+// contexts, fields and change reasons, the rect and
 // point converters, the per-clip property names, status strings, the colour
 // management styles and colourspaces, and the logger.
 
@@ -12,9 +13,11 @@
 #include <openfx/host/ofxPlugin.h>
 #include <openfx/ofxColourspaces.h>
 #include <openfx/ofxCoords.h>
+#include <openfx/ofxEnums.h>
 #include <openfx/ofxLog.h>
 #include <openfx/ofxMisc.h>
 #include <openfx/ofxPixels.h>
+#include <openfx/ofxPropsMetadata.h>
 #include <openfx/ofxStatusStrings.h>
 
 #include <array>
@@ -68,6 +71,46 @@ TEST_CASE(pixels_name_each_component_layout_and_round_trip) {
   CHECK(openfx::pixelComponentsFromName("OfxImageComponentYUVA") ==
         openfx::pixelComponentsFromName("MyHostComponents"));
   CHECK(!openfx::pixelComponentsFromName("OfxImageComponentYUVA").has_value());
+}
+
+namespace {
+
+// True if FromName converts every value that the metadata gives property `id`
+// to an enum, and Name converts each back to the same value.
+template <class FromName, class Name>
+bool coversEveryValue(openfx::PropId id, FromName fromName, Name name) {
+  bool covered = !openfx::prop_defs[id].enumValues.empty();
+  for (const char* value : openfx::prop_defs[id].enumValues) {
+    const auto e = fromName(value);
+    covered = covered && e && std::string_view(name(*e)) == value;
+  }
+  return covered;
+}
+
+}  // namespace
+
+// The enums cover every value that the specification lists for the
+// properties that the accessors read as enums.
+TEST_CASE(enums_cover_every_value_the_specification_lists) {
+  using openfx::PropId;
+  const auto context = [](std::string_view v) { return openfx::contextFromName(v); };
+  const auto field = [](std::string_view v) { return openfx::fieldFromName(v); };
+  const auto reason = [](std::string_view v) { return openfx::changeReasonFromName(v); };
+  const auto depth = [](std::string_view v) { return openfx::pixelDepthFromName(v); };
+  CHECK(
+      coversEveryValue(PropId::OfxImageEffectPropContext, context, openfx::contextName));
+  for (PropId id :
+       {PropId::OfxImagePropField, PropId::OfxImageEffectPropFieldToRender,
+        PropId::OfxImageClipPropFieldOrder, PropId::OfxImageClipPropFieldExtraction})
+    CHECK(coversEveryValue(id, field, openfx::fieldName));
+  CHECK(coversEveryValue(PropId::OfxPropChangeReason, reason, openfx::changeReasonName));
+  CHECK(coversEveryValue(PropId::OfxImageEffectPropPixelDepth, depth,
+                         openfx::pixelDepthName));
+  CHECK(!openfx::contextFromName("MyHostContext").has_value());
+  CHECK(!openfx::fieldFromName("").has_value());
+  CHECK(openfx::contextFromName(kOfxImageEffectContextFilter) == openfx::Context::Filter);
+  CHECK(openfx::fieldFromName(kOfxImageFieldLower) == openfx::Field::Lower);
+  CHECK(openfx::changeReasonFromName(kOfxChangeTime) == openfx::ChangeReason::Time);
 }
 
 TEST_CASE(pixels_size_follows_from_the_depth_and_the_layout) {

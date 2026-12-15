@@ -7,6 +7,7 @@
 #include <array>
 #include <optional>
 #include <vector>
+#include "openfx/ofxEnums.h"
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
@@ -78,6 +79,12 @@ public:
         return props_.get<PropId::OfxPropChangeReason>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ChangeReason> changeReasonEnum() const {
+        return changeReasonFromName(changeReason());
+    }
+
     ActionBeginInstanceChanged_InArgs& setChangeReason(StringArg value) {
         props_.set<PropId::OfxPropChangeReason>(value.c_str());
         return *this;
@@ -103,6 +110,12 @@ public:
     // kOfxPropChangeReason
     CStringView changeReason() const {
         return props_.get<PropId::OfxPropChangeReason>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ChangeReason> changeReasonEnum() const {
+        return changeReasonFromName(changeReason());
     }
 
     ActionEndInstanceChanged_InArgs& setChangeReason(StringArg value) {
@@ -140,6 +153,12 @@ public:
     // kOfxPropChangeReason
     CStringView changeReason() const {
         return props_.get<PropId::OfxPropChangeReason>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<ChangeReason> changeReasonEnum() const {
+        return changeReasonFromName(changeReason());
     }
 
     ActionInstanceChanged_InArgs& setChangeReason(StringArg value) {
@@ -231,6 +250,12 @@ public:
     // kOfxImageClipPropFieldExtraction
     CStringView fieldExtraction() const {
         return props_.get<PropId::OfxImageClipPropFieldExtraction>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldExtractionEnum() const {
+        return fieldFromName(fieldExtraction());
     }
 
     // kOfxImageClipPropIsMask
@@ -405,6 +430,12 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldExtraction>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldExtractionEnum() const {
+        return fieldFromName(fieldExtraction());
+    }
+
     ClipInstance& setFieldExtraction(StringArg value) {
         props_.set<PropId::OfxImageClipPropFieldExtraction>(value.c_str());
         return *this;
@@ -537,6 +568,12 @@ public:
     // kOfxImageClipPropFieldOrder
     CStringView fieldOrder() const {
         return props_.get<PropId::OfxImageClipPropFieldOrder>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldOrderEnum() const {
+        return fieldFromName(fieldOrder());
     }
 
     ClipInstance& setFieldOrder(StringArg value) {
@@ -912,6 +949,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropContext>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Context> contextEnum() const {
+        return contextFromName(context());
+    }
+
     EffectInstance& setContext(StringArg value) {
         props_.set<PropId::OfxImageEffectPropContext>(value.c_str());
         return *this;
@@ -1261,6 +1304,12 @@ public:
         return props_.get<PropId::OfxImagePropField>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldEnum() const {
+        return fieldFromName(field());
+    }
+
     Image& setField(StringArg value) {
         props_.set<PropId::OfxImagePropField>(value.c_str());
         return *this;
@@ -1545,6 +1594,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropContext>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Context> contextEnum() const {
+        return contextFromName(context());
+    }
+
     ImageEffectActionDescribeInContext_InArgs& setContext(StringArg value) {
         props_.set<PropId::OfxImageEffectPropContext>(value.c_str());
         return *this;
@@ -1784,6 +1839,12 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldOrder>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldOrderEnum() const {
+        return fieldFromName(fieldOrder());
+    }
+
     // kOfxImageEffectPropPreMultiplication
     CStringView preMultiplication() const {
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
@@ -2010,6 +2071,12 @@ public:
         return props_.get<PropId::OfxImageEffectPropFieldToRender>();
     }
 
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldToRenderEnum() const {
+        return fieldFromName(fieldToRender());
+    }
+
     ImageEffectActionIsIdentity_InArgs& setFieldToRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropFieldToRender>(value.c_str());
         return *this;
@@ -2082,6 +2149,12 @@ public:
     // kOfxImageEffectPropFieldToRender
     CStringView fieldToRender() const {
         return props_.get<PropId::OfxImageEffectPropFieldToRender>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldToRenderEnum() const {
+        return fieldFromName(fieldToRender());
     }
 
     ImageEffectActionRender_InArgs& setFieldToRender(StringArg value) {
@@ -3440,6 +3513,12 @@ public:
     // kOfxImagePropField
     CStringView field() const {
         return props_.get<PropId::OfxImagePropField>();
+    }
+
+    // As an enum, which holds no host string; empty for
+    // a value the enum doesn't cover
+    std::optional<Field> fieldEnum() const {
+        return fieldFromName(field());
     }
 
     OpenGLTexture& setField(StringArg value) {

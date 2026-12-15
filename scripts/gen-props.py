@@ -810,9 +810,10 @@ CPP_KEYWORDS = {
     "using",
 }
 
-# The pixel properties that the accessors also read as an enum from
-# openfx/ofxPixels.h: the getter, the enum, and its conversion from the value.
-PIXEL_ENUMS = {
+# The properties that the accessors also read as an enum, from
+# openfx/ofxPixels.h or openfx/ofxEnums.h: the getter, the enum, and its
+# conversion from the value.
+ENUM_GETTERS = {
     "OfxImageEffectPropPixelDepth": ("depthEnum", "PixelDepth", "pixelDepthFromName"),
     "OfxImageEffectPropComponents": (
         "componentsEnum",
@@ -829,6 +830,16 @@ PIXEL_ENUMS = {
         "PixelComponents",
         "pixelComponentsFromName",
     ),
+    "OfxImageEffectPropContext": ("contextEnum", "Context", "contextFromName"),
+    "OfxImagePropField": ("fieldEnum", "Field", "fieldFromName"),
+    "OfxImageEffectPropFieldToRender": ("fieldToRenderEnum", "Field", "fieldFromName"),
+    "OfxImageClipPropFieldOrder": ("fieldOrderEnum", "Field", "fieldFromName"),
+    "OfxImageClipPropFieldExtraction": (
+        "fieldExtractionEnum",
+        "Field",
+        "fieldFromName",
+    ),
+    "OfxPropChangeReason": ("changeReasonEnum", "ChangeReason", "changeReasonFromName"),
 }
 
 # The categories of object that a property can belong to (kOfx<Category>Prop...),
@@ -981,6 +992,7 @@ def gen_propset_accessors(
 #include <array>
 #include <optional>
 #include <vector>
+#include "openfx/ofxEnums.h"
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
@@ -1206,8 +1218,8 @@ public:
                             outfile.write(f"    {value_type} {method}() const {{\n")
                             outfile.write(f"        return props_.get<{ids}>();\n")
                             outfile.write("    }\n\n")
-                            if prop_id in PIXEL_ENUMS:
-                                enum_getter, enum, from_name = PIXEL_ENUMS[prop_id]
+                            if prop_id in ENUM_GETTERS:
+                                enum_getter, enum, from_name = ENUM_GETTERS[prop_id]
                                 outfile.write(
                                     "    // As an enum, which holds no host string; empty for\n"
                                     "    // a value the enum doesn't cover\n"

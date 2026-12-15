@@ -162,6 +162,7 @@ class Clip {
     return propsets::ClipInstance(acc()).pixelAspectRatio();
   }
   CStringView fieldOrder() const { return propsets::ClipInstance(acc()).fieldOrder(); }
+  std::optional<Field> fieldOrderEnum() const { return accessor().fieldOrderEnum(); }
   bool isMask() const { return propsets::ClipInstance(acc()).isMask(); }
   bool optional() const { return propsets::ClipInstance(acc()).optional(); }
 
