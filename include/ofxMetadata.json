@@ -3077,7 +3077,8 @@
         },
         {
           "name": "kOfxImageEffectInstancePropSequentialRender",
-          "write": "host"
+          "write": "host",
+          "hostOptional": true
         },
         {
           "name": "kOfxImageEffectPropSupportsTiles",

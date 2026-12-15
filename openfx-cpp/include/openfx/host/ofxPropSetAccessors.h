@@ -1109,7 +1109,7 @@ public:
         return *this;
     }
 
-    // kOfxImageEffectInstancePropSequentialRender
+    // kOfxImageEffectInstancePropSequentialRender (optional)
     int sequentialRender() const {
         return props_.get<PropId::OfxImageEffectInstancePropSequentialRender>();
     }

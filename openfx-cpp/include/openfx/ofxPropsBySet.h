@@ -124,7 +124,7 @@ inline const std::map<std::string_view, std::vector<Prop>> prop_sets {
    { "OfxImageEffectPropProjectExtent", prop_defs[PropId::OfxImageEffectPropProjectExtent], true, false, false },
    { "OfxImageEffectPropPixelAspectRatio", prop_defs[PropId::OfxImageEffectPropProjectPixelAspectRatio], true, false, false },
    { "OfxImageEffectInstancePropEffectDuration", prop_defs[PropId::OfxImageEffectInstancePropEffectDuration], true, false, false },
-   { "OfxImageEffectInstancePropSequentialRender", prop_defs[PropId::OfxImageEffectInstancePropSequentialRender], true, false, false },
+   { "OfxImageEffectInstancePropSequentialRender", prop_defs[PropId::OfxImageEffectInstancePropSequentialRender], true, false, true },
    { "OfxImageEffectPropSupportsTiles", prop_defs[PropId::OfxImageEffectPropSupportsTiles], true, true, false },
    { "OfxImageEffectPropOpenGLRenderSupported", prop_defs[PropId::OfxImageEffectPropOpenGLRenderSupported], true, true, false },
    { "OfxImageEffectPropCPURenderSupported", prop_defs[PropId::OfxImageEffectPropCPURenderSupported], true, false, true },

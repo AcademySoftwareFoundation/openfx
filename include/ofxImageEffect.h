@@ -2250,7 +2250,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropProjectExtent
       - OfxImageEffectPropPixelAspectRatio
       - OfxImageEffectInstancePropEffectDuration
-      - OfxImageEffectInstancePropSequentialRender
+      - OfxImageEffectInstancePropSequentialRender | optional
       - OfxImageEffectPropSupportsTiles | write=all
       - OfxImageEffectPropOpenGLRenderSupported | write=all
       - OfxImageEffectPropCPURenderSupported | optional
