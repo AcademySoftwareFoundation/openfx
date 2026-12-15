@@ -335,3 +335,50 @@ TEST_CASE(a_str_choice_takes_a_choice_order) {
   CHECK(params.get<plugin::StrChoiceParam>("mode").accessor().choiceOrderAll() ==
         std::vector<int>{0, 2, 1});
 }
+
+TEST_CASE(a_descriptor_sets_its_labels_and_ranges_at_once) {
+  tests::Effect effect;
+  plugin::ParamSet params(effect.handle(), effect.suites);
+  const auto centre = params.defineDouble2D("centre")
+                          .setLabels("Centre", "Ctr", "Centre of the effect")
+                          .setRange(-1, 2)
+                          .setDisplayRange(0, 1);
+  CHECK(centre.label() == "Centre");
+  CHECK(centre.shortLabel() == "Ctr");
+  CHECK(centre.longLabel() == "Centre of the effect");
+  CHECK(centre.minAll() == std::vector<double>{-1, -1});
+  CHECK(centre.maxAll() == std::vector<double>{2, 2});
+  CHECK(centre.displayMinAll() == std::vector<double>{0, 0});
+  CHECK(centre.displayMaxAll() == std::vector<double>{1, 1});
+
+  const auto gain = params.defineRGBA("gain").setRange(0, 4);
+  CHECK(gain.maxAll() == std::vector<double>{4, 4, 4, 4});
+  const auto count = params.defineInt("count").setRange(1, 10).setDisplayRange(1, 5);
+  CHECK(count.min() == 1 && count.max() == 10 && count.displayMax() == 5);
+}
+
+TEST_CASE(a_page_takes_a_parameter_descriptor_as_a_child) {
+  tests::Effect effect;
+  plugin::ParamSet params(effect.handle(), effect.suites);
+  const auto scale = params.defineDouble("scale");
+  const auto page = params.definePage("Main").appendPageChild(scale).appendPageChild(
+      params.defineBoolean("on"));
+  std::vector<std::string> children;
+  for (openfx::CStringView child : page.pageChildAll()) children.emplace_back(child);
+  CHECK(children == std::vector<std::string>{"scale", "on"});
+}
+
+TEST_CASE(a_descriptor_sets_a_support_flag_from_a_bool_or_a_string) {
+  tests::Effect effect;
+  const plugin::ImageEffect wrapped(effect.handle(), effect.suites);
+  plugin::propsets::EffectDescriptor plugin = wrapped.descriptor();
+  plugin.setCudaRenderSupported(true);
+  CHECK(plugin.cudaRenderSupported() == "true");
+  plugin.setCudaRenderSupported(false);
+  CHECK(plugin.cudaRenderSupported() == "false");
+  // A string is the value itself, never a pointer read as a bool.
+  plugin.setCudaRenderSupported("false");
+  CHECK(plugin.cudaRenderSupported() == "false");
+  plugin.setOpenGLRenderSupported("needed");
+  CHECK(plugin.openGLRenderSupported() == "needed");
+}

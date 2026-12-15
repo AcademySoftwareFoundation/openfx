@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 from ofx_prop_utils import (
+    STRUCTS,
     expand_propsets,
     extract_all_inline_metadata,
     get_actions_from_headers,
@@ -991,6 +992,9 @@ def gen_propset_accessors(
 
 #include <array>
 #include <optional>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 #include "openfx/ofxEnums.h"
 #include "openfx/ofxPixels.h"
@@ -1105,6 +1109,7 @@ public:
             )
             names = method_names(list(set_props), props_metadata)
             generated_methods = {}  # method name -> property
+            setters = set()  # the properties this side sets
 
             # Generate methods for each property
             for prop in props_for_set(pset_name, props_by_set, name_only=False):
@@ -1262,6 +1267,7 @@ public:
 
                 # Generate setter
                 if generate_setter:
+                    setters.add(propname)
                     setter_name = "set" + method[0].upper() + method[1:]
 
                     if is_multitype:
@@ -1336,12 +1342,23 @@ public:
                         )
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
+                            if note := SETTER_NOTES.get(prop_id):
+                                outfile.write(f"    // {note}\n")
                             outfile.write(
                                 f"    {class_name}& {setter_name}({arg_type} value) {{\n"
                             )
                             outfile.write(f"        props_.set<{ids}>({arg});\n")
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
+                            if is_flag(prop_def):
+                                outfile.write(
+                                    '    // The same from a bool, as "true" or "false"\n'
+                                    "    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>\n"
+                                    f"    {class_name}& {setter_name}(Bool value) {{\n"
+                                    f'        props_.set<{ids}>(value ? "true" : "false");\n'
+                                    "        return *this;\n"
+                                    "    }\n\n"
+                                )
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(
@@ -1441,9 +1458,97 @@ public:
                             outfile.write("        return *this;\n")
                             outfile.write("    }\n\n")
 
+            write_extra_setters(
+                outfile, class_name, pset, value_types.get(pset_name), setters
+            )
             outfile.write("};\n\n")
 
         outfile.write(f"}} // namespace openfx::{side}::propsets\n")
+
+
+# What a setter sets, where the property's name alone may mislead.
+SETTER_NOTES = {
+    "OfxImageEffectPropOpenCLRenderSupported": (
+        "Rendering with OpenCL buffers, given in kOfxImagePropData"
+    ),
+    "OfxImageEffectPropOpenCLSupported": (
+        "Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage"
+    ),
+}
+
+
+def is_flag(prop_def: dict) -> bool:
+    """True for an enum property whose values are "false" and "true", and
+    perhaps "needed", which a setter may also take as a bool."""
+    values = set(prop_def.get("values") or ())
+    return {"false", "true"} <= values <= {"false", "true", "needed"}
+
+
+# The properties that a parameter's range setters set, with the setters' names.
+RANGE_SETTERS = {
+    "setRange": ("OfxParamPropMin", "OfxParamPropMax"),
+    "setDisplayRange": ("OfxParamPropDisplayMin", "OfxParamPropDisplayMax"),
+}
+LABELS = ("OfxPropLabel", "OfxPropShortLabel", "OfxPropLongLabel")
+
+
+def write_extra_setters(
+    outfile, class_name: str, pset: dict, value_type: str | None, setters: set[str]
+) -> None:
+    """Write the setters that go beyond one property's own: setLabels() for
+    a set whose three labels this side sets, setRange() and
+    setDisplayRange() for a numeric parameter type's set, which set the
+    minimum and maximum of each of the parameter's values, and an
+    appendPageChild() that takes a parameter's accessor rather than its name."""
+    if "OfxParamPropPageChild" in setters:
+        outfile.write(
+            "    // Add the parameter that a parameter's accessor, as from\n"
+            "    // ParamSet::defineDouble(), describes\n"
+            "    template <class Param, typename = decltype(std::declval<const Param&>().name())>\n"
+            f"    {class_name}& appendPageChild(const Param& param) {{\n"
+            "        // A copy, because the next suite call may end the host's string\n"
+            "        const std::string name(param.name());\n"
+            "        return appendPageChild(name);\n"
+            "    }\n\n"
+        )
+    if all(label in setters for label in LABELS):
+        outfile.write(
+            "    // The label, short label and long label at once\n"
+            f"    {class_name}& setLabels(StringArg label, StringArg shortLabel,\n"
+            "                    StringArg longLabel) {\n"
+            "        props_.set<PropId::OfxPropLabel>(label.c_str());\n"
+            "        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());\n"
+            "        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());\n"
+            "        return *this;\n"
+            "    }\n\n"
+        )
+    if value_type not in ("double", "int"):
+        return
+    count = len(STRUCTS[pset["valueStruct"]]["members"]) if "valueStruct" in pset else 1
+    for name, (low, high) in RANGE_SETTERS.items():
+        if low not in setters or high not in setters:
+            continue
+        if count == 1:
+            comment = f"k{low} and k{high} at once"
+            body = (
+                f"        props_.set<PropId::{low}, {value_type}>(min, 0);\n"
+                f"        props_.set<PropId::{high}, {value_type}>(max, 0);\n"
+            )
+        else:
+            comment = f"k{low} and k{high} of each of the {count} values at once"
+            body = (
+                f"        for (int i = 0; i < {count}; ++i) {{\n"
+                f"            props_.set<PropId::{low}, {value_type}>(min, i);\n"
+                f"            props_.set<PropId::{high}, {value_type}>(max, i);\n"
+                "        }\n"
+            )
+        outfile.write(
+            f"    // {comment}\n"
+            f"    {class_name}& {name}({value_type} min, {value_type} max) {{\n"
+            + body
+            + "        return *this;\n"
+            "    }\n\n"
+        )
 
 
 def host_enum_values(name: str, md: dict) -> list[str]:

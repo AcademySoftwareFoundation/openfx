@@ -110,12 +110,14 @@ class Clip {
 
   // Get an image from the clip at this time. If the clip has no image at that
   // time, this returns an empty Image, to be treated as transparent black.
-  Image getImage(OfxTime time, const OfxRectD* rect = nullptr) {
+  Image getImage(OfxTime time, const OfxRectD* rect = nullptr) const {
     return Image(clip_, time, effectSuite_, propertySuite_, rect);
   }
 
   // Get an image from the clip at this time, for a specific region
-  Image getImage(OfxTime time, const OfxRectD& region) { return getImage(time, &region); }
+  Image getImage(OfxTime time, const OfxRectD& region) const {
+    return getImage(time, &region);
+  }
 
   // The clip's region of definition at this time, in canonical coordinates.
   // Throws OfxException with the host's status if the host can't give it.
@@ -158,6 +160,8 @@ class Clip {
     return propsets::ClipInstance(acc()).preMultiplication();
   }
   double frameRate() const { return propsets::ClipInstance(acc()).frameRate(); }
+  // The frames the clip has (kOfxImageEffectPropFrameRange), as min and max.
+  OfxRangeD frameRange() const { return accessor().frameRange(); }
   double pixelAspectRatio() const {
     return propsets::ClipInstance(acc()).pixelAspectRatio();
   }

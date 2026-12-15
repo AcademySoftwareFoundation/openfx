@@ -6,6 +6,9 @@
 
 #include <array>
 #include <optional>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 #include "openfx/ofxEnums.h"
 #include "openfx/ofxPixels.h"
@@ -296,6 +299,15 @@ public:
 
     ClipDescriptor& setSupportsTiles(bool value) {
         props_.set<PropId::OfxImageEffectPropSupportsTiles>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ClipDescriptor& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -742,8 +754,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLSupported>();
     }
 
+    // Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage
     EffectDescriptor& setOpenCLSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setOpenCLSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -754,6 +774,13 @@ public:
 
     EffectDescriptor& setMetalTextureSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setMetalTextureSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -897,6 +924,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setOpenGLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenGLRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaRenderSupported (optional)
     CStringView cudaRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropCudaRenderSupported>();
@@ -904,6 +938,13 @@ public:
 
     EffectDescriptor& setCudaRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -917,6 +958,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropMetalRenderSupported (optional)
     CStringView metalRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropMetalRenderSupported>();
@@ -927,13 +975,28 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
     CStringView openCLRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     EffectDescriptor& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -944,6 +1007,13 @@ public:
 
     EffectDescriptor& setCpuRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setCpuRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1062,6 +1132,22 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectDescriptor& setNoSpatialAwareness(Bool value) {
+        props_.set<PropId::OfxImageEffectPropNoSpatialAwareness>(value ? "true" : "false");
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    EffectDescriptor& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property set accessor for: EffectInstance
@@ -1145,6 +1231,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setOpenGLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenGLRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCPURenderSupported (optional)
     CStringView cpuRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropCPURenderSupported>();
@@ -1160,6 +1253,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropMetalRenderSupported (optional)
     CStringView metalRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropMetalRenderSupported>();
@@ -1170,13 +1270,28 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
     CStringView openCLRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     EffectInstance& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2861,6 +2976,15 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamBoolean& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamBytes
@@ -3150,6 +3274,15 @@ public:
 
     ParamBytes& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamBytes& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -3515,6 +3648,15 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamChoice& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property group accessor for: ParamCommon, part of
@@ -3643,6 +3785,15 @@ public:
     // Set all values from an initializer list (e.g., {1, 2})
     ParamCommon& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamCommon& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -3945,6 +4096,15 @@ public:
 
     ParamCustom& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamCustom& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -4403,6 +4563,29 @@ public:
 
     ParamDouble& setDigits(int value) {
         props_.set<PropId::OfxParamPropDigits>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamDouble& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax at once
+    ParamDouble& setRange(double min, double max) {
+        props_.set<PropId::OfxParamPropMin, double>(min, 0);
+        props_.set<PropId::OfxParamPropMax, double>(max, 0);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax at once
+    ParamDouble& setDisplayRange(double min, double max) {
+        props_.set<PropId::OfxParamPropDisplayMin, double>(min, 0);
+        props_.set<PropId::OfxParamPropDisplayMax, double>(max, 0);
         return *this;
     }
 
@@ -4919,6 +5102,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamDouble2D& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 2 values at once
+    ParamDouble2D& setRange(double min, double max) {
+        for (int i = 0; i < 2; ++i) {
+            props_.set<PropId::OfxParamPropMin, double>(min, i);
+            props_.set<PropId::OfxParamPropMax, double>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 2 values at once
+    ParamDouble2D& setDisplayRange(double min, double max) {
+        for (int i = 0; i < 2; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamDouble3D
@@ -5432,6 +5642,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamDouble3D& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 3 values at once
+    ParamDouble3D& setRange(double min, double max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropMin, double>(min, i);
+            props_.set<PropId::OfxParamPropMax, double>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
+    ParamDouble3D& setDisplayRange(double min, double max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamGroup
@@ -5567,6 +5804,15 @@ public:
     // Set all values from an initializer list (e.g., {1, 2})
     ParamGroup& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamGroup& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -5975,6 +6221,29 @@ public:
     // Set all values from an initializer list (e.g., {1, 2, 3})
     ParamInteger& setDisplayMax(std::initializer_list<int> values) {
         props_.setAllTyped<PropId::OfxParamPropDisplayMax, int>(values);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamInteger& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax at once
+    ParamInteger& setRange(int min, int max) {
+        props_.set<PropId::OfxParamPropMin, int>(min, 0);
+        props_.set<PropId::OfxParamPropMax, int>(max, 0);
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax at once
+    ParamInteger& setDisplayRange(int min, int max) {
+        props_.set<PropId::OfxParamPropDisplayMin, int>(min, 0);
+        props_.set<PropId::OfxParamPropDisplayMax, int>(max, 0);
         return *this;
     }
 
@@ -6451,6 +6720,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamInteger2D& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 2 values at once
+    ParamInteger2D& setRange(int min, int max) {
+        for (int i = 0; i < 2; ++i) {
+            props_.set<PropId::OfxParamPropMin, int>(min, i);
+            props_.set<PropId::OfxParamPropMax, int>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 2 values at once
+    ParamInteger2D& setDisplayRange(int min, int max) {
+        for (int i = 0; i < 2; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, int>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, int>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamInteger3D
@@ -6924,6 +7220,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamInteger3D& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 3 values at once
+    ParamInteger3D& setRange(int min, int max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropMin, int>(min, i);
+            props_.set<PropId::OfxParamPropMax, int>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
+    ParamInteger3D& setDisplayRange(int min, int max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, int>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, int>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamPage
@@ -7084,6 +7407,24 @@ public:
     // Set all values from an initializer list (e.g., {1, 2})
     ParamPage& setIcon(std::initializer_list<const char*> values) {
         props_.setAll<PropId::OfxPropIcon>(values);
+        return *this;
+    }
+
+    // Add the parameter that a parameter's accessor, as from
+    // ParamSet::defineDouble(), describes
+    template <class Param, typename = decltype(std::declval<const Param&>().name())>
+    ParamPage& appendPageChild(const Param& param) {
+        // A copy, because the next suite call may end the host's string
+        const std::string name(param.name());
+        return appendPageChild(name);
+    }
+
+    // The label, short label and long label at once
+    ParamPage& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -7415,6 +7756,15 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamParametric& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamPushButton
@@ -7605,6 +7955,15 @@ public:
 
     ParamPushButton& setUseHostOverlayHandle(bool value) {
         props_.set<PropId::OfxParamPropUseHostOverlayHandle>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamPushButton& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 
@@ -8056,6 +8415,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamRGB& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 3 values at once
+    ParamRGB& setRange(double min, double max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropMin, double>(min, i);
+            props_.set<PropId::OfxParamPropMax, double>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 3 values at once
+    ParamRGB& setDisplayRange(double min, double max) {
+        for (int i = 0; i < 3; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamRGBA
@@ -8504,6 +8890,33 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamRGBA& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
+    // kOfxParamPropMin and kOfxParamPropMax of each of the 4 values at once
+    ParamRGBA& setRange(double min, double max) {
+        for (int i = 0; i < 4; ++i) {
+            props_.set<PropId::OfxParamPropMin, double>(min, i);
+            props_.set<PropId::OfxParamPropMax, double>(max, i);
+        }
+        return *this;
+    }
+
+    // kOfxParamPropDisplayMin and kOfxParamPropDisplayMax of each of the 4 values at once
+    ParamRGBA& setDisplayRange(double min, double max) {
+        for (int i = 0; i < 4; ++i) {
+            props_.set<PropId::OfxParamPropDisplayMin, double>(min, i);
+            props_.set<PropId::OfxParamPropDisplayMax, double>(max, i);
+        }
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamStrChoice
@@ -8901,6 +9314,15 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ParamStrChoice& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ParamString
@@ -9210,6 +9632,15 @@ public:
 
     ParamString& setCanUndo(bool value) {
         props_.set<PropId::OfxParamPropCanUndo>(value);
+        return *this;
+    }
+
+    // The label, short label and long label at once
+    ParamString& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
         return *this;
     }
 

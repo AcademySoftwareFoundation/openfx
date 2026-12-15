@@ -6,6 +6,9 @@
 
 #include <array>
 #include <optional>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
 #include "openfx/ofxEnums.h"
 #include "openfx/ofxPixels.h"
@@ -97,6 +100,13 @@ public:
 
     ActionBeginInstanceChanged_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ActionBeginInstanceChanged_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -193,6 +203,13 @@ public:
 
     ActionInstanceChanged_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ActionInstanceChanged_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -631,6 +648,15 @@ public:
         return *this;
     }
 
+    // The label, short label and long label at once
+    ClipInstance& setLabels(StringArg label, StringArg shortLabel,
+                    StringArg longLabel) {
+        props_.set<PropId::OfxPropLabel>(label.c_str());
+        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());
+        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());
+        return *this;
+    }
+
 };
 
 // Property set accessor for: CustomParamInterpFunc_InArgs
@@ -1050,6 +1076,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setOpenGLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenGLRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCPURenderSupported (optional)
     CStringView cpuRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropCPURenderSupported>();
@@ -1057,6 +1090,13 @@ public:
 
     EffectInstance& setCpuRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setCpuRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1070,6 +1110,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropMetalRenderSupported (optional)
     CStringView metalRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropMetalRenderSupported>();
@@ -1080,13 +1127,28 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
     CStringView openCLRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     EffectInstance& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1422,6 +1484,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaStream (optional)
     void* cudaStream() const {
         return props_.get<PropId::OfxImageEffectPropCudaStream>();
@@ -1439,6 +1508,13 @@ public:
 
     ImageEffectActionBeginSequenceRender_InArgs& setCudaStreamSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1469,6 +1545,13 @@ public:
 
     ImageEffectActionBeginSequenceRender_InArgs& setMetalRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1507,8 +1590,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     ImageEffectActionBeginSequenceRender_InArgs& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1517,8 +1608,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLSupported>();
     }
 
+    // Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage
     ImageEffectActionBeginSequenceRender_InArgs& setOpenCLSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1562,6 +1661,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setNoSpatialAwareness(Bool value) {
+        props_.set<PropId::OfxImageEffectPropNoSpatialAwareness>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropThumbnailRender (optional)
     CStringView thumbnailRender() const {
         return props_.get<PropId::OfxImageEffectPropThumbnailRender>();
@@ -1569,6 +1675,13 @@ public:
 
     ImageEffectActionBeginSequenceRender_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionBeginSequenceRender_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -1692,6 +1805,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionEndSequenceRender_InArgs& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaStream (optional)
     void* cudaStream() const {
         return props_.get<PropId::OfxImageEffectPropCudaStream>();
@@ -1709,6 +1829,13 @@ public:
 
     ImageEffectActionEndSequenceRender_InArgs& setCudaStreamSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionEndSequenceRender_InArgs& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1739,6 +1866,13 @@ public:
 
     ImageEffectActionEndSequenceRender_InArgs& setMetalRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionEndSequenceRender_InArgs& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1777,8 +1911,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     ImageEffectActionEndSequenceRender_InArgs& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1787,8 +1929,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLSupported>();
     }
 
+    // Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage
     ImageEffectActionEndSequenceRender_InArgs& setOpenCLSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -1887,6 +2037,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionGetFramesNeeded_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ImageEffectActionGetOutputColourspace_InArgs
@@ -1978,6 +2135,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionGetRegionOfDefinition_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
+        return *this;
+    }
+
 };
 
 // Property set accessor for: ImageEffectActionGetRegionOfDefinition_OutArgs
@@ -2034,6 +2198,13 @@ public:
 
     ImageEffectActionGetRegionsOfInterest_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionGetRegionsOfInterest_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -2109,6 +2280,13 @@ public:
 
     ImageEffectActionIsIdentity_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionIsIdentity_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -2232,6 +2410,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaStream (optional)
     void* cudaStream() const {
         return props_.get<PropId::OfxImageEffectPropCudaStream>();
@@ -2249,6 +2434,13 @@ public:
 
     ImageEffectActionRender_InArgs& setCudaStreamSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2279,6 +2471,13 @@ public:
 
     ImageEffectActionRender_InArgs& setMetalRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2317,8 +2516,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     ImageEffectActionRender_InArgs& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2327,8 +2534,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLSupported>();
     }
 
+    // Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage
     ImageEffectActionRender_InArgs& setOpenCLSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setOpenCLSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2372,6 +2587,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setNoSpatialAwareness(Bool value) {
+        props_.set<PropId::OfxImageEffectPropNoSpatialAwareness>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropThumbnailRender (optional)
     CStringView thumbnailRender() const {
         return props_.get<PropId::OfxImageEffectPropThumbnailRender>();
@@ -2379,6 +2601,13 @@ public:
 
     ImageEffectActionRender_InArgs& setThumbnailRender(StringArg value) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectActionRender_InArgs& setThumbnailRender(Bool value) {
+        props_.set<PropId::OfxImageEffectPropThumbnailRender>(value ? "true" : "false");
         return *this;
     }
 
@@ -2679,8 +2908,16 @@ public:
         return props_.get<PropId::OfxImageEffectPropOpenCLSupported>();
     }
 
+    // Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage
     ImageEffectHost& setOpenCLSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setOpenCLSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2691,6 +2928,13 @@ public:
 
     ImageEffectHost& setMetalTextureSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setMetalTextureSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2870,6 +3114,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setOpenGLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenGLRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaRenderSupported (optional)
     CStringView cudaRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropCudaRenderSupported>();
@@ -2877,6 +3128,13 @@ public:
 
     ImageEffectHost& setCudaRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setCudaRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2890,6 +3148,13 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropMetalRenderSupported (optional)
     CStringView metalRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropMetalRenderSupported>();
@@ -2900,13 +3165,28 @@ public:
         return *this;
     }
 
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setMetalRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
     CStringView openCLRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();
     }
 
+    // Rendering with OpenCL buffers, given in kOfxImagePropData
     ImageEffectHost& setOpenCLRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setOpenCLRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value ? "true" : "false");
         return *this;
     }
 
@@ -2917,6 +3197,13 @@ public:
 
     ImageEffectHost& setCpuRenderSupported(StringArg value) {
         props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    ImageEffectHost& setCpuRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value ? "true" : "false");
         return *this;
     }
 

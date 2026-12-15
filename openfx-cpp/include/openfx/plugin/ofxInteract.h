@@ -157,6 +157,20 @@ class Interact {
   PropertyAccessor props_;
 };
 
+// The arguments of the three pen actions, which have the same properties, and
+// of the three key actions, so that one function can read any of them:
+//   OfxStatus penDown(Interact& i, ActionArgs& in) override {
+//     return grab(i, in.as<PenArgs>());
+//   }
+using PenArgs = propsets::InteractActionPenDown_InArgs;
+using KeyArgs = propsets::InteractActionKeyDown_InArgs;
+static_assert(std::is_same_v<PenArgs, propsets::InteractActionPenMotion_InArgs> &&
+                  std::is_same_v<PenArgs, propsets::InteractActionPenUp_InArgs>,
+              "the pen actions' arguments have the same properties");
+static_assert(std::is_same_v<KeyArgs, propsets::InteractActionKeyUp_InArgs> &&
+                  std::is_same_v<KeyArgs, propsets::InteractActionKeyRepeat_InArgs>,
+              "the key actions' arguments have the same properties");
+
 // The action dispatcher for one overlay, as ImageEffectPlugin is for an effect.
 // Each action has a virtual function that takes the Interact and the action's
 // arguments, and each defaults to "nothing to say about this". An action that

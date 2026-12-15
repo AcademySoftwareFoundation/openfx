@@ -91,6 +91,25 @@ TEST_CASE(an_effect_instance_gives_its_context_as_an_enum) {
   CHECK(effect.instance().contextEnum() == openfx::Context::General);
 }
 
+TEST_CASE(a_clip_gives_its_frame_range_field_order_and_images_when_const) {
+  tests::Effect effect;
+  plugin::ImageEffect descriptor(effect.handle(), effect.suites);
+  descriptor.defineClip(kOfxImageEffectSimpleSourceClipName);
+  descriptor.defineClip(kOfxImageEffectOutputClipName);
+  tests::Instance instance(*effect.contextDescriptor);
+  host::Clip* source = instance.clip(kOfxImageEffectSimpleSourceClipName);
+  host::propsets::ClipInstance(source->props().handle(), host::PropertySet::hostSuite())
+      .setFrameRange({3, 9})
+      .setFieldOrder(kOfxImageFieldLower);
+  const plugin::ImageEffect wrapped(instance.handle(), effect.suites);
+  const plugin::Clip clip = wrapped.clip(kOfxImageEffectSimpleSourceClipName);
+  const OfxRangeD range = clip.frameRange();
+  CHECK(range.min == 3 && range.max == 9);
+  CHECK(clip.fieldOrderEnum() == openfx::Field::Lower);
+  const plugin::Image image = clip.getImage(0);
+  CHECK(static_cast<bool>(image));
+}
+
 TEST_CASE(reading_an_empty_image_or_clip_throws) {
   const plugin::Image empty;
   CHECK(!empty);
