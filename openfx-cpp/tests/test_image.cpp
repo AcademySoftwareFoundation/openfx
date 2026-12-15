@@ -1,8 +1,10 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// The plugin-side Image: its properties, including those that a GPU render may
-// leave out.
+// The plugin-side Image and its pixels: the image's properties, including
+// those that a GPU render may leave out, the pixel views that address an
+// image's pixels, the split of a window into bands of rows, one per thread, and
+// the pixel processor that runs a kernel over the bands.
 
 #include <ofxCore.h>
 #include <ofxGPURender.h>
@@ -11,15 +13,27 @@
 #include <openfx/host/ofxPropertySet.h>
 #include <openfx/plugin/ofxClip.h>
 #include <openfx/plugin/ofxImage.h>
+#include <openfx/plugin/ofxMultiThread.h>
+#include <openfx/plugin/ofxProcessing.h>
 
+#include <algorithm>
+#include <atomic>
+#include <cstddef>
+#include <cstring>
+#include <mutex>
 #include <string>
+#include <thread>
+#include <vector>
 
+#include "fixture.h"
 #include "harness.h"
 
 namespace plugin = openfx::plugin;
 namespace host = openfx::host;
 
 namespace {
+
+const openfx::SuiteContainer kNoSuites;
 
 // A host image that no clip gave out, seen through a plugin::Image. The Image
 // hands the handle back before it is destroyed, since there is no clip to
@@ -79,4 +93,391 @@ TEST_CASE(reading_an_empty_image_or_clip_throws) {
   const plugin::Clip clip;
   CHECK_THROWS_AS(clip.name(), openfx::ClipNotFoundException);
   CHECK_THROWS_AS(clip.props(), openfx::ClipNotFoundException);
+}
+
+// ---------------------------------------------------------------------------
+// PixelView: pixel addresses, read once from the image's properties
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// An image in memory with N channels of PIX per pixel, rows padded by `pad`
+// bytes, and stored top down (negative row bytes) if asked. view() addresses
+// it as a host would pass it: data is row 0, the bottom row.
+template <class PIX, int N>
+struct Buffer {
+  Buffer(const OfxRectI& bounds, int pad = 0, bool topDown = false)
+      : bounds(bounds),
+        stride(static_cast<int>(sizeof(PIX)) * N * (bounds.x2 - bounds.x1) + pad),
+        bytes(static_cast<std::size_t>(stride) * (bounds.y2 - bounds.y1)),
+        topDown(topDown) {}
+
+  std::byte* rowZero() {
+    return topDown ? bytes.data() +
+                         static_cast<std::ptrdiff_t>(stride) * (bounds.y2 - bounds.y1 - 1)
+                   : bytes.data();
+  }
+  int rowBytes() const { return topDown ? -stride : stride; }
+  openfx::PixelView view() {
+    return {rowZero(), bounds, rowBytes(), static_cast<int>(sizeof(PIX)) * N};
+  }
+  // Channel c of pixel (x, y), found without the view. With an odd padding,
+  // a channel may be misaligned, so it is read and written with memcpy.
+  void* address(int x, int y, int c = 0) {
+    return rowZero() + static_cast<std::ptrdiff_t>(y - bounds.y1) * rowBytes() +
+           (static_cast<std::ptrdiff_t>(x - bounds.x1) * N + c) *
+               static_cast<std::ptrdiff_t>(sizeof(PIX));
+  }
+  PIX get(int x, int y, int c) {
+    PIX value{};
+    std::memcpy(&value, address(x, y, c), sizeof value);
+    return value;
+  }
+  // Every channel of every pixel, from f(x, y, c).
+  template <class F>
+  void fill(F f) {
+    for (int y = bounds.y1; y < bounds.y2; ++y)
+      for (int x = bounds.x1; x < bounds.x2; ++x)
+        for (int c = 0; c < N; ++c) {
+          const auto value = static_cast<PIX>(f(x, y, c));
+          std::memcpy(address(x, y, c), &value, sizeof value);
+        }
+  }
+
+  OfxRectI bounds;
+  int stride;
+  std::vector<std::byte> bytes;
+  bool topDown;
+};
+
+}  // namespace
+
+TEST_CASE(a_pixel_view_addresses_pixels_inside_its_bounds_only) {
+  for (bool topDown : {false, true}) {
+    Buffer<float, 4> image({-2, 3, 5, 7}, 12, topDown);
+    const openfx::PixelView view = image.view();
+    CHECK(view && !view.empty());
+    CHECK(view.at<float>(-2, 3) == image.address(-2, 3, 0));
+    CHECK(view.at<float>(4, 6) == image.address(4, 6, 0));
+    CHECK(view.at(1, 5) == image.address(1, 5, 0));
+    CHECK(view.at<float>(-3, 3) == nullptr);
+    CHECK(view.at<float>(5, 3) == nullptr);
+    CHECK(view.at<float>(0, 2) == nullptr);
+    CHECK(view.at<float>(0, 7) == nullptr);
+
+    const auto typed = view.as<const float, 4>();
+    CHECK(typed.at(4, 6) == image.address(4, 6, 0));
+    CHECK(typed.at(5, 6) == nullptr);
+    CHECK(typed.row(4) == image.address(-2, 4, 0));
+  }
+}
+
+TEST_CASE(a_pixel_view_takes_odd_row_padding) {
+  Buffer<unsigned char, 3> image({0, 0, 5, 3}, 1);  // 16 bytes a row
+  CHECK(image.view().rowBytes() == 16);
+  const auto typed = image.view().as<unsigned char, 3>();
+  CHECK(typed.at(4, 2) == image.address(4, 2, 0));
+}
+
+TEST_CASE(a_pixel_view_refuses_a_type_that_does_not_fit_its_pixels) {
+  Buffer<float, 4> rgba({0, 0, 4, 4});
+  CHECK_THROWS_AS((rgba.view().as<float, 3>()), openfx::OfxException);
+  CHECK_THROWS_AS((rgba.view().as<unsigned short, 4>()), openfx::OfxException);
+  try {
+    (void)rgba.view().as<float, 1>();
+    CHECK(false);
+  } catch (const openfx::OfxException& e) {
+    CHECK(e.code() == kOfxStatErrImageFormat);
+  }
+  CHECK((rgba.view().as<float, 4>().aligned()));
+  // Row bytes that misalign a float.
+  Buffer<float, 4> padded({0, 0, 4, 4}, 2);
+  CHECK(!(padded.view().as<float, 4>().aligned()));
+  // An empty view is empty whatever the type.
+  const openfx::PixelView none;
+  CHECK(!none);
+  CHECK(none.at(0, 0) == nullptr);
+  CHECK((none.as<float, 4>().empty()));
+}
+
+TEST_CASE(an_image_gives_its_pixels_from_its_properties) {
+  LooseImage cpu;
+  float pixels[2][4][4] = {};
+  cpu.props.setData(pixels).setRowBytes(static_cast<int>(sizeof pixels[0]));
+  const openfx::PixelView view = cpu.wrapped.pixels();
+  CHECK(view.data() == pixels);
+  CHECK(view.rowBytes() == static_cast<int>(sizeof pixels[0]));
+  CHECK(view.pixelBytes() == 16);
+  CHECK(view.depth() == openfx::PixelDepth::Float);
+  CHECK(view.components() == openfx::PixelComponents::RGBA);
+  CHECK(view.at<float>(3, 1) == &pixels[1][3][0]);
+
+  // A missing image has no pixels; nor does one in a layout the enums lack.
+  CHECK(plugin::Image().pixels().empty());
+  cpu.props.setComponents("com.example.MyComponents");
+  CHECK(cpu.wrapped.pixels().empty());
+}
+
+// ---------------------------------------------------------------------------
+// multiThreadRows: Support's split of a window into bands of rows
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// The rows each band covered, checked to cover the window exactly once.
+struct Bands {
+  void operator()(const OfxRectI& band) {
+    const std::lock_guard<std::mutex> lock(mutex);
+    bands.push_back(band);
+  }
+  bool coverExactly(const OfxRectI& window) {
+    std::sort(bands.begin(), bands.end(),
+              [](const OfxRectI& a, const OfxRectI& b) { return a.y1 < b.y1; });
+    int y = window.y1;
+    for (const OfxRectI& band : bands) {
+      if (band.x1 != window.x1 || band.x2 != window.x2 || band.y1 != y || band.y2 <= y)
+        return false;
+      y = band.y2;
+    }
+    return y == window.y2;
+  }
+  std::mutex mutex;
+  std::vector<OfxRectI> bands;
+};
+
+}  // namespace
+
+TEST_CASE(row_bands_follow_supports_rule) {
+  tests::Effect effect;
+  const unsigned cpus = plugin::numCPUs(effect.suites);
+  // About one thread per 4096 pixels, a row wider than that counting as 4096.
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 64, 64}) == 1u);
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 64, 128}) == std::min(2u, cpus));
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 8192, 3}) == std::min(3u, cpus));
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 4000, 4000}) == cpus);
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 4000, 4000}, 4096, 2) ==
+        std::min(2u, cpus));
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 4000, 4000}, 4096, 1) == 1);
+  CHECK(plugin::rowBandCount(effect.suites, {0, 0, 0, 10}) == 1);
+  // A host with no multithread suite has one CPU.
+  CHECK(plugin::rowBandCount(openfx::SuiteContainer(), {0, 0, 4000, 4000}) == 1);
+}
+
+TEST_CASE(row_bands_cover_the_window_once_threaded_or_inline) {
+  tests::Effect effect;
+  const OfxRectI window{-5, 10, 300, 400};
+  Bands threaded;
+  plugin::multiThreadRows(effect.suites, window, threaded, 1000);
+  CHECK(threaded.bands.size() == plugin::rowBandCount(effect.suites, window, 1000));
+  CHECK(threaded.coverExactly(window));
+
+  // One band, or no multithread suite: the calling thread runs the window.
+  const auto caller = std::this_thread::get_id();
+  const openfx::SuiteContainer* const threadSuites = &effect.suites;
+  for (const openfx::SuiteContainer* suites : {threadSuites, &kNoSuites}) {
+    std::thread::id ran;
+    Bands inline_;
+    plugin::multiThreadRows(
+        *suites, window,
+        [&](const OfxRectI& band) {
+          ran = std::this_thread::get_id();
+          inline_(band);
+        },
+        4096, suites == &kNoSuites ? 0 : 1);
+    CHECK(ran == caller);
+    CHECK(inline_.bands.size() == 1 && inline_.coverExactly(window));
+  }
+
+  // An empty window runs nothing.
+  bool called = false;
+  plugin::multiThreadRows(effect.suites, {0, 0, 10, 0},
+                          [&](const OfxRectI&) { called = true; });
+  CHECK(!called);
+}
+
+// ---------------------------------------------------------------------------
+// PixelProcessor: a kernel over every pixel of a window
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// A value for channel c of pixel (x, y) that differs from pixel to pixel.
+float pattern(int x, int y, int c) { return static_cast<float>(x * 100 + y * 10 + c); }
+
+}  // namespace
+
+TEST_CASE(a_processor_runs_a_kernel_over_the_window_on_the_hosts_threads) {
+  tests::Effect effect;
+  for (bool topDown : {false, true}) {
+    Buffer<float, 4> src({0, 0, 200, 120}, 0, topDown);
+    Buffer<float, 4> dst({0, 0, 200, 120}, 16, !topDown);
+    src.fill(pattern);
+    const OfxRectI window{10, 5, 190, 115};
+    const float gain = 2.0f;
+    CHECK(plugin::PixelProcessor(effect.suites)
+              .setMinPixelsPerThread(1000)
+              .forEachPixel<float, 4>(
+                  window,
+                  [=](float* out, const float* in) {
+                    for (int c = 0; c < 4; ++c) out[c] = in[c] * gain;
+                  },
+                  dst.view(), src.view()));
+    bool right = true;
+    for (int y = 0; y < 120; ++y)
+      for (int x = 0; x < 200; ++x) {
+        const bool inside =
+            x >= window.x1 && x < window.x2 && y >= window.y1 && y < window.y2;
+        for (int c = 0; c < 4; ++c)
+          right = right && dst.get(x, y, c) == (inside ? pattern(x, y, c) * gain : 0.0f);
+      }
+    CHECK(right);
+  }
+}
+
+TEST_CASE(a_processor_gives_null_for_a_source_with_no_pixel_there) {
+  // a covers the left of the window and b the bottom; neither covers the top
+  // right. The missing image covers nothing.
+  Buffer<float, 1> dst({0, 0, 8, 6});
+  Buffer<float, 1> a({-3, -2, 5, 6});
+  Buffer<float, 1> b({2, 0, 11, 3});
+  a.fill([](int, int, int) { return 1; });
+  b.fill([](int, int, int) { return 2; });
+  const openfx::PixelView missing;
+  plugin::PixelProcessor().forEachPixel<float, 1>(
+      {0, 0, 8, 6},
+      [](float* out, const float* p, const float* q, const float* none) {
+        out[0] = (p ? p[0] : 0) + (q ? q[0] : 0) + (none ? 100 : 0);
+      },
+      dst.view(), a.view(), b.view(), missing);
+  bool right = true;
+  for (int y = 0; y < 6; ++y)
+    for (int x = 0; x < 8; ++x)
+      right = right &&
+              dst.get(x, y, 0) == (x < 5 ? 1.0f : 0.0f) + (y < 3 && x >= 2 ? 2.0f : 0.0f);
+  CHECK(right);
+}
+
+TEST_CASE(a_processor_gives_a_kernel_coordinates_if_it_takes_them) {
+  Buffer<float, 2> dst({-4, -4, 4, 4});
+  plugin::PixelProcessor().forEachPixel<float, 2>(
+      {-4, -4, 4, 4},
+      [](int x, int y, float* out) {
+        out[0] = static_cast<float>(x);
+        out[1] = static_cast<float>(y);
+      },
+      dst.view());
+  CHECK(dst.get(-4, 3, 0) == -4 && dst.get(-4, 3, 1) == 3);
+  CHECK(dst.get(2, -1, 0) == 2 && dst.get(2, -1, 1) == -1);
+}
+
+TEST_CASE(a_processor_writes_nothing_outside_the_destination) {
+  Buffer<float, 1> dst({0, 0, 4, 4}, 8);  // padding after each row
+  int calls = 0;
+  const auto count = [&](float* out) {
+    out[0] = 1;
+    ++calls;
+  };
+  plugin::PixelProcessor().forEachPixel<float, 1>({-10, 2, 10, 10}, count, dst.view());
+  CHECK(calls == 8);  // rows 2 and 3, clipped to the destination
+  for (std::size_t i = 0; i < 2 * static_cast<std::size_t>(dst.stride); ++i)
+    CHECK(dst.bytes[i] == std::byte{0});
+  // No destination, or no overlap with it: nothing to do.
+  CHECK(plugin::PixelProcessor().forEachPixel<float, 1>({0, 0, 4, 4}, count,
+                                                        openfx::PixelView()));
+  CHECK(plugin::PixelProcessor().forEachPixel<float, 1>({5, 5, 9, 9}, count, dst.view()));
+  CHECK(calls == 8);
+}
+
+TEST_CASE(a_processor_runs_a_row_kernel_over_runs_of_pixels) {
+  Buffer<unsigned char, 4> src({2, 0, 6, 4}, 3);  // odd padding
+  Buffer<unsigned char, 4> dst({0, 0, 8, 4});
+  src.fill([](int x, int y, int c) { return x + y + c; });
+  std::vector<int> runs;
+  std::mutex mutex;
+  plugin::PixelProcessor().forEachRow<unsigned char, 4>(
+      {0, 0, 8, 4},
+      [&](int x, int y, int n, unsigned char* out, const unsigned char* in) {
+        {
+          const std::lock_guard<std::mutex> lock(mutex);
+          runs.push_back(n);
+        }
+        for (int i = 0; i < n * 4; ++i)
+          out[i] = in ? static_cast<unsigned char>(in[i] + 1) : 0;
+        (void)x;
+        (void)y;
+      },
+      dst.view(), src.view());
+  CHECK(runs.size() == 12);  // three runs a row: before, over and after the source
+  CHECK(dst.get(1, 2, 0) == 0);
+  CHECK(dst.get(3, 2, 1) == 3 + 2 + 1 + 1);
+  CHECK(dst.get(6, 2, 3) == 0);
+}
+
+TEST_CASE(a_processor_takes_images_of_different_types) {
+  Buffer<float, 4> dst({0, 0, 3, 2});
+  Buffer<float, 4> src({0, 0, 3, 2});
+  Buffer<unsigned char, 1> mask({0, 0, 3, 2});
+  src.fill([](int, int, int) { return 1; });
+  mask.fill([](int x, int, int) { return x * 100; });
+  plugin::PixelProcessor().forEachPixel(
+      {0, 0, 3, 2},
+      [](float* out, const float* in, const unsigned char* m) {
+        for (int c = 0; c < 4; ++c) out[c] = in[c] * static_cast<float>(m[0]);
+      },
+      dst.view().as<float, 4>(), src.view().as<const float, 4>(),
+      mask.view().as<const unsigned char, 1>());
+  CHECK(dst.get(2, 1, 3) == 200.0f);
+  CHECK(dst.get(0, 0, 0) == 0.0f);
+}
+
+namespace {
+
+// An instance whose host asks it to abort after a number of abort queries.
+class Aborting : public tests::Instance {
+ public:
+  using tests::Instance::Instance;
+  bool abort() override { return ++queries > allowed; }
+  std::atomic<int> queries{0};
+  int allowed = 3;
+};
+
+}  // namespace
+
+TEST_CASE(a_processor_stops_when_the_host_aborts) {
+  tests::Effect effect;
+  Aborting instance(*effect.contextDescriptor);
+  instance.create();
+  const plugin::ImageEffect wrapped(instance.handle(), effect.suites);
+  Buffer<float, 1> dst({0, 0, 4, 10});
+  int rows = 0;
+  const bool finished =
+      plugin::PixelProcessor(effect.suites, wrapped)
+          .setMaxThreads(1)
+          .forEachRow<float, 1>(
+              {0, 0, 4, 10}, [&](int, int, int, float*) { ++rows; }, dst.view());
+  CHECK(!finished);
+  CHECK(rows == 3);  // one abort query per row
+}
+
+TEST_CASE(a_processor_handles_rows_misaligned_by_odd_padding) {
+  for (bool topDown : {false, true}) {
+    Buffer<float, 3> src({0, 0, 7, 5}, 1, topDown);
+    Buffer<float, 3> dst({0, 0, 7, 5}, 3, !topDown);
+    Buffer<float, 3> aligned({0, 0, 7, 5}, 4);
+    src.fill(pattern);
+    CHECK(!(src.view().as<const float, 3>().aligned()));
+    const auto kernel = [](float* out, const float* in, const float* same) {
+      for (int c = 0; c < 3; ++c) out[c] = in[c] + same[c] + 1;
+    };
+    // Writes a misaligned destination from a misaligned source.
+    plugin::PixelProcessor().forEachPixel<float, 3>({1, 0, 7, 5}, kernel, dst.view(),
+                                                    src.view(), src.view());
+    bool right = true;
+    for (int y = 0; y < 5; ++y)
+      for (int x = 1; x < 7; ++x)
+        for (int c = 0; c < 3; ++c) {
+          right = right && dst.get(x, y, c) == 2 * pattern(x, y, c) + 1;
+        }
+    CHECK(right);
+  }
 }

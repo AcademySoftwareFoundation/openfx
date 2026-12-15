@@ -169,6 +169,24 @@ class Image {
   // Typed accessor for this image's properties.
   propsets::Image accessor() const { return propsets::Image(acc()); }
 
+  // The image's pixels, with the properties that address them read now, so
+  // that render code makes no further suite calls for them. An empty Image, or
+  // one whose depth or components PixelDepth and PixelComponents don't cover,
+  // gives an empty view, which has no pixels.
+  PixelView pixels() const {
+    if (!imageProps_)
+      return {};
+    const propsets::Image props = accessor();
+    void* const data = props.soft().data();
+    const OfxRectI bounds = props.bounds();
+    const int rowBytes = props.soft().rowBytes();
+    const std::optional<PixelComponents> components = props.componentsEnum();
+    const std::optional<PixelDepth> depth = props.depthEnum();
+    if (!components || !depth)
+      return {};
+    return {data, bounds, rowBytes, *components, *depth};
+  }
+
   // Get the PropertyAccessor. Like every getter here, this throws
   // ImageNotFoundException on an empty Image.
   PropertyAccessor& props() { return acc(); }

@@ -4,12 +4,15 @@
 #pragma once
 
 // Plugin-side wrappers over OfxMultiThreadSuiteV1: the CPU count, the SMP
-// entry point as a callable, and an RAII mutex.
+// entry point as a callable, a split of a window into bands of rows, one per
+// thread, and an RAII mutex.
 
 #include <ofxCore.h>
 #include <ofxMultiThread.h>
 
+#include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <exception>
 #include <functional>
 #include <utility>
@@ -109,6 +112,53 @@ inline void multiThread(const SuiteContainer& suites, unsigned nThreads,
     std::rethrow_exception(task.error);
   if (status != kOfxStatOK)
     throw OfxException(status, "multiThread");
+}
+
+// The number of threads multiThreadRows() uses for `window`: about one for
+// each minPixelsPerThread pixels, where a row wider than that counts as that
+// wide, at least one, and at most numCPUs() or maxThreads, whichever is
+// smaller (maxThreads == 0 means no limit but the CPUs).
+inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& window,
+                             unsigned minPixelsPerThread = 4096,
+                             unsigned maxThreads = 0) {
+  if (window.x2 <= window.x1 || window.y2 <= window.y1 || maxThreads == 1)
+    return 1;
+  const auto perThread = static_cast<std::uint64_t>(std::max(minPixelsPerThread, 1u));
+  const auto width = static_cast<std::uint64_t>(window.x2 - window.x1);
+  const auto height = static_cast<std::uint64_t>(window.y2 - window.y1);
+  const std::uint64_t wanted = std::min(width, perThread) * height / perThread;
+  if (wanted <= 1)
+    return 1;
+  std::uint64_t limit = numCPUs(suites);
+  if (maxThreads != 0)
+    limit = std::min<std::uint64_t>(limit, maxThreads);
+  return static_cast<unsigned>(std::max<std::uint64_t>(1, std::min(wanted, limit)));
+}
+
+// Split `window` into bands of whole rows and call fn(band) for each, one band
+// per thread, with the band count rowBandCount() gives. This is the split that
+// Support's ImageProcessor makes. The bands differ in height by at most a row.
+// A single band runs on the calling thread. An empty window calls nothing. As
+// for multiThread(), an exception from any band is rethrown here once every
+// band has finished.
+template <class Fn>
+void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& fn,
+                     unsigned minPixelsPerThread = 4096, unsigned maxThreads = 0) {
+  if (window.x2 <= window.x1 || window.y2 <= window.y1)
+    return;
+  const unsigned bands = rowBandCount(suites, window, minPixelsPerThread, maxThreads);
+  if (bands == 1) {
+    fn(window);
+    return;
+  }
+  const auto height = static_cast<std::int64_t>(window.y2 - window.y1);
+  multiThread(suites, bands, [&](unsigned index, unsigned count) {
+    OfxRectI band = window;
+    band.y1 = window.y1 + static_cast<int>(height * index / count);
+    band.y2 = window.y1 + static_cast<int>(height * (index + 1) / count);
+    if (band.y1 < band.y2)
+      fn(band);
+  });
 }
 
 // A host mutex, which is destroyed with mutexDestroy along with the Mutex. A

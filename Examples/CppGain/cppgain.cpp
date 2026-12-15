@@ -13,7 +13,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
 #include <string>
@@ -28,8 +27,8 @@
 #include "openfx/plugin/ofxEffect.h"
 #include "openfx/plugin/ofxInteract.h"
 #include "openfx/plugin/ofxMessage.h"
-#include "openfx/plugin/ofxMultiThread.h"
 #include "openfx/plugin/ofxPluginBase.h"
+#include "openfx/plugin/ofxProcessing.h"
 #include "openfx/plugin/ofxProgress.h"
 
 #ifdef __APPLE__
@@ -59,40 +58,48 @@ struct Adjustment {
   double offset{0};
 };
 
-// Processes one band of rows. PIX is the component type, and `scale` is the
-// PIX value that represents 1.0, so float images pass through unscaled and
+// Applies the adjustment to the pixels of `window`, on the host's threads.
+// PIX is the component type, N the number of components, and `scale` the PIX
+// value that represents 1.0, so float images pass through unscaled and
 // unclamped. The offset lifts the colour channels only; alpha just gets its
-// gain. An empty src (when the source has no image at this time) reads as
-// transparent black, as does everything outside the source bounds.
-template <typename PIX>
-void gainRows(const Image& src, const Image& dst, const OfxRectI& window, int nComps,
-              const Adjustment& adj, double scale, int y0, int y1, int yStep) {
-  const OfxRectI srcBounds = src ? src.bounds() : OfxRectI{0, 0, 0, 0};
-  const OfxRectI dstBounds = dst.bounds();
+// gain. A pixel with no source pixel, outside the source's bounds or with no
+// source at all, reads as transparent black. Returns false if the host asked
+// the render to stop.
+template <typename PIX, int N>
+bool gainPixels(const PixelProcessor& processor, const OfxRectI& window,
+                const PixelView& dst, const PixelView& src, const Adjustment& adj,
+                double scale) {
   constexpr bool isFloat = std::is_floating_point_v<PIX>;
+  return processor.forEachPixel<PIX, N>(
+      window,
+      [=](PIX* out, const PIX* in) {
+        for (int c = 0; c < N; ++c) {
+          double v = in ? in[c] / scale : 0.0;
+          v = v * adj.gain[c] + (c < 3 ? adj.offset : 0.0);
+          out[c] = isFloat
+                       ? static_cast<PIX>(v)
+                       : static_cast<PIX>(std::lround(std::clamp(v, 0.0, 1.0) * scale));
+        }
+      },
+      dst, src);
+}
 
-  for (int y = y0; y < y1; y += yStep) {
-    auto* dstRow = reinterpret_cast<PIX*>(static_cast<std::byte*>(dst.data()) +
-                                          static_cast<std::ptrdiff_t>(y - dstBounds.y1) *
-                                              dst.rowBytes());
-    const PIX* srcRow = nullptr;
-    if (src && y >= srcBounds.y1 && y < srcBounds.y2)
-      srcRow = reinterpret_cast<const PIX*>(
-          static_cast<const std::byte*>(src.data()) +
-          static_cast<std::ptrdiff_t>(y - srcBounds.y1) * src.rowBytes());
-
-    for (int x = window.x1; x < window.x2; ++x) {
-      const bool inSrc = srcRow && x >= srcBounds.x1 && x < srcBounds.x2;
-      PIX* out = dstRow + static_cast<std::ptrdiff_t>(x - dstBounds.x1) * nComps;
-      for (int c = 0; c < nComps; ++c) {
-        const auto offs = static_cast<std::ptrdiff_t>(x - srcBounds.x1) * nComps + c;
-        double v = inSrc ? srcRow[offs] / scale : 0.0;
-        v = v * adj.gain[c] + (c < 3 ? adj.offset : 0.0);
-        out[c] = isFloat ? static_cast<PIX>(v)
-                         : static_cast<PIX>(std::lround(std::clamp(v, 0.0, 1.0) * scale));
-      }
-    }
+// The same for the image's depth, one of those that render() accepts.
+template <int N>
+bool gainPixels(PixelDepth depth, const PixelProcessor& processor, const OfxRectI& window,
+                const PixelView& dst, const PixelView& src, const Adjustment& adj) {
+  switch (depth) {
+    case PixelDepth::Byte:
+      return gainPixels<std::uint8_t, N>(processor, window, dst, src, adj, 255.0);
+    case PixelDepth::Short:
+      return gainPixels<std::uint16_t, N>(processor, window, dst, src, adj, 65535.0);
+    case PixelDepth::Float:
+      return gainPixels<float, N>(processor, window, dst, src, adj, 1.0);
+    case PixelDepth::Half:
+    case PixelDepth::None:
+      break;
   }
+  return true;
 }
 
 #ifdef __APPLE__
@@ -383,36 +390,25 @@ class GainPlugin : public ImageEffectPlugin {
               openfx::format("cannot render {} {} images", depthName, dst.components()));
       return kOfxStatErrImageFormat;
     }
-    const int nComps = channelCount(*components);
 
-    // Work through the render window in bands so progress and the host's abort
-    // flag are checked on this thread, between multiThread calls.
+    // Work through the render window in bands, reporting progress between
+    // them. The processor spreads each band over the host's threads and stops
+    // at the next row if the host asks it to.
+    const PixelView dstPixels = dst.pixels();
+    const PixelView srcPixels = src.pixels();
+    const PixelProcessor processor(suites(), effect);
     Progress progress(effect.handle(), "C++ Gain", suites(), "cppgain.render");
     constexpr int kBands = 4;
     const int height = window.y2 - window.y1;
     for (int band = 0; band < kBands && height > 0; ++band) {
-      const int y0 = window.y1 + band * height / kBands;
-      const int y1 = window.y1 + (band + 1) * height / kBands;
-      multiThread(suites(), 0, [&](unsigned index, unsigned count) {
-        const int first = y0 + static_cast<int>(index);
-        const int step = static_cast<int>(count);
-        switch (*depth) {
-          case PixelDepth::Byte:
-            gainRows<std::uint8_t>(src, dst, window, nComps, adj, 255.0, first, y1, step);
-            break;
-          case PixelDepth::Short:
-            gainRows<std::uint16_t>(src, dst, window, nComps, adj, 65535.0, first, y1,
-                                    step);
-            break;
-          case PixelDepth::Float:
-            gainRows<float>(src, dst, window, nComps, adj, 1.0, first, y1, step);
-            break;
-          case PixelDepth::Half:
-          case PixelDepth::None:
-            break;  // refused above
-        }
-      });
-      if (!progress.update(static_cast<double>(band + 1) / kBands) || effect.abort())
+      OfxRectI rows = window;
+      rows.y1 = window.y1 + band * height / kBands;
+      rows.y2 = window.y1 + (band + 1) * height / kBands;
+      const bool finished =
+          *components == PixelComponents::RGBA
+              ? gainPixels<4>(*depth, processor, rows, dstPixels, srcPixels, adj)
+              : gainPixels<3>(*depth, processor, rows, dstPixels, srcPixels, adj);
+      if (!finished || !progress.update(static_cast<double>(band + 1) / kBands))
         return kOfxStatFailed;
     }
     return kOfxStatOK;
