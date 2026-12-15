@@ -52,7 +52,7 @@ for plugins only and one for hosts only. Each directory has its own namespace.
 
 | Directory | Namespace | Used by | Contents |
 |---|---|---|---|
-| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel sizes, and views of an image's pixels (`ofxPixels.h`); an enum for each enum property's values, such as `PixelDepth` and `Context`, generated from the metadata (`ofxEnums.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); the macros that give every header hidden visibility (`ofxVisibility.h`); and the span shim. |
+| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel sizes, and views of an image's pixels (`ofxPixels.h`); an enum for each enum property's values, such as `PixelDepth` and `Context`, generated from the metadata (`ofxEnums.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
 | `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `PixelProcessor`, which runs a kernel over a render window on the host's threads (`ofxProcessing.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
 | `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: getters for every property, and setters for the properties that the host writes. |
 
@@ -1038,31 +1038,32 @@ try {
 
 ## Symbol visibility
 
-A plugin must not share symbols with its host or with other plugins. On macOS
-and Linux, when two binaries export the same symbol, the dynamic loader may
-bind both to one definition. A plugin can then share a function's static data
-with its host, or run the host's copy of a function, which may come from
-another version of the same library. Inline functions, templates and static
-members are such symbols even in a header-only library.
-
-The bindings keep their own symbols out of the way: each header gives its
-contents hidden visibility on GCC and Clang (`ofxVisibility.h`), whatever
-flags the plugin or host is built with, so each binary has its own `Logger`
-and other state, and exports none of the bindings. With GCC, a class of
-default visibility that derives from or holds a bindings class gets a
-`-Wattributes` warning, "declared with greater visibility than its base".
-Build with `-fvisibility=hidden`, as a plugin should be anyway, or put the
-class in an anonymous namespace.
-
 A plugin should export only the OFX entry points, `OfxGetNumberOfPlugins`,
-`OfxGetPlugin` and `OfxSetHost`. Hidden visibility alone doesn't ensure that:
+`OfxGetPlugin` and `OfxSetHost`, so that it shares no symbols with its host or
+with other plugins. On macOS and Linux, when two binaries export the same
+symbol, the dynamic loader may bind both to one definition. A plugin can then
+share a function's static data with its host, or run the host's copy of a
+function, which may come from another version of the same library. Inline
+functions, templates and static members are such symbols, even in a
+header-only library. The bindings have them too, such as the `Logger`'s
+settings, so a plugin that exports them may set its host's log level and
+handler when it means to set its own.
+
+The C headers mark only the entry points, with `OfxExport`, and leave the
+visibility of everything else to the build. The bindings' headers do the same.
+What follows is a recommendation for a plugin's build, which the headers don't
+enforce. A host makes its own choice, such as letting its own shared libraries
+share one copy of the bindings' state.
+
+On macOS and Linux, link the plugin with a list of the symbols to export (an
+exported-symbols list on macOS, a version script on Linux), so that nothing
+else is exported. `OfxSetHost` is optional, so the list gives it as a pattern,
+which a linker doesn't require to match. Hidden visibility alone isn't enough:
 libc++ gives some of its types default visibility, so a plugin built with
 `-fvisibility=hidden` still exports their typeinfo, and a static library built
-with default visibility exports its symbols from any plugin that links it. So
-on macOS and Linux a plugin should link with a list of the symbols to export
-(an exported-symbols list on macOS, a version script on Linux), so that
-nothing else is exported. `OfxSetHost` is optional, so the list gives it as a
-pattern, which a linker doesn't require to match.
+with default visibility exports its symbols from any plugin that links it.
+Build the plugin with `-fvisibility=hidden` as well, so that the compiler
+treats the plugin's own symbols as local.
 
 With CMake, `add_ofx_plugin()` builds with hidden visibility and links with
 that list. For a plugin target made some other way, call
@@ -1336,8 +1337,8 @@ level when that environment variable gives a file. At debug level, the plugin
 base classes log each action and the status it returned. Each line includes
 the ID of the thread that logged it, in the form the system's debugger shows.
 `Logger::setLogHandler(nullptr)` restores the default handler, which writes to
-standard output. Each plugin and host has a logger of its own (see
-[Symbol visibility](#symbol-visibility)).
+standard output. A plugin that exports only the OFX entry points has a logger
+of its own, apart from its host's (see [Symbol visibility](#symbol-visibility)).
 See `README-logging.md` for details.
 
 ## Testing

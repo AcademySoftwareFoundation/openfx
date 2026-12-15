@@ -12,11 +12,8 @@
 
 #include "openfx/ofxColourspaceList.h"
 #include "openfx/ofxEnums.h"
-#include "openfx/ofxVisibility.h"
 
 #include <string_view>
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -65,5 +62,3 @@ inline const char* basicColourspaceFor(std::string_view name) {
 }
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

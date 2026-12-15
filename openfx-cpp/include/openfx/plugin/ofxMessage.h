@@ -15,9 +15,6 @@
 #include <string>
 
 #include "openfx/ofxSuites.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -51,5 +48,3 @@ inline OfxStatus clearPersistentMessage(const SuiteContainer& suites,
 }
 
 }  // namespace openfx::plugin
-
-OPENFX_HIDDEN_END

@@ -16,10 +16,7 @@
 #include <ofxParametricParam.h>
 #include <ofxKeySyms.h>
 #include "ofxPropsMetadata.h"
-#include "ofxVisibility.h"
 // #include <ofxOld.h>
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -1143,5 +1140,3 @@ static_assert(std::string_view("OfxInteractActionPenDown") == std::string_view(k
 static_assert(std::string_view("OfxInteractActionPenMotion") == std::string_view(kOfxInteractActionPenMotion));
 static_assert(std::string_view("OfxInteractActionPenUp") == std::string_view(kOfxInteractActionPenUp));
 } // namespace openfx
-
-OPENFX_HIDDEN_END

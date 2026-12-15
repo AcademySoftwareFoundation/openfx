@@ -27,9 +27,6 @@
 #include <ofxPixels.h>
 
 #include "openfx/ofxExceptions.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -248,5 +245,3 @@ inline const OfxDrawSuiteV1* drawSuite() {
 }
 
 }  // namespace openfx::host
-
-OPENFX_HIDDEN_END

@@ -16,9 +16,6 @@
 #include <ofxOld.h>
 
 #include "ofxSpan.h"
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 enum class PropType {
@@ -1529,5 +1526,3 @@ static_assert(string_view("OfxChangePluginEdited") == string_view(kOfxChangePlug
 static_assert(string_view("OfxChangeTime") == string_view(kOfxChangeTime));
 } // namespace assertions
 } // namespace openfx
-
-OPENFX_HIDDEN_END

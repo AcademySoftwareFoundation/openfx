@@ -8,7 +8,6 @@
 #include <string_view>
 #include <openfx/ofxPropsMetadata.h>
 #include <openfx/ofxSpan.h>
-#include <openfx/ofxVisibility.h>
 
 // The C name of each property, defined as the OFX headers define theirs, so
 // that C and C++ code use the same constant. The host's own C header may define
@@ -33,8 +32,6 @@
 #endif
 
 // ============== Host-specific property definitions for myhost ==============
-
-OPENFX_HIDDEN_BEGIN
 
 namespace myhost {
 
@@ -146,5 +143,3 @@ template<PropId id>
 properties::PropTraits<id> prop_traits_helper(std::integral_constant<PropId, id>);
 
 }  // namespace myhost
-
-OPENFX_HIDDEN_END

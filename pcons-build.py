@@ -64,7 +64,6 @@ from string import Template
 from pcons import Project, get_platform, get_var, get_variant, write_file
 from pcons.contrib.bundle import create_macos_bundle
 from pcons.packages.finders import ConanFinder
-from pcons.toolchains.gcc import GccToolchain
 from pcons.toolchains.llvm import LlvmToolchain
 
 # ---------------------------------------------------------------------------
@@ -209,9 +208,8 @@ if platform.is_macos:
     host_sources.append(root / "TestHost" / "src" / "Metal.mm")
     host_env.cxx.flags.append("-fobjc-arc")
     host_env.Framework("Metal", "Foundation")
-# The test host and its tests are built with hidden visibility, as the
-# bindings' README advises for a host, so that GCC doesn't warn about each class
-# that derives from a bindings class.
+# The test host and its tests are built with hidden visibility, so that the
+# host exports none of the bindings' symbols for a plugin to bind to.
 testhost_env = host_env.clone()
 if not platform.is_windows:
     testhost_env.cxx.flags.append("-fvisibility=hidden")
@@ -254,6 +252,31 @@ if cuda_include:
     testhost.private.defines.append("OFX_TESTHOST_CUDA")
 
 # ---------------------------------------------------------------------------
+# A plugin's binary, for the plugins below and for the unit tests' test plugin.
+# ---------------------------------------------------------------------------
+
+
+def plugin_library(target: str, source_dir: Path, *, env, link=(), sources=None):
+    """Build a plugin's binary, <target>.ofx, from the sources in source_dir."""
+    plugin = project.SharedLibrary(
+        target, env, sources=sources or sorted(source_dir.glob("*.cpp"))
+    )
+    plugin.output_prefix = ""
+    plugin.output_suffix = ".ofx"
+    # Export only the OFX entry points, as openfx_export_entry_points does in
+    # cmake/OpenFX.cmake. OfxSetHost is optional, so it is a pattern, which a
+    # linker doesn't require to match. On Windows, a DLL exports only what is
+    # marked dllexport.
+    if not platform.is_windows:
+        plugin.set_option(
+            "exported_symbols", ["OfxGetNumberOfPlugins", "OfxGetPlugin", "OfxSetHost*"]
+        )
+    for lib in link:
+        plugin.link(lib)
+    return plugin
+
+
+# ---------------------------------------------------------------------------
 # Unit tests for the openfx-cpp bindings (openfx-cpp/tests/). The plugin-side
 # wrappers run against the host-side objects in the same process, so the tests
 # need no plugin bundles and are built whenever the host is. There is one
@@ -264,32 +287,26 @@ if cuda_include:
 tests_dir = root / "openfx-cpp" / "tests"
 
 # The plugin that test_symbol_isolation.cpp loads. Like the test programs, it
-# has default symbol visibility, so that the test checks that the headers alone
-# keep the bindings' symbols apart.
-takes_over_log = project.SharedLibrary(
+# has default symbol visibility, and it exports only the OFX entry points, so
+# the test checks that the export list alone keeps the bindings' symbols apart.
+takes_over_log = plugin_library(
     "openfx-cpp-test-takes-over-log",
-    env,
-    sources=[tests_dir / "plugins" / "takes_over_log.cpp"],
+    tests_dir / "plugins",
+    env=env,
 )
-takes_over_log.output_prefix = ""
-takes_over_log.output_suffix = ".ofx"
 takes_over_log_path = (
     project.build_dir / "openfx-cpp-test-takes-over-log.ofx"
 ).resolve()
 
 
 def unit_tests_env(base):
-    """The environment of a unit test program: the tests' headers, the path of
-    the plugin above, and, for GCC, no warning about each test class that
-    derives from or holds a bindings class, whose visibility the headers make
-    hidden."""
+    """The environment of a unit test program: the tests' headers, and the path
+    of the plugin above."""
     e = base.clone()
     e.cxx.includes.append(tests_dir)
     e.cxx.defines.append(
         f'OPENFX_TEST_TAKES_OVER_LOG="{takes_over_log_path.as_posix()}"'
     )
-    if isinstance(e.toolchain, GccToolchain):
-        e.cxx.flags.append("-Wno-attributes")
     return e
 
 
@@ -389,26 +406,6 @@ for standard in ("17", "20"):
 
 PLIST_TEMPLATE = root / "Examples" / "Info.plist.in"
 project.add_configure_dependency(PLIST_TEMPLATE)
-
-
-def plugin_library(target: str, source_dir: Path, *, env, link=(), sources=None):
-    """Build a plugin's binary, <target>.ofx, from the sources in source_dir."""
-    plugin = project.SharedLibrary(
-        target, env, sources=sources or sorted(source_dir.glob("*.cpp"))
-    )
-    plugin.output_prefix = ""
-    plugin.output_suffix = ".ofx"
-    # Export only the OFX entry points, as openfx_export_entry_points does in
-    # cmake/OpenFX.cmake. OfxSetHost is optional, so it is a pattern, which a
-    # linker doesn't require to match. On Windows, a DLL exports only what is
-    # marked dllexport.
-    if not platform.is_windows:
-        plugin.set_option(
-            "exported_symbols", ["OfxGetNumberOfPlugins", "OfxGetPlugin", "OfxSetHost*"]
-        )
-    for lib in link:
-        plugin.link(lib)
-    return plugin
 
 
 def plugin_plist(target: str):

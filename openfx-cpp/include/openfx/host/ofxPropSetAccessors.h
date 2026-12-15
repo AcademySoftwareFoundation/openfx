@@ -14,9 +14,6 @@
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host::propsets {
 
@@ -7879,5 +7876,3 @@ public:
 };
 
 } // namespace openfx::host::propsets
-
-OPENFX_HIDDEN_END

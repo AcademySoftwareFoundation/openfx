@@ -14,7 +14,6 @@
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
 #include "openfx/ofxSuites.h"
-#include "openfx/ofxVisibility.h"
 
 #include <algorithm>
 #include <atomic>
@@ -34,8 +33,6 @@
 // behaviour can register all of them with addDefaultSuites(). A host that
 // wants different behaviour for one of these suites can register the others
 // and add its own suite under the same name and version.
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -601,5 +598,3 @@ inline void addDefaultSuites(SuiteContainer& suites) {
 }
 
 }  // namespace openfx::host
-
-OPENFX_HIDDEN_END

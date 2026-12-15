@@ -7,16 +7,6 @@
 #include <ostream>
 #include <string>
 #include <string_view>
-#if __has_include(<version>)
-#  include <version>
-#endif
-#ifdef __cpp_lib_format
-#  include <format>
-#endif
-
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -127,7 +117,11 @@ class StringArg {
 
 }  // namespace openfx
 
+#if __has_include(<version>)
+#  include <version>
+#endif
 #ifdef __cpp_lib_format
+#  include <format>
 
 // std::format formats a CStringView as a std::string_view, with the same
 // format specifications.
@@ -140,5 +134,3 @@ struct formatter<openfx::CStringView, char> : formatter<string_view, char> {
 };
 }  // namespace std
 #endif
-
-OPENFX_HIDDEN_END

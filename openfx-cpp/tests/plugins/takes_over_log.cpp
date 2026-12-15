@@ -3,9 +3,9 @@
 
 // A plugin for test_symbol_isolation.cpp. In its Load action it takes over the
 // log, as a plugin that logs to a file of its own does: it sets the level, the
-// handler and the context. The build gives it default symbol visibility and no
-// list of exports, so only the bindings' headers keep its Logger apart from
-// the host's.
+// handler and the context. The build gives it default symbol visibility and
+// links it with the list of OFX entry points to export, as a plugin's build
+// should, so only that list keeps its Logger apart from the host's.
 
 #include <ofxCore.h>
 #include <ofxImageEffect.h>

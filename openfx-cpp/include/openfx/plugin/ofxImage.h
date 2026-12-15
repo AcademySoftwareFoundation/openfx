@@ -14,10 +14,7 @@
 #include "openfx/ofxMisc.h"
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
-#include "openfx/ofxVisibility.h"
 #include "openfx/plugin/ofxPropSetAccessors.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -207,5 +204,3 @@ class Image {
 };
 
 }  // namespace openfx::plugin
-
-OPENFX_HIDDEN_END

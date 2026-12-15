@@ -8,10 +8,6 @@
 #include <ofxGPURender.h>
 #include <ofxImageEffect.h>
 
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
-
 // The name of an OfxStatus code, or "Unknown OFX Status". When two names share
 // a code, this returns the name that the headers define first.
 inline const char* ofxStatusToString(OfxStatus s) {
@@ -58,5 +54,3 @@ inline const char* ofxStatusToString(OfxStatus s) {
       return "Unknown OFX Status";
   }
 }
-
-OPENFX_HIDDEN_END

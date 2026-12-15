@@ -7,7 +7,6 @@
 #include <ofxPixels.h>
 
 #include "ofxExceptions.h"
-#include "ofxVisibility.h"
 
 #include <array>
 #include <optional>
@@ -15,8 +14,6 @@
 #include <string_view>
 #include <type_traits>
 #include <utility>
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -174,5 +171,3 @@ auto toOfxPointD(const Container& c)
   return detail::toOfx<OfxPointD>(c);
 }
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

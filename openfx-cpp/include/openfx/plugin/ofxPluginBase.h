@@ -56,10 +56,7 @@
 #include "openfx/ofxLog.h"
 #include "openfx/ofxStatusStrings.h"
 #include "openfx/ofxSuites.h"
-#include "openfx/ofxVisibility.h"
 #include "openfx/plugin/ofxEffect.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -506,5 +503,3 @@ struct PluginEntries {
 };
 
 }  // namespace openfx::plugin
-
-OPENFX_HIDDEN_END

@@ -22,7 +22,6 @@
 #include "ofxMisc.h"
 #include "ofxPropsMetadata.h"
 #include "ofxSuites.h"
-#include "ofxVisibility.h"
 
 /**
  * PropertyAccessor: type-safe access to one property set through the C
@@ -69,8 +68,6 @@
  *     props.suite()->propGetDimension(props.handle(), "com.example.Colour", &n);
  *   }
  */
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -953,5 +950,3 @@ constexpr bool supportsType() {
 }  // namespace prop
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

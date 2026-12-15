@@ -15,9 +15,6 @@
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxSuites.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -91,5 +88,3 @@ class Memory {
 };
 
 }  // namespace openfx::plugin
-
-OPENFX_HIDDEN_END

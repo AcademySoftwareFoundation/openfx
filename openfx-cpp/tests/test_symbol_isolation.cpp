@@ -1,13 +1,14 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// A host and a plugin that both use the bindings each keep their own copy of
-// the bindings' state. The plugin in plugins/takes_over_log.cpp takes over its
-// log in its Load action, and the host's log must not change. On macOS, the
-// dynamic loader merges the weak symbols that two binaries both export, so the
-// two Loggers would become one if the bindings exported their symbols. The
-// test program and the plugin are built with default visibility, so only the
-// headers keep the symbols hidden.
+// A plugin that exports only the OFX entry points keeps its own copy of the
+// bindings' state, apart from its host's. The plugin in
+// plugins/takes_over_log.cpp takes over its log in its Load action, and the
+// host's log must not change. On macOS, the dynamic loader merges the weak
+// symbols that two binaries both export, so the two Loggers would become one
+// if the plugin exported its Logger's symbols. The test program and the plugin
+// are built with default visibility, and the plugin is linked with the list of
+// entry points to export, so only that list keeps the symbols apart.
 
 #include <ofxCore.h>
 #include <ofxImageEffect.h>

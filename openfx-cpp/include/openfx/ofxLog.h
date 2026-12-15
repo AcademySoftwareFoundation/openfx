@@ -21,8 +21,6 @@
 #include <thread>
 #include <utility>
 
-#include "openfx/ofxVisibility.h"
-
 #if defined(__APPLE__)
 #  include <pthread.h>
 #elif defined(__linux__)
@@ -33,8 +31,6 @@
 // for a header every plugin includes.
 extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
 #endif
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -460,5 +456,3 @@ void format_impl(std::ostringstream& oss, const char* fmt, T&& value, Args&&... 
 }
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

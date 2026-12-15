@@ -27,8 +27,8 @@ endif()
 target_include_directories(ofxtesthost PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(ofxtesthost PRIVATE OpenFX::openfx-cpp Threads::Threads
                                           ${CMAKE_DL_LIBS})
-# Hidden visibility, as the bindings' README advises for a host, so that GCC
-# doesn't warn about each class that derives from a bindings class.
+# Hidden visibility, so that the host exports none of the bindings' symbols
+# for a plugin to bind to.
 set_target_properties(ofxtesthost PROPERTIES CXX_VISIBILITY_PRESET hidden
                                              VISIBILITY_INLINES_HIDDEN ON)
 # CUDA rendering (--gpu cuda) needs the headers of CUDA 12 or later, and uses

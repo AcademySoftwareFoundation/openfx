@@ -20,9 +20,6 @@
 
 #include "openfx/ofxEnums.h"
 #include "openfx/ofxExceptions.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -196,5 +193,3 @@ class PixelView {
 };
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

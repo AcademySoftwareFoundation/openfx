@@ -422,9 +422,6 @@ def gen_props_metadata(props_metadata, value_to_cname, outfile_path: Path):
 #include <ofxOld.h>
 
 #include "ofxSpan.h"
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 enum class PropType {
@@ -646,7 +643,7 @@ struct PropTraits<PropId::id> { \\
                     )
 
         outfile.write("} // namespace assertions\n")
-        outfile.write("} // namespace openfx\n\nOPENFX_HIDDEN_END\n")
+        outfile.write("} // namespace openfx\n")
 
 
 def gen_props_by_set(
@@ -670,10 +667,7 @@ def gen_props_by_set(
 #include <ofxParametricParam.h>
 #include <ofxKeySyms.h>
 #include "ofxPropsMetadata.h"
-#include "ofxVisibility.h"
 // #include <ofxOld.h>
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {
 
@@ -774,7 +768,7 @@ struct Prop {
                 f'static_assert(std::string_view("{pset}") == std::string_view(k{pset}));\n'
             )
 
-        outfile.write("} // namespace openfx\n\nOPENFX_HIDDEN_END\n")
+        outfile.write("} // namespace openfx\n")
 
 
 CPP_KEYWORDS = {
@@ -969,9 +963,6 @@ def gen_propset_accessors(
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxPropsAccess.h"
 #include "openfx/ofxPropsMetadata.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::{side}::propsets {{
 
@@ -1451,9 +1442,7 @@ public:
             )
             outfile.write("};\n\n")
 
-        outfile.write(
-            f"}} // namespace openfx::{side}::propsets\n\nOPENFX_HIDDEN_END\n"
-        )
+        outfile.write(f"}} // namespace openfx::{side}::propsets\n")
 
 
 # What a setter sets, where the property's name alone may mislead.
@@ -1598,7 +1587,6 @@ def gen_host_metadata(props_metadata: dict, outfile_path: Path, namespace: str) 
 #include <string_view>
 #include <openfx/ofxPropsMetadata.h>
 #include <openfx/ofxSpan.h>
-#include <openfx/ofxVisibility.h>
 
 // The C name of each property, defined as the OFX headers define theirs, so
 // that C and C++ code use the same constant. The host's own C header may define
@@ -1611,8 +1599,6 @@ def gen_host_metadata(props_metadata: dict, outfile_path: Path, namespace: str) 
             )
         outfile.write(f"""
 // ============== Host-specific property definitions for {namespace} ==============
-
-OPENFX_HIDDEN_BEGIN
 
 namespace {namespace} {{
 
@@ -1710,7 +1696,7 @@ enum class PropId {{
             "properties::PropTraits<id> prop_traits_helper(std::integral_constant<PropId, id>);\n\n"
         )
 
-        outfile.write(f"}}  // namespace {namespace}\n\nOPENFX_HIDDEN_END\n")
+        outfile.write(f"}}  // namespace {namespace}\n")
 
 
 def gen_status_strings(include_dir: Path, outfile_path: Path) -> None:
@@ -1725,10 +1711,6 @@ def gen_status_strings(include_dir: Path, outfile_path: Path) -> None:
         outfile.write("\n#pragma once\n\n")
         outfile.write("".join(f"#include <{header}>\n" for header in headers))
         outfile.write("""
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
-
 // The name of an OfxStatus code, or "Unknown OFX Status". When two names share
 // a code, this returns the name that the headers define first.
 inline const char* ofxStatusToString(OfxStatus s) {
@@ -1741,8 +1723,6 @@ inline const char* ofxStatusToString(OfxStatus s) {
       return "Unknown OFX Status";
   }
 }
-
-OPENFX_HIDDEN_END
 """)
 
 
@@ -1756,10 +1736,6 @@ def gen_colourspace_list(include_dir: Path, outfile_path: Path) -> None:
 #pragma once
 
 #include <ofxColour.h>
-
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx {{
 
@@ -1783,8 +1759,6 @@ inline constexpr ColourspaceInfo kColourspaces[] = {{
         outfile.write("""};
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END
 """)
 
 
@@ -1852,10 +1826,6 @@ def gen_enums(include_dir: Path, enums: dict, props_metadata: dict, outfile_path
 #include <optional>
 #include <string_view>
 
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
-
 namespace openfx {
 
 // The property value of each enumerator of an enum, in enumerator order:
@@ -1912,8 +1882,6 @@ inline std::optional<{name}> {enum_function(name, "FromName")}(std::string_view 
 {cpp_wrap(f"using AllEnums = EnumList<{', '.join(enums)}>;")}
 
 }}  // namespace openfx
-
-OPENFX_HIDDEN_END
 """)
 
 

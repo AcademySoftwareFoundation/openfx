@@ -20,10 +20,6 @@
 #include <climits>
 #include <cmath>
 
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
-
 namespace openfx {
 
 namespace detail {
@@ -116,5 +112,3 @@ Rect boundingBox(const Rect& a, const Rect& b) {
 }
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

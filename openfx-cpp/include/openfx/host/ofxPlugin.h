@@ -18,9 +18,6 @@
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
 #include "openfx/ofxStatusStrings.h"
-#include "openfx/ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::host {
 
@@ -157,5 +154,3 @@ class Plugin {
 };
 
 }  // namespace openfx::host
-
-OPENFX_HIDDEN_END

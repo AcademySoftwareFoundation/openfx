@@ -23,10 +23,6 @@
 #include <optional>
 #include <string_view>
 
-#include "ofxVisibility.h"
-
-OPENFX_HIDDEN_BEGIN
-
 namespace openfx {
 
 // The property value of each enumerator of an enum, in enumerator order:
@@ -332,5 +328,3 @@ using AllEnums = EnumList<CacheInvalidation, ChangeReason, ColourManagementStyle
     UnlicensedBehaviour>;
 
 }  // namespace openfx
-
-OPENFX_HIDDEN_END

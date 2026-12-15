@@ -39,11 +39,8 @@
 
 #include "openfx/ofxPixels.h"
 #include "openfx/ofxSuites.h"
-#include "openfx/ofxVisibility.h"
 #include "openfx/plugin/ofxEffect.h"
 #include "openfx/plugin/ofxMultiThread.h"
-
-OPENFX_HIDDEN_BEGIN
 
 namespace openfx::plugin {
 
@@ -399,5 +396,3 @@ class PixelProcessor {
 };
 
 }  // namespace openfx::plugin
-
-OPENFX_HIDDEN_END
