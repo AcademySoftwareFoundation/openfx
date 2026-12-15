@@ -1782,6 +1782,7 @@ Pointer Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropOpenCLImage`
 - **Type**: pointer
 - **Dimension**: 1
+- **Used in Property Sets**: :ref:`Image <propset_Image>` (host)
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropOpenCLImage`.
 

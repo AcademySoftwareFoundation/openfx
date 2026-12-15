@@ -1231,7 +1231,7 @@ public:
         return props_.get<PropId::OfxImagePropPixelAspectRatio>();
     }
 
-    // kOfxImagePropData
+    // kOfxImagePropData (optional)
     void* data() const {
         return props_.get<PropId::OfxImagePropData>();
     }
@@ -1246,7 +1246,7 @@ public:
         return props_.getStruct<PropId::OfxImagePropRegionOfDefinition, OfxRectI>();
     }
 
-    // kOfxImagePropRowBytes
+    // kOfxImagePropRowBytes (optional)
     int rowBytes() const {
         return props_.get<PropId::OfxImagePropRowBytes>();
     }
@@ -1259,6 +1259,11 @@ public:
     // kOfxImagePropUniqueIdentifier
     CStringView uniqueIdentifier() const {
         return props_.get<PropId::OfxImagePropUniqueIdentifier>();
+    }
+
+    // kOfxImageEffectPropOpenCLImage (optional)
+    void* openCLImage() const {
+        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
     }
 
 };
@@ -1346,11 +1351,6 @@ public:
     // kOfxImageEffectPropOpenCLEnabled (optional)
     bool openCLEnabled() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLEnabled>();
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
     }
 
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
@@ -1490,11 +1490,6 @@ public:
     // kOfxImageEffectPropOpenCLEnabled (optional)
     bool openCLEnabled() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLEnabled>();
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
     }
 
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
@@ -1861,11 +1856,6 @@ public:
     // kOfxImageEffectPropOpenCLEnabled (optional)
     bool openCLEnabled() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLEnabled>();
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
     }
 
     // kOfxImageEffectPropOpenCLRenderSupported (optional)

@@ -111,14 +111,23 @@ class Image {
     return std::exchange(image_, nullptr);
   }
 
-  // Get the image's data pointer
-  void* data() const { return propsets::Image(acc()).data(); }
+  // The image's pixels: CPU memory, or the memory of the GPU API that
+  // renderDevice() reports, such as an id<MTLBuffer> or an OpenCL buffer's
+  // cl_mem. Null for an OpenCL image, which has openCLImage() instead.
+  void* data() const { return accessor().soft().data(); }
+
+  // The cl_mem of an image that the host passes as an OpenCL image, or null.
+  // A plugin that supports both OpenCL buffers and OpenCL images tells them
+  // apart by this.
+  void* openCLImage() const { return accessor().soft().openCLImage(); }
 
   // Get the image's bounds
   OfxRectI bounds() const { return propsets::Image(acc()).bounds(); }
 
-  // Get the image's row bytes
-  int rowBytes() const { return propsets::Image(acc()).rowBytes(); }
+  // The bytes from the start of one row to the start of the next, negative for
+  // a CPU image stored top down. 0 for an OpenCL image, which has no rows in
+  // memory.
+  int rowBytes() const { return accessor().soft().rowBytes(); }
 
   // Convenience getters for the remaining image properties
   CStringView pixelDepth() const { return propsets::Image(acc()).pixelDepth(); }

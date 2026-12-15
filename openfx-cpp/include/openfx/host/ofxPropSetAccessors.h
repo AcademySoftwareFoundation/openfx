@@ -1216,7 +1216,7 @@ public:
         return *this;
     }
 
-    // kOfxImagePropData
+    // kOfxImagePropData (optional)
     void* data() const {
         return props_.get<PropId::OfxImagePropData>();
     }
@@ -1246,7 +1246,7 @@ public:
         return *this;
     }
 
-    // kOfxImagePropRowBytes
+    // kOfxImagePropRowBytes (optional)
     int rowBytes() const {
         return props_.get<PropId::OfxImagePropRowBytes>();
     }
@@ -1273,6 +1273,16 @@ public:
 
     Image& setUniqueIdentifier(StringArg value) {
         props_.set<PropId::OfxImagePropUniqueIdentifier>(value.c_str());
+        return *this;
+    }
+
+    // kOfxImageEffectPropOpenCLImage (optional)
+    void* openCLImage() const {
+        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
+    }
+
+    Image& setOpenCLImage(void* value) {
+        props_.set<PropId::OfxImageEffectPropOpenCLImage>(value);
         return *this;
     }
 
@@ -1440,16 +1450,6 @@ public:
 
     ImageEffectActionBeginSequenceRender_InArgs& setOpenCLEnabled(bool value) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value);
-        return *this;
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
-    }
-
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLImage(void* value) {
-        props_.set<PropId::OfxImageEffectPropOpenCLImage>(value);
         return *this;
     }
 
@@ -1714,16 +1714,6 @@ public:
 
     ImageEffectActionEndSequenceRender_InArgs& setOpenCLEnabled(bool value) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value);
-        return *this;
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
-    }
-
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLImage(void* value) {
-        props_.set<PropId::OfxImageEffectPropOpenCLImage>(value);
         return *this;
     }
 
@@ -2246,16 +2236,6 @@ public:
 
     ImageEffectActionRender_InArgs& setOpenCLEnabled(bool value) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value);
-        return *this;
-    }
-
-    // kOfxImageEffectPropOpenCLImage (optional)
-    void* openCLImage() const {
-        return props_.get<PropId::OfxImageEffectPropOpenCLImage>();
-    }
-
-    ImageEffectActionRender_InArgs& setOpenCLImage(void* value) {
-        props_.set<PropId::OfxImageEffectPropOpenCLImage>(value);
         return *this;
     }
 

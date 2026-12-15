@@ -192,6 +192,7 @@ These property sets represent collections of properties associated with various 
 **Properties**
 
 - :ref:`OfxImageEffectPropComponents <prop_OfxImageEffectPropComponents>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropComponents`)
+- :ref:`OfxImageEffectPropOpenCLImage <prop_OfxImageEffectPropOpenCLImage>` - Type: pointer, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOpenCLImage`)
 - :ref:`OfxImageEffectPropPixelDepth <prop_OfxImageEffectPropPixelDepth>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropPixelDepth`)
 - :ref:`OfxImageEffectPropPreMultiplication <prop_OfxImageEffectPropPreMultiplication>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropPreMultiplication`)
 - :ref:`OfxImageEffectPropRenderScale <prop_OfxImageEffectPropRenderScale>` - Type: double, Dimension: 2 (doc: :c:macro:`kOfxImageEffectPropRenderScale`)
@@ -1288,8 +1289,6 @@ For each action, the required input properties (passed from host to plugin) and 
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
 
-- :ref:`OfxImageEffectPropOpenCLImage <prop_OfxImageEffectPropOpenCLImage>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLImage`)
-
 - :ref:`OfxImageEffectPropOpenCLRenderSupported <prop_OfxImageEffectPropOpenCLRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLRenderSupported`)
 
 - :ref:`OfxImageEffectPropOpenCLSupported <prop_OfxImageEffectPropOpenCLSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLSupported`)
@@ -1353,8 +1352,6 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxImageEffectPropOpenCLCommandQueue <prop_OfxImageEffectPropOpenCLCommandQueue>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLCommandQueue`)
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
-
-- :ref:`OfxImageEffectPropOpenCLImage <prop_OfxImageEffectPropOpenCLImage>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLImage`)
 
 - :ref:`OfxImageEffectPropOpenCLRenderSupported <prop_OfxImageEffectPropOpenCLRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLRenderSupported`)
 
@@ -1511,8 +1508,6 @@ For each action, the required input properties (passed from host to plugin) and 
 - :ref:`OfxImageEffectPropOpenCLCommandQueue <prop_OfxImageEffectPropOpenCLCommandQueue>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLCommandQueue`)
 
 - :ref:`OfxImageEffectPropOpenCLEnabled <prop_OfxImageEffectPropOpenCLEnabled>` - Type: bool, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLEnabled`)
-
-- :ref:`OfxImageEffectPropOpenCLImage <prop_OfxImageEffectPropOpenCLImage>` - Type: pointer, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLImage`)
 
 - :ref:`OfxImageEffectPropOpenCLRenderSupported <prop_OfxImageEffectPropOpenCLRenderSupported>` - Type: enum, Dimension: 1 (:c:macro:`kOfxImageEffectPropOpenCLRenderSupported`)
 

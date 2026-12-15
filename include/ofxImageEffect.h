@@ -508,7 +508,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -578,7 +577,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -645,7 +643,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -2292,12 +2289,13 @@ They range from 1000 until 1999
       - OfxImageEffectPropPreMultiplication
       - OfxImageEffectPropRenderScale
       - OfxImagePropPixelAspectRatio
-      - OfxImagePropData
+      - OfxImagePropData | optional
       - OfxImagePropBounds
       - OfxImagePropRegionOfDefinition
-      - OfxImagePropRowBytes
+      - OfxImagePropRowBytes | optional
       - OfxImagePropField
       - OfxImagePropUniqueIdentifier
+      - OfxImageEffectPropOpenCLImage | optional
 */
 
 #endif
