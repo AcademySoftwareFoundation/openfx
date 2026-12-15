@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <sstream>
 #include <stdexcept>
 
@@ -158,6 +159,22 @@ ColourManagementStyle negotiateStyle(const EffectDescriptor& desc) {
   return std::min(*pluginStyle, hostStyle);
 }
 
+// Read and write channel c of the pixel at p. A row may start at any byte,
+// because the host offers row padding that is not a multiple of the channel
+// size, so a channel is copied rather than accessed through a pointer to its
+// type.
+template <class T>
+T loadChannel(const std::byte* p, int c) {
+  T value;
+  std::memcpy(&value, p + static_cast<size_t>(c) * sizeof(T), sizeof(T));
+  return value;
+}
+
+template <class T>
+void storeChannel(std::byte* p, int c, T value) {
+  std::memcpy(p + static_cast<size_t>(c) * sizeof(T), &value, sizeof(T));
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -208,11 +225,11 @@ std::array<float, 4> ImageBuffer::pixel(int x, int y) const {
   auto read = [&](int c) -> float {
     switch (depth_) {
       case Depth::Byte:
-        return reinterpret_cast<const uint8_t*>(p)[c] / 255.f;
+        return loadChannel<uint8_t>(p, c) / 255.f;
       case Depth::Short:
-        return reinterpret_cast<const uint16_t*>(p)[c] / 65535.f;
+        return loadChannel<uint16_t>(p, c) / 65535.f;
       case Depth::Float:
-        return reinterpret_cast<const float*>(p)[c];
+        return loadChannel<float>(p, c);
       case Depth::Half:
         throw std::logic_error("this host has no half-float images");
       case Depth::None:
@@ -240,15 +257,15 @@ void ImageBuffer::setPixel(int x, int y, std::array<float, 4> rgba) {
   auto write = [&](int c, float v) {
     switch (depth_) {
       case Depth::Byte:
-        reinterpret_cast<uint8_t*>(p)[c] =
-            static_cast<uint8_t>(std::lround(std::clamp(v, 0.f, 1.f) * 255.f));
+        storeChannel(p, c,
+                     static_cast<uint8_t>(std::lround(std::clamp(v, 0.f, 1.f) * 255.f)));
         break;
       case Depth::Short:
-        reinterpret_cast<uint16_t*>(p)[c] =
-            static_cast<uint16_t>(std::lround(std::clamp(v, 0.f, 1.f) * 65535.f));
+        storeChannel(
+            p, c, static_cast<uint16_t>(std::lround(std::clamp(v, 0.f, 1.f) * 65535.f)));
         break;
       case Depth::Float:
-        reinterpret_cast<float*>(p)[c] = v;
+        storeChannel(p, c, v);
         break;
       case Depth::Half:
         throw std::logic_error("this host has no half-float images");
