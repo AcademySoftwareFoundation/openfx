@@ -243,6 +243,7 @@ namespace OFX {
     _interact.reset(desc);
     _paramProps.propSetPointer(kOfxParamPropInteractV1, (void*)desc->getMainEntry());
     desc->setParamName(getName());
+    desc->describeParam(_paramProps);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -1000,6 +1001,7 @@ namespace OFX {
     _interact.reset(desc);
     _paramProps.propSetPointer(kOfxParamPropParametricInteractBackground, (void*)desc->getMainEntry());
     desc->setParamName(getName());
+    desc->describeParam(_paramProps);
   }
 
   ////////////////////////////////////////////////////////////////////////////////

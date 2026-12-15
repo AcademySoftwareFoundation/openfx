@@ -28,7 +28,7 @@ protected:
     
 public:
   ColourInteract(OfxInteractHandle handle, OFX::ImageEffect* effect, const std::string& paramName):
-      OFX::ParamInteract(handle, effect), _state(eDefault), _radius(5.0)
+      OFX::ParamInteract(handle, effect, paramName), _state(eDefault), _radius(5.0)
   {
      _param = effect->fetchRGBParam(paramName);
   }

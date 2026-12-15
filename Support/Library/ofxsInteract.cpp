@@ -354,31 +354,50 @@ namespace OFX {
   }
 
 
+  void ParamInteractDescriptor::describeParam(OFX::PropertySet& paramProps)
+  {
+    _paramProps = &paramProps;
+    describe();
+    _paramProps = 0;
+  }
+
   void ParamInteractDescriptor::setInteractSizeAspect(double asp)
   {
-    _props->propSetDouble(kOfxParamPropInteractSizeAspect , asp);
+    if (_paramProps)
+      _paramProps->propSetDouble(kOfxParamPropInteractSizeAspect, asp);
   }
 
   void ParamInteractDescriptor::setInteractMinimumSize(int x, int y)
   {
-    _props->propSetInt(kOfxParamPropInteractMinimumSize, x, 0);
-    _props->propSetInt(kOfxParamPropInteractMinimumSize, y, 1);
+    if (_paramProps) {
+      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0);
+      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1);
+    }
   }
 
   void ParamInteractDescriptor::setInteractPreferredSize(int x, int y)
   {
-    _props->propSetInt(kOfxParamPropInteractPreferedSize, x, 0);
-    _props->propSetInt(kOfxParamPropInteractPreferedSize, y, 1);
+    if (_paramProps) {
+      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, x, 0);
+      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, y, 1);
+    }
   }
 
   ParamInteract::ParamInteract(OfxInteractHandle handle, ImageEffect* effect):Interact(handle), _effect(effect)
   {}
 
+  ParamInteract::ParamInteract(OfxInteractHandle handle, ImageEffect* effect,
+                               const std::string& paramName)
+      : Interact(handle), _effect(effect), _paramName(paramName) {}
+
   OfxPointI ParamInteract::getInteractSize() const
   {
-    OfxPointI ret;
-    ret.x =  _interactProperties.propGetInt(kOfxParamPropInteractSize, 0);
-    ret.y =  _interactProperties.propGetInt(kOfxParamPropInteractSize, 1);
+    OfxPointI ret = {0, 0};
+    if (!_paramName.empty()) {
+      const PropertySet& props = _effect->getParam(_paramName)->getPropertySet();
+      ret.x = (int)props.propGetDouble(kOfxParamPropInteractSize, 0);
+      ret.y = (int)props.propGetDouble(kOfxParamPropInteractSize, 1);
+    }
     return ret;
   }
 
