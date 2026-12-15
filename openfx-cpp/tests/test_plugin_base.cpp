@@ -188,7 +188,6 @@ class ThrowingOverlay : public plugin::InteractPlugin<ThrowingOverlay> {
 // read.
 class ContextReader : public plugin::ImageEffectPlugin {
  public:
-  static constexpr const char* kIdentifier = "org.openeffects.tests.contextreader";
   bool contextExpired = true;
 
  protected:
