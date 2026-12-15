@@ -16,6 +16,7 @@
 #include <new>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "fixture.h"
@@ -34,7 +35,7 @@ class Recorder : public plugin::ImageEffectPlugin {
 
   std::vector<std::string> ran;
   std::string context;
-  std::string changedParam;
+  std::string changedName;
   double time = 0;
   OfxRectI renderWindow{0, 0, 0, 0};
   plugin::RenderDevice device;
@@ -65,7 +66,7 @@ class Recorder : public plugin::ImageEffectPlugin {
   }
   OfxStatus instanceChanged(plugin::ImageEffect&, plugin::ActionArgs& in) override {
     const auto args = in.as<plugin::propsets::ActionInstanceChanged_InArgs>();
-    changedParam = args.name();
+    changedName = args.name();
     time = args.time();
     return record("instanceChanged");
   }
@@ -340,7 +341,7 @@ TEST_CASE(dispatch_reaches_the_instance_changed_actions_with_their_arguments) {
       .setTime(5.0)
       .setRenderScale({1.0, 1.0});
   CHECK(loaded.act(kOfxActionInstanceChanged, &in) == kOfxStatOK);
-  CHECK(loaded.plugin.changedParam == "scale");
+  CHECK(loaded.plugin.changedName == "scale");
   CHECK(loaded.plugin.time == 5.0);
 
   host::PropertySet begin =
@@ -653,4 +654,74 @@ TEST_CASE(each_effect_instance_keeps_its_own_state) {
   CHECK(act(kOfxActionCreateInstance, a) == kOfxStatErrMemory);
   CHECK(Counted::alive == 0);
   CHECK(wrappedA.instance().soft().instanceData() == nullptr);
+}
+
+namespace {
+
+// A plugin that implements the InstanceChanged hooks, not the action, and
+// records what each was given.
+class ChangeWatcher : public plugin::ImageEffectPlugin {
+ public:
+  std::vector<std::string> changes;
+
+ protected:
+  OfxStatus changedParam(plugin::ImageEffect&, std::string_view name,
+                         openfx::ChangeReason reason, double time) override {
+    return record("param", name, reason, time);
+  }
+  OfxStatus changedClip(plugin::ImageEffect&, std::string_view name,
+                        openfx::ChangeReason reason, double time) override {
+    return record("clip", name, reason, time);
+  }
+
+ private:
+  OfxStatus record(const char* what, std::string_view name, openfx::ChangeReason reason,
+                   double time) {
+    changes.push_back(std::string(what) + " " + std::string(name) + " " +
+                      openfx::changeReasonName(reason) + " " +
+                      std::to_string(static_cast<int>(time)));
+    return kOfxStatOK;
+  }
+};
+
+}  // namespace
+
+TEST_CASE(instance_changed_reaches_the_hook_for_a_parameter_or_a_clip) {
+  Loaded<ChangeWatcher> loaded;
+  const auto change = [&](const char* type, const char* name, const char* reason) {
+    host::PropertySet in =
+        host::PropertySet::forAction(kOfxActionInstanceChanged, "inArgs");
+    host::propsets::ActionInstanceChanged_InArgs(in.handle(), host::PropertySet::suite())
+        .setType(type)
+        .setName(name)
+        .setChangeReason(reason)
+        .setTime(3.0)
+        .setRenderScale({1.0, 1.0});
+    return loaded.act(kOfxActionInstanceChanged, &in);
+  };
+  CHECK(change(kOfxTypeParameter, "gain", kOfxChangeUserEdited) == kOfxStatOK);
+  CHECK(change(kOfxTypeClip, "Source", kOfxChangePluginEdited) == kOfxStatOK);
+  CHECK(change(kOfxTypeParameter, "gain", kOfxChangeTime) == kOfxStatOK);
+  CHECK(change("OfxTypeSomethingElse", "x", kOfxChangeUserEdited) ==
+        kOfxStatReplyDefault);
+  const tests::LogCapture log(openfx::Logger::Level::Warning);
+  CHECK(change(kOfxTypeParameter, "gain", "MyHostReason") == kOfxStatOK);
+  CHECK(log.messages.find("unknown change reason") != std::string::npos);
+  const std::vector<std::string> expected = {
+      "param gain OfxChangeUserEdited 3", "clip Source OfxChangePluginEdited 3",
+      "param gain OfxChangeTime 3", "param gain OfxChangeUserEdited 3"};
+  CHECK(loaded.plugin.changes == expected);
+}
+
+TEST_CASE(a_plugin_without_hooks_declines_instance_changed) {
+  Loaded<Silent> loaded;
+  host::PropertySet in =
+      host::PropertySet::forAction(kOfxActionInstanceChanged, "inArgs");
+  host::propsets::ActionInstanceChanged_InArgs(in.handle(), host::PropertySet::suite())
+      .setType(kOfxTypeParameter)
+      .setName("gain")
+      .setChangeReason(kOfxChangeUserEdited)
+      .setTime(0.0)
+      .setRenderScale({1.0, 1.0});
+  CHECK(loaded.act(kOfxActionInstanceChanged, &in) == kOfxStatReplyDefault);
 }

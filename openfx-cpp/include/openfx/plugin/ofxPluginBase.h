@@ -48,10 +48,12 @@
 #include <ofxTimeLine.h>
 
 #include <cstring>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
 
+#include "openfx/ofxEnums.h"
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
 #include "openfx/ofxStatusStrings.h"
@@ -140,7 +142,38 @@ class ImageEffectPlugin {
   }
   virtual OfxStatus createInstance(ImageEffect&) { return kOfxStatReplyDefault; }
   virtual OfxStatus destroyInstance(ImageEffect&) { return kOfxStatReplyDefault; }
-  virtual OfxStatus instanceChanged(ImageEffect&, ActionArgs&) {
+  // By default, InstanceChanged goes to changedParam() or changedClip(), with
+  // the action's arguments read and the name copied, so a hook may make any
+  // suite call and still use the name. A plugin that needs the raw arguments,
+  // such as the render scale, overrides instanceChanged() itself. A change
+  // reason that the specification doesn't list, or none, reaches the hook as
+  // ChangeReason::UserEdited, and is logged.
+  virtual OfxStatus instanceChanged(ImageEffect& effect, ActionArgs& in) {
+    // Read softly, so that a host that leaves an argument out doesn't fail the
+    // action for a plugin that has no hooks.
+    const auto args = in.as<propsets::ActionInstanceChanged_InArgs>().soft();
+    const std::string type(args.type());
+    if (type != kOfxTypeParameter && type != kOfxTypeClip)
+      return kOfxStatReplyDefault;
+    const std::string name(args.name());
+    std::optional<ChangeReason> reason = args.changeReasonEnum();
+    if (!reason) {
+      Logger::warn("InstanceChanged for {} has an unknown change reason", name);
+      reason = ChangeReason::UserEdited;
+    }
+    const double time = args.time();
+    return type == kOfxTypeParameter ? changedParam(effect, name, *reason, time)
+                                     : changedClip(effect, name, *reason, time);
+  }
+  // Parameter `name` changed, for `reason`, at `time`.
+  virtual OfxStatus changedParam(ImageEffect&, std::string_view /*name*/,
+                                 ChangeReason /*reason*/, double /*time*/) {
+    return kOfxStatReplyDefault;
+  }
+  // Clip `name` changed, for `reason`, at `time`, as when the host connects
+  // or disconnects it.
+  virtual OfxStatus changedClip(ImageEffect&, std::string_view /*name*/,
+                                ChangeReason /*reason*/, double /*time*/) {
     return kOfxStatReplyDefault;
   }
   virtual OfxStatus beginInstanceChanged(ImageEffect&, ActionArgs&) {
