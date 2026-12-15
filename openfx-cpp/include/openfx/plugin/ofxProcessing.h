@@ -255,7 +255,6 @@ class PixelProcessor {
                       (detail::IsTypedPixelView<Srcs>::value && ...),
                   "give the pixel type and channel count, as forEachPixel<float, 4>, "
                   "or each image as a TypedPixelView");
-    constexpr std::size_t K = sizeof...(Srcs);
     const auto run = [&op](int x, int y, int n, typename Dst::Channel* d,
                            typename Srcs::Channel*... s) {
       unsigned mask = 0;
@@ -265,7 +264,7 @@ class PixelProcessor {
         detail::pixelLoop<decltype(present)::value, Dst::kChannels, Srcs::kChannels...>(
             op, x, y, n, d, std::index_sequence_for<Srcs...>{}, s...);
       };
-      detail::withMask(mask, loop, std::make_integer_sequence<unsigned, (1u << K)>{});
+      detail::withMask(mask, loop, std::make_integer_sequence<unsigned, (1u << sizeof...(Srcs))>{});
     };
     return forEachRun(window, run, dst, srcs...);
   }
