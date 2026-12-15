@@ -4,6 +4,7 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#     "jsonschema>=4.18",
 #     "pyyaml>=1.0",
 # ]
 # ///
@@ -1933,7 +1934,60 @@ def gen_metadata_json(
         "statusCodes": get_status_codes_from_headers(include_dir),
         "nativeColourConfig": colour_config,
     }
+    check_metadata_json(metadata, outfile_path.with_name("ofxMetadata.schema.json"))
     outfile_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
+
+
+def check_metadata_json(metadata: dict, schema_path: Path) -> None:
+    """Check the metadata against its JSON schema, and check that every name
+    it refers to is defined in it, which the schema can't express."""
+    import jsonschema
+
+    schema = json.loads(schema_path.read_text())
+    errors = sorted(
+        jsonschema.Draft202012Validator(schema).iter_errors(metadata),
+        key=lambda e: list(e.absolute_path),
+    )
+    problems = [f"{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in errors]
+
+    props, sets = metadata["properties"], metadata["propertySets"]
+    fragments = metadata["fragments"]
+
+    def check_entries(where: str, entries: list) -> None:
+        problems.extend(
+            f"{where}: unknown property {e['name']}"
+            for e in entries
+            if e["name"] not in props
+        )
+
+    for name, data in sets.items():
+        check_entries(f"propertySets/{name}", data["props"])
+    for name, data in fragments.items():
+        check_entries(f"fragments/{name}", data["props"])
+        problems.extend(
+            f"fragments/{name}: unknown user {u}"
+            for u in data["users"]
+            if u not in sets
+        )
+    for name, data in list(sets.items()) + list(fragments.items()):
+        problems.extend(
+            f"{name}: unknown fragment {i}"
+            for i in data["includes"]
+            if i not in fragments
+        )
+    for name, data in metadata["actions"].items():
+        check_entries(f"actions/{name}/inArgs", data["inArgs"])
+        check_entries(f"actions/{name}/outArgs", data["outArgs"])
+    problems.extend(
+        f"paramTypes/{name}: unknown property set {data['propertySet']}"
+        for name, data in metadata["paramTypes"].items()
+        if data["propertySet"] not in sets
+    )
+    if problems:
+        raise ValueError(
+            f"{len(problems)} problem(s) in the metadata JSON:\n  "
+            + "\n  ".join(problems)
+        )
 
 
 def main(args):

@@ -634,6 +634,11 @@ jobs:
           uv run scripts/gen-props.py
           uv run scripts/gen-props-doc.py
 
+      - name: Check the metadata JSON against its schema
+        run: |
+          uvx check-jsonschema --check-metaschema include/ofxMetadata.schema.json
+          uvx check-jsonschema --schemafile include/ofxMetadata.schema.json include/ofxMetadata.json
+
       - name: Compare with the committed files
         run: |
           if [ -n "$(git status --porcelain)" ]; then

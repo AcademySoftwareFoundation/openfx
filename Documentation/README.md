@@ -371,4 +371,15 @@ and gives its string value (`OfxPropLabel`) as `value`:
 - `suites`, `statusCodes` and `nativeColourConfig`: the suite versions,
   the status codes and the native colour config's colourspaces.
 
-`formatVersion` goes up with any change that could break a reader.
+`formatVersion` goes up with any change that could break a reader:
+removing or renaming a key, or changing what a value means or its type.
+Adding a key is not such a change, so readers should ignore keys they
+don't know.
+
+`include/ofxMetadata.schema.json` is a JSON Schema (draft 2020-12) for
+the file. It rejects keys it doesn't define, so that the generator and
+the schema stay in step: a new key in the JSON needs a matching change
+to the schema. A reader that validates the file should use the schema
+from the same release. `scripts/gen-props.py` checks its output against
+the schema before writing it, and also checks that every property,
+fragment and property set the JSON refers to is defined in it.

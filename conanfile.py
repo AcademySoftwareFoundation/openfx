@@ -93,7 +93,7 @@ class openfx(ConanFile):
 		# into namespaced subdirectories.
 		copy(self, "*.h", src=os.path.join(src, "include"), dst=inc)
 		# The headers' metadata as JSON, for bindings in other languages.
-		copy(self, "ofxMetadata.json", src=os.path.join(src, "include"), dst=inc)
+		copy(self, "ofxMetadata*.json", src=os.path.join(src, "include"), dst=inc)
 		# The C++ bindings are already namespaced as openfx/..., so they go
 		# straight into include/ alongside the C API headers.
 		copy(self, "*.h", src=os.path.join(src, "openfx-cpp", "include"), dst=inc)
