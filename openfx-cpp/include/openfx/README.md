@@ -811,6 +811,23 @@ plugins, each string is a copy that faults if read after it expires. Under
 every lifetime, the strings of the host's own property set stay valid from
 load to unload, so a host must not change them while a plugin is loaded.
 
+The default multithread suite runs a call's thread functions on a pool of
+threads that it keeps from one call to the next. The calling thread runs
+thread function 0, and each of the others has a pool thread of its own from
+the start, so every thread function runs at once and they may wait for each
+other. When too few pool threads are idle, a call starts more, so the pool
+grows to the most thread functions that have run at once, and several host
+threads can call at once. Since thread function 0 runs on the calling thread,
+which is the render thread, a plugin must not hold a lock during render that
+its thread functions need. Each thread function is an entry call for the
+string lifetimes. `setMultiThreadMode(MultiThreadMode::Spawn)` instead starts new
+threads for each call, thread function 0 included, and joins them before it
+returns, which helps catch a plugin that holds such a lock.
+The pool's threads are joined when the program exits, except on Windows,
+where the pool is never destroyed: if the suites are built into a DLL, its
+static destructors run under the loader lock, where joining a thread
+deadlocks. A host that unloads such a DLL calls `stopThreadPool()` first.
+
 ### Taking the host side apart
 
 Each piece of `openfx/host/` is its own header, and a host can use any of

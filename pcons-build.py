@@ -1430,6 +1430,56 @@ if BUILD_PLUGINS:
         "--expect",
         "2:4,4,0.25,0,0,1",
     )
+    # The multithread suite. The other tests run on its thread pool; these
+    # run threaded plugins with new threads for each call too. CppGain splits
+    # a frame into bands only at this size.
+    for threads in ("pool", "spawn"):
+        host_test(
+            f"threads-{threads}-cppgain",
+            bundle("example-CppGain"),
+            "--threads",
+            threads,
+            "--size",
+            "256x256",
+            "--param",
+            "gain=2,2,2,1",
+            "--fill",
+            "0.25,0.25,0.25,1",
+            "--expect",
+            "5,5,0.5,0.5,0.5,1",
+            "--expect",
+            "250,250,0.5,0.5,0.5,1",
+        )
+    host_test(
+        "threads-spawn-basic",
+        bundle("example-Basic"),
+        "--threads",
+        "spawn",
+        "--param",
+        "scale=2",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "5,5,0.5,0.5,0.5,2",
+    )
+    host_test(
+        "threads-spawn-support-sequence",
+        bundle("example-Basic-support"),
+        "--threads",
+        "spawn",
+        "--frames",
+        "0-2",
+        "--param",
+        "scale@0=1",
+        "--param",
+        "scale@2=3",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "0:4,4,0.25,0.25,0.25,1",
+        "--expect",
+        "2:4,4,0.75,0.75,0.75,1",
+    )
     # Overlay interacts (OFX 1.5 Draw suite). The DrawSuite example draws a
     # crosshair for its "point" parameter and drags it with the pen; CppGain's
     # overlay is the same idea written with the openfx-cpp plugin bindings.

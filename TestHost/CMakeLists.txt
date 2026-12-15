@@ -318,6 +318,23 @@ ofx_host_test(no-animation-ignores-key $<TARGET_FILE:example-ChoiceParams-suppor
   --param red_choice@2=1 --frames 0-2 --fill 0.5,0.5,0.5,1
   --expect 0:4,4,0.25,0,0,1 --expect 2:4,4,0.25,0,0,1)
 
+# The multithread suite. The other tests run on its thread pool; these run
+# threaded plugins with new threads for each call too. CppGain splits a frame
+# into bands only at this size.
+foreach(threads pool spawn)
+  ofx_host_test(threads-${threads}-cppgain $<TARGET_FILE:example-CppGain>
+    --threads ${threads} --size 256x256 --param gain=2,2,2,1
+    --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1
+    --expect 250,250,0.5,0.5,0.5,1)
+endforeach()
+ofx_host_test(threads-spawn-basic $<TARGET_FILE:example-Basic>
+  --threads spawn --param scale=2 --fill 0.25,0.25,0.25,1
+  --expect 5,5,0.5,0.5,0.5,2)
+ofx_host_test(threads-spawn-support-sequence $<TARGET_FILE:example-Basic-support>
+  --threads spawn --frames 0-2 --param scale@0=1 --param scale@2=3
+  --fill 0.25,0.25,0.25,1 --expect 0:4,4,0.25,0.25,0.25,1
+  --expect 2:4,4,0.75,0.75,0.75,1)
+
 # Overlay interacts (OFX 1.5 Draw suite): the DrawSuite example's crosshair,
 # and CppGain's overlay, written with the openfx-cpp plugin bindings. A change
 # to a slaved parameter makes the host redraw the overlay.

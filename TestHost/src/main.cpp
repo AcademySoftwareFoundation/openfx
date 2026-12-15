@@ -159,6 +159,9 @@ Strictness and configuration:
                         inaccessible when it expires, so a plugin that reads it later
                         faults there. storage returns the host's own strings, valid
                         until the value changes
+  --threads pool|spawn  how the multithread suite runs a plugin's thread functions: on
+                        threads kept from one call to the next and the calling thread
+                        (pool, the default), or on new threads for each call (spawn)
   --config FILE         read settings from FILE's [host] section (default: the file
                         OPENFX_TEST_CONFIG gives); options given here override them.
                         Also sets OPENFX_TEST_CONFIG, for the test plugins to read
@@ -333,6 +336,15 @@ openfx::host::StringLifetime parseStringLifetime(const std::string& name,
   return *lifetime;
 }
 
+openfx::host::MultiThreadMode parseThreads(const std::string& name,
+                                           const std::string& where) {
+  if (name == "pool")
+    return openfx::host::MultiThreadMode::Pool;
+  if (name == "spawn")
+    return openfx::host::MultiThreadMode::Spawn;
+  throw std::runtime_error(where + " needs pool or spawn");
+}
+
 // Applies the [host] section of the file that --config gives, or else of the
 // file that OPENFX_TEST_CONFIG gives. This runs before the rest of the command
 // line, so that command-line options override the file. --config sets
@@ -355,12 +367,15 @@ void applyConfig(int argc, char** argv) {
     config = ofxtest::Config::fromEnvironment();
   if (!config)
     return;
-  config->warnUnknownKeys("host", {"log", "string-lifetime"});
+  config->warnUnknownKeys("host", {"log", "string-lifetime", "threads"});
   if (auto level = config->logLevel("host"))
     openfx::Logger::setLevel(*level);
   if (auto name = config->get<std::string>("host", "string-lifetime"))
     openfx::host::Strings::setLifetime(
         parseStringLifetime(*name, config->source() + ": [host] string-lifetime"));
+  if (auto name = config->get<std::string>("host", "threads"))
+    openfx::host::setMultiThreadMode(
+        parseThreads(*name, config->source() + ": [host] threads"));
 }
 
 Options parseArgs(int argc, char** argv) {
@@ -557,6 +572,8 @@ Options parseArgs(int argc, char** argv) {
     else if (a == "--string-lifetime")
       openfx::host::Strings::setLifetime(
           parseStringLifetime(need(i, "--string-lifetime"), "--string-lifetime"));
+    else if (a == "--threads")
+      openfx::host::setMultiThreadMode(parseThreads(need(i, "--threads"), "--threads"));
     else if (a == "--config")
       need(i, "--config");  // read by applyConfig()
     else if (a == "--verbose" || a == "-v")
@@ -945,6 +962,8 @@ std::string reproLine(const Options& o, const std::vector<EffectSpec>& specs) {
   if (const auto lifetime = openfx::host::Strings::lifetime();
       lifetime != openfx::host::StringLifetime::SameValue)
     os << " --string-lifetime " << openfx::host::stringLifetimeName(lifetime);
+  if (openfx::host::multiThreadMode() == openfx::host::MultiThreadMode::Spawn)
+    os << " --threads spawn";
   os << " --size " << o.width << "x" << o.height;
   if (o.origin)
     os << " --origin " << o.origin->x << "," << o.origin->y;

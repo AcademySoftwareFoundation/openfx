@@ -93,6 +93,14 @@ the last frame rendered.
 `--verbose` traces every action and its status, image fetches and releases,
 and property-set anomalies such as a plugin writing a property with the wrong
 type or index.
+`--threads spawn` makes the multithread suite start new threads for each
+`multiThread` call, thread function 0 included, and join them before it
+returns, as some hosts do. By default (`--threads pool`), the suite keeps its
+threads from one call to the next, and the calling thread runs thread
+function 0. Either way, every thread function runs at once on its own thread,
+so they may wait for each other. Since thread function 0 may run on the render
+thread, a plugin must not hold a lock during render that its thread functions
+need; `--threads spawn` helps catch that. A plugin should work either way.
 
 If a plugin crashes, the host reports the plugin and the action it was
 handling, with a backtrace (on macOS and Linux; on Windows the process just
@@ -382,6 +390,7 @@ override the file, and an unknown key produces a warning.
 |---|---|---|
 | `[host]` | `log` | `debug`, `info`, `warning`, `error` or `off` |
 | `[host]` | `string-lifetime` | `same-value` (the default), `entry-call`, `next-call` or `storage`, as `--string-lifetime` |
+| `[host]` | `threads` | `pool` (the default) or `spawn`, as `--threads` |
 | `[plugin]` | `log` | `debug`, `info`, `warning`, `error` or `off` |
 | `[plugin]` | `log-file` | a file to append the log to instead of standard output |
 | `[plugin]` | `test-param-animation` | `false` to skip TestProps' keyframe test, which crashes some hosts' parameter suites |
@@ -425,7 +434,7 @@ to audit the host's own strings.
    unloads the plugin.
 
 The host provides the property, image effect, parameter, memory, multithread
-(real threads), message (v1 and v2), progress (v1 and v2), timeline, interact
+(real threads, pooled or new for each call), message (v1 and v2), progress (v1 and v2), timeline, interact
 and draw suites, and advertises `kOfxImageEffectPropSupportsOverlays`.
 
 ## Design notes
