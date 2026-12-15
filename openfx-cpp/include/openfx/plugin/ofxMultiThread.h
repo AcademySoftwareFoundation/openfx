@@ -54,20 +54,26 @@ inline void threadTrampoline(unsigned threadIndex, unsigned threadMax,
 
 }  // namespace detail
 
-// The number of CPUs the host will let this plugin use.
+// The number of CPUs the host will let this plugin use, or 1 if the host has
+// no multithread suite.
 inline unsigned numCPUs(const SuiteContainer& suites) {
+  const auto* suite = suites.get<OfxMultiThreadSuiteV1>();
+  if (!suite)
+    return 1;
   unsigned n = 1;
-  const auto* suite = detail::requireThreadSuite(suites);
   OfxStatus status = suite->multiThreadNumCPUs(&n);
   if (status != kOfxStatOK)
     throw OfxException(status, "multiThreadNumCPUs");
   return n;
 }
 
-// The index of the calling thread within a multiThread call, or 0 outside one.
+// The index of the calling thread within a multiThread call, or 0 outside one
+// or if the host has no multithread suite.
 inline unsigned threadIndex(const SuiteContainer& suites) {
+  const auto* suite = suites.get<OfxMultiThreadSuiteV1>();
+  if (!suite)
+    return 0;
   unsigned index = 0;
-  const auto* suite = detail::requireThreadSuite(suites);
   OfxStatus status = suite->multiThreadIndex(&index);
   if (status != kOfxStatOK)
     throw OfxException(status, "multiThreadIndex");
@@ -75,18 +81,26 @@ inline unsigned threadIndex(const SuiteContainer& suites) {
 }
 
 // True if the caller is one of the threads the host spawned for multiThread.
+// False if the host has no multithread suite.
 inline bool isSpawnedThread(const SuiteContainer& suites) {
-  return detail::requireThreadSuite(suites)->multiThreadIsSpawnedThread() != 0;
+  const auto* suite = suites.get<OfxMultiThreadSuiteV1>();
+  return suite && suite->multiThreadIsSpawnedThread() != 0;
 }
 
 // Run `func(index, count)` on `nThreads` threads and wait for them all.
 // nThreads == 0 means one thread per CPU. An exception from any thread is
-// rethrown here once all the threads have finished.
+// rethrown here once all the threads have finished. With one thread, or if
+// the host has no multithread suite, this calls func(0, 1) on the calling
+// thread.
 inline void multiThread(const SuiteContainer& suites, unsigned nThreads,
                         const std::function<void(unsigned index, unsigned count)>& func) {
-  const auto* suite = detail::requireThreadSuite(suites);
+  const auto* suite = suites.get<OfxMultiThreadSuiteV1>();
   if (nThreads == 0)
     nThreads = numCPUs(suites);
+  if (!suite || nThreads <= 1) {
+    func(0, 1);
+    return;
+  }
 
   detail::ThreadTask task;
   task.func = &func;

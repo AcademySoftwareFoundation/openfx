@@ -30,6 +30,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <vector>
 
 #include "fixture.h"
@@ -1154,9 +1155,36 @@ TEST_CASE(multi_thread_rethrows_what_a_thread_threw) {
   };
   CHECK_THROWS_AS(plugin::multiThread(effect.suites, 2, worker), std::runtime_error);
   CHECK(ran == 2);  // every thread still ran to completion
+}
 
+// A host need not have the multithread suite. Without it, or with one thread,
+// the callable runs on the calling thread.
+TEST_CASE(multi_thread_runs_inline_without_the_suite_or_with_one_thread) {
   const openfx::SuiteContainer empty;
-  CHECK_THROWS_AS(plugin::numCPUs(empty), openfx::SuiteNotFoundException);
+  CHECK(plugin::numCPUs(empty) == 1);
+  CHECK(plugin::threadIndex(empty) == 0);
+  CHECK(!plugin::isSpawnedThread(empty));
+
+  const auto caller = std::this_thread::get_id();
+  for (unsigned n : {0u, 1u, 4u}) {
+    unsigned calls = 0;
+    plugin::multiThread(empty, n, [&](unsigned index, unsigned count) {
+      ++calls;
+      CHECK(index == 0 && count == 1);
+      CHECK(std::this_thread::get_id() == caller);
+    });
+    CHECK(calls == 1);
+  }
+  CHECK_THROWS_AS(
+      plugin::multiThread(empty, 2, [](unsigned, unsigned) { throw std::runtime_error("no"); }),
+      std::runtime_error);
+
+  tests::Effect effect;
+  plugin::multiThread(effect.suites, 1, [&](unsigned index, unsigned count) {
+    CHECK(index == 0 && count == 1);
+    CHECK(std::this_thread::get_id() == caller);
+    CHECK(!plugin::isSpawnedThread(effect.suites));
+  });
 }
 
 TEST_CASE(a_host_mutex_works_with_a_lock_guard) {
