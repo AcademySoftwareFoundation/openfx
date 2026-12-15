@@ -13,8 +13,10 @@
     canonical coordinates and pixels, and which way their rows run in memory.
 
     TestProps logs each problem it finds and carries on, so one log shows
-    everything a host does. An action fails only where TestProps cannot go
-    on (a null handle), or where string-audit-fail asks for that.
+    everything a host does: a missing suite or a property the host fails to
+    read is logged, and the checks go on. An action fails only where
+    TestProps cannot go on (a null handle, or a host without the property or
+    image effect suite), or where string-audit-fail asks for that.
 
     Uses openfx::Logger for logging. The [plugin] section of the test
     configuration file (TestHost/include/ofxtest/Config.h), which the
@@ -58,6 +60,7 @@
 #include <cmath>
 #include <cstring>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -74,30 +77,27 @@ using namespace openfx;  // for props access
 static constexpr const char* kPluginName = "PropertyTester";
 
 static OfxHost* gHost;
+// The suites without which TestProps can check nothing; Load fails without them.
 static OfxImageEffectSuiteV1* gEffectSuite;
 static OfxPropertySuiteV1* gPropSuite;
+// Null if the host doesn't have it, and then the parameter checks are skipped.
 static OfxParameterSuiteV1* gParamSuite;
-// Fetched to exercise the host, not used by this plugin.
+// Fetched to exercise the host, not used by this plugin; null if the host
+// doesn't have them.
 [[maybe_unused]] static OfxMemorySuiteV1* gMemorySuite;
 [[maybe_unused]] static OfxMultiThreadSuiteV1* gThreadSuite;
 [[maybe_unused]] static OfxMessageSuiteV1* gMessageSuite;
 
 ////////////////////////////////////////////////////////////////////////////////
-// fetch a suite
-static const void* fetchSuite(const char* suiteName, int suiteVersion,
-                              bool optional = false) {
+// Fetches a suite, logging it if the host doesn't have it.
+static const void* fetchSuite(const char* suiteName, int suiteVersion, bool required) {
   const void* suite = gHost->fetchSuite(gHost->host, suiteName, suiteVersion);
-  if (optional) {
-    if (suite == 0)
-      Logger::warn("Could not fetch the optional suite '{}' version {}", suiteName,
-                   suiteVersion);
-  } else {
-    if (suite == 0)
-      Logger::error("Could not fetch the mandatory suite '{}' version {}", suiteName,
-                    suiteVersion);
-  }
-  if (!optional && suite == 0)
-    throw OfxException(kOfxStatErrMissingHostFeature, suiteName);
+  if (!suite && required)
+    Logger::error("Could not fetch the mandatory suite '{}' version {}", suiteName,
+                  suiteVersion);
+  else if (!suite)
+    Logger::warn("Could not fetch the optional suite '{}' version {}", suiteName,
+                 suiteVersion);
   return suite;
 }
 
@@ -200,15 +200,19 @@ std::vector<PropRecord> getAllPropertiesOfSet(PropertyAccessor& accessor,
     return {};
   }
 
-  // Read each property and push onto result
+  // Read each property and push onto result. A property that the host fails
+  // to read is logged, and the rest are still read.
   for (const auto& prop : setIt->second) {
-    // Use template dispatch to get property with correct type
     std::vector<PropValue> values;
-    bool status = readProperty(accessor, prop.def, values);
-    if (status)
-      result.push_back({prop.def, std::move(values)});
-    else if (!prop.host_optional)  // an optional property may be absent
-      Logger::warn("Property not found: {}.{}", propertySetName, prop.def.name);
+    try {
+      if (readProperty(accessor, prop.def, values))
+        result.push_back({prop.def, std::move(values)});
+      else if (!prop.host_optional)  // an optional property may be absent
+        Logger::warn("Property not found: {}.{}", propertySetName, prop.def.name);
+    } catch (const std::exception& e) {
+      Logger::warn("Property unreadable: {}.{}: {}", propertySetName, prop.def.name,
+                   e.what());
+    }
   }
   return result;
 }
@@ -290,7 +294,15 @@ int testPropertySetCompliance(PropertyAccessor& accessor, const char* setName,
   // have. A host that returns OK, with dimension 0, makes every missing property
   // look present, so such properties are counted as missing below.
   constexpr const char* kNoSuchProperty = "OfxTestPropNoSuchProperty";
-  const bool unknownLooksPresent = accessor.exists(kNoSuchProperty);
+  bool unknownLooksPresent = false;
+  try {
+    unknownLooksPresent = accessor.exists(kNoSuchProperty);
+  } catch (const std::exception& e) {
+    Logger::warn(
+        "  ✗ for a property no set has, the host returns another status than "
+        "kOfxStatErrUnknown: {}",
+        e.what());
+  }
   bool unknownReads = false;  // if so, reading a value proves nothing either
   if (unknownLooksPresent) {
     try {
@@ -428,28 +440,41 @@ static constexpr SpatialProbe kSpatialProbes[] = {
     {"normalisedXYAbsolute", kOfxParamDoubleTypeNormalisedXYAbsolute, true, true},
 };
 
+// Runs one check, so that an exception ends only that check and the checks
+// after it still run.
+template <typename Check>
+static void runCheck(std::string_view what, Check&& check) {
+  try {
+    check();
+  } catch (const std::exception& e) {
+    Logger::error("host support: the check of {} stopped: {}", what, e.what());
+  }
+}
+
 // Defines the probe parameters and a StrChoice parameter, and reports which
 // of them the host accepts.
 static void reportParamSupport(OfxParamSetHandle paramSet) {
-  try {
-    const PropertyAccessor host(gHost->host, gPropSuite);
+  const PropertyAccessor host(gHost->host, gPropSuite);
+  runCheck("the host's identity", [&] {
     const std::string name(host.soft().get<PropId::OfxPropName>());
     const std::string version(host.soft().get<PropId::OfxPropVersionLabel>());
     const std::string style(
         host.soft().get<PropId::OfxImageEffectPropColourManagementStyle>());
     Logger::info("host support: {} {}, color management style \"{}\"", name, version,
                  style);
+  });
 
-    bool normalisedDefaults = false;
-    for (const auto& probe : kSpatialProbes) {
-      OfxPropertySetHandle props;
-      if (OfxStatus s = gParamSuite->paramDefine(paramSet, kOfxParamTypeDouble2D,
-                                                 probe.name, &props);
-          s != kOfxStatOK) {
-        Logger::info("host support: defining a Double2D parameter failed: {}",
-                     ofxStatusToString(s));
-        break;
-      }
+  bool normalisedDefaults = false;
+  for (const auto& probe : kSpatialProbes) {
+    OfxPropertySetHandle props;
+    if (OfxStatus s =
+            gParamSuite->paramDefine(paramSet, kOfxParamTypeDouble2D, probe.name, &props);
+        s != kOfxStatOK) {
+      Logger::info("host support: defining a Double2D parameter failed: {}",
+                   ofxStatusToString(s));
+      break;
+    }
+    runCheck(probe.type, [&] {
       PropertyAccessor param(props, gPropSuite);
       const OfxStatus s =
           gPropSuite->propSetString(props, kOfxParamPropDoubleType, 0, probe.type);
@@ -472,8 +497,10 @@ static void reportParamSupport(OfxParamSetHandle paramSet) {
             kOfxParamCoordinatesNormalised);
       param.set<PropId::OfxParamPropDefault, double>(0.5, 0)
           .set<PropId::OfxParamPropDefault, double>(0.5, 1);
-    }
+    });
+  }
 
+  runCheck("StrChoice parameters", [&] {
     const auto advertised = host.find<PropId::OfxParamHostPropSupportsStrChoice>();
     OfxPropertySetHandle props;
     const OfxStatus s =
@@ -489,9 +516,7 @@ static void reportParamSupport(OfxParamSetHandle paramSet) {
         "defining one: {}",
         advertised ? (*advertised ? "1" : "0") : "missing",
         s == kOfxStatOK ? "accepted" : ofxStatusToString(s));
-  } catch (const std::exception& e) {
-    Logger::error("host support: the check stopped: {}", e.what());
-  }
+  });
 }
 
 // Reports the project, and the value each probe parameter starts with: whether
@@ -502,20 +527,25 @@ static void reportSpatialDefaults(OfxImageEffectHandle instance) {
     return std::fabs(a.x - b.x) <= 1e-6 * std::max(1.0, std::fabs(b.x)) &&
            std::fabs(a.y - b.y) <= 1e-6 * std::max(1.0, std::fabs(b.y));
   };
-  try {
+  std::optional<OfxPointD> size, offset;
+  runCheck("the project", [&] {
     const PropertyAccessor effect(instance, gEffectSuite, gPropSuite);
-    const OfxPointD size = effect.getPointD<PropId::OfxImageEffectPropProjectSize>();
-    const OfxPointD offset = effect.getPointD<PropId::OfxImageEffectPropProjectOffset>();
-    Logger::info("host support: project size {}x{}, offset {},{}", size.x, size.y,
-                 offset.x, offset.y);
+    size = effect.getPointD<PropId::OfxImageEffectPropProjectSize>();
+    offset = effect.getPointD<PropId::OfxImageEffectPropProjectOffset>();
+    Logger::info("host support: project size {}x{}, offset {},{}", size->x, size->y,
+                 offset->x, offset->y);
+  });
+  if (!offset || !gParamSuite)
+    return;
 
-    OfxParamSetHandle paramSet;
-    gEffectSuite->getParamSet(instance, &paramSet);
-    for (const auto& probe : kSpatialProbes) {
-      OfxParamHandle param;
-      OfxPropertySetHandle props;
-      if (gParamSuite->paramGetHandle(paramSet, probe.name, &param, &props) != kOfxStatOK)
-        continue;
+  OfxParamSetHandle paramSet;
+  gEffectSuite->getParamSet(instance, &paramSet);
+  for (const auto& probe : kSpatialProbes) {
+    OfxParamHandle param;
+    OfxPropertySetHandle props;
+    if (gParamSuite->paramGetHandle(paramSet, probe.name, &param, &props) != kOfxStatOK)
+      continue;
+    runCheck(std::string(probe.name) + "'s default", [&] {
       const PropertyAccessor paramProps = PropertyAccessor(props, gPropSuite).soft();
       const std::string type(paramProps.get<PropId::OfxParamPropDoubleType>());
       const std::string defaultIn(
@@ -523,9 +553,9 @@ static void reportSpatialDefaults(OfxImageEffectHandle instance) {
       OfxPointD value{};
       gParamSuite->paramGetValue(param, &value.x, &value.y);
 
-      const OfxPointD half{size.x / 2, size.y / 2};
+      const OfxPointD half{size->x / 2, size->y / 2};
       const OfxPointD target =
-          probe.absolute ? OfxPointD{offset.x + half.x, offset.y + half.y} : half;
+          probe.absolute ? OfxPointD{offset->x + half.x, offset->y + half.y} : half;
       const std::string targetName =
           probe.absolute ? "the project's middle" : "half the project's size";
       const std::string meaning =
@@ -539,9 +569,7 @@ static void reportSpatialDefaults(OfxImageEffectHandle instance) {
                    : defaultIn.empty() ? " with no default coordinate system"
                                        : " in " + defaultIn,
                    value.x, value.y, meaning);
-    }
-  } catch (const std::exception& e) {
-    Logger::error("host support: the check stopped: {}", e.what());
+    });
   }
 }
 
@@ -553,10 +581,17 @@ static void reportSuites() {
     int version;
   };
   static constexpr Suite kOptional[] = {
-      {kOfxInteractSuite, 1},     {kOfxMessageSuite, 2},
-      {kOfxProgressSuite, 1},     {kOfxProgressSuite, 2},
-      {kOfxTimeLineSuite, 1},     {kOfxParametricParameterSuite, 1},
-      {kOfxOpenGLRenderSuite, 1}, {kOfxDrawSuite, 1},
+      {kOfxMemorySuite, 1},
+      {kOfxMultiThreadSuite, 1},
+      {kOfxMessageSuite, 1},
+      {kOfxMessageSuite, 2},
+      {kOfxInteractSuite, 1},
+      {kOfxProgressSuite, 1},
+      {kOfxProgressSuite, 2},
+      {kOfxTimeLineSuite, 1},
+      {kOfxParametricParameterSuite, 1},
+      {kOfxOpenGLRenderSuite, 1},
+      {kOfxDrawSuite, 1},
   };
   std::string has, lacks;
   for (const auto& suite : kOptional) {
@@ -610,7 +645,7 @@ static void reportFirstRender(OfxImageEffectHandle instance,
                               OfxPropertySetHandle inArgs) {
   if (!firstFor(instance, "render"))
     return;
-  try {
+  runCheck("the first render", [&] {
     OfxTime time = 0;
     OfxPointD scale{1, 1};
     gPropSuite->propGetDouble(inArgs, kOfxPropTime, 0, &time);
@@ -694,9 +729,7 @@ static void reportFirstRender(OfxImageEffectHandle instance,
           pixels.x2, pixels.y2, aspect, rowBytes,
           rowBytes < 0 ? "rows run down in memory" : "rows run up in memory", regions);
     }
-  } catch (const std::exception& e) {
-    Logger::error("host support: the check stopped: {}", e.what());
-  }
+  });
 }
 
 // ========================================================================
@@ -723,12 +756,19 @@ static OfxStatus actionLoad(void) {
 
     if (gLoadCount == 1) {
       Logger::info("loadAction - loading suites");
-      gEffectSuite = (OfxImageEffectSuiteV1*)fetchSuite(kOfxImageEffectSuite, 1);
-      gPropSuite = (OfxPropertySuiteV1*)fetchSuite(kOfxPropertySuite, 1);
-      gParamSuite = (OfxParameterSuiteV1*)fetchSuite(kOfxParameterSuite, 1);
-      gMemorySuite = (OfxMemorySuiteV1*)fetchSuite(kOfxMemorySuite, 1);
-      gThreadSuite = (OfxMultiThreadSuiteV1*)fetchSuite(kOfxMultiThreadSuite, 1);
-      gMessageSuite = (OfxMessageSuiteV1*)fetchSuite(kOfxMessageSuite, 1);
+      // Every suite is fetched before any check, so the log lists every
+      // suite that the host lacks.
+      gEffectSuite = (OfxImageEffectSuiteV1*)fetchSuite(kOfxImageEffectSuite, 1, true);
+      gPropSuite = (OfxPropertySuiteV1*)fetchSuite(kOfxPropertySuite, 1, true);
+      gParamSuite = (OfxParameterSuiteV1*)fetchSuite(kOfxParameterSuite, 1, false);
+      gMemorySuite = (OfxMemorySuiteV1*)fetchSuite(kOfxMemorySuite, 1, false);
+      gThreadSuite = (OfxMultiThreadSuiteV1*)fetchSuite(kOfxMultiThreadSuite, 1, false);
+      gMessageSuite = (OfxMessageSuiteV1*)fetchSuite(kOfxMessageSuite, 1, false);
+      if (!gEffectSuite || !gPropSuite)
+        throw OfxException(kOfxStatErrMissingHostFeature,
+                           "TestProps needs the image effect and property suites");
+      if (!gParamSuite)
+        Logger::warn("Without the parameter suite, the parameter checks are skipped");
 
       Logger::info("loadAction - getting all props...");
       // Get all host props, property set name "ImageEffectHost"
@@ -997,6 +1037,8 @@ static void testStringParams(OfxImageEffectHandle effect) {
 // on whichever thread the action runs, and checks that the second read leaves
 // the first string intact.
 static std::string readCaption(OfxImageEffectHandle effect, OfxTime time) {
+  if (!gParamSuite)
+    return {};
   OfxParamSetHandle paramSet;
   OfxParamHandle caption;
   gEffectSuite->getParamSet(effect, &paramSet);
@@ -1021,7 +1063,7 @@ static OfxStatus instanceChanged(OfxImageEffectHandle instance,
   auto accessor = PropertyAccessor(instance, gEffectSuite, gPropSuite);
   testPropertySetCompliance(accessor, "EffectInstance");
 
-  if (firstFor(instance, "parameters")) {
+  if (gParamSuite && firstFor(instance, "parameters")) {
     if (gTestParamAnimation)
       testParamAnimation(instance);
     testStringParams(instance);
@@ -1165,35 +1207,15 @@ static OfxStatus getRegionsOfInterest(OfxImageEffectHandle instance,
   return kOfxStatReplyDefault;
 }
 
-//  describe the plugin in context
-static OfxStatus describeInContext(OfxImageEffectHandle effect,
-                                   OfxPropertySetHandle inArgs) {
-  // Test property set compliance
-  PropertyAccessor accessor = PropertyAccessor(inArgs, gPropSuite);
-  testPropertySetCompliance(accessor, kOfxImageEffectActionDescribeInContext, "inArgs");
-  accessor = PropertyAccessor(effect, gEffectSuite, gPropSuite);
-  testPropertySetCompliance(accessor, "EffectDescriptor");
-
-  OfxPropertySetHandle props;
-  // define the output clip
-  gEffectSuite->clipDefine(effect, kOfxImageEffectOutputClipName, &props);
-  accessor = PropertyAccessor(props, gPropSuite);
-  accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
-      {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
-
-  // define the single source clip
-  gEffectSuite->clipDefine(effect, kOfxImageEffectSimpleSourceClipName, &props);
-  accessor = PropertyAccessor(props, gPropSuite);
-  accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
-      {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
-
-  // Params
+// Defines the parameters that the parameter checks use.
+static void defineParams(OfxImageEffectHandle effect) {
   OfxParamSetHandle paramSet;
   gEffectSuite->getParamSet(effect, &paramSet);
 
   // simple param test
+  OfxPropertySetHandle props;
   gParamSuite->paramDefine(paramSet, kOfxParamTypeDouble, "scale", &props);
-  accessor = PropertyAccessor(props, gPropSuite);
+  PropertyAccessor accessor(props, gPropSuite);
   // Traditional API - note explicit type for multi-type property
   accessor.set<PropId::OfxParamPropDefault, double>(0)
       .set<PropId::OfxParamPropHint>("Enables scales on individual components")
@@ -1224,6 +1246,32 @@ static OfxStatus describeInContext(OfxImageEffectHandle effect,
   else
     Logger::warn("the host refused a bytes parameter: {}", ofxStatusToString(s));
   reportParamSupport(paramSet);
+}
+
+//  describe the plugin in context
+static OfxStatus describeInContext(OfxImageEffectHandle effect,
+                                   OfxPropertySetHandle inArgs) {
+  // Test property set compliance
+  PropertyAccessor accessor = PropertyAccessor(inArgs, gPropSuite);
+  testPropertySetCompliance(accessor, kOfxImageEffectActionDescribeInContext, "inArgs");
+  accessor = PropertyAccessor(effect, gEffectSuite, gPropSuite);
+  testPropertySetCompliance(accessor, "EffectDescriptor");
+
+  OfxPropertySetHandle props;
+  // define the output clip
+  gEffectSuite->clipDefine(effect, kOfxImageEffectOutputClipName, &props);
+  accessor = PropertyAccessor(props, gPropSuite);
+  accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
+      {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
+
+  // define the single source clip
+  gEffectSuite->clipDefine(effect, kOfxImageEffectSimpleSourceClipName, &props);
+  accessor = PropertyAccessor(props, gPropSuite);
+  accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
+      {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
+
+  if (gParamSuite)
+    defineParams(effect);
 
   // Log all the effect descriptor's props
   OfxPropertySetHandle effectProps;
@@ -1353,6 +1401,13 @@ static OfxStatus pluginMain(const char* action, const void* handle,
   try {
     // cast to handle appropriate type
     OfxImageEffectHandle effectHandle = (OfxImageEffectHandle)handle;
+
+    // Load fails without these suites, but a host may send actions anyway.
+    const bool loadOrUnload =
+        !strcmp(action, kOfxActionLoad) || !strcmp(action, kOfxActionUnload);
+    if (!loadOrUnload && (!gEffectSuite || !gPropSuite))
+      throw OfxException(kOfxStatErrMissingHostFeature,
+                         "TestProps needs the image effect and property suites");
 
     if (!strcmp(action, kOfxActionLoad)) {
       checkMainHandles(action, handle, inArgsHandle, outArgsHandle, true, true, true);

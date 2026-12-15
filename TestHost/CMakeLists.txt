@@ -158,6 +158,20 @@ ofx_host_test(press-not-a-button $<TARGET_FILE:example-Tester-support>
 set_tests_properties(host.press-not-a-button PROPERTIES WILL_FAIL TRUE)
 ofx_host_test(props-compliance $<TARGET_FILE:example-TestProps>
   --param scale=2 --fill 0.5,0.5,0.5,1)
+# A host with gaps: TestProps reports each missing suite and each property the
+# host fails to read, and carries on. Without the image effect suite it can
+# check nothing, so Load fails.
+ofx_host_test(props-without-optional-suites $<TARGET_FILE:example-TestProps>
+  --without-suite OfxMemorySuite --without-suite OfxMultiThreadSuite
+  --without-suite OfxMessageSuite --param scale=2 --fill 0.5,0.5,0.5,1)
+ofx_host_test(props-without-param-suite $<TARGET_FILE:example-TestProps>
+  --without-suite OfxParameterSuite --fill 0.5,0.5,0.5,1)
+ofx_host_test(props-failing-reads $<TARGET_FILE:example-TestProps>
+  --fail-property OfxPropVersionLabel --fail-property OfxParamPropDoubleType
+  --param scale=2 --fill 0.5,0.5,0.5,1)
+ofx_host_test(props-needs-effect-suite $<TARGET_FILE:example-TestProps>
+  --without-suite OfxImageEffectSuite --fill 0.5,0.5,0.5,1)
+set_tests_properties(host.props-needs-effect-suite PROPERTIES WILL_FAIL TRUE)
 # A position default given in normalised coordinates lands in the middle of
 # the project, wherever the project is.
 ofx_host_test(normalised-default-position $<TARGET_FILE:example-TestProps>

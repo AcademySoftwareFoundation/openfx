@@ -793,7 +793,8 @@ image effect and parameter suites, overlays with the interact and draw suites,
 and the generic suites. Each object is what its C handle points to, and each
 suite is a plain C struct, so you can replace any block with your own (see
 `Taking the host side apart`_) and call C anywhere. Policy, such as pixel
-storage, format negotiation, threading and the UI, stays with the host.
+storage, format negotiation, threading (see `Threads`_) and the UI, stays
+with the host.
 ``TestHost/`` in the OpenFX tree is a complete example; its ``README.md`` and
 ``DESIGN.md`` explain its design.
 
@@ -968,6 +969,45 @@ The pool's threads are joined when the program exits, except on Windows,
 where the pool is never destroyed: if the suites are built into a DLL, its
 static destructors run under the loader lock, where joining a thread
 deadlocks. A host that unloads such a DLL calls ``stopThreadPool()`` first.
+
+Threads
+~~~~~~~
+
+``PropertySet`` and ``Param`` have no locks. Reading them changes nothing in
+them: the property suite's getters and ``propGetDimension``, and the
+parameter suite's ``paramGetHandle``, ``paramGetValue``,
+``paramGetValueAtTime``, ``paramGetDerivative``, ``paramGetIntegral`` and the
+key queries, only look up stored values. A string value is handed out as a
+pointer into the set, as a copy for the calling thread, or, under a strict
+lifetime, as a copy that ``Strings`` tracks. So several threads may read the
+same property set or parameter at once, as long as nothing changes it
+meanwhile. The host must serialize each change, whether a plugin's set call
+or its own, with every read of the same set or parameter. An instance's
+property sets read through to its descriptor's for any property they don't
+hold, so a change to a descriptor's property is a change to every instance
+of it. ``paramGetValue`` reads ``EffectBase::currentTime()``, so an override
+of that function must be safe to call from any thread, as the default, which
+reads an atomic, is. In practice, a host doesn't change parameters or
+instance properties while a render, or its thread functions, can read them.
+
+The specification lets a host call only these actions on a render thread:
+BeginSequenceRender, Render, EndSequenceRender, IsIdentity, GetFramesNeeded,
+GetRegionOfDefinition and GetRegionsOfInterest (see :doc:`Thread and
+Recursion Safety <../Reference/ofxThreadSafety>`). In them a plugin reads
+parameters with ``paramGetValueAtTime``, not ``paramGetValue``, and it
+changes a parameter's value or keys only in InstanceChanged or, for some of
+the calls, in an interact action; the note on each function in
+``ofxParam.h`` says which. The argument sets that the drivers build belong to
+one call, so a plugin's writes to its outArgs need no lock. A host that does
+change values on its main thread during a render has two ways, which the
+specification describes: lock each suite call, so that a write waits for
+reads and reads wait for a write but not for each other, or render a separate
+instance that follows the one the user edits, as many hosts do. Since each
+suite is a plain C struct, a host can add the lock by wrapping the suites it
+registers.
+
+The string-lifetime tracking (``Strings``) and the default multithread suite
+do their own locking, so neither needs the host's.
 
 Taking the host side apart
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

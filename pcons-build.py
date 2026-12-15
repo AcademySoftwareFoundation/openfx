@@ -846,6 +846,52 @@ if BUILD_PLUGINS:
         "--fill",
         "0.5,0.5,0.5,1",
     )
+    # A host with gaps: TestProps reports each missing suite and each property
+    # the host fails to read, and carries on. Without the image effect suite it
+    # can check nothing, so Load fails.
+    host_test(
+        "props-without-optional-suites",
+        bundle("example-TestProps"),
+        "--without-suite",
+        "OfxMemorySuite",
+        "--without-suite",
+        "OfxMultiThreadSuite",
+        "--without-suite",
+        "OfxMessageSuite",
+        "--param",
+        "scale=2",
+        "--fill",
+        "0.5,0.5,0.5,1",
+    )
+    host_test(
+        "props-without-param-suite",
+        bundle("example-TestProps"),
+        "--without-suite",
+        "OfxParameterSuite",
+        "--fill",
+        "0.5,0.5,0.5,1",
+    )
+    host_test(
+        "props-failing-reads",
+        bundle("example-TestProps"),
+        "--fail-property",
+        "OfxPropVersionLabel",
+        "--fail-property",
+        "OfxParamPropDoubleType",
+        "--param",
+        "scale=2",
+        "--fill",
+        "0.5,0.5,0.5,1",
+    )
+    host_test(
+        "props-needs-effect-suite",
+        bundle("example-TestProps"),
+        "--without-suite",
+        "OfxImageEffectSuite",
+        "--fill",
+        "0.5,0.5,0.5,1",
+        should_fail=True,
+    )
     # A position default given in normalised coordinates lands in the middle of
     # the project, wherever the project is.
     host_test(

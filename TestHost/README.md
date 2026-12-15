@@ -102,6 +102,13 @@ so they may wait for each other. Since thread function 0 may run on the render
 thread, a plugin must not hold a lock during render that its thread functions
 need; `--threads spawn` helps catch that. A plugin should work either way.
 
+`--without-suite NAME` leaves out every version of a suite, such as
+`OfxMemorySuite`, and `--fail-property NAME` makes the plugins' property
+suite fail every read of a property's values with `kOfxStatFailed`, while
+it still reports the property's dimension. Each may be repeated. Together
+they imitate a host with gaps, to check that a plugin copes with one; TestProps
+logs each gap and carries on.
+
 If a plugin crashes, the host reports the plugin and the action it was
 handling, with a backtrace (on macOS and Linux; on Windows the process just
 ends). Image buffers carry guard bytes, so a plugin that writes outside an
@@ -435,7 +442,8 @@ to audit the host's own strings.
 
 The host provides the property, image effect, parameter, memory, multithread
 (real threads, pooled or new for each call), message (v1 and v2), progress (v1 and v2), timeline, interact
-and draw suites, and advertises `kOfxImageEffectPropSupportsOverlays`.
+and draw suites, less any that `--without-suite` leaves out, and advertises
+`kOfxImageEffectPropSupportsOverlays`.
 
 ## Design notes
 

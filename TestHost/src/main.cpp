@@ -165,6 +165,12 @@ Strictness and configuration:
   --config FILE         read settings from FILE's [host] section (default: the file
                         OPENFX_TEST_CONFIG gives); options given here override them.
                         Also sets OPENFX_TEST_CONFIG, for the test plugins to read
+
+Imitating a host with gaps (repeatable):
+  --without-suite NAME  leave out every version of suite NAME, e.g. OfxMemorySuite
+  --fail-property NAME  make the plugins' property suite fail every read of property
+                        NAME's values with kOfxStatFailed, though it still reports
+                        the property's dimension
 )";
 
 // One --param, which sets a value, or a keyframe if it has a time; or one
@@ -224,7 +230,9 @@ struct Options {
   };
   std::vector<Expect> expects;
   bool list = false, describe = false;
-  bool noInput = false;  // --no-input
+  bool noInput = false;                        // --no-input
+  std::vector<std::string> leftOutSuites;      // --without-suite
+  std::vector<std::string> failingProperties;  // --fail-property
 };
 
 std::vector<float> parseFloats(const std::string& s) {
@@ -441,6 +449,10 @@ Options parseArgs(int argc, char** argv) {
       o.colourspace = need(i, "--colourspace");
     else if (a == "--host-name")
       o.hostName = need(i, "--host-name");
+    else if (a == "--without-suite")
+      o.leftOutSuites.push_back(need(i, "--without-suite"));
+    else if (a == "--fail-property")
+      o.failingProperties.push_back(need(i, "--fail-property"));
     else if (a == "--gpu") {
       const std::string api = need(i, "--gpu");
       if (api == "metal") {
@@ -1005,6 +1017,8 @@ std::string reproLine(const Options& o, const std::vector<EffectSpec>& specs) {
     os << " --colourspace " << o.colourspace;
   if (!o.hostName.empty())
     os << " --host-name " << o.hostName;
+  for (const auto& name : o.leftOutSuites) os << " --without-suite " << name;
+  for (const auto& name : o.failingProperties) os << " --fail-property " << name;
   if (o.in)
     os << " --in " << o.in->string();
   else if (o.fill)
@@ -1113,6 +1127,8 @@ int run(Options o) {
   setColourManagementStyle(o.colourManagement);
   if (!o.hostName.empty())
     setHostName(o.hostName);
+  for (const auto& name : o.leftOutSuites) leaveOutSuite(name);
+  for (const auto& name : o.failingProperties) failPropertyReads(name);
   setMetalRender(o.metal);
   setCudaRender(o.cuda);
   // The frames to render: the whole sequence, or the single --time frame.

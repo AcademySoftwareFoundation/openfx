@@ -34,6 +34,16 @@ bool metalRender();
 void setCudaRender(bool on);
 bool cudaRender();
 
+// Leaves out every version of the suite with this name, as a host that lacks
+// the suite does. Also set before the first host() call, by --without-suite.
+void leaveOutSuite(std::string name);
+
+// Makes the property suite that plugins get fail every read of this
+// property's values with kOfxStatFailed, while it still reports the
+// property's dimension, as a host with a broken property does. Also set
+// before the first host() call, by --fail-property.
+void failPropertyReads(std::string name);
+
 // The test host itself: its identity, its capabilities and the suites it
 // provides, built once on first use.
 openfx::host::Host& host();
