@@ -52,8 +52,8 @@ for plugins only and one for hosts only. Each directory has its own namespace.
 
 | Directory | Namespace | Used by | Contents |
 |---|---|---|---|
-| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components (`ofxPixels.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
-| `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
+| `openfx/` | `openfx` | plugins and hosts | Property metadata (`ofxPropsMetadata.h`, `ofxPropsBySet.h`); the type-safe `PropertyAccessor` (`ofxPropsAccess.h`); `CStringView`, the string type returned by `PropertyAccessor`'s getters (`ofxCStringView.h`); `SuiteContainer` (`ofxSuites.h`); pixel depths and components, and views of an image's pixels (`ofxPixels.h`); enums for contexts, fields and change reasons (`ofxEnums.h`); colour management styles and the native config's colourspaces (`ofxColourspaces.h`); exceptions; logging; status strings; rect, point and per-clip property-name helpers (`ofxMisc.h`); canonical and pixel coordinates, and rectangle arithmetic (`ofxCoords.h`); `GuardedText`, a string copy whose memory can be made inaccessible, for test tools (`ofxGuardedText.h`); and the span shim. |
+| `openfx/plugin/` | `openfx::plugin` | plugins only | RAII `Image` and `Clip` wrappers for the image effect suite (`ofxImage.h`, `ofxClip.h`); `ImageEffect`, `ActionArgs` and `ImageMemory` for an effect handle (`ofxEffect.h`); `ParamSet` and a class per parameter type (`ofxParam.h`); wrappers for the message, progress, memory, multithread and timeline suites (`ofxMessage.h`, `ofxProgress.h`, `ofxMemory.h`, `ofxMultiThread.h`, `ofxTimeLine.h`); `PixelProcessor`, which runs a kernel over a render window on the host's threads (`ofxProcessing.h`); `Interact` and the `InteractPlugin` dispatcher for overlays (`ofxInteract.h`), with `Draw` for the OFX 1.5 draw suite (`ofxDraw.h`); the `ImageEffectPlugin` action dispatcher, with `PluginEntry` and `PluginEntries` to export it (`ofxPluginBase.h`); and the generated accessor classes for each property set, in `openfx::plugin::propsets`: getters for every property, and setters for the properties that the plugin writes. |
 | `openfx/host/` | `openfx::host` | hosts only | `PropertySet`, a property store driven by the metadata, with an `OfxPropertySuiteV1` over it for plugins and another for the host's own use (`ofxPropertySet.h`); `PluginBinary`, which loads a plugin binary or bundle and lists its plugins, and the standard plugin search paths (`ofxPluginBinary.h`); default memory, multithread, message, progress and timeline suites (`ofxDefaultSuites.h`); `Host`, the `OfxHost` struct with its property set and suites (`ofxHost.h`); `Plugin`, which drives one plugin through its main entry point (`ofxPlugin.h`); the effect model (parameters, clips, images, descriptors, and an abstract `EffectInstance` that sends the actions) with the image effect and parameter suites over it (`ofxEffect.h`); `Strings`, which keeps the strings the suites return for as long as the chosen lifetime requires, where the choices are the lifetimes proposed in OpenFX issue #273 (`ofxStringLifetime.h`); the overlay model (`InteractDescriptor`, `InteractInstance`, and drivers for the draw, pen, key and focus actions) with the interact suite over it (`ofxInteract.h`); the abstract `DrawContext`, which a host implements behind `OfxDrawSuiteV1` (`ofxDrawSuiteHost.h`); and the generated accessor classes in `openfx::host::propsets`: getters for every property, and setters for the properties that the host writes. |
 
 Code in `openfx/` takes the suites it needs as arguments, so it works the
@@ -161,6 +161,13 @@ any string for a string or StrChoice parameter. A list of values works too:
 `defineRGB("tint").setDefaultValue({1, 0.5, 0})`. `getValue()` and
 `getDefault()` return the same types.
 
+Setters that set several properties at once are generated where the metadata
+allows: `setLabels(label, shortLabel, longLabel)` on each descriptor that has
+the three labels, and `setRange(min, max)` and `setDisplayRange(min, max)` on
+each numeric parameter, which set every one of a 2D, 3D, RGB or RGBA
+parameter's values. A page takes a parameter's accessor as well as its name:
+`page.appendPageChild(params.defineDouble("gain"))`.
+
 In `getClipPreferences`, the out-args have a few properties for each clip,
 and each property name includes the clip's name. `ClipPreferencesOutArgs`
 adds setters that take the clip's name, alongside the generated setters:
@@ -205,6 +212,118 @@ The properties that enable an API are optional, so `renderDevice` reads them
 softly and returns `Cpu` if the host sets none of them. CppGain renders float
 RGBA on Metal this way.
 
+A GPU support flag's setter also takes a bool:
+`desc.setCudaRenderSupported(true)`. Only a bool converts; a string such as
+`"false"` is still the value itself. `setOpenCLRenderSupported()` declares
+render with OpenCL buffers, which come in `kOfxImagePropData`, and
+`setOpenCLSupported()` render with OpenCL images, which come in
+`kOfxImageEffectPropOpenCLImage` (`Image::openCLImage()`), where `data()` is
+null.
+
+### Pixels and render loops
+
+`Image::pixels()` reads the properties that address an image's pixels once
+and returns a `PixelView`, so render threads make no suite calls.
+`view.at(x, y)` is the address of a pixel, or null outside the image's bounds,
+as Support's `getPixelAddress`. `view.as<float, 4>()` gives a
+`TypedPixelView<float, 4>`, which checks once that the image holds float RGBA
+pixels and then addresses them with no checks: `row(y)` and `pixel(x, y)`. A
+missing image gives an empty view, whose `at()` is null everywhere.
+
+`PixelProcessor` (`ofxProcessing.h`) runs a kernel over a render window on the
+host's threads, as Support's `ImageProcessor` does, without a class per
+kernel. The first image is the destination, and the rest are sources:
+
+```cpp
+const PixelView dst = dstImage.pixels(), src = srcImage.pixels();
+const bool finished = PixelProcessor(suites(), effect).forEachPixel<float, 4>(
+    window,
+    [=](float* out, const float* in) {
+      for (int c = 0; c < 4; ++c) out[c] = in ? in[c] * gain : 0.0f;
+    },
+    dst, src);
+```
+
+- The kernel gets a pointer to each image's pixel, and the pixel's `x` and
+  `y` first if it takes them. A source pointer is null where the source has
+  no pixel, as `getPixelAddress` returns null outside an image.
+- `forEachRow()` calls a kernel once per run of a row instead, with the run's
+  start, length and first pixel in each image, for a kernel with its own loop.
+- Images of different types go in as `TypedPixelView` objects:
+  `forEachPixel(window, op, dst.as<float, 4>(), mask.as<const float, 1>())`.
+- The window is clipped to the destination's bounds. Rows are split into bands
+  as Support splits them, about one thread per 4096 pixels up to the CPU
+  count, and a single band runs on the calling thread. `setMaxThreads()` and
+  `setMinPixelsPerThread()` change the split.
+- With the effect, the processor checks for abort once per row and returns
+  false once the host asks it to stop.
+
+The kernel is a template parameter, so it is inlined into the loop over each
+row, and each row is split into runs in which every source is present or
+absent throughout, so a test of a source pointer costs nothing. That loop
+steps a pointer through each image by a constant number of channels, which
+lets the compiler vectorize it: single-threaded, a gain or a blend runs as
+fast as a hand-written loop. Capture the kernel's parameters by value. Each
+thread runs a copy of the kernel, so it can't be mutable, and a large table
+should be captured by reference.
+
+`multiThreadRows(suites, window, fn)` (`ofxMultiThread.h`) makes the same
+split for code that runs its own loops, calling `fn(band)` for each band.
+Without the multithread suite, `multiThread()` and `multiThreadRows()` run
+on the calling thread, and `numCPUs()` returns 1.
+
+### Per-instance state
+
+`ImageEffectPluginWithState<State>` is an `ImageEffectPlugin` whose instances
+each keep a `State`. The dispatcher makes it before `createInstance()`, from
+the `ImageEffect` if `State` has such a constructor, keeps it in
+`kOfxPropInstanceData`, and deletes it after `destroyInstance()`, or when
+`createInstance()` fails. `state(effect)` returns it, and throws on a
+descriptor, which has none:
+
+```cpp
+struct Cache { std::vector<float> table; };
+
+class Lookup : public ImageEffectPluginWithState<Cache> {
+  OfxStatus render(ImageEffect& effect, ActionArgs& in) override {
+    const std::vector<float>& table = state(effect).table;
+    ...
+```
+
+A host may run several actions on one instance at once, render in
+particular, so state that changes after `createInstance()` needs its own
+locking.
+
+### Parameter and clip changes
+
+Unless a plugin overrides `instanceChanged()`, InstanceChanged goes to
+`changedParam(effect, name, reason, time)` or `changedClip(effect, name,
+reason, time)`, as in Support. The name is a copy, so a hook may make any
+suite call and still use it, and the reason is a `ChangeReason` enum
+(`UserEdited`, `PluginEdited` or `Time`):
+
+```cpp
+OfxStatus changedParam(ImageEffect& effect, std::string_view name, ChangeReason,
+                       double time) override {
+  if (name != "mode")
+    return kOfxStatReplyDefault;
+  showControlsFor(effect.params(), time);
+  return kOfxStatOK;
+}
+```
+
+A plugin that needs the raw arguments, such as the render scale, overrides
+`instanceChanged()` itself.
+
+A property whose values are strings that a plugin compares, such as the
+context, an image's field or a pixel depth, also has an enum getter:
+`contextEnum()`, `fieldEnum()`, `fieldToRenderEnum()`, `fieldOrderEnum()`,
+`changeReasonEnum()`, `depthEnum()` and `componentsEnum()`. An enum holds no
+host string, so it stays valid after the next suite call. The enums and their
+conversions to and from the property values are in `ofxEnums.h` and
+`ofxPixels.h`, and each getter returns an empty `std::optional` for a value
+the enum doesn't cover.
+
 ### Several plugins, and a main entry of your own
 
 For a binary with several plugins, `PluginEntries` implements the two
@@ -216,6 +335,13 @@ using Entries = PluginEntries<Blur, Sharpen, Gain>;
 int OfxGetNumberOfPlugins(void) { return Entries::numberOfPlugins(); }
 OfxPlugin* OfxGetPlugin(int nth) { return Entries::get(nth); }
 ```
+
+`PluginEntries` builds each plugin's `OfxPlugin` struct from the class's
+`kIdentifier` and version, and constructs the plugin itself, so each class
+must be complete where `PluginEntries` lists it: include the headers that
+define the classes, not just declare them. A bundle can keep each plugin in a
+file of its own and list them all in one file that defines the two exported
+functions.
 
 To port a C plugin one action at a time, keep your own main entry and pass the
 ported actions to `dispatch()`. `dispatch()` fetches the suites in the Load
@@ -281,6 +407,37 @@ effect.descriptor().setOverlayInteractV2(Crosshair::entryPoint(suites));
 The host redraws the overlay when any of those parameters changes.
 `Interact::effect()` returns the overlay's effect, which gives access to the
 effect's parameters and clips.
+
+An overlay that keeps state between actions gives its type as a second
+template argument, `InteractPlugin<Crosshair, State>`. As for an effect's
+state, the dispatcher makes a `State` for each interact instance before
+`createInstance()`, from the `Interact` if `State` has such a constructor, and
+deletes it after `destroyInstance()`. `state(interact)` returns it. The pen
+actions' arguments all have the type `PenArgs`, and the key actions'
+arguments `KeyArgs`, so one function can serve `penDown`, `penMotion` and
+`penUp`.
+
+An effect sometimes changes what its overlays show other than through a
+parameter they are slaved to, for example in `changedClip()`. The dispatcher
+keeps track of the live interact instances of each effect instance, so effect
+code can ask the host to redraw them all, from any thread:
+`Crosshair::instance().redrawOverlays(effect.handle())`. `interactsOf(effect)`
+lists them.
+
+The same class works for an OpenGL (V1) overlay, set with
+`setOverlayInteractV1()`, and for a parameter's custom interact, set with the
+parameter's `setInteractV1()`. Only the drawing differs: a V1 overlay draws
+with OpenGL calls of its own rather than `Draw`. The entry point dispatches
+to the class's single `instance()`, so each parameter interact is a class of
+its own. A class template makes one class per parameter:
+
+```cpp
+template <const char* Param>
+class Swatch : public InteractPlugin<Swatch<Param>> { ... };
+
+inline constexpr char kTint[] = "tint";
+params.defineRGB(kTint).setInteractV1(Swatch<kTint>::entryPoint(suites()));
+```
 
 ### What the host reports
 
@@ -386,6 +543,43 @@ props.suite()->propGetDimension(props.handle(), kOfxImageEffectPropSupportedCont
 
 [Exceptions and the C boundary](#exceptions-and-the-c-boundary) covers what
 happens when a wrapper throws inside a C call.
+
+### Porting a Support plugin
+
+Most of the Support library has a direct counterpart:
+
+| Support | openfx-cpp |
+|---|---|
+| `OFX::ImageEffect` subclass, factory and `getPluginIDs` | `ImageEffectPlugin` subclass and `PluginEntry` or `PluginEntries` |
+| `desc.setLabels(label, short, long)` | `setLabels(label, short, long)` |
+| `desc.addSupportedContext(c)` | `setSupportedContexts({...})` or `appendSupportedContexts(c)` |
+| `desc.addSupportedBitDepth(d)` | `setSupportedPixelDepths({...})` or `appendSupportedPixelDepths(d)` |
+| `desc.setRenderTwiceAlways(b)` | `setFieldRenderTwiceAlways(b)` |
+| `desc.defineDoubleParam(name)` | `effect.params().defineDouble(name)` |
+| `param->setRange(min, max)`, `setDisplayRange` | `setRange(min, max)`, `setDisplayRange(min, max)` |
+| `page->addChild(*param)` | `page.appendPageChild(param)` |
+| `fetchClip(name)` | `effect.clip(name)` |
+| `fetchDoubleParam(name)` | `params.get<DoubleParam>(name)` |
+| `clip->fetchImage(time)` | `clip.getImage(time)` |
+| `clip->getFrameRange()` | `clip.frameRange()` |
+| `image->getPixelAddress(x, y)` | `image.pixels().at(x, y)` |
+| `ImageProcessor` and a processor class per kernel | `PixelProcessor` and a lambda |
+| `getContext()` | `effect.instance().contextEnum()` |
+| `changedParam(args, name)`, `changedClip(args, name)` | `changedParam(effect, name, reason, time)`, `changedClip(...)` |
+| `redrawOverlays()` | `Overlay::instance().redrawOverlays(effect.handle())` |
+| `OverlayInteract` and `DefaultEffectOverlayDescriptor` | `InteractPlugin` and `setOverlayInteractV1()` or `V2()` |
+| `abort()` | `effect.abort()`, or the processor's own check |
+
+A ported plugin behaves as the original, but a host that logs the actions and
+suite calls shows two differences:
+
+- An action that the plugin doesn't implement returns `kOfxStatReplyDefault`,
+  as the specification requires. Support returns `kOfxStatOK` for some
+  actions whatever the plugin does, such as Load, CreateInstance and
+  DestroyInstance.
+- The plugin fetches every standard suite that the host has in the Load
+  action, including some that Support doesn't fetch, such as the draw and
+  dialog suites.
 
 ## Writing a host
 
@@ -1010,14 +1204,15 @@ assumptions a plugin makes about its host.
 ## Status
 
 Prerelease. The headers are complete enough to write a real filter or host,
-but the interfaces may still change. These parts of OpenFX have no wrappers
+but the interfaces may still change. Fields and field rendering work through
+the generated properties and their enum getters, and OpenGL (V1) overlay
+interacts through `InteractPlugin` and `setOverlayInteractV1()`, though they
+draw with OpenGL calls of their own. These parts of OpenFX have no wrappers
 yet:
 
-- fields and field rendering
 - the OpenGL render suite (`renderDevice()` covers GPU render through
   properties: Metal, CUDA and OpenCL)
 - parametric parameters
-- OpenGL (V1) overlay interacts: the Draw-suite (V2) overlays are covered
 - the dialog suite
 - the OCIO and full colour management styles (basic and core are covered)
 
