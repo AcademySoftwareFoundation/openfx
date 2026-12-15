@@ -278,6 +278,8 @@ namespace OFX {
         return kOfxImageComponentRGB;
       case ePixelComponentAlpha:
         return kOfxImageComponentAlpha;
+      case ePixelComponentNone:
+        return kOfxImageComponentNone;
       case ePixelComponentCustom:
         return "OfxImageComponentCustom";
       default:
@@ -844,7 +846,7 @@ namespace OFX {
       _field = eFieldLower;
     }
     else if(str == kOfxImageFieldUpper) {
-      _field = eFieldLower;
+      _field = eFieldUpper;
     }
     else {
       OFX::Log::error(true, "Unknown field state '%s' reported on an image", str.c_str());
@@ -1032,7 +1034,7 @@ namespace OFX {
     BitDepthEnum e;
     try {
       e = mapStrToBitDepthEnum(str);
-      if(e == eBitDepthNone && !isConnected()) {
+      if (e == eBitDepthNone && isConnected()) {
         OFX::Log::error(true, "Clip %s is connected and has no unmapped pixel depth.", _clipName.c_str());
       }
     }
@@ -1051,7 +1053,7 @@ namespace OFX {
     PixelComponentEnum e;
     try {
       e = mapStrToPixelComponentEnum(str);
-      if(e == ePixelComponentNone && !isConnected()) {
+      if (e == ePixelComponentNone && isConnected()) {
         OFX::Log::error(true, "Clip %s is connected and has no unmapped pixel component type!", _clipName.c_str());
       }
     }
