@@ -218,8 +218,9 @@ class BandRef {
 
 }  // namespace detail
 
-// Runs a kernel over the pixels of a render window, on bands of rows split as
-// multiThreadRows() splits them. The first image is the destination, which the
+// Runs a kernel over the pixels of a render window, on rows split among
+// threads as multiThreadRows() splits them: a band per thread, or chunks that
+// the threads take in turn. The first image is the destination, which the
 // kernel writes, and the rest are sources, which it reads. The window is
 // clipped to the destination's bounds, so a pixel outside them is never
 // written. A source need not cover the window: where it has no pixel, its
@@ -249,12 +250,20 @@ class PixelProcessor {
   // The most threads to use: 1 runs on the calling thread, which suits a small
   // window or a trivial kernel, and 0, the default, means one per CPU.
   PixelProcessor& setMaxThreads(unsigned n) {
-    maxThreads_ = n;
+    split_.maxThreads = n;
     return *this;
   }
   // About how many pixels each thread gets, at least (see rowBandCount()).
   PixelProcessor& setMinPixelsPerThread(unsigned n) {
-    minPixelsPerThread_ = n;
+    split_.minPixelsPerThread = n;
+    return *this;
+  }
+  // The rows each thread takes at a time, until none are left, for a kernel
+  // whose cost varies from row to row. 0, the default, gives each thread one
+  // contiguous band, which suits a kernel that costs the same on every row
+  // (see RowSplit).
+  PixelProcessor& setRowsPerChunk(unsigned n) {
+    split_.rowsPerChunk = n;
     return *this;
   }
   // Runs the bands with `exec`, a copy of which the processor keeps, instead
@@ -362,9 +371,9 @@ class PixelProcessor {
     if (!suites_)
       band(w);
     else if (executor_)
-      multiThreadRows(executor_, *suites_, w, band, minPixelsPerThread_, maxThreads_);
+      multiThreadRows(executor_, *suites_, w, band, split_);
     else
-      multiThreadRows(*suites_, w, band, minPixelsPerThread_, maxThreads_);
+      multiThreadRows(*suites_, w, band, split_);
     return !stopped;
   }
 
@@ -386,8 +395,7 @@ class PixelProcessor {
   std::function<void(unsigned, detail::BandRef)> executor_;
   const OfxImageEffectSuiteV1* effectSuite_ = nullptr;
   OfxImageEffectHandle effect_ = nullptr;
-  unsigned maxThreads_ = 0;
-  unsigned minPixelsPerThread_ = 4096;
+  RowSplit split_;
 };
 
 }  // namespace openfx::plugin

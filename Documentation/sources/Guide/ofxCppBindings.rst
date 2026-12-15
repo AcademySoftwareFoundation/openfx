@@ -320,6 +320,37 @@ split for code that runs its own loops, calling ``fn(band)`` for each band.
 Without the multithread suite, ``multiThread()`` and ``multiThreadRows()`` run
 on the calling thread, and ``numCPUs()`` returns 1.
 
+One contiguous band per thread, the default, suits a kernel that costs about
+the same on every row, such as a gain or a blend. When the cost varies from row
+to row, as for a blur whose radius grows across the image or a kernel that
+skips empty rows, the thread with the costliest band finishes last while the
+others wait. ``setRowsPerChunk(k)`` then has each thread take the next ``k``
+rows, again and again until none are left, so that the threads finish within
+about a chunk of each other. The thread count is still ``rowBandCount()``'s,
+or the number of chunks if that is smaller, and the abort checks, the
+exceptions and the inlined loops are the same as with bands.
+``multiThreadRows()`` takes the setting in a ``RowSplit``, along with
+``minPixelsPerThread`` and ``maxThreads``:
+
+.. code-block:: cpp
+
+   const bool finished = PixelProcessor(suites(), effect)
+                             .setRowsPerChunk(8)
+                             .forEachPixel<float, 4>(window, kernel, dst, src);
+
+   RowSplit split;
+   split.rowsPerChunk = 8;
+   multiThreadRows(suites(), window, [&](const OfxRectI& rows) { blurRows(rows); },
+                   split);
+
+Start with 8 rows. In a benchmark on 1920x1080 and 3840x2160 float RGBA
+images over 10 threads, chunks of 1 to 16 rows ran kernels whose cost per row
+grows linearly or quadratically with y 1.6 to 2 times as fast as bands. Chunks
+of 32 or 64 rows gave back part of that gain, since the threads finish up to
+a chunk apart, and there the last chunks held the costliest rows. On a
+uniform gain, chunks of 4 to 64 rows ran up to 10% faster than bands, on a
+CPU whose cores run at two speeds, while single rows were 5 to 13% slower.
+
 By default the bands run on the host's threads, through the multithread
 suite. ``setExecutor(exec)`` runs a processor's bands with another executor,
 and ``multiThreadRows(exec, suites, window, fn)`` does the same for

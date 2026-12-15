@@ -4,8 +4,9 @@
 #pragma once
 
 // Plugin-side wrappers over OfxMultiThreadSuiteV1: the CPU count, the SMP
-// entry point as a callable, a split of a window into bands of rows, one per
-// thread, the executors that run those bands, and an RAII mutex.
+// entry point as a callable, a split of a window's rows among threads, as one
+// band per thread or as chunks that the threads take in turn, the executors
+// that run the threads, and an RAII mutex.
 
 #include <ofxCore.h>
 #include <ofxMultiThread.h>
@@ -120,7 +121,8 @@ inline void multiThread(const SuiteContainer& suites, unsigned nThreads,
 // The number of threads multiThreadRows() uses for `window`: about one for
 // each minPixelsPerThread pixels, where a row wider than that counts as that
 // wide, at least one, and at most numCPUs() or maxThreads, whichever is
-// smaller (maxThreads == 0 means no limit but the CPUs).
+// smaller (maxThreads == 0 means no limit but the CPUs). With chunks, it uses
+// no more threads than there are chunks.
 inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& window,
                              unsigned minPixelsPerThread = 4096,
                              unsigned maxThreads = 0) {
@@ -142,7 +144,9 @@ inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& windo
 // any callable `exec(nBands, band)` that calls band(index, count) for each
 // index in [0, count) and returns once they have all returned, where count is
 // nBands, or fewer if the executor runs fewer bands. If a band throws, the
-// executor rethrows the exception once no band is still running.
+// executor rethrows the exception once no band is still running. With chunks
+// (see RowSplit), each band takes chunks until none are left, so the bands
+// that run cover the window however many there are.
 // HostExecutor, the default, runs the bands on the host's threads, and
 // InlineExecutor runs them on the calling thread. A plugin's own thread pool
 // needs only a few lines to become one.
@@ -170,39 +174,89 @@ struct InlineExecutor {
   }
 };
 
-// Split `window` into bands of whole rows and call fn(band) for each, with the
-// band count rowBandCount() gives, running the bands with `exec`. This is the
-// split that Support's ImageProcessor makes. The bands differ in height by at
-// most a row. A single band runs on the calling thread, without the executor.
-// An empty window calls nothing. An exception from any band is rethrown here
-// once every band has finished.
+// How multiThreadRows() and PixelProcessor split a window's rows among
+// threads. rowBandCount() gives the thread count from minPixelsPerThread and
+// maxThreads. With rowsPerChunk == 0, each thread takes one contiguous band of
+// rows, which suits a kernel that costs about the same on every row. With
+// rowsPerChunk > 0, each thread takes the next rowsPerChunk rows, again and
+// again until none are left, so that a thread whose rows cost less takes on
+// more of them. That evens out a kernel whose cost varies from row to row.
+struct RowSplit {
+  unsigned minPixelsPerThread = 4096;
+  unsigned maxThreads = 0;
+  unsigned rowsPerChunk = 0;
+};
+
+// Split the rows of `window` among threads as `split` says, and call fn(rows)
+// for each band or chunk, running the threads with `exec`. Without chunks,
+// this is the split that Support's ImageProcessor makes: one band per thread,
+// the bands differing in height by at most a row. With chunks, each call gets
+// rowsPerChunk rows, or the rows left at the end, and there are no more
+// threads than chunks. A single thread runs on the calling thread, without
+// the executor, and gets the whole window. An empty window calls nothing. An
+// exception from any thread is rethrown here once every thread has finished.
 template <class Executor, class Fn>
 void multiThreadRows(Executor&& exec, const SuiteContainer& suites,
-                     const OfxRectI& window, Fn&& fn, unsigned minPixelsPerThread = 4096,
-                     unsigned maxThreads = 0) {
+                     const OfxRectI& window, Fn&& fn, const RowSplit& split = {}) {
   if (window.x2 <= window.x1 || window.y2 <= window.y1)
     return;
-  const unsigned bands = rowBandCount(suites, window, minPixelsPerThread, maxThreads);
-  if (bands == 1) {
+  const auto height = static_cast<std::int64_t>(window.y2 - window.y1);
+  const std::int64_t chunk = split.rowsPerChunk;
+  unsigned threads =
+      rowBandCount(suites, window, split.minPixelsPerThread, split.maxThreads);
+  if (chunk > 0)
+    threads = static_cast<unsigned>(
+        std::min<std::int64_t>(threads, (height + chunk - 1) / chunk));
+  if (threads == 1) {
     fn(window);
     return;
   }
-  const auto height = static_cast<std::int64_t>(window.y2 - window.y1);
-  exec(bands, [&](unsigned index, unsigned count) {
-    OfxRectI band = window;
-    band.y1 = window.y1 + static_cast<int>(height * index / count);
-    band.y2 = window.y1 + static_cast<int>(height * (index + 1) / count);
-    if (band.y1 < band.y2)
-      fn(band);
+  if (chunk == 0) {
+    exec(threads, [&](unsigned index, unsigned count) {
+      OfxRectI band = window;
+      band.y1 = window.y1 + static_cast<int>(height * index / count);
+      band.y2 = window.y1 + static_cast<int>(height * (index + 1) / count);
+      if (band.y1 < band.y2)
+        fn(band);
+    });
+    return;
+  }
+  std::atomic<std::int64_t> next{0};
+  exec(threads, [&](unsigned, unsigned) {
+    for (;;) {
+      const std::int64_t y = next.fetch_add(chunk, std::memory_order_relaxed);
+      if (y >= height)
+        return;
+      OfxRectI rows = window;
+      rows.y1 = window.y1 + static_cast<int>(y);
+      rows.y2 = window.y1 + static_cast<int>(std::min(y + chunk, height));
+      fn(rows);
+    }
   });
 }
 
-// The same, with one band per thread of the host's multithread suite.
+// The same, with minPixelsPerThread and maxThreads given as arguments.
+template <class Executor, class Fn>
+void multiThreadRows(Executor&& exec, const SuiteContainer& suites,
+                     const OfxRectI& window, Fn&& fn, unsigned minPixelsPerThread,
+                     unsigned maxThreads = 0) {
+  multiThreadRows(std::forward<Executor>(exec), suites, window, std::forward<Fn>(fn),
+                  RowSplit{minPixelsPerThread, maxThreads, 0});
+}
+
+// The same, on the threads of the host's multithread suite.
 template <class Fn>
 void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& fn,
-                     unsigned minPixelsPerThread = 4096, unsigned maxThreads = 0) {
+                     const RowSplit& split = {}) {
+  multiThreadRows(HostExecutor(suites), suites, window, std::forward<Fn>(fn), split);
+}
+
+// And with minPixelsPerThread and maxThreads given as arguments.
+template <class Fn>
+void multiThreadRows(const SuiteContainer& suites, const OfxRectI& window, Fn&& fn,
+                     unsigned minPixelsPerThread, unsigned maxThreads = 0) {
   multiThreadRows(HostExecutor(suites), suites, window, std::forward<Fn>(fn),
-                  minPixelsPerThread, maxThreads);
+                  RowSplit{minPixelsPerThread, maxThreads, 0});
 }
 
 // A host mutex, which is destroyed with mutexDestroy along with the Mutex. A

@@ -3,9 +3,9 @@
 
 // The plugin-side Image and its pixels: the image's properties, including
 // those that a GPU render may leave out, the pixel views that address an
-// image's pixels, the split of a window into bands of rows, one per thread, the
-// pixel processor that runs a kernel over the bands, and the executors that run
-// the bands.
+// image's pixels, the split of a window's rows among threads, in a band per
+// thread or in chunks that the threads take in turn, the pixel processor that
+// runs a kernel over them, and the executors that run the threads.
 
 #include <ofxCore.h>
 #include <ofxGPURender.h>
@@ -758,21 +758,139 @@ TEST_CASE(an_executor_rethrows_an_exception_from_a_band) {
     }
     return false;
   };
-  CHECK(throws(plugin::PixelProcessor(effect.suites)));
-  CHECK(throws(plugin::PixelProcessor(effect.suites)
-                   .setExecutor(plugin::HostExecutor(effect.suites))));
-  CHECK(throws(
-      plugin::PixelProcessor(effect.suites).setExecutor(plugin::InlineExecutor())));
-  CHECK(throws(plugin::PixelProcessor(effect.suites).setExecutor(PoolExecutor{&pool})));
+  // In bands, and in chunks of 7 rows.
+  for (const unsigned k : {0u, 7u}) {
+    CHECK(throws(plugin::PixelProcessor(effect.suites).setRowsPerChunk(k)));
+    CHECK(throws(plugin::PixelProcessor(effect.suites)
+                     .setRowsPerChunk(k)
+                     .setExecutor(plugin::HostExecutor(effect.suites))));
+    CHECK(throws(plugin::PixelProcessor(effect.suites)
+                     .setRowsPerChunk(k)
+                     .setExecutor(plugin::InlineExecutor())));
+    CHECK(throws(plugin::PixelProcessor(effect.suites)
+                     .setRowsPerChunk(k)
+                     .setExecutor(PoolExecutor{&pool})));
+  }
 
-  // A band on the pool that throws, while the calling thread's band does not.
+  // A band or chunk on the pool that throws, while the calling thread's first
+  // one does not.
   if (plugin::rowBandCount(effect.suites, {0, 0, 200, 120}, 1000) > 1)
-    CHECK_THROWS_AS(plugin::multiThreadRows(
-                        PoolExecutor{&pool}, effect.suites, {0, 0, 200, 120},
-                        [](const OfxRectI& band) {
-                          if (band.y1 > 0)
-                            throw std::runtime_error("a later band");
-                        },
-                        1000),
-                    std::runtime_error);
+    for (const unsigned k : {0u, 7u})
+      CHECK_THROWS_AS(plugin::multiThreadRows(
+                          PoolExecutor{&pool}, effect.suites, {0, 0, 200, 120},
+                          [](const OfxRectI& rows) {
+                            if (rows.y1 > 0)
+                              throw std::runtime_error("a later band");
+                          },
+                          plugin::RowSplit{1000, 0, k}),
+                      std::runtime_error);
+}
+
+// ---------------------------------------------------------------------------
+// Chunks: rows that the threads take in turn
+// ---------------------------------------------------------------------------
+
+TEST_CASE(row_chunks_cover_the_window_once_on_any_executor) {
+  tests::Effect effect;
+  ThreadPool pool(3);
+  const auto caller = std::this_thread::get_id();
+  for (const int k : {1, 7, 64, 1000})
+    for (const int height : {1, 5, 64, 391})
+      for (const unsigned maxThreads : {0u, 2u, 3u}) {
+        const OfxRectI window{-3, 7, 10, 7 + height};
+        const plugin::RowSplit split{1, maxThreads, static_cast<unsigned>(k)};
+        const unsigned threads =
+            std::min(plugin::rowBandCount(effect.suites, window, 1, maxThreads),
+                     static_cast<unsigned>((height + k - 1) / k));
+        // Every row once, in chunks of k rows from the top of the window, or
+        // the whole window on the calling thread if there is one thread.
+        const auto chunksOnce = [&](auto&& exec) {
+          Bands chunks;
+          std::atomic<bool> elsewhere{false};
+          plugin::multiThreadRows(
+              exec, effect.suites, window,
+              [&](const OfxRectI& rows) {
+                if (std::this_thread::get_id() != caller)
+                  elsewhere = true;
+                chunks(rows);
+              },
+              split);
+          bool right = chunks.coverExactly(window);
+          if (threads == 1)
+            return right && chunks.bands.size() == 1 && !elsewhere;
+          for (const OfxRectI& rows : chunks.bands)
+            right = right && (rows.y1 - window.y1) % k == 0 &&
+                    rows.y2 - rows.y1 == std::min(k, window.y2 - rows.y1);
+          return right;
+        };
+        CHECK(chunksOnce(plugin::HostExecutor(effect.suites)));
+        CHECK(chunksOnce(plugin::InlineExecutor()));
+        CHECK(chunksOnce(PoolExecutor{&pool}));
+        // The executor runs one band per thread, and none for a single thread.
+        RecordingExecutor recording;
+        CHECK(chunksOnce(std::ref(recording)));
+        CHECK(recording.counts ==
+              (threads == 1 ? std::vector<unsigned>{} : std::vector{threads}));
+      }
+}
+
+TEST_CASE(a_chunked_processor_writes_what_a_banded_one_writes) {
+  tests::Effect effect;
+  ThreadPool pool(3);
+  const OfxRectI bounds{0, 0, 200, 120};
+  const auto kernel = [](int x, int y, float* out, const float* in) {
+    for (int c = 0; c < 4; ++c)
+      out[c] = in[c] * static_cast<float>(y) + static_cast<float>(x);
+  };
+  // An odd padding misaligns the rows, which the processor then works on
+  // through aligned copies.
+  for (const int pad : {0, 1}) {
+    Buffer<float, 4> src(bounds, pad);
+    src.fill(pattern);
+    const auto render = [&](plugin::PixelProcessor processor) {
+      Buffer<float, 4> dst(bounds, pad);
+      const bool finished = processor.setMinPixelsPerThread(1000).forEachPixel<float, 4>(
+          {3, 2, 197, 118}, kernel, dst.view(), src.view());
+      return finished ? dst.bytes : std::vector<std::byte>();
+    };
+    const std::vector<std::byte> banded = render(plugin::PixelProcessor(effect.suites));
+    CHECK(!banded.empty());
+    for (const unsigned k : {1u, 7u, 1000u}) {
+      CHECK(render(plugin::PixelProcessor(effect.suites).setRowsPerChunk(k)) == banded);
+      CHECK(render(plugin::PixelProcessor(effect.suites)
+                       .setRowsPerChunk(k)
+                       .setExecutor(plugin::InlineExecutor())) == banded);
+      CHECK(render(plugin::PixelProcessor(effect.suites)
+                       .setRowsPerChunk(k)
+                       .setExecutor(PoolExecutor{&pool})) == banded);
+    }
+  }
+}
+
+TEST_CASE(a_chunked_processor_stops_every_thread_when_the_host_aborts) {
+  tests::Effect effect;
+  ThreadPool pool(3);
+  const OfxRectI window{0, 0, 64, 400};
+  const unsigned threads = plugin::rowBandCount(effect.suites, window, 1);
+  // The host aborts after 20 queries, one per row.
+  const auto stops = [&](auto setExecutor) {
+    Aborting instance(*effect.contextDescriptor);
+    instance.allowed = 20;
+    instance.create();
+    const plugin::ImageEffect wrapped(instance.handle(), effect.suites);
+    plugin::PixelProcessor processor(effect.suites, wrapped);
+    setExecutor(processor);
+    processor.setMinPixelsPerThread(1).setRowsPerChunk(7);
+    Buffer<float, 1> dst(window);
+    std::atomic<int> rows{0};
+    const bool finished = processor.forEachRow<float, 1>(
+        window, [&](int, int, int, float*) { ++rows; }, dst.view());
+    // No row runs after the abort, and each thread asks at most once more.
+    return !finished && rows == instance.allowed &&
+           instance.queries <= instance.allowed + static_cast<int>(threads);
+  };
+  CHECK(stops([](plugin::PixelProcessor&) {}));
+  CHECK(
+      stops([](plugin::PixelProcessor& p) { p.setExecutor(plugin::InlineExecutor()); }));
+  CHECK(stops([&](plugin::PixelProcessor& p) { p.setExecutor(PoolExecutor{&pool}); }));
 }
