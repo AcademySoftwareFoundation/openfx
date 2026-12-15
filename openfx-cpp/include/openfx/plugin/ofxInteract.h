@@ -39,6 +39,7 @@
 #include <initializer_list>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
@@ -160,7 +161,14 @@ class Interact {
 // Derived is the overlay class itself (CRTP). The host is given only a plain
 // function pointer, so the overlay instance that the entry point dispatches to
 // must be reachable without an object pointer.
-template <class Derived>
+//
+// State, if given, is what each interact instance keeps between actions. The
+// dispatcher makes one before createInstance(), from the Interact if State
+// has such a constructor, else by default, keeps it in the instance's
+// kOfxPropInstanceData, and deletes it after destroyInstance(), or after a
+// createInstance() that fails. state(interact) returns it. With State, the
+// overlay leaves kOfxPropInstanceData alone.
+template <class Derived, class State = void>
 class InteractPlugin {
  public:
   virtual ~InteractPlugin() = default;
@@ -199,6 +207,18 @@ class InteractPlugin {
                              OfxPropertySetHandle outArgs) noexcept {
     return callAtCBoundary(
         [&] { return instance().dispatch(action, handle, inArgs, outArgs); });
+  }
+
+  // The state of an interact instance (see State above). Throws OfxException
+  // with kOfxStatErrBadHandle if the interact has none, as a descriptor has
+  // none.
+  template <class S = State>
+  static S& state(const Interact& interact) {
+    static_assert(!std::is_void_v<S>, "give InteractPlugin a State to keep");
+    S* const state = static_cast<S*>(interact.instanceData());
+    if (!state)
+      throw OfxException(kOfxStatErrBadHandle, "the interact has no state");
+    return *state;
   }
 
   // Map an action to its virtual, as ImageEffectPlugin::dispatch() does.
@@ -251,14 +271,10 @@ class InteractPlugin {
     static constexpr Entry kActions[] = {
         {kOfxActionDescribe, [](InteractPlugin& self, Interact& interact,
                                 ActionArgs&) { return self.describe(interact); }},
-        {kOfxActionCreateInstance,
-         [](InteractPlugin& self, Interact& interact, ActionArgs&) {
-           return self.createInstance(interact);
-         }},
-        {kOfxActionDestroyInstance,
-         [](InteractPlugin& self, Interact& interact, ActionArgs&) {
-           return self.destroyInstance(interact);
-         }},
+        {kOfxActionCreateInstance, [](InteractPlugin& self, Interact& interact,
+                                      ActionArgs&) { return self.create(interact); }},
+        {kOfxActionDestroyInstance, [](InteractPlugin& self, Interact& interact,
+                                       ActionArgs&) { return self.destroy(interact); }},
         {kOfxInteractActionDraw, [](InteractPlugin& self, Interact& interact,
                                     ActionArgs& in) { return self.draw(interact, in); }},
         {kOfxInteractActionPenDown,
@@ -316,6 +332,48 @@ class InteractPlugin {
     Interact interact(static_cast<OfxInteractHandle>(const_cast<void*>(handle)), suites_);
     ActionArgs in(inArgs, suites_);
     return thunk(*this, interact, in);
+  }
+
+  // createInstance(), with the instance's state made before it, and deleted
+  // again if it fails.
+  OfxStatus create(Interact& interact) {
+    if constexpr (!std::is_void_v<State>) {
+      if constexpr (std::is_constructible_v<State, Interact&>)
+        interact.setInstanceData(new State(interact));
+      else
+        interact.setInstanceData(new State());
+    }
+    OfxStatus status = kOfxStatFailed;
+    try {
+      status = createInstance(interact);
+    } catch (...) {
+      deleteState(interact);
+      throw;
+    }
+    if (status != kOfxStatOK && status != kOfxStatReplyDefault)
+      deleteState(interact);
+    return status;
+  }
+
+  // destroyInstance(), with the instance's state deleted after it, whatever it
+  // does.
+  OfxStatus destroy(Interact& interact) {
+    OfxStatus status = kOfxStatFailed;
+    try {
+      status = destroyInstance(interact);
+    } catch (...) {
+      deleteState(interact);
+      throw;
+    }
+    deleteState(interact);
+    return status;
+  }
+
+  static void deleteState(Interact& interact) {
+    if constexpr (!std::is_void_v<State>) {
+      delete static_cast<State*>(interact.instanceData());
+      interact.setInstanceData(nullptr);
+    }
   }
 
   SuiteContainer suites_;

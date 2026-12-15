@@ -139,7 +139,14 @@ OfxStatus gainOnMetal(void* queue, const Image& src, const Image& dst,
 // The overlay uses all of openfx/plugin/ofxInteract.h: the actions as virtuals,
 // the interact's own per-instance state, the slave-to-param link that makes the
 // host redraw when the parameter changes, and the effect behind the interact.
-class CentreOverlay : public InteractPlugin<CentreOverlay> {
+//
+// What each overlay instance remembers between actions: whether the pen has
+// grabbed it. InteractPlugin makes and deletes one per instance.
+struct CentreOverlayState {
+  bool grabbed = false;
+};
+
+class CentreOverlay : public InteractPlugin<CentreOverlay, CentreOverlayState> {
  public:
   // The crosshair's arms and the box around it, in screen pixels, and how
   // close the pen must come to grab the crosshair.
@@ -148,20 +155,8 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
   static constexpr double kGrab = 8;
 
  protected:
-  // What the overlay remembers between actions: whether the pen has grabbed it.
-  struct State {
-    bool grabbed = false;
-  };
-
   OfxStatus createInstance(Interact& interact) override {
-    interact.setInstanceData(new State);
     interact.slaveToParam(kCentreParam);  // a change to the parameter means a redraw
-    return kOfxStatOK;
-  }
-
-  OfxStatus destroyInstance(Interact& interact) override {
-    delete state(interact);
-    interact.setInstanceData(nullptr);
     return kOfxStatOK;
   }
 
@@ -171,7 +166,7 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
     const OfxPointD centre = centreOf(interact);
     Draw draw(in, suites());
 
-    draw.setColour(draw.getColour(state(interact)->grabbed
+    draw.setColour(draw.getColour(state(interact).grabbed
                                       ? kOfxStandardColourOverlaySelected
                                       : kOfxStandardColourOverlayDeselected));
     const std::array<OfxPointD, 4> arms{{{centre.x - kArm * scale.x, centre.y},
@@ -192,13 +187,13 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
     if (std::abs(pen.x - centre.x) > kGrab * scale.x ||
         std::abs(pen.y - centre.y) > kGrab * scale.y)
       return kOfxStatReplyDefault;  // the pen is elsewhere; the host may use the event
-    state(interact)->grabbed = true;
+    state(interact).grabbed = true;
     interact.redraw();
     return kOfxStatOK;
   }
 
   OfxStatus penMotion(Interact& interact, ActionArgs& in) override {
-    if (!state(interact)->grabbed)
+    if (!state(interact).grabbed)
       return kOfxStatReplyDefault;
     centreParam(interact).setValue(
         in.as<propsets::InteractActionPenMotion_InArgs>().penPosition());
@@ -206,17 +201,14 @@ class CentreOverlay : public InteractPlugin<CentreOverlay> {
   }
 
   OfxStatus penUp(Interact& interact, ActionArgs&) override {
-    if (!state(interact)->grabbed)
+    if (!state(interact).grabbed)
       return kOfxStatReplyDefault;
-    state(interact)->grabbed = false;
+    state(interact).grabbed = false;
     interact.redraw();
     return kOfxStatOK;
   }
 
  private:
-  static State* state(Interact& interact) {
-    return static_cast<State*>(interact.instanceData());
-  }
   static Double2DParam centreParam(Interact& interact) {
     return interact.effect().params().get<Double2DParam>(kCentreParam);
   }

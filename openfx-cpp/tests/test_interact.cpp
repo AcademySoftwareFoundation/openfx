@@ -369,3 +369,71 @@ TEST_CASE(destroying_an_interact_logs_an_exception_from_a_hook) {
   CHECK(Recorder::instance().ran == expected);
   overlay.interact.destroy();  // once only, even after a failure
 }
+
+namespace {
+
+// An interact's state, which counts the states alive and the pen presses.
+struct PenCount {
+  explicit PenCount(plugin::Interact& interact) : effect(interact.effectHandle()) {
+    ++alive;
+  }
+  ~PenCount() { --alive; }
+  PenCount(const PenCount&) = delete;
+  PenCount& operator=(const PenCount&) = delete;
+
+  OfxImageEffectHandle effect;
+  int presses = 0;
+  static inline int alive = 0;
+};
+
+class Counter : public plugin::InteractPlugin<Counter, PenCount> {
+ public:
+  OfxStatus createStatus = kOfxStatOK;
+  OfxStatus describeState = kOfxStatOK;
+
+ protected:
+  OfxStatus describe(plugin::Interact& interact) override {
+    describeState = thrownStatus([&] { (void)state(interact); });
+    return kOfxStatOK;
+  }
+  OfxStatus createInstance(plugin::Interact&) override { return createStatus; }
+  OfxStatus penDown(plugin::Interact& interact, plugin::ActionArgs&) override {
+    ++state(interact).presses;
+    return kOfxStatOK;
+  }
+};
+
+}  // namespace
+
+TEST_CASE(each_interact_instance_keeps_its_own_state) {
+  Counter::instance().createStatus = kOfxStatOK;
+  WithOverlay<Counter> overlay;
+  CHECK(overlay.descriptor.describe() == kOfxStatOK);
+  CHECK(Counter::instance().describeState == kOfxStatErrBadHandle);
+
+  CountingInstance second(overlay.descriptor, overlay.instance);
+  CHECK(overlay.interact.create() == kOfxStatOK);
+  CHECK(second.create() == kOfxStatOK);
+  CHECK(PenCount::alive == 2);
+  CHECK(overlay.interact.penDown({0, 0}, {0, 0}, 1.0) == kOfxStatOK);
+  CHECK(overlay.interact.penDown({0, 0}, {0, 0}, 1.0) == kOfxStatOK);
+  CHECK(second.penDown({0, 0}, {0, 0}, 1.0) == kOfxStatOK);
+  const openfx::SuiteContainer suites = overlaySuites(overlay.effect);
+  const plugin::Interact first(overlay.interact.handle(), suites);
+  CHECK(Counter::state(first).presses == 2);
+  CHECK(Counter::state(first).effect == overlay.instance.handle());
+  CHECK(Counter::state(plugin::Interact(second.handle(), suites)).presses == 1);
+
+  overlay.interact.destroy();
+  CHECK(PenCount::alive == 1);
+  CHECK(first.instanceData() == nullptr);
+  second.destroy();
+  CHECK(PenCount::alive == 0);
+
+  // An instance that fails to be created keeps no state.
+  Counter::instance().createStatus = kOfxStatErrMemory;
+  CountingInstance failed(overlay.descriptor, overlay.instance);
+  CHECK(failed.create() == kOfxStatErrMemory);
+  CHECK(PenCount::alive == 0);
+  Counter::instance().createStatus = kOfxStatOK;
+}

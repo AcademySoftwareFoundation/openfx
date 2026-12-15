@@ -50,6 +50,7 @@
 #include <cstring>
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 #include "openfx/ofxExceptions.h"
 #include "openfx/ofxLog.h"
@@ -222,11 +223,11 @@ class ImageEffectPlugin {
          }},
         {kOfxActionCreateInstance,
          [](ImageEffectPlugin& self, ImageEffect& effect, ActionArgs&, ActionArgs&) {
-           return self.createInstance(effect);
+           return self.create(effect);
          }},
         {kOfxActionDestroyInstance,
          [](ImageEffectPlugin& self, ImageEffect& effect, ActionArgs&, ActionArgs&) {
-           return self.destroyInstance(effect);
+           return self.destroy(effect);
          }},
         {kOfxActionInstanceChanged,
          [](ImageEffectPlugin& self, ImageEffect& effect, ActionArgs& in, ActionArgs&) {
@@ -298,6 +299,40 @@ class ImageEffectPlugin {
     return nullptr;
   }
 
+  // Make and delete an instance's state, for ImageEffectPluginWithState.
+  virtual void makeState(ImageEffect&) {}
+  virtual void deleteState(ImageEffect&) {}
+
+  // createInstance(), with the instance's state made before it, and deleted
+  // again if it fails.
+  OfxStatus create(ImageEffect& effect) {
+    makeState(effect);
+    OfxStatus status = kOfxStatFailed;
+    try {
+      status = createInstance(effect);
+    } catch (...) {
+      deleteState(effect);
+      throw;
+    }
+    if (status != kOfxStatOK && status != kOfxStatReplyDefault)
+      deleteState(effect);
+    return status;
+  }
+
+  // destroyInstance(), with the instance's state deleted after it, whatever it
+  // does.
+  OfxStatus destroy(ImageEffect& effect) {
+    OfxStatus status = kOfxStatFailed;
+    try {
+      status = destroyInstance(effect);
+    } catch (...) {
+      deleteState(effect);
+      throw;
+    }
+    deleteState(effect);
+    return status;
+  }
+
   OfxStatus dispatchAction(const char* action, const void* handle,
                            OfxPropertySetHandle inArgs, OfxPropertySetHandle outArgs) {
     const std::string_view name(action);
@@ -326,6 +361,46 @@ class ImageEffectPlugin {
 
   OfxHost* host_{nullptr};
   SuiteContainer suites_;
+};
+
+// An ImageEffectPlugin whose instances each keep a State between actions. The
+// dispatcher makes one before createInstance(), from the ImageEffect if State
+// has such a constructor, else by default, keeps it in the instance's
+// kOfxPropInstanceData, and deletes it after destroyInstance(), or after a
+// createInstance() that fails. state(effect) returns it:
+//
+//   struct Cache { std::vector<float> table; };
+//   class MyPlugin : public ImageEffectPluginWithState<Cache> {
+//     OfxStatus render(ImageEffect& effect, ActionArgs& in) override {
+//       const std::vector<float>& table = state(effect).table;
+//       ...
+//
+// The plugin leaves kOfxPropInstanceData alone. A host may run actions on one
+// instance on several threads at once, render in particular, so a State that
+// changes after createInstance() needs its own locking.
+template <class State>
+class ImageEffectPluginWithState : public ImageEffectPlugin {
+ public:
+  // The state of an effect instance. Throws OfxException with
+  // kOfxStatErrBadHandle if the effect has none, as a descriptor has none.
+  static State& state(const ImageEffect& effect) {
+    auto* const state = static_cast<State*>(effect.instance().soft().instanceData());
+    if (!state)
+      throw OfxException(kOfxStatErrBadHandle, "the effect has no instance state");
+    return *state;
+  }
+
+ private:
+  void makeState(ImageEffect& effect) final {
+    if constexpr (std::is_constructible_v<State, ImageEffect&>)
+      effect.instance().setInstanceData(new State(effect));
+    else
+      effect.instance().setInstanceData(new State());
+  }
+  void deleteState(ImageEffect& effect) final {
+    delete static_cast<State*>(effect.instance().soft().instanceData());
+    effect.instance().setInstanceData(nullptr);
+  }
 };
 
 // The OfxPlugin struct and its C trampolines, for a binary that holds one plugin

@@ -579,3 +579,78 @@ TEST_CASE(plugin_entry_drives_the_one_plugin_it_holds) {
   CHECK(descriptor->mainEntry("OfxActionSomethingNewer", nullptr, nullptr, nullptr) ==
         kOfxStatReplyDefault);
 }
+
+namespace {
+
+// An effect's state, which counts the states alive and records the effect it
+// was made for.
+struct Counted {
+  explicit Counted(plugin::ImageEffect& effect) : effect(effect.handle()) { ++alive; }
+  ~Counted() { --alive; }
+  Counted(const Counted&) = delete;
+  Counted& operator=(const Counted&) = delete;
+
+  OfxImageEffectHandle effect;
+  int renders = 0;
+  static inline int alive = 0;
+};
+
+class Stateful : public plugin::ImageEffectPluginWithState<Counted> {
+ public:
+  OfxStatus createStatus = kOfxStatOK;
+  OfxStatus describeState = kOfxStatOK;
+
+ protected:
+  OfxStatus describe(plugin::ImageEffect& effect) override {
+    try {
+      (void)state(effect);
+    } catch (const openfx::OfxException& e) {
+      describeState = e.code();
+    }
+    return kOfxStatOK;
+  }
+  OfxStatus createInstance(plugin::ImageEffect& effect) override {
+    CHECK(state(effect).effect == effect.handle());
+    return createStatus;
+  }
+  OfxStatus render(plugin::ImageEffect& effect, plugin::ActionArgs&) override {
+    ++state(effect).renders;
+    return kOfxStatOK;
+  }
+};
+
+}  // namespace
+
+TEST_CASE(each_effect_instance_keeps_its_own_state) {
+  Loaded<Stateful> loaded;
+  CHECK(loaded.act(kOfxActionDescribe) == kOfxStatOK);
+  CHECK(loaded.plugin.describeState == kOfxStatErrBadHandle);  // a descriptor has none
+
+  tests::Instance a(*loaded.effect.contextDescriptor);
+  tests::Instance b(*loaded.effect.contextDescriptor);
+  const auto act = [&](const char* action, tests::Instance& instance) {
+    return loaded.plugin.dispatch(action, instance.handle(), nullptr, nullptr);
+  };
+  CHECK(act(kOfxActionCreateInstance, a) == kOfxStatOK);
+  CHECK(act(kOfxActionCreateInstance, b) == kOfxStatOK);
+  CHECK(Counted::alive == 2);
+  CHECK(act(kOfxImageEffectActionRender, a) == kOfxStatOK);
+  CHECK(act(kOfxImageEffectActionRender, a) == kOfxStatOK);
+  CHECK(act(kOfxImageEffectActionRender, b) == kOfxStatOK);
+  const plugin::ImageEffect wrappedA(a.handle(), loaded.plugin.suites());
+  const plugin::ImageEffect wrappedB(b.handle(), loaded.plugin.suites());
+  CHECK(Stateful::state(wrappedA).renders == 2);
+  CHECK(Stateful::state(wrappedB).renders == 1);
+
+  CHECK(act(kOfxActionDestroyInstance, a) == kOfxStatReplyDefault);
+  CHECK(Counted::alive == 1);
+  CHECK(wrappedA.instance().soft().instanceData() == nullptr);
+  CHECK(act(kOfxActionDestroyInstance, b) == kOfxStatReplyDefault);
+  CHECK(Counted::alive == 0);
+
+  // An instance that fails to be created keeps no state.
+  loaded.plugin.createStatus = kOfxStatErrMemory;
+  CHECK(act(kOfxActionCreateInstance, a) == kOfxStatErrMemory);
+  CHECK(Counted::alive == 0);
+  CHECK(wrappedA.instance().soft().instanceData() == nullptr);
+}
