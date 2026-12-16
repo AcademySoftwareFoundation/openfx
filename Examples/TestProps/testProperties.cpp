@@ -277,7 +277,7 @@ int testPropertySetCompliance(PropertyAccessor& accessor, const char* setName,
                testName);
   Logger::info("========================================");
 
-  const std::vector<Prop>* props = nullptr;
+  const PropList* props = nullptr;
   if (isAction) {
     const auto it = action_props.find({setName, argType});
     props = it == action_props.end() ? nullptr : &it->second;

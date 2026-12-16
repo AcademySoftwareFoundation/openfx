@@ -595,16 +595,36 @@ struct PropTraits<PropId::id> { \\
 def gen_props_by_set(
     props_by_set, props_by_action, param_types, props_metadata, outfile_path: Path
 ):
-    """Generate a header file with definitions of all prop sets, including their props"""
+    """Generate a header file with definitions of all prop sets, including their props.
+
+    Every table is constant data, sorted by key, so a translation unit that
+    includes the header compiles no code to build the tables, and the program
+    builds nothing at startup.
+    """
+
+    def prop_entry(name, write, host_optional):
+        host_write = "true" if write in ("host", "all") else "false"
+        plugin_write = "true" if write in ("plugin", "all") else "false"
+        optional = "true" if host_optional == "true" else "false"
+        return (
+            f'{{ "{name}", prop_defs[PropId::{get_prop_id(name, props_metadata)}], '
+            f"{host_write}, {plugin_write}, {optional} }}"
+        )
+
+    def write_props(outfile, array_name, entries):
+        body = ",\n  ".join(entries)
+        outfile.write(f"inline constexpr Prop {array_name}[] = {{\n  {body} }};\n")
+
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
         outfile.write("""
 #pragma once
 
-#include <string>
-#include <vector>
-#include <map>
 #include <array>
+#include <cstddef>
+#include <stdexcept>
+#include <string_view>
+#include <utility>
 #include <ofxImageEffect.h>
 #include <ofxGPURender.h>
 #include <ofxColour.h>
@@ -624,44 +644,105 @@ struct Prop {
   bool plugin_write;
   bool host_optional;
 
-  Prop(const char *n, const PropDef &d, bool hw, bool pw, bool ho)
+  constexpr Prop(const char *n, const PropDef &d, bool hw, bool pw, bool ho)
        : name(n), def(d), host_write(hw), plugin_write(pw), host_optional(ho) {}
 };
 
+// The properties of one property set, or of one action's inArgs or outArgs
+using PropList = span<const Prop>;
+
+namespace detail {
+// The order of the keys in a SortedTable. std::array's operator< is constexpr
+// only from C++20.
+constexpr bool keyLess(std::string_view a, std::string_view b) { return a < b; }
+constexpr bool keyLess(const std::array<std::string_view, 2>& a,
+                       const std::array<std::string_view, 2>& b) {
+  return a[0] < b[0] || (a[0] == b[0] && a[1] < b[1]);
+}
+}  // namespace detail
+
+// A constant table sorted by key, with the lookups of a const std::map: find(),
+// at(), begin(), end() and size(). Each entry is a std::pair of key and value.
+template <typename Key, typename Value, std::size_t N>
+struct SortedTable {
+  using value_type = std::pair<Key, Value>;
+  using const_iterator = const value_type*;
+
+  std::array<value_type, N> entries;
+
+  constexpr const_iterator begin() const { return entries.data(); }
+  constexpr const_iterator end() const { return entries.data() + N; }
+  constexpr std::size_t size() const { return N; }
+
+  constexpr const_iterator find(const Key& key) const {
+    const_iterator first = begin();
+    std::size_t count = N;
+    while (count > 0) {
+      const std::size_t half = count / 2;
+      if (detail::keyLess(first[half].first, key)) {
+        first += half + 1;
+        count -= half + 1;
+      } else {
+        count = half;
+      }
+    }
+    return first != end() && !detail::keyLess(key, first->first) ? first : end();
+  }
+
+  const Value& at(const Key& key) const {
+    const const_iterator it = find(key);
+    if (it == end())
+      throw std::out_of_range("openfx: the metadata has no such entry");
+    return it->second;
+  }
+
+  constexpr bool isSorted() const {
+    for (std::size_t i = 1; i < N; ++i)
+      if (!detail::keyLess(entries[i - 1].first, entries[i].first))
+        return false;
+    return true;
+  }
+};
+
 """)
+        set_names = sorted(props_by_set.keys())
+        outfile.write("// The properties of each property set\n")
+        outfile.write("namespace set_props {\n")
+        for pset in set_names:
+            write_props(
+                outfile,
+                pset,
+                [
+                    prop_entry(p["name"], p["write"], p.get("host_optional"))
+                    for p in props_for_set(pset, props_by_set, False)
+                ],
+            )
+        outfile.write("}  // namespace set_props\n\n")
+
         outfile.write("// Properties for property sets\n")
         outfile.write(
-            "inline const std::map<std::string_view, std::vector<Prop>> prop_sets {\n"
-        )
-
-        for pset in sorted(props_by_set.keys()):
-            propdefs = []
-            for p in props_for_set(pset, props_by_set, False):
-                host_write = "true" if p["write"] in ("host", "all") else "false"
-                plugin_write = "true" if p["write"] in ("plugin", "all") else "false"
-                host_optional = "true" if p.get("host_optional") == "true" else "false"
-                propdefs.append(
-                    f'{{ "{p["name"]}", prop_defs[PropId::{get_prop_id(p["name"], props_metadata)}], {host_write}, {plugin_write}, {host_optional} }}'
-                )
-            propdefs_str = ",\n   ".join(propdefs)
-            outfile.write(f'// {pset}\n{{ "{pset}", {{\n   {propdefs_str} }} }},\n')
-        outfile.write("};\n\n")
-
-        outfile.write("// The property set of each parameter type\n")
-        outfile.write(
-            "inline const std::map<std::string_view, std::string_view> param_type_prop_sets {\n"
+            f"inline constexpr SortedTable<std::string_view, PropList, {len(set_names)}>"
+            " prop_sets {{{\n"
         )
         outfile.writelines(
-            f'  {{ {param_type["name"]}, "{param_type["propset"]}" }},\n'
-            for param_type in param_types
+            f'  {{ "{pset}", PropList(set_props::{pset}) }},\n' for pset in set_names
         )
-        outfile.write("};\n\n")
+        outfile.write("}}};\nstatic_assert(prop_sets.isSorted());\n\n")
+
+        outfile.write("// The property set of each parameter type\n")
+        by_value = sorted(param_types, key=lambda t: t["value"])
+        outfile.write(
+            "inline constexpr SortedTable<std::string_view, std::string_view, "
+            f"{len(by_value)}> param_type_prop_sets {{{{{{\n"
+        )
+        outfile.writelines(f'  {{ {t["name"]}, "{t["propset"]}" }},\n' for t in by_value)
+        outfile.write("}}};\nstatic_assert(param_type_prop_sets.isSorted());\n\n")
 
         actions = sorted(props_by_action.keys())
 
         outfile.write("// Actions\n")
         outfile.write(
-            f"inline const std::array<const char *, {len(actions)}> actions {{\n"
+            f"inline constexpr std::array<const char *, {len(actions)}> actions {{\n"
         )
         for pset in actions:
             if not pset.startswith("kOfx"):
@@ -669,12 +750,11 @@ struct Prop {
             outfile.write(f"  {pset},\n")
         outfile.write("};\n\n")
 
-        outfile.write("// Properties for action args\n")
-        outfile.write(
-            "inline const std::map<std::array<std::string_view, 2>, std::vector<Prop>> action_props {\n"
-        )
+        action_sets = []
+        outfile.write("// The properties of each action's arguments\n")
+        outfile.write("namespace action_args_props {\n")
         for pset in actions:
-            for subset in props_by_action[pset]:
+            for subset in sorted(props_by_action[pset]):
                 if not props_by_action[pset][subset]:
                     continue
                 # The host writes an action's inArgs and the plugin writes its
@@ -684,27 +764,27 @@ struct Prop {
                 for entry in props_by_action[pset][subset]:
                     name, options = parse_prop_entry(entry)
                     write = options.get("write", default_write)
-                    host_write = "true" if write in ("host", "all") else "false"
-                    plugin_write = "true" if write in ("plugin", "all") else "false"
-                    host_optional = (
-                        "true" if options.get("host_optional") == "true" else "false"
+                    entries.append(
+                        (name, prop_entry(name, write, options.get("host_optional")))
                     )
-                    prop = (
-                        f'{{ "{name}", prop_defs[PropId::{get_prop_id(name, props_metadata)}], '
-                        f"{host_write}, {plugin_write}, {host_optional} }}"
-                    )
-                    entries.append((name, prop))
-                propnames = ",\n    ".join(entry for _, entry in sorted(entries))
-                if not pset.startswith("kOfx"):
-                    psetname = '"' + pset + '"'  # quote if it's not a known constant
-                else:
-                    psetname = pset
-                outfile.write(f"// {pset}.{subset}\n")
-                outfile.write(
-                    f'{{ {{ {psetname}, "{subset}" }},\n  {{ {propnames} }} }},\n'
-                )
+                array_name = re.sub(r"\W", "_", f"{pset}_{subset}")
+                write_props(outfile, array_name, [prop for _, prop in sorted(entries)])
+                action_sets.append((pset, subset, array_name))
+        outfile.write("}  // namespace action_args_props\n\n")
 
-        outfile.write("};\n\n")
+        outfile.write("// Properties for action args\n")
+        outfile.write(
+            "inline constexpr SortedTable<std::array<std::string_view, 2>, PropList, "
+            f"{len(action_sets)}> action_props {{{{{{\n"
+        )
+        for pset, subset, array_name in action_sets:
+            # quote the name if it's not a known constant
+            psetname = pset if pset.startswith("kOfx") else f'"{pset}"'
+            outfile.write(
+                f'  {{ {{ {psetname}, "{subset}" }}, '
+                f"PropList(action_args_props::{array_name}) }},\n"
+            )
+        outfile.write("}}};\nstatic_assert(action_props.isSorted());\n\n")
 
         outfile.write("// Static asserts for standard action names\n")
         for pset in actions:
