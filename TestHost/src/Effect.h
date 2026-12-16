@@ -332,5 +332,8 @@ bool parseParam(const Param& p, std::string_view text, ParamValue& value);
 std::string paramValueString(const Param& p, OfxTime time);
 // Human-readable summary of a descriptor's contexts, clips and params.
 std::string describeEffect(const EffectDescriptor& desc);
+// Every property of the descriptor in its context, and of each of its clips and
+// params, one per line, so that two plugins' definitions can be compared.
+std::string dumpEffectProps(const EffectDescriptor& desc);
 
 }  // namespace testhost

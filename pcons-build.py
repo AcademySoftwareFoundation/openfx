@@ -819,6 +819,13 @@ if BUILD_PLUGINS:
         "--fill",
         "0.5,0.5,0.5,1",
     )
+    host_test(
+        "dump-props",
+        bundle("example-Tester-support"),
+        "--dump-props",
+        "--fill",
+        "0.5,0.5,0.5,1",
+    )
     # Press a push button, as a user would by clicking it. Only a push button
     # can be pressed.
     host_test(

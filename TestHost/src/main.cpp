@@ -143,6 +143,8 @@ Output and checks:
                         0.004), at frame T if given, else in the last frame rendered
   --list                list the plugins found and exit
   --describe            print each selected plugin's contexts, clips and params
+  --dump-props          print every property of each selected plugin's descriptor in
+                        its context, and of its clips and params
   --randomize SEED      choose size, origin, padding, depth, components, colour management,
                         tiling, render scale, GPU render, the input image, the number of
                         renders, parameter values and keyframes, optional clips and how they
@@ -229,7 +231,7 @@ struct Options {
     std::optional<double> time;  // the frame to check, else the last one rendered
   };
   std::vector<Expect> expects;
-  bool list = false, describe = false;
+  bool list = false, describe = false, dumpProps = false;
   bool noInput = false;                        // --no-input
   std::vector<std::string> leftOutSuites;      // --without-suite
   std::vector<std::string> failingProperties;  // --fail-property
@@ -581,6 +583,8 @@ Options parseArgs(int argc, char** argv) {
       o.noInput = true;
     else if (a == "--describe")
       o.describe = true;
+    else if (a == "--dump-props")
+      o.dumpProps = true;
     else if (a == "--string-lifetime")
       openfx::host::Strings::setLifetime(
           parseStringLifetime(need(i, "--string-lifetime"), "--string-lifetime"));
@@ -1192,6 +1196,8 @@ int run(Options o) {
     auto desc = plugin.describeInContext(*global, spec.context);
     if (o.describe)
       std::cout << describeEffect(*desc);
+    if (o.dumpProps)
+      std::cout << dumpEffectProps(*desc);
     if (random)
       random->effect(*desc, spec, project, o.frames);
 

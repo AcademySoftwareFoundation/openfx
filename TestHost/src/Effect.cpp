@@ -411,6 +411,17 @@ std::string paramValueString(const Param& p, OfxTime time) {
   return os.str();
 }
 
+std::string dumpEffectProps(const EffectDescriptor& desc) {
+  std::ostringstream os;
+  os << "  descriptor in context " << desc.context() << ":\n"
+     << desc.props().dump("    ");
+  for (const auto& c : desc.clips())
+    os << "  clip " << c->name() << ":\n" << c->props().dump("    ");
+  for (const auto& prm : desc.params().params())
+    os << "  param " << prm->name() << ":\n" << prm->props().dump("    ");
+  return os.str();
+}
+
 std::string describeEffect(const EffectDescriptor& desc) {
   std::ostringstream os;
   const PropertySet& p = desc.props();

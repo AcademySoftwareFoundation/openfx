@@ -149,6 +149,8 @@ ofx_host_test(clip-prefs-identity $<TARGET_FILE:example-DepthConverter>
   --param depth=2 --fill 0.25,0.5,0.75,1 --expect 4,4,0.25,0.5,0.75,1)
 ofx_host_test(many-param-types $<TARGET_FILE:example-Tester-support>
   --describe --fill 0.5,0.5,0.5,1)
+ofx_host_test(dump-props $<TARGET_FILE:example-Tester-support>
+  --dump-props --fill 0.5,0.5,0.5,1)
 # Press a push button, as a user would by clicking it. Only a push button can
 # be pressed.
 ofx_host_test(press-button $<TARGET_FILE:example-Tester-support>

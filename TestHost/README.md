@@ -41,6 +41,10 @@ bare `.ofx` binaries, or a directory of bundles such as
 ```sh
 ofxtesthost build/pcons/release/plugins --list
 
+# Every property of a plugin's descriptor, clips and params, to compare
+# two plugins' definitions.
+ofxtesthost build/pcons/release/plugins/example-Basic.ofx.bundle --dump-props
+
 ofxtesthost build/pcons/release/plugins/example-Basic.ofx.bundle \
     --describe --param scale=2 --fill 0.25,0.25,0.25,1 \
     --expect 5,5,0.5,0.5,0.5,2 --out gain.ppm
