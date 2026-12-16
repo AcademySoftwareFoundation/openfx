@@ -44,7 +44,7 @@ cd Documentation
 This script performs the following steps:
 
 1. Generates property and property-set RST reference pages from inline `@propdef`/`@propset` metadata using `scripts/gen-props-doc.py`
-2. Builds Doxygen documentation from the header files (using `include/doxy-filter.sh` to strip metadata blocks)
+2. Builds Doxygen documentation from the header files (using `include/doxy-filter.sh` to turn each property's metadata into Type, Dimension and Default bullets)
 3. Uses Breathe to collect Doxygen API docs
 4. Builds the final HTML documentation with Sphinx
 
@@ -175,9 +175,10 @@ metadata blocks embedded in doxygen comments in the C header files
 (`include/ofx*.h`). These blocks are parsed by `scripts/gen-props.py`
 (to generate C++ metadata headers, and `include/ofxMetadata.json` for
 other languages) and `scripts/gen-props-doc.py` (to generate RST
-reference pages). A doxygen input filter
-(`include/doxy-filter.sh`) strips them from the doxygen output so they
-don't appear in the API reference HTML.
+reference pages). A doxygen input filter (`include/doxy-filter.sh`)
+turns each `@propdef` block into "Type", "Dimension" and "Default"
+bullets in the API reference, and leaves out its other keys and the
+`@actiondef` blocks.
 
 ### `@propdef` — Property Definitions
 
