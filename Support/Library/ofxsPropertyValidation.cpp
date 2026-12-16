@@ -9,6 +9,7 @@ This file contains headers for classes that are used to validate property sets a
 
 #include "ofxsSupportPrivate.h"
 #include <stdarg.h>
+#include <cfloat>
 #ifdef OFX_SUPPORTS_OPENGLRENDER
 #include "ofxGPURender.h"
 #endif
@@ -316,11 +317,11 @@ namespace OFX {
 
       // string props with defaults that can be checked against
       PropertyDescription(kOfxPropType,                             OFX::eString, 1, eDescDefault, kOfxTypeImageEffect, eDescFinished),
-      PropertyDescription(kOfxImageEffectPluginRenderThreadSafety,  OFX::eString, 1, eDescDefault, kOfxImageEffectRenderFullySafe, eDescFinished),
+      PropertyDescription(kOfxImageEffectPluginRenderThreadSafety,  OFX::eString, 1, eDescDefault, kOfxImageEffectRenderInstanceSafe, eDescFinished),
 
       // int props with defaults that can be checked against
       PropertyDescription(kOfxImageEffectPluginPropSingleInstance,         OFX::eInt, 1, eDescDefault, 0, eDescFinished),
-      PropertyDescription(kOfxImageEffectPluginPropHostFrameThreading,     OFX::eInt, 1, eDescDefault, 0, eDescFinished),
+      PropertyDescription(kOfxImageEffectPluginPropHostFrameThreading,     OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropSupportsMultiResolution,      OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropSupportsTiles,                OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropTemporalClipAccess,           OFX::eInt, 1, eDescDefault, 0, eDescFinished),
@@ -726,7 +727,7 @@ namespace OFX {
       PropertyDescription(kOfxParamPropInteractV1,           OFX::ePointer,1, eDescDefault, (void *)(0), eDescFinished),
       PropertyDescription(kOfxParamPropInteractSize,         OFX::eDouble, 2, eDescFinished),
       PropertyDescription(kOfxParamPropInteractSizeAspect,   OFX::eDouble, 1, eDescDefault, 1.0, eDescFinished),
-      PropertyDescription(kOfxParamPropInteractMinimumSize,  OFX::eDouble, 2, eDescDefault, 10, 10, eDescFinished),
+      PropertyDescription(kOfxParamPropInteractMinimumSize,  OFX::eDouble, 2, eDescDefault, 10., 10., eDescFinished),
       PropertyDescription(kOfxParamPropInteractPreferedSize, OFX::eInt,    2, eDescDefault, 10, 10, eDescFinished),
     };
 
@@ -748,7 +749,6 @@ namespace OFX {
     static PropertyDescription gStringParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eString, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropStringMode,           OFX::eString, 1, eDescDefault, kOfxParamStringIsSingleLine, eDescFinished),
       PropertyDescription(kOfxParamPropStringFilePathExists, OFX::eInt,    1, eDescDefault, 1, eDescFinished),
     };
@@ -757,7 +757,6 @@ namespace OFX {
     static PropertyDescription gCustomParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,                OFX::eString,  1, eDescFinished),
-      PropertyDescription(kOfxParamPropAnimates,               OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropCustomInterpCallbackV1, OFX::ePointer, 1, eDescDefault, NULLPTR, eDescFinished),
     };
 
@@ -766,11 +765,10 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 3, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescDefault, 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescDefault, 1., 1., 1., eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescDefault, -DBL_MAX, -DBL_MAX, -DBL_MAX, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescDefault, DBL_MAX, DBL_MAX, DBL_MAX, eDescFinished),
       PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 3, eDescDefault, 0., 0., 0., eDescFinished),
       PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 3, eDescDefault, 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDimensionLabel,       OFX::eString, 3, eDescDefault, "r", "g", "b", eDescFinished),
     };
 
     /** @brief properties for an RGBA colour param */
@@ -778,18 +776,16 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 4, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescDefault, 0., 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescDefault, 1., 1., 1., 1., eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescDefault, -DBL_MAX, -DBL_MAX, -DBL_MAX, -DBL_MAX, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescDefault, DBL_MAX, DBL_MAX, DBL_MAX, DBL_MAX, eDescFinished),
       PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 4, eDescDefault, 0., 0., 0., 0., eDescFinished),
       PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 4, eDescDefault, 1., 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDimensionLabel,       OFX::eString, 4, eDescDefault, "r", "g", "b", "a", eDescFinished),
     };
 
     /** @brief properties for a boolean param */
     static PropertyDescription gBooleanParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eInt, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt, 1, eDescDefault, 0, eDescFinished),
     };
 
 
@@ -797,7 +793,6 @@ namespace OFX {
     static PropertyDescription gChoiceParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eInt,     1, eDescFinished),
-      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceOption,         OFX::eString, -1, eDescFinished),
     };
 
@@ -805,7 +800,6 @@ namespace OFX {
     static PropertyDescription gStrChoiceParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eString,  1, eDescFinished),
-      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceEnum,           OFX::eString, -1, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceOption,         OFX::eString, -1, eDescFinished),
     };
@@ -972,8 +966,8 @@ namespace OFX {
       mPropDescriptionArg(gRGBColourParamProps),
       NULLPTR);
 
-    /** @brief Property set for RGB colour params */
-    static PropertySetDescription gRGBAParamPropSet("RGB Colour parameter",
+    /** @brief Property set for RGBA colour params */
+    static PropertySetDescription gRGBAParamPropSet("RGBA Colour parameter",
       mPropDescriptionArg(gBasicParamProps),
       mPropDescriptionArg(gInteractOverideParamProps),
       mPropDescriptionArg(gValueHolderParamProps),

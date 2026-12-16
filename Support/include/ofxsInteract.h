@@ -212,27 +212,38 @@ namespace OFX {
   class ParamInteractDescriptor : public InteractDescriptor
   {
   public:
-    ParamInteractDescriptor():InteractDescriptor(){}
+    ParamInteractDescriptor() : InteractDescriptor(), _paramProps(0) {}
     virtual ~ParamInteractDescriptor() {}
+    /** @brief the size hints are properties of the parameter; call these in describe(),
+        which setInteractDescriptor calls with the parameter's descriptor */
     void setInteractSizeAspect(double asp);
     void setInteractMinimumSize(int x, int y);
     void setInteractPreferredSize(int x, int y);
     virtual void setParamName(const std::string& pName) { _paramName = pName; }
+    /** @brief calls describe() to set the size hints on the parameter's descriptor */
+    void describeParam(OFX::PropertySet& paramProps);
   protected:
     std::string _paramName;
+  private:
+    OFX::PropertySet* _paramProps;
   };
 
   class ParamInteract : public Interact 
   {
   public:
     ParamInteract(OfxInteractHandle handle, ImageEffect* effect);
+    ParamInteract(OfxInteractHandle handle, ImageEffect* effect,
+                  const std::string& paramName);
     virtual ~ParamInteract() {}
     double getInteractSizeAspect() const;
     OfxPointI getInteractMinimumSize() const;
     OfxPointI getInteractPreferredSize() const;
+    /** @brief the size the host gives the parameter's interact, or (0,0) if this
+        interact was constructed without its parameter's name */
     OfxPointI getInteractSize() const;
   protected:
     ImageEffect* _effect;
+    std::string _paramName;
   };
 
   namespace Private

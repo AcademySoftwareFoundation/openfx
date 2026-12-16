@@ -46,67 +46,108 @@ GainExample::GainExample(OFX::ImageEffect& p_Instance)
 {
 }
 
+// Where a kernel finds an image's pixels: the render window's origin is at (x, y) in an image
+// of width x height pixels, whose rows are stride floats apart. A missing image has no pixels.
+struct KernelImage
+{
+    int x, y, width, height, stride;
+};
+
+static KernelImage kernelImage(const OFX::Image* p_Img, const OfxRectI& p_Window)
+{
+    KernelImage k = {0, 0, 0, 0, 0};
+    if (p_Img)
+    {
+        const OfxRectI& bounds = p_Img->getBounds();
+        k.x = p_Window.x1 - bounds.x1;
+        k.y = p_Window.y1 - bounds.y1;
+        k.width = bounds.x2 - bounds.x1;
+        k.height = bounds.y2 - bounds.y1;
+        k.stride = p_Img->getRowBytes() / static_cast<int>(sizeof(float));
+    }
+    return k;
+}
+
 #ifdef OFX_SUPPORTS_CUDARENDER
-extern void RunCudaKernel(void* p_Stream, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output);
+extern void RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
+                          int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                          int p_DstX, int p_DstY, int p_DstStride,
+                          float* p_Gain, const float* p_Input, float* p_Output);
 #endif
 
 void GainExample::processImagesCuda()
 {
 #ifdef OFX_SUPPORTS_CUDARENDER
-    const OfxRectI& bounds = _srcImg->getBounds();
-    const int width = bounds.x2 - bounds.x1;
-    const int height = bounds.y2 - bounds.y1;
+    const int width = _renderWindow.x2 - _renderWindow.x1;
+    const int height = _renderWindow.y2 - _renderWindow.y1;
+    const KernelImage src = kernelImage(_srcImg, _renderWindow);
+    const KernelImage dst = kernelImage(_dstImg, _renderWindow);
 
-    float* input = static_cast<float*>(_srcImg->getPixelData());
+    float* input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
     float* output = static_cast<float*>(_dstImg->getPixelData());
 
-    RunCudaKernel(_pCudaStream, width, height, _scales, input, output);
+    RunCudaKernel(_pCudaStream, width, height, src.x, src.y, src.width, src.height, src.stride,
+                  dst.x, dst.y, dst.stride, _scales, input, output);
 #endif
 }
 
 #ifdef __APPLE__
-extern void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output);
+extern void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
+                           int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                           int p_DstX, int p_DstY, int p_DstStride,
+                           float* p_Gain, const float* p_Input, float* p_Output);
 #endif
 
 void GainExample::processImagesMetal()
 {
 #ifdef __APPLE__
-    const OfxRectI& bounds = _srcImg->getBounds();
-    const int width = bounds.x2 - bounds.x1;
-    const int height = bounds.y2 - bounds.y1;
+    const int width = _renderWindow.x2 - _renderWindow.x1;
+    const int height = _renderWindow.y2 - _renderWindow.y1;
+    const KernelImage src = kernelImage(_srcImg, _renderWindow);
+    const KernelImage dst = kernelImage(_dstImg, _renderWindow);
 
-    float* input = static_cast<float*>(_srcImg->getPixelData());
+    float* input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
     float* output = static_cast<float*>(_dstImg->getPixelData());
 
-    RunMetalKernel(_pMetalCmdQ, width, height, _scales, input, output);
+    RunMetalKernel(_pMetalCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
+                   dst.x, dst.y, dst.stride, _scales, input, output);
 #endif
 }
 
-extern void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output);
-extern void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output);
+extern void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
+                                   int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                                   int p_DstX, int p_DstY, int p_DstStride,
+                                   float* p_Gain, const float* p_Input, float* p_Output);
+extern void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
+                                  int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight,
+                                  int p_DstX, int p_DstY,
+                                  float* p_Gain, const float* p_Input, float* p_Output);
 
 void GainExample::processImagesOpenCL()
 {
 #ifdef OFX_SUPPORTS_OPENCLRENDER
-    const OfxRectI& bounds = _srcImg->getBounds();
-    const int width = bounds.x2 - bounds.x1;
-    const int height = bounds.y2 - bounds.y1;
+    const int width = _renderWindow.x2 - _renderWindow.x1;
+    const int height = _renderWindow.y2 - _renderWindow.y1;
+    const KernelImage src = kernelImage(_srcImg, _renderWindow);
+    const KernelImage dst = kernelImage(_dstImg, _renderWindow);
 
-    float* input = static_cast<float*>(_srcImg->getOpenCLImage());
+    float* input = static_cast<float*>(_srcImg ? _srcImg->getOpenCLImage() : nullptr);
     float* output = static_cast<float*>(_dstImg->getOpenCLImage());
 
     // if a plugin supports both OpenCL Buffers and Images, the host decides which is used and
     // the plugin must determine which based on whether kOfxImageEffectPropOpenCLImage or kOfxImagePropData is set
     if (input || output)
     {
-        RunOpenCLKernelImages(_pOpenCLCmdQ, width, height, _scales, input, output);
+        RunOpenCLKernelImages(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height,
+                              dst.x, dst.y, _scales, input, output);
     }
     else
     {
-        input = static_cast<float*>(_srcImg->getPixelData());
+        input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
         output = static_cast<float*>(_dstImg->getPixelData());
 
-        RunOpenCLKernelBuffers(_pOpenCLCmdQ, width, height, _scales, input, output);
+        RunOpenCLKernelBuffers(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
+                               dst.x, dst.y, dst.stride, _scales, input, output);
 }
 #endif
 }
@@ -288,13 +329,11 @@ void GPUGain::setupAndProcess(GainExample& p_GainExample, const OFX::RenderArgum
     OFX::BitDepthEnum dstBitDepth = dst->getPixelDepth();
     OFX::PixelComponentEnum dstComponents = dst->getPixelComponents();
 
-    // Get the src image
+    // Get the src image, which is missing if the clip is not connected
     std::unique_ptr<OFX::Image> src(m_SrcClip->fetchImage(p_Args.time));
-    OFX::BitDepthEnum srcBitDepth = src->getPixelDepth();
-    OFX::PixelComponentEnum srcComponents = src->getPixelComponents();
 
     // Check to see if the bit depth and number of components are the same
-    if ((srcBitDepth != dstBitDepth) || (srcComponents != dstComponents))
+    if (src && ((src->getPixelDepth() != dstBitDepth) || (src->getPixelComponents() != dstComponents)))
     {
         OFX::throwSuiteStatusException(kOfxStatErrValue);
     }

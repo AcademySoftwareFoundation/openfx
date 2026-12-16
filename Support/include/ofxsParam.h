@@ -885,7 +885,10 @@ namespace OFX {
 
         /** @brief get name */
         const std::string &getName(void) const;
-    
+
+        /** @brief Get the property set */
+        const PropertySet& getPropertySet() const { return _paramProps; }
+
         /** @brief, set the label property in a param */
         void setLabel(const std::string &label);
 
