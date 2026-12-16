@@ -36,6 +36,7 @@ from ofx_prop_utils import (
     get_status_codes_from_headers,
     get_string_defines,
     get_suites,
+    param_value_types,
     parse_prop_entry,
     struct_ctype,
 )
@@ -159,61 +160,6 @@ def check_default(name: str, md: dict) -> None:
 # that handles a parameter of any type: the plugin's ParamBase::common(), and
 # the result of Menu::define(), whose type is Choice or StrChoice.
 GROUP_ACCESSORS = ("ParamCommon", "ParamValue")
-
-
-def param_value_types(
-    param_types: list[dict], props_by_set: dict, props_metadata: dict
-) -> dict[str, str]:
-    """Return the value type of each parameter type's property set, by set name.
-
-    A parameter type's @propset gives the type of the parameter's values in
-    its valueType entry: the type the parameter suite passes them as, or bool
-    for an int that holds 0 or 1. In that set, the properties whose type
-    depends on the parameter's type, such as the default and the range, take
-    this type alone. A parameter of several values also gives the struct they
-    form in a valueStruct entry. Raises ValueError if a set that isn't a
-    parameter type's has a valueType or valueStruct, if a set that has a
-    property of several types has no valueType or one the property doesn't
-    take, if a set has a valueType but no such property, or if its
-    valueStruct doesn't hold values of its valueType.
-    """
-    param_sets = [t["propset"] for t in param_types]
-    stray = sorted(
-        name
-        for name, pset in props_by_set.items()
-        if isinstance(pset, dict)
-        and ("valueType" in pset or "valueStruct" in pset)
-        and name not in param_sets
-    )
-    if stray:
-        raise ValueError(
-            f"valueType and valueStruct are only for parameter types' sets: "
-            f"{', '.join(stray)}"
-        )
-    value_types = {}
-    for pset in param_sets:
-        value_type = props_by_set[pset].get("valueType")
-        typed_by_value = False
-        for prop in props_for_set(pset, props_by_set):
-            types = props_metadata.get(prop, {}).get("type")
-            if not isinstance(types, list) or len(types) < 2:
-                continue
-            typed_by_value = True
-            suite_type = "int" if value_type == "bool" else value_type
-            if suite_type not in types:
-                raise ValueError(
-                    f"{pset}: {prop} takes {types}, but the set's valueType is "
-                    f"{value_type or 'missing'}"
-                )
-        if value_type and not typed_by_value:
-            raise ValueError(
-                f"{pset}: has a valueType, but no property whose type depends on it"
-            )
-        if struct := props_by_set[pset].get("valueStruct"):
-            struct_ctype(pset, struct, value_type, None)
-        if value_type:
-            value_types[pset] = value_type
-    return value_types
 
 
 def group_propsets(propsets: dict[str, dict]) -> dict[str, dict]:
@@ -1962,7 +1908,12 @@ def gen_metadata_json(
     for prop in sorted(props_metadata, key=cname):
         md = props_metadata[prop]
         types = md["type"] if isinstance(md["type"], list) else [md["type"]]
-        out = {"value": prop, "type": types, "dimension": md["dimension"]}
+        out = {"value": prop, "type": types}
+        if "typeFrom" in md:
+            out["typeFrom"] = md["typeFrom"]
+        out["dimension"] = md["dimension"]
+        if "dimensionFrom" in md:
+            out["dimensionFrom"] = md["dimensionFrom"]
         if "values" in md:
             out["values"] = [
                 {"name": value_to_cname.get(v), "value": v} for v in md["values"]

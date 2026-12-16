@@ -129,7 +129,7 @@
       "enum": ["int", "double", "string", "enum", "bool", "pointer"]
     },
     "valueType": {
-      "description": "The C++ value type of a parameter type.",
+      "description": "The type of a parameter type's values (see typeFrom for how dependent props reference this).",
       "enum": ["int", "double", "string", "bool", "pointer"]
     },
     "valueStruct": {
@@ -151,16 +151,24 @@
           "minLength": 1
         },
         "type": {
-          "description": "The property's type. More than one type means the type depends on the parameter type (as for kOfxParamPropDefault).",
+          "description": "The property's type, or for a property with typeFrom, every type it takes.",
           "type": "array",
           "items": { "$ref": "#/$defs/propType" },
           "minItems": 1,
           "uniqueItems": true
         },
+        "typeFrom": {
+          "description": "If present, use the valueType of the related param type (as for kOfxParamPropDefault).",
+          "const": "valueType"
+        },
         "dimension": {
           "description": "The number of values, or 0 for any number.",
           "type": "integer",
           "minimum": 0
+        },
+        "dimensionFrom": {
+          "description": "If present, the property has one value for each member of the valueStruct of the related param type, or one value if it has none (as for kOfxParamPropDefault).",
+          "const": "valueStruct"
         },
         "values": {
           "description": "The valid values of an enum property.",

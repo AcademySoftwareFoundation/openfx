@@ -204,8 +204,8 @@ Supported YAML fields:
 
 | Field         | Description                                          | Example                              |
 |---------------|------------------------------------------------------|--------------------------------------|
-| `type`        | Property type                                        | `string`, `int`, `double`, `pointer`, `bool`, `enum` |
-| `dimension`   | Number of values (integer or `N`)                    | `1`, `2`, `N`                        |
+| `type`        | Property type, or `valueType` for the parameter's value type (see `@propset`) | `string`, `int`, `double`, `pointer`, `bool`, `enum`, `valueType` |
+| `dimension`   | Number of values (integer or `N`), or `valueStruct` for the parameter's number of values (see `@propset`) | `1`, `2`, `N`, `valueStruct` |
 | `values`      | List of valid enum/string values                     | `["false", "true", "needed"]`        |
 | `default`     | Default value                                        | `"false"`, `0`                       |
 | `introduced`  | Version when this property was added                 | `"1.4"`                              |
@@ -366,16 +366,20 @@ are standalone `/** ... */` comments, not attached to a `#define`.
 
 - `write:` sets the default write permission (`plugin` or `host`)
 - `valueType:`, only in a parameter type's set, gives the type of the
-  parameter's values (`int`, `double`, `string` or `pointer`, or `bool`
-  for an `int` that holds 0 or 1). The properties whose type depends on
-  the parameter's type, such as `OfxParamPropDefault` and
-  `OfxParamPropMin`, take this type alone in that set, and the generated
-  accessors use it.
+  parameter's values (`int`, `double`, `string` or `pointer`, or
+  `bool` for an `int` that holds 0 or 1). Properties whose type
+  depends on the parameter's type, such as `OfxParamPropDefault` and
+  `OfxParamPropMin`, give `type: valueType` in their `@propdef`,
+  meaning they have the same type as the param's valueType.
 - `valueStruct:`, only in the set of a parameter type with several
   values, gives the struct they form, as `struct` does for a property:
   `point`, `rgb`, `rgba` or `point3D`. The C API has no struct for a 3D
   point, so the C++ bindings define `Ofx3DPointD` and `Ofx3DPointI`. The
   generated accessors set the default and the ranges from the struct too.
+  Properties with one value for each of the parameter's values, such as
+  `OfxParamPropDefault` and `OfxParamPropDimensionLabel`, give
+  `dimension: valueStruct` in their `@propdef`, meaning they have as many
+  values as the set's `valueStruct` has members, or one if it has none.
 - Each property in `props:` can be followed by `|` and comma-separated
   modifiers:
   - `write=host` (or `plugin`, or `all` for both) — override the write
@@ -467,7 +471,10 @@ archive carries it. Everything is keyed by C name (`kOfxPropLabel`),
 and gives its string value (`OfxPropLabel`) as `value`:
 
 - `properties`: each property's `type` (a list), `dimension` (0 for any
-  number), and, where it has them, `values` (each enum value's C name,
+  number), and, where it has them, `typeFrom` (`valueType` for a property
+  that takes the parameter's value type), `dimensionFrom` (`valueStruct`
+  for a property with one value for each of the parameter's values, whose
+  `dimension` is then 0), `values` (each enum value's C name,
   or null if no `#define` gives it, and string value), `enum`, `default`,
   `introduced`, `deprecated`, `hostOptional` and `struct`; and `doc`, the
   text of its doxygen comment.

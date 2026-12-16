@@ -1624,7 +1624,9 @@
         "string",
         "pointer"
       ],
+      "typeFrom": "valueType",
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "The default value of a parameter.\n\nThe exact type and dimension is dependent on the type of the parameter. These are....\n- ::kOfxParamTypeInteger - integer property of one dimension\n- ::kOfxParamTypeDouble - double property of one dimension\n- ::kOfxParamTypeBoolean - integer property of one dimension\n- ::kOfxParamTypeChoice - integer property of one dimension\n- ::kOfxParamTypeStrChoice - string property of one dimension\n- ::kOfxParamTypeRGBA - double property of four dimensions\n- ::kOfxParamTypeRGB - double property of three dimensions\n- ::kOfxParamTypeDouble2D - double property of two dimensions\n- ::kOfxParamTypeInteger2D - integer property of two dimensions\n- ::kOfxParamTypeDouble3D - double property of three dimensions\n- ::kOfxParamTypeInteger3D - integer property of three dimensions\n- ::kOfxParamTypeString - string property of one dimension\n- ::kOfxParamTypeCustom - string property of one dimension\n- ::kOfxParamTypeBytes - pointer to OfxBytes struct of one dimension, or nullptr\n- ::kOfxParamTypeGroup - does not have this property\n- ::kOfxParamTypePage - does not have this property\n- ::kOfxParamTypePushButton - does not have this property"
     },
     "kOfxParamPropDefaultCoordinateSystem": {
@@ -1666,6 +1668,7 @@
         "string"
       ],
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "Label for individual dimensions on a multidimensional numeric parameter.\n\nUse this on 2D and 3D double and integer parameters to change the label on an individual dimension in any GUI for that parameter.\n\n- Valid Values - any"
     },
     "kOfxParamPropDisplayMax": {
@@ -1674,7 +1677,9 @@
         "int",
         "double"
       ],
+      "typeFrom": "valueType",
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "The maximum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider."
     },
     "kOfxParamPropDisplayMin": {
@@ -1683,7 +1688,9 @@
         "int",
         "double"
       ],
+      "typeFrom": "valueType",
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "The minimum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider."
     },
     "kOfxParamPropDoubleType": {
@@ -1898,7 +1905,9 @@
         "int",
         "double"
       ],
+      "typeFrom": "valueType",
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "The maximum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMax."
     },
     "kOfxParamPropMin": {
@@ -1907,7 +1916,9 @@
         "int",
         "double"
       ],
+      "typeFrom": "valueType",
       "dimension": 0,
+      "dimensionFrom": "valueStruct",
       "doc": "The minimum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMin."
     },
     "kOfxParamPropPageChild": {

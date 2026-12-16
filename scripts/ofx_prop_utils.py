@@ -112,7 +112,9 @@ STRUCTS = {
 }
 
 
-def struct_ctype(owner: str, struct: str, value_type: str, count: int | None) -> str:
+def struct_ctype(
+    owner: str, struct: str, value_type: str | None, count: int | None
+) -> str:
     """Return the C type of a struct of `value_type` values, checking that the
     struct exists, takes that type, and, unless count is None, has `count`
     members. Raises ValueError otherwise."""
@@ -800,6 +802,119 @@ def get_param_types(include_dir: str | Path, propsets: dict) -> list[dict]:
             f"these sets belong to no parameter type: {', '.join(untyped)}"
         )
     return types
+
+
+# The @propdef type constant that means a property takes its parameter's
+# value type.
+VALUE_TYPE = "valueType"
+
+# The @propdef dimension constant that means a property has as many values as
+# its parameter: as many as the members of its set's valueStruct, or 1.
+VALUE_STRUCT = "valueStruct"
+
+# The types a property may take through the property suite. A value-typed
+# property's types follow this order, and its C++ traits use the first.
+SUITE_TYPES = ("int", "double", "string", "pointer")
+
+
+def param_value_types(
+    param_types: list[dict], props_by_set: dict, props_metadata: dict
+) -> dict[str, str]:
+    """Return the value type of each parameter type's property set, by
+    set name, and give each property whose @propdef type is `valueType`
+    the actual types it takes, and each whose dimension is `valueStruct`
+    its dimension.
+
+    A parameter type's @propset gives the param's value type in its
+    valueType entry: the type the parameter suite passes them as, or bool
+    for an int that holds 0 or 1. A property whose type depends on the
+    parameter's type, such as the default and the range, is listed as
+    `type: valueType` to signify that. Its metadata then gets typeFrom:
+    valueType, and its type becomes the list of the types it takes across
+    those sets, with bool as int.
+
+    A parameter with several values also gives the struct they form in a
+    valueStruct entry. A property with one value for each of the
+    parameter's values, such as the default and the dimension labels, is
+    listed as `dimension: valueStruct`. Its metadata then gets
+    dimensionFrom: valueStruct, and its dimension becomes 0, since it
+    differs from set to set.
+
+    Raises ValueError if a property gives more than one type, if a set
+    that isn't a parameter type's has a valueType or valueStruct or holds
+    a property of type valueType or dimension valueStruct, if a parameter
+    type's set holds a property of type valueType but has no valueType,
+    or has a valueType but no such property, if its valueStruct doesn't
+    hold values of its valueType, or if no set holds a property of type
+    valueType or dimension valueStruct.
+    """
+    if many := sorted(
+        name
+        for name, md in props_metadata.items()
+        if isinstance(md["type"], list) and len(md["type"]) > 1
+    ):
+        raise ValueError(
+            f"{', '.join(many)}: a property whose type depends on the "
+            f"parameter's type gives type: {VALUE_TYPE}, not a list"
+        )
+    value_typed = {
+        name for name, md in props_metadata.items() if md["type"] == VALUE_TYPE
+    }
+    struct_sized = {
+        name for name, md in props_metadata.items() if md["dimension"] == VALUE_STRUCT
+    }
+    param_sets = {t["propset"] for t in param_types}
+    taken = {name: set() for name in value_typed}
+    held = set()
+    value_types = {}
+    for pset, data in props_by_set.items():
+        if not isinstance(data, dict):
+            continue
+        names = {parse_prop_entry(p)[0] for p in data.get("props") or []}
+        typed = names & value_typed
+        sized = names & struct_sized
+        held |= typed | sized
+        value_type = data.get(VALUE_TYPE)
+        if pset not in param_sets:
+            if value_type or VALUE_STRUCT in data:
+                raise ValueError(
+                    f"{pset}: valueType and valueStruct are only for "
+                    f"parameter types' sets"
+                )
+            if typed or sized:
+                raise ValueError(
+                    f"{pset}: holds {', '.join(sorted(typed | sized))}, whose "
+                    f"type or dimension is a parameter's, but is no parameter "
+                    f"type's set"
+                )
+            continue
+        if typed and not value_type:
+            raise ValueError(
+                f"{pset}: holds {', '.join(sorted(typed))}, whose type is the "
+                f"set's valueType, but has no valueType"
+            )
+        if value_type and not typed:
+            raise ValueError(
+                f"{pset}: has a valueType, but no property whose type depends on it"
+            )
+        if struct := data.get(VALUE_STRUCT):
+            struct_ctype(pset, struct, value_type, None)
+        if value_type:
+            value_types[pset] = value_type
+            for name in typed:
+                taken[name].add("int" if value_type == "bool" else value_type)
+    if unheld := sorted((value_typed | struct_sized) - held):
+        raise ValueError(
+            f"{', '.join(unheld)}: type {VALUE_TYPE} or dimension "
+            f"{VALUE_STRUCT}, but no set holds it"
+        )
+    for name, types in taken.items():
+        props_metadata[name]["type"] = [t for t in SUITE_TYPES if t in types]
+        props_metadata[name]["typeFrom"] = VALUE_TYPE
+    for name in struct_sized:
+        props_metadata[name]["dimension"] = 0
+        props_metadata[name]["dimensionFrom"] = VALUE_STRUCT
+    return value_types
 
 
 # ---------------------------------------------------------------------------

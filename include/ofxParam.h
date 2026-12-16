@@ -427,8 +427,8 @@ The exact type and dimension is dependent on the type of the parameter. These ar
   - ::kOfxParamTypePushButton - does not have this property
    
    @propdef
-   type: [int, double, string, pointer]
-   dimension: N
+   type: valueType
+   dimension: valueStruct
  */
 #define kOfxParamPropDefault "OfxParamPropDefault"
 
@@ -834,8 +834,8 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
 Setting this will also reset ::kOfxParamPropDisplayMin.
     
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropMin "OfxParamPropMin"
 
@@ -844,8 +844,8 @@ Setting this will also reset ::kOfxParamPropDisplayMin.
 Setting this will also reset ::kOfxParamPropDisplayMax.
     
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropMax "OfxParamPropMax"
 
@@ -854,8 +854,8 @@ Setting this will also reset ::kOfxParamPropDisplayMax.
 If a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider.
     
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropDisplayMin "OfxParamPropDisplayMin"
 
@@ -864,8 +864,8 @@ If a user interface represents a parameter with a slider or similar, this should
 If a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider.
     
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropDisplayMax "OfxParamPropDisplayMax"
 
@@ -900,7 +900,7 @@ Use this on 2D and 3D double and integer parameters to change the label on an in
     - Valid Values - any
     @propdef
     type: string
-    dimension: 0
+    dimension: valueStruct
 */
 #define kOfxParamPropDimensionLabel "OfxParamPropDimensionLabel"
 

@@ -2104,7 +2104,7 @@ String Properties
 
 - **C #define**: :c:macro:`kOfxParamPropDimensionLabel`
 - **Type**: string
-- **Dimension**: Variable (0 or more)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDimensionLabel`.
 
@@ -2287,8 +2287,8 @@ String Properties
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropKeyString`.
 
 
-Properties with Multiple Types
-------------------------------
+Param Properties Taking the Param's Value Type
+----------------------------------------------
 
 .. _prop_OfxParamPropDefault:
 
@@ -2296,8 +2296,8 @@ Properties with Multiple Types
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 - **C #define**: :c:macro:`kOfxParamPropDefault`
-- **Type**: Multiple types: int, double, string, pointer
-- **Dimension**: Variable (0 or more)
+- **Type**: the parameter's value type (int, double, string, pointer)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDefault`.
 
@@ -2307,8 +2307,8 @@ Properties with Multiple Types
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - **C #define**: :c:macro:`kOfxParamPropDisplayMax`
-- **Type**: Multiple types: int, double
-- **Dimension**: Variable (0 or more)
+- **Type**: the parameter's value type (int, double)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDisplayMax`.
 
@@ -2318,8 +2318,8 @@ Properties with Multiple Types
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - **C #define**: :c:macro:`kOfxParamPropDisplayMin`
-- **Type**: Multiple types: int, double
-- **Dimension**: Variable (0 or more)
+- **Type**: the parameter's value type (int, double)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDisplayMin`.
 
@@ -2329,8 +2329,8 @@ Properties with Multiple Types
 ^^^^^^^^^^^^^^^^^^^
 
 - **C #define**: :c:macro:`kOfxParamPropMax`
-- **Type**: Multiple types: int, double
-- **Dimension**: Variable (0 or more)
+- **Type**: the parameter's value type (int, double)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropMax`.
 
@@ -2340,8 +2340,8 @@ Properties with Multiple Types
 ^^^^^^^^^^^^^^^^^^^
 
 - **C #define**: :c:macro:`kOfxParamPropMin`
-- **Type**: Multiple types: int, double
-- **Dimension**: Variable (0 or more)
+- **Type**: the parameter's value type (int, double)
+- **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin)
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropMin`.
 

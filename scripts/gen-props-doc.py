@@ -16,12 +16,17 @@ from collections import defaultdict
 from pathlib import Path
 
 from ofx_prop_utils import (
+    STRUCTS,
+    VALUE_STRUCT,
+    VALUE_TYPE,
     expand_propsets,
     get_actions_from_headers,
     get_enums,
+    get_param_types,
     get_properties_from_headers,
     get_propsets_from_headers,
     get_string_defines,
+    param_value_types,
     parse_prop_entry,
     struct_ctype,
 )
@@ -131,7 +136,8 @@ def generate_property_documentation(props_metadata, props_by_set, enums, outfile
             "pointer": "Pointer",
         }
 
-        # Group properties by type; a property with several types gets a section of its own
+        # Group properties by type; the properties that take the parameter's
+        # value type get a section of their own
         sections = [
             (
                 f"{type_name} Properties",
@@ -145,11 +151,11 @@ def generate_property_documentation(props_metadata, props_by_set, enums, outfile
         ]
         sections.append(
             (
-                "Properties with Multiple Types",
+                "Param Properties Taking the Param's Value Type",
                 [
                     p
                     for p in props_metadata
-                    if isinstance(props_metadata[p].get("type"), list)
+                    if props_metadata[p].get("typeFrom") == VALUE_TYPE
                 ],
             )
         )
@@ -173,14 +179,18 @@ def generate_property_documentation(props_metadata, props_by_set, enums, outfile
                 outfile.write(f"- **C #define**: :c:macro:`{cname}`\n")
 
                 # Write type and dimension
-                if isinstance(metadata.get("type"), list):
-                    types_str = ", ".join(metadata.get("type"))
-                    outfile.write(f"- **Type**: Multiple types: {types_str}\n")
+                if metadata.get("typeFrom") == VALUE_TYPE:
+                    types_str = ", ".join(metadata["type"])
+                    outfile.write(
+                        f"- **Type**: the parameter's value type ({types_str})\n"
+                    )
                 else:
                     outfile.write(f"- **Type**: {metadata.get('type', 'unknown')}\n")
 
                 dim = metadata.get("dimension", "unknown")
-                if dim == 0:
+                if metadata.get("dimensionFrom") == VALUE_STRUCT:
+                    outfile.write("- **Dimension**: the parameter's number of values\n")
+                elif dim == 0:
                     outfile.write("- **Dimension**: Variable (0 or more)\n")
                 else:
                     outfile.write(f"- **Dimension**: {dim}\n")
@@ -411,14 +421,18 @@ def generate_property_set_documentation(
                     continue
 
                 # Determine type display
-                if isinstance(metadata.get("type"), list):
+                if value_type and metadata.get("typeFrom") == VALUE_TYPE:
+                    type_str = value_type
+                elif isinstance(metadata.get("type"), list):
                     type_str = "/".join(metadata.get("type"))
                 else:
                     type_str = metadata.get("type", "unknown")
 
                 # Get dimension
                 dim = metadata.get("dimension", "unknown")
-                if dim == 0:
+                if metadata.get("dimensionFrom") == VALUE_STRUCT:
+                    dim_str = str(len(STRUCTS[struct]["members"]) if struct else 1)
+                elif dim == 0:
                     dim_str = "Variable"
                 else:
                     dim_str = str(dim)
@@ -472,9 +486,13 @@ def main():
         log.info(f"Reading properties from headers in {include_dir}")
 
     # All data is now extracted from inline blocks in headers
-    props_by_set = expand_propsets(get_propsets_from_headers(include_dir))
+    propsets = get_propsets_from_headers(include_dir)
+    props_by_set = expand_propsets(propsets)
     actions_data = get_actions_from_headers(include_dir)
     props_metadata = get_properties_from_headers(include_dir)
+    param_value_types(
+        get_param_types(include_dir, propsets), props_by_set, props_metadata
+    )
     enums = get_enums(props_metadata, get_string_defines(include_dir))
 
     if args.verbose:
