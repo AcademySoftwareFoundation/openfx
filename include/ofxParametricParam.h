@@ -79,6 +79,7 @@ The openGL transform will be set so that it is an orthographic transform that ma
 'parametric' space, so that 'x' represents the parametric position and 'y' represents the evaluated
 value.
     
+    - Default - NULL, which means the host draws its own default background
     @propdef
     type: pointer
     dimension: 1

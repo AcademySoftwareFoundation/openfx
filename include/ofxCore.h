@@ -692,6 +692,7 @@ If this is not present, it is safe to assume that the version of the API is "1.0
     @propdef
     type: double
     dimension: 1
+    default: 0
 */
 #define kOfxPropTime "OfxPropTime"
 
@@ -725,6 +726,7 @@ eg:  '/usr/OFX/Plugins/AcmePlugins/AcmeFantasticPlugin.ofx.bundle'
 
 This data pointer is unique to each plug-in instance, so two instances of the same plug-in do not share the same data pointer. Use it to hang any needed private data structures.
     
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
@@ -767,6 +769,7 @@ A version is considered to be more recent than another if its ordered set of val
     @propdef
     type: int
     dimension: N
+    default: 0
 */
 #define kOfxPropVersion "OfxPropVersion"
 
@@ -776,6 +779,7 @@ This is purely for user feedback, a plugin or host should use ::kOfxPropVersion 
 to check for specific versions.
     
     - Valid Values - ASCII string
+    - Default - none; the host must set this
     @propdef
     type: string
     dimension: 1
@@ -790,6 +794,7 @@ This is a string giving a potentially verbose description of the effect.
     @propdef
     type: string
     dimension: 1
+    default: ""
 */
 #define kOfxPropPluginDescription "OfxPropPluginDescription"
 
@@ -799,6 +804,7 @@ The label is what a user sees on any interface in place of the object's name.
 
 Note that resetting this will also reset ::kOfxPropShortLabel and ::kOfxPropLongLabel.
     
+    - Default - the ::kOfxPropName the object was created with
     @propdef
     type: string
     dimension: 1
@@ -815,6 +821,7 @@ The first dimension, if set, will the name of and SVG file, the second a PNG fil
     @propdef
     type: string
     dimension: 2
+    default: ""
     hostOptional: true
 */
 #define kOfxPropIcon "OfxPropIcon"
@@ -823,6 +830,7 @@ The first dimension, if set, will the name of and SVG file, the second a PNG fil
 
 This is a shorter version of the label, typically 13 character glyphs or less. Hosts should use this if they have limited display space for their object labels.
     
+    - Default - initially ::kOfxPropName, but reset if ::kOfxPropLabel is changed
     @propdef
     type: string
     dimension: 1
@@ -834,6 +842,7 @@ This is a shorter version of the label, typically 13 character glyphs or less. H
 
 This is a longer version of the label, typically 32 character glyphs or so. Hosts should use this if they have mucg display space for their object labels.
     
+    - Default - initially ::kOfxPropName, but reset if ::kOfxPropLabel is changed
     @propdef
     type: string
     dimension: 1

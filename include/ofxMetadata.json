@@ -25,6 +25,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Clip and action argument property which indicates that the clip can be sampled continuously\n\nIf this is set to true, then the frame rate of a clip is effectively infinite, so to stop arithmetic\nerrors the frame rate should then be set to 0.\n\n- Valid Values - This must be one of...\n- 0 if the images can only be sampled at discrete times (eg: the clip is a sequence of frames),\n- 1 if the images can only be sampled continuously (eg: the clip is in fact an animating roto spline and can be rendered at any time)."
     },
     "kOfxImageClipPropDisplayTimeOffset": {
@@ -102,6 +105,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates that a clip is intended to be used as a mask input\n\nSet this property on any clip which will only ever have single channel alpha images fetched from it. Typically on an optional clip such as a junk matte in a keyer.\n\nThis property acts as a hint to hosts indicating that they could feed the effect from a rotoshape (or similar) rather than an 'ordinary' clip."
     },
     "kOfxImageClipPropOptional": {
@@ -110,6 +116,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates if a clip is optional."
     },
     "kOfxImageClipPropPreferredColourspaces": {
@@ -185,6 +194,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether an effect will generate different images from frame to frame.\n\nThis property indicates whether a plugin will generate a different image from frame to frame, even if no parameters\nor input image changes. For example a generator that creates random noise pixel at each frame."
     },
     "kOfxImageEffectHostPropIsBackground": {
@@ -232,6 +244,9 @@
         "int"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether a plugin needs sequential rendering, and a host support it\n\nSome effects have temporal dependencies, some information from from the rendering of frame N-1 is needed to render frame N correctly. This property is set by an effect to indicate such a situation. Also, some effects are more efficient if they run sequentially, but can still render correct images even if they do not, eg: a complex particle system.\n\nDuring an interactive session a host may attempt to render a frame out of sequence (for example when the user scrubs the current time), and the effect needs to deal with such a situation as best it can to provide feedback to the user.\n\nHowever if a host caches output, any frame frame generated in random temporal order needs to be considered invalid and needs to be re-rendered when the host finally performs a first to last render of the output sequence.\n\nIn all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag to indicate its sequential render status.\n\n- Valid Values -\n- 0 - for a plugin, indicates that a plugin does not need to be sequentially rendered to be correct, for a host, indicates that it cannot ever guarantee sequential rendering,\n- 1 - for a plugin, indicates that it needs to be sequentially rendered to be correct, for a host, indicates that it can always support sequential rendering of plugins that are sequentially rendered,\n- 2 - for a plugin, indicates that it is best to render sequentially, but will still produce correct results if not, for a host, indicates that it can sometimes render sequentially, and will have set ::kOfxImageEffectPropSequentialRenderStatus on the relevant actions"
     },
     "kOfxImageEffectPluginPropFieldRenderTwiceAlways": {
@@ -251,6 +266,9 @@
         "string"
       ],
       "dimension": 1,
+      "default": [
+        ""
+      ],
       "doc": "Indicates the effect group for this plugin.\n\nThis is purely a user interface hint for the host so it can group related effects on any menus it may have."
     },
     "kOfxImageEffectPluginPropHostFrameThreading": {
@@ -278,7 +296,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "Sets the entry for an effect's overlay interaction\n\nThe entry point pointed to must be one that handles custom interaction actions.\n\n- Valid Values - must point to an ::OfxPluginEntryPoint"
+      "doc": "Sets the entry for an effect's overlay interaction\n\nThe entry point pointed to must be one that handles custom interaction actions.\n\n- Valid Values - must point to an ::OfxPluginEntryPoint\n- Default - NULL"
     },
     "kOfxImageEffectPluginPropOverlayInteractV2": {
       "value": "OfxImageEffectPluginPropOverlayInteractV2",
@@ -286,7 +304,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "Sets the entry for an effect's overlay interaction. Unlike\nkOfxImageEffectPluginPropOverlayInteractV1, the overlay interact in the plug-in is expected\nto implement the kOfxInteractActionDraw using the OfxDrawSuiteV1.\n\nThe entry point pointed to must be one that handles custom interaction actions.\n\n- Valid Values - must point to an ::OfxPluginEntryPoint"
+      "doc": "Sets the entry for an effect's overlay interaction. Unlike\nkOfxImageEffectPluginPropOverlayInteractV1, the overlay interact in the plug-in is expected\nto implement the kOfxInteractActionDraw using the OfxDrawSuiteV1.\n\nThe entry point pointed to must be one that handles custom interaction actions.\n\n- Valid Values - must point to an ::OfxPluginEntryPoint\n- Default - NULL"
     },
     "kOfxImageEffectPluginPropSingleInstance": {
       "value": "OfxImageEffectPluginPropSingleInstance",
@@ -294,6 +312,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether only one instance of a plugin can exist at the same time\n\nSome plugins, for whatever reason, may only be able to have a single instance in existence at any one time. This plugin property is used to indicate that.\n\n- Valid Values - This must be one of\n- 0 - which means multiple instances can exist simultaneously,\n- 1 -  which means only one instance can exist at any one time."
     },
     "kOfxImageEffectPluginRenderThreadSafety": {
@@ -369,7 +390,7 @@
         "string"
       ],
       "dimension": 0,
-      "doc": "Indicates the set of parameters on which a value change will trigger a change to clip preferences\n\nThe plugin uses this to inform the host of the subset of parameters that affect the effect's clip preferences. A value change in any one of these will trigger a call to the clip preferences action.\n\nThe plugin can be slaved to multiple parameters (setting index 0, then index 1 etc...)\n\n- Valid Values - the name of any described parameter"
+      "doc": "Indicates the set of parameters on which a value change will trigger a change to clip preferences\n\nThe plugin uses this to inform the host of the subset of parameters that affect the effect's clip preferences. A value change in any one of these will trigger a call to the clip preferences action.\n\nThe plugin can be slaved to multiple parameters (setting index 0, then index 1 etc...)\n\n- Valid Values - the name of any described parameter\n- Default - none set"
     },
     "kOfxImageEffectPropColourManagementAvailableConfigs": {
       "value": "OfxImageEffectPropColourManagementAvailableConfigs",
@@ -418,6 +439,9 @@
         }
       ],
       "enum": "ColourManagementStyle",
+      "default": [
+        "OfxImageEffectColourManagementNone"
+      ],
       "introduced": "1.5",
       "doc": "What style of colour management does the host or plug-in offer?\n\nHosts should set this property if they will provide colourspace information\nto plug-ins.\nPlug-ins should set this property if they can use host-provided colourspace\ninformation.\nCollectively, the full, core and basic styles are referred to as native\ncolour management. OCIO is used as the reference for the colour management\nAPI, but is not required to implement the native styles.\n\nThe colourspace strings used in the native styles are from an OFX-specific\nOCIO config which is currently based on the OCIO ACES Studio built-in config,\nstudio-config-v2.1.0_aces-v1.3_ocio-v2.3, and stored for OFX purposes in\nofx-native-v1.5_aces-v1.3_ocio-v2.3.h (referred to as the config header).\nAdditionally, there is a scheme for cross-referencing between clips, and a set\nof \"basic colourspaces\", which are designed to be generic names for a family of\ncolourspaces. When a basic colourspace is used, this means the host is free to\nchoose any colourspace with the same encoding and reference space (scene vs\ndisplay).\n\nThe assumption is that OCIO > Full > Core > Basic, so the highest style\nsupported by both host and plug-in should usually be chosen by the host.\nThe chosen style must be set by the host using this property on an image\neffect instance.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectColourManagementNone - no colour management\n- ::kOfxImageEffectColourManagementBasic - only basic colourspaces from the config header may be used\n- ::kOfxImageEffectColourManagementCore - only core colourspaces from the config header may be used\n- ::kOfxImageEffectColourManagementFull - any colourspace from the config header may be used\n- ::kOfxImageEffectColourManagementOCIO - any OCIO config may be used (implies use of the OCIO library)"
     },
@@ -608,6 +632,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "deprecated": "1.4",
       "doc": "Indicates whether an effect is performing an analysis pass.\n--ofxImageEffects.h\n@deprecated - This feature has been deprecated - officially commented out v1.4."
     },
@@ -703,6 +730,9 @@
           "name": null,
           "value": "true"
         }
+      ],
+      "default": [
+        "false"
       ],
       "doc": "Indicates that the plugin can render without spatial awareness, either inherently or by\ndisabling certain parameters at render time.\n\nIf the plugin descriptor has this property set to \"true\", the plugin is expected to disable spatial effects when the host sets this property to \"true\" in the arguments passed to kOfxImageEffectActionBeginSequenceRender and kOfxImageEffectActionRender.\n\n@version added in version 1.5.1.\n\n- Valid Values - This must be one of\n- \"false\"  - the plugin cannot render without spatial awareness and the host should bypass it for renders that require no spatial awareness.\n- \"true\"   - the plugin can render without spatial awareness. The host will indicate this type of render by setting kOfxImageEffectPropNoSpatialAwareness to \"true\" in the arguments passed to kOfxImageEffectActionBeginSequenceRender and kOfxImageEffectActionRender."
     },
@@ -957,7 +987,7 @@
       ],
       "dimension": 4,
       "struct": "rect",
-      "doc": "Used to indicate the region of definition of a plug-in\n\nThe order of the values is x1, y1, x2, y2.\n\nThis will be in \\ref CanonicalCoordinates"
+      "doc": "Used to indicate the region of definition of a plug-in\n\nThe order of the values is x1, y1, x2, y2.\n\nThis will be in \\ref CanonicalCoordinates\n\n- Default - see ::kOfxImageEffectActionGetRegionOfDefinition"
     },
     "kOfxImageEffectPropRegionOfInterest": {
       "value": "OfxImageEffectPropRegionOfInterest",
@@ -974,6 +1004,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether an effect can take quality shortcuts to improve speed.\n\nThis property indicates that the host provides the plug-in the option to render in Draft/Preview mode. This is useful for applications that must support fast scrubbing. These allow a plug-in to take short-cuts for improved performance when the situation allows and it makes sense, for example to generate thumbnails with effects applied.\nFor example switch to a cheaper interpolation type or rendering mode. A plugin should expect frames rendered in this manner that will not be stuck in host cache unless the cache is only used in the same draft situations.\nIf an host does not support that property a value of 0 is assumed.\nAlso note that some hosts do implement kOfxImageEffectPropRenderScale - these two properties can be used independently."
     },
     "kOfxImageEffectPropRenderScale": {
@@ -1078,7 +1111,7 @@
         }
       ],
       "enum": "Context",
-      "doc": "Indicates to the host the contexts a plugin can be used in.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectContextGenerator\n- ::kOfxImageEffectContextFilter\n- ::kOfxImageEffectContextTransition\n- ::kOfxImageEffectContextPaint\n- ::kOfxImageEffectContextGeneral\n- ::kOfxImageEffectContextRetimer"
+      "doc": "Indicates to the host the contexts a plugin can be used in.\n\n- Valid Values - This must be one of\n- ::kOfxImageEffectContextGenerator\n- ::kOfxImageEffectContextFilter\n- ::kOfxImageEffectContextTransition\n- ::kOfxImageEffectContextPaint\n- ::kOfxImageEffectContextGeneral\n- ::kOfxImageEffectContextRetimer\n- Default - none; a plugin must set this"
     },
     "kOfxImageEffectPropSupportedPixelDepths": {
       "value": "OfxImageEffectPropSupportedPixelDepths",
@@ -1109,7 +1142,7 @@
         }
       ],
       "enum": "PixelDepth",
-      "doc": "Indicates the bit depths support by a plug-in or host\n\nThe default for a plugin is to have none set, the plugin \\em must define at least one in its describe action.\n\n- Valid Values - This must be one of\n- kOfxBitDepthNone (implying a clip is unconnected, not valid for an image)\n- kOfxBitDepthByte\n- kOfxBitDepthShort\n- kOfxBitDepthHalf\n- kOfxBitDepthFloat"
+      "doc": "Indicates the bit depths support by a plug-in or host\n\nThe default for a plugin is to have none set, the plugin \\em must define at least one in its describe action.\n\n- Valid Values - This must be one of\n- kOfxBitDepthNone (implying a clip is unconnected, not valid for an image)\n- kOfxBitDepthByte\n- kOfxBitDepthShort\n- kOfxBitDepthHalf\n- kOfxBitDepthFloat\n- Default - none set on a plugin's descriptor"
     },
     "kOfxImageEffectPropSupportsMultiResolution": {
       "value": "OfxImageEffectPropSupportsMultiResolution",
@@ -1128,6 +1161,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether a host or plugin can support clips of differing component depths going into/out of an effect\n\nIf a host indicates that it can support multiple pixels depths, then it will allow the plugin to explicitly set\nthe output clip's pixel depth in the ::kOfxImageEffectActionGetClipPreferences action. See \\ref ImageEffectClipPreferences.\n\n- Valid Values - This must be one of\n- 0 - in which case the host or plugin does not support clips of multiple pixel depths,\n- 1 - which means a host or plugin is able to to deal with clips of multiple pixel depths,"
     },
     "kOfxImageEffectPropSupportsMultipleClipPARs": {
@@ -1136,6 +1172,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates whether a host or plugin can support clips of differing pixel aspect ratios going into/out of an effect\n\nIf a host indicates that it can support multiple  pixel aspect ratios, then it will allow the plugin to explicitly set\nthe output clip's aspect ratio in the ::kOfxImageEffectActionGetClipPreferences action. See \\ref ImageEffectClipPreferences.\n\n- Valid Values - This must be one of\n- 0 - in which case the host or plugin does not support clips of multiple pixel aspect ratios\n- 1 - which means a host or plugin is able to to deal with clips of multiple pixel aspect ratios"
     },
     "kOfxImageEffectPropSupportsOverlays": {
@@ -1163,6 +1202,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Indicates support for random temporal access to images in a clip.\n\nOn a host, it indicates whether the host supports temporal access to images.\n\nOn a plugin, indicates if the plugin needs temporal access to images.\n\nOn a clip, it indicates that the clip needs temporal access to images."
     },
     "kOfxImageEffectPropThumbnailRender": {
@@ -1180,6 +1222,9 @@
           "name": null,
           "value": "true"
         }
+      ],
+      "default": [
+        "false"
       ],
       "introduced": "1.5.1",
       "doc": "Indicates whether the render is what the host considers a \"thumbnail\" render\n\nThis property indicates that the host considers the render to be a \"thumbnail\", defined as a low-resolution image for use in the host's user interface.\nA plugin could react to this property by\n- rendering a badge rather than a detailed effect unlikely to be visible in a thumbnail\n- turning itself off in kOfxImageEffectActionIsIdentity\n- disabling temporal inputs in kOfxImageEffectActionGetFramesNeeded\n\n@version added in version 1.5.1.\n\n- Valid Values - This must be one of\n- \"false\"  - the host does not consider this render a thumbnail\n- \"true\"   - the host considers this render a thumbnail"
@@ -1352,7 +1397,7 @@
         "string"
       ],
       "dimension": 0,
-      "doc": "The set of parameters on which a value change will trigger a redraw for an interact.\n\nIf the interact is representing the state of some set of OFX parameters, then is will\nneed to be redrawn if any of those parameters' values change. This multi-dimensional property\nlinks such parameters to the interact.\n\nThe interact can be slaved to multiple parameters (setting index 0, then index 1 etc...)\n\n- Valid Values - the name of any parameter associated with this interact."
+      "doc": "The set of parameters on which a value change will trigger a redraw for an interact.\n\nIf the interact is representing the state of some set of OFX parameters, then is will\nneed to be redrawn if any of those parameters' values change. This multi-dimensional property\nlinks such parameters to the interact.\n\nThe interact can be slaved to multiple parameters (setting index 0, then index 1 etc...)\n\n- Valid Values - the name of any parameter associated with this interact.\n- Default - no values"
     },
     "kOfxInteractPropSuggestedColour": {
       "value": "OfxInteractPropSuggestedColour",
@@ -1360,6 +1405,9 @@
         "double"
       ],
       "dimension": 3,
+      "default": [
+        1.0
+      ],
       "struct": "rgb",
       "doc": "The suggested colour to draw a widget in an interact, typically for overlays.\n\nSome applications allow the user to specify colours of any overlay via a colour picker, this\nproperty represents the value of that colour. Plugins are at liberty to use this or not when\nthey draw an overlay.\n\nIf a host does not support such a colour, it should return kOfxStatReplyDefault\n\n- Valid Values - greater than or equal to 0.0"
     },
@@ -1402,7 +1450,7 @@
         }
       ],
       "enum": "PixelDepth",
-      "doc": "Indicates the bit depths supported by a plug-in during OpenGL renders.\n\nThis is analogous to ::kOfxImageEffectPropSupportedPixelDepths. When a\nplug-in sets this property, the host will try to provide buffers/textures\nin one of the supported formats. Additionally, the target buffers where\nthe plug-in renders to will be set to one of the supported formats.\n\nUnlike ::kOfxImageEffectPropSupportedPixelDepths, this property is\noptional. Shader-based effects might not really care about any\nformat specifics when using OpenGL textures, so they can leave this unset\nand allow the host the decide the format.\n\n- Valid Values -\n- ::kOfxBitDepthNone (implying a clip is unconnected, not valid for an\nimage)\n- ::kOfxBitDepthByte\n- ::kOfxBitDepthShort\n- ::kOfxBitDepthHalf\n- ::kOfxBitDepthFloat"
+      "doc": "Indicates the bit depths supported by a plug-in during OpenGL renders.\n\nThis is analogous to ::kOfxImageEffectPropSupportedPixelDepths. When a\nplug-in sets this property, the host will try to provide buffers/textures\nin one of the supported formats. Additionally, the target buffers where\nthe plug-in renders to will be set to one of the supported formats.\n\nUnlike ::kOfxImageEffectPropSupportedPixelDepths, this property is\noptional. Shader-based effects might not really care about any\nformat specifics when using OpenGL textures, so they can leave this unset\nand allow the host the decide the format.\n\n- Valid Values -\n- ::kOfxBitDepthNone (implying a clip is unconnected, not valid for an\nimage)\n- ::kOfxBitDepthByte\n- ::kOfxBitDepthShort\n- ::kOfxBitDepthHalf\n- ::kOfxBitDepthFloat\n\n- Default - none set"
     },
     "kOfxParamHostPropMaxPages": {
       "value": "OfxParamHostPropMaxPages",
@@ -1500,6 +1548,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        1
+      ],
       "doc": "Flags whether a parameter can animate.\n\nA plug-in uses this property to indicate if a parameter is able to animate."
     },
     "kOfxParamPropCacheInvalidation": {
@@ -1546,7 +1597,7 @@
       ],
       "dimension": 0,
       "introduced": "1.5",
-      "doc": "Set a enumeration string in a StrChoice (string-valued choice) parameter.\n\n(read/write),\nThis property contains the set of enumeration strings stored by the host in\nthe project corresponding to the options that will be presented to a user\nfrom a StrChoice parameter. See @ref ParametersChoice for more details.\n\n\\since Version 1.5"
+      "doc": "Set a enumeration string in a StrChoice (string-valued choice) parameter.\n\n(read/write),\nThis property contains the set of enumeration strings stored by the host in\nthe project corresponding to the options that will be presented to a user\nfrom a StrChoice parameter. See @ref ParametersChoice for more details.\n\n\\since Version 1.5\n\n- Default - no values, so no options"
     },
     "kOfxParamPropChoiceOption": {
       "value": "OfxParamPropChoiceOption",
@@ -1554,7 +1605,7 @@
         "string"
       ],
       "dimension": 0,
-      "doc": "Set options of a choice parameter.\n\nThis property contains the set of options that will be presented to a user\nfrom a choice parameter. See @ref ParametersChoice for more details."
+      "doc": "Set options of a choice parameter.\n\nThis property contains the set of options that will be presented to a user\nfrom a choice parameter. See @ref ParametersChoice for more details.\n\n- Default - no values, so no options"
     },
     "kOfxParamPropChoiceOrder": {
       "value": "OfxParamPropChoiceOrder",
@@ -1563,7 +1614,7 @@
       ],
       "dimension": 0,
       "introduced": "1.5",
-      "doc": "Set values the host should store for a choice parameter.\n\n(read/write),\n`OfxParamPropChoiceOption`\n\nThis property specifies the order in which the options are presented.\nSee @ref \"Choice Parameters\" for more details.\nThis property is optional; if not set, the host will present the options in\ntheir natural order.\n\nThis property is useful when changing order of choice param options, or adding\nnew options in the middle, in a new version of the plugin.\n\n@verbatim\nPlugin v1:\nOption = {\"OptA\", \"OptB\", \"OptC\"}\nOrder = {1, 2, 3}\n\nPlugin v2:\n// will be shown as OptA / OptB / NewOpt / OptC\nOption = {\"OptA\", \"OptB\", \"OptC\", NewOpt\"}\nOrder = {1, 2, 4, 3}\n@endverbatim\n\nNote that this only affects the host UI's display order; the project still\nstores the index of the selected option as always. Plugins should never\nreorder existing options if they desire backward compatibility.\n\nValues may be arbitrary 32-bit integers. Behavior is undefined if the same\nvalue occurs twice in the list; plugins should not do that.\n\n\\since Version 1.5"
+      "doc": "Set values the host should store for a choice parameter.\n\n(read/write),\n`OfxParamPropChoiceOption`\n\nThis property specifies the order in which the options are presented.\nSee @ref \"Choice Parameters\" for more details.\nThis property is optional; if not set, the host will present the options in\ntheir natural order.\n\nThis property is useful when changing order of choice param options, or adding\nnew options in the middle, in a new version of the plugin.\n\n@verbatim\nPlugin v1:\nOption = {\"OptA\", \"OptB\", \"OptC\"}\nOrder = {1, 2, 3}\n\nPlugin v2:\n// will be shown as OptA / OptB / NewOpt / OptC\nOption = {\"OptA\", \"OptB\", \"OptC\", NewOpt\"}\nOrder = {1, 2, 4, 3}\n@endverbatim\n\nNote that this only affects the host UI's display order; the project still\nstores the index of the selected option as always. Plugins should never\nreorder existing options if they desire backward compatibility.\n\nValues may be arbitrary 32-bit integers. Behavior is undefined if the same\nvalue occurs twice in the list; plugins should not do that.\n\n\\since Version 1.5\n\n- Default - the zero-based order of the options, with as many values as ::kOfxParamPropChoiceOption"
     },
     "kOfxParamPropColourManagement": {
       "value": "OfxParamPropColourManagement",
@@ -1598,7 +1649,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "A pointer to a custom parameter's interpolation function.\n\nIt is an error not to set this property in a custom parameter during a plugin's define call if the custom parameter declares itself to be an animating parameter.\n\n- Valid Values - must point to a ::OfxCustomParamInterpFuncV1"
+      "doc": "A pointer to a custom parameter's interpolation function.\n\nIt is an error not to set this property in a custom parameter during a plugin's define call if the custom parameter declares itself to be an animating parameter.\n\n- Valid Values - must point to a ::OfxCustomParamInterpFuncV1\n- Default - NULL"
     },
     "kOfxParamPropCustomValue": {
       "value": "OfxParamPropCustomValue",
@@ -1614,7 +1665,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "A private data pointer that the plug-in can store its own data behind.\n\nThis data pointer is unique to each parameter instance, so two instances of the same parameter do not share the same data pointer. Use it to hang any needed private data structures."
+      "doc": "A private data pointer that the plug-in can store its own data behind.\n\nThis data pointer is unique to each parameter instance, so two instances of the same parameter do not share the same data pointer. Use it to hang any needed private data structures.\n\n- Default - NULL"
     },
     "kOfxParamPropDefault": {
       "value": "OfxParamPropDefault",
@@ -1627,7 +1678,7 @@
       "typeFrom": "valueType",
       "dimension": 0,
       "dimensionFrom": "valueStruct",
-      "doc": "The default value of a parameter.\n\nThe exact type and dimension is dependent on the type of the parameter. These are....\n- ::kOfxParamTypeInteger - integer property of one dimension\n- ::kOfxParamTypeDouble - double property of one dimension\n- ::kOfxParamTypeBoolean - integer property of one dimension\n- ::kOfxParamTypeChoice - integer property of one dimension\n- ::kOfxParamTypeStrChoice - string property of one dimension\n- ::kOfxParamTypeRGBA - double property of four dimensions\n- ::kOfxParamTypeRGB - double property of three dimensions\n- ::kOfxParamTypeDouble2D - double property of two dimensions\n- ::kOfxParamTypeInteger2D - integer property of two dimensions\n- ::kOfxParamTypeDouble3D - double property of three dimensions\n- ::kOfxParamTypeInteger3D - integer property of three dimensions\n- ::kOfxParamTypeString - string property of one dimension\n- ::kOfxParamTypeCustom - string property of one dimension\n- ::kOfxParamTypeBytes - pointer to OfxBytes struct of one dimension, or nullptr\n- ::kOfxParamTypeGroup - does not have this property\n- ::kOfxParamTypePage - does not have this property\n- ::kOfxParamTypePushButton - does not have this property"
+      "doc": "The default value of a parameter.\n\nThe exact type and dimension is dependent on the type of the parameter. These are....\n- ::kOfxParamTypeInteger - integer property of one dimension\n- ::kOfxParamTypeDouble - double property of one dimension\n- ::kOfxParamTypeBoolean - integer property of one dimension\n- ::kOfxParamTypeChoice - integer property of one dimension\n- ::kOfxParamTypeStrChoice - string property of one dimension\n- ::kOfxParamTypeRGBA - double property of four dimensions\n- ::kOfxParamTypeRGB - double property of three dimensions\n- ::kOfxParamTypeDouble2D - double property of two dimensions\n- ::kOfxParamTypeInteger2D - integer property of two dimensions\n- ::kOfxParamTypeDouble3D - double property of three dimensions\n- ::kOfxParamTypeInteger3D - integer property of three dimensions\n- ::kOfxParamTypeString - string property of one dimension\n- ::kOfxParamTypeCustom - string property of one dimension\n- ::kOfxParamTypeBytes - pointer to OfxBytes struct of one dimension, or nullptr\n- ::kOfxParamTypeGroup - does not have this property\n- ::kOfxParamTypePage - does not have this property\n- ::kOfxParamTypePushButton - does not have this property\n\n- Default - 0 as the parameter's type, or \"\" for string and custom parameters"
     },
     "kOfxParamPropDefaultCoordinateSystem": {
       "value": "OfxParamPropDefaultCoordinateSystem",
@@ -1669,6 +1720,11 @@
       ],
       "dimension": 0,
       "dimensionFrom": "valueStruct",
+      "default": [
+        "x",
+        "y",
+        "z"
+      ],
       "doc": "Label for individual dimensions on a multidimensional numeric parameter.\n\nUse this on 2D and 3D double and integer parameters to change the label on an individual dimension in any GUI for that parameter.\n\n- Valid Values - any"
     },
     "kOfxParamPropDisplayMax": {
@@ -1680,7 +1736,7 @@
       "typeFrom": "valueType",
       "dimension": 0,
       "dimensionFrom": "valueStruct",
-      "doc": "The maximum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider."
+      "doc": "The maximum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider.\n\n- Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)"
     },
     "kOfxParamPropDisplayMin": {
       "value": "OfxParamPropDisplayMin",
@@ -1691,7 +1747,7 @@
       "typeFrom": "valueType",
       "dimension": 0,
       "dimensionFrom": "valueStruct",
-      "doc": "The minimum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider."
+      "doc": "The minimum value for a numeric parameter on any user interface.\n\nIf a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider.\n\n- Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)"
     },
     "kOfxParamPropDoubleType": {
       "value": "OfxParamPropDoubleType",
@@ -1799,6 +1855,9 @@
         "string"
       ],
       "dimension": 1,
+      "default": [
+        ""
+      ],
       "doc": "A hint to the user as to how the parameter is to be used."
     },
     "kOfxParamPropIncrement": {
@@ -1864,7 +1923,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "Overrides the parameter's standard user interface with the given interact.\n\nIf set, the parameter's normal interface is replaced completely by the interact gui.\n\nCurrently custom interacts for parameters can only be drawn using OpenGL.\nAPIs will be added later to support using the new Draw Suite.\n\n- Valid Values -  must point to a OfxPluginEntryPoint"
+      "doc": "Overrides the parameter's standard user interface with the given interact.\n\nIf set, the parameter's normal interface is replaced completely by the interact gui.\n\nCurrently custom interacts for parameters can only be drawn using OpenGL.\nAPIs will be added later to support using the new Draw Suite.\n\n- Valid Values -  must point to a OfxPluginEntryPoint\n- Default - NULL"
     },
     "kOfxParamPropInterpolationAmount": {
       "value": "OfxParamPropInterpolationAmount",
@@ -1908,7 +1967,7 @@
       "typeFrom": "valueType",
       "dimension": 0,
       "dimensionFrom": "valueStruct",
-      "doc": "The maximum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMax."
+      "doc": "The maximum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMax.\n\n- Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)"
     },
     "kOfxParamPropMin": {
       "value": "OfxParamPropMin",
@@ -1919,7 +1978,7 @@
       "typeFrom": "valueType",
       "dimension": 0,
       "dimensionFrom": "valueStruct",
-      "doc": "The minimum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMin."
+      "doc": "The minimum value for a numeric parameter.\n\nSetting this will also reset ::kOfxParamPropDisplayMin.\n\n- Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)"
     },
     "kOfxParamPropPageChild": {
       "value": "OfxParamPropPageChild",
@@ -1927,7 +1986,7 @@
         "string"
       ],
       "dimension": 0,
-      "doc": "The names of the parameters included in a page parameter.\n\nThis is a property on parameters of type ::kOfxParamTypePage, and tells the page what parameters it contains. The parameters are added to the page from the top left, filling in columns as we go. The two pseudo param names ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn are used to control layout.\n\nNote parameters can appear in more than one page.\n\n- Valid Values - the names of any parameter that is not a group or page, as well as ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn"
+      "doc": "The names of the parameters included in a page parameter.\n\nThis is a property on parameters of type ::kOfxParamTypePage, and tells the page what parameters it contains. The parameters are added to the page from the top left, filling in columns as we go. The two pseudo param names ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn are used to control layout.\n\nNote parameters can appear in more than one page.\n\n- Valid Values - the names of any parameter that is not a group or page, as well as ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn\n- Default - no values"
     },
     "kOfxParamPropParametricDimension": {
       "value": "OfxParamPropParametricDimension",
@@ -1946,7 +2005,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "Interact entry point to draw the background of a parametric parameter.\n\nDefines a pointer to an interact which will be used to draw the background of a parametric\nparameter's user interface.  None of the pen or keyboard actions can ever be called on the interact.\n\nThe openGL transform will be set so that it is an orthographic transform that maps directly to the\n'parametric' space, so that 'x' represents the parametric position and 'y' represents the evaluated\nvalue."
+      "doc": "Interact entry point to draw the background of a parametric parameter.\n\nDefines a pointer to an interact which will be used to draw the background of a parametric\nparameter's user interface.  None of the pen or keyboard actions can ever be called on the interact.\n\nThe openGL transform will be set so that it is an orthographic transform that maps directly to the\n'parametric' space, so that 'x' represents the parametric position and 'y' represents the evaluated\nvalue.\n\n- Default - NULL, which means the host draws its own default background"
     },
     "kOfxParamPropParametricRange": {
       "value": "OfxParamPropParametricRange",
@@ -1975,7 +2034,10 @@
         "string"
       ],
       "dimension": 1,
-      "doc": "The name of a parameter's parent group.\n\nHosts that have hierarchical layouts of their params use this to recursively group parameter.\n\nBy default parameters are added in order of declaration to the 'root' hierarchy. This property is used to reparent params to a predefined param of type ::kOfxParamTypeGroup.\n\n- Valid Values - the name of a parameter with type of ::kOfxParamTypeGroup"
+      "default": [
+        ""
+      ],
+      "doc": "The name of a parameter's parent group.\n\nHosts that have hierarchical layouts of their params use this to recursively group parameter.\n\nBy default parameters are added in order of declaration to the 'root' hierarchy. This property is used to reparent params to a predefined param of type ::kOfxParamTypeGroup.\n\n- Valid Values - the name of a parameter with type of ::kOfxParamTypeGroup\n- Default - \"\", which means the root of the hierarchy"
     },
     "kOfxParamPropPersistant": {
       "value": "OfxParamPropPersistant",
@@ -1994,6 +2056,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "deprecated": "1.4",
       "doc": "Flags whether the plugin will attempt to set the value of a parameter in some callback or analysis pass\n\nThis is used to tell the host whether the plug-in is going to attempt to set the value of the parameter.\n\n@deprecated - v1.4: deprecated - to be removed in 1.5"
     },
@@ -2003,7 +2068,7 @@
         "string"
       ],
       "dimension": 1,
-      "doc": "The value to be used as the id of the parameter in a host scripting language.\n\nMany hosts have a scripting language that they use to set values of parameters and more. If so, this is the name of a parameter in such scripts.\n\n- Valid Values - ASCII string unique to all parameters in the plug-in."
+      "doc": "The value to be used as the id of the parameter in a host scripting language.\n\nMany hosts have a scripting language that they use to set values of parameters and more. If so, this is the name of a parameter in such scripts.\n\n- Valid Values - ASCII string unique to all parameters in the plug-in.\n- Default - the unique name the parameter was created with"
     },
     "kOfxParamPropSecret": {
       "value": "OfxParamPropSecret",
@@ -2011,6 +2076,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Flags whether a parameter should be exposed to a user,\n\nIf secret, a parameter is not exposed to a user in any interface, but should otherwise behave as a normal parameter.\n\nSecret params are typically used to hide important state detail that would otherwise be unintelligible to a user, for example the result of a statical analysis that might need many parameters to store."
     },
     "kOfxParamPropShowTimeMarker": {
@@ -2019,6 +2087,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "Enables the display of a time marker on the host's time line to indicate the value of the absolute time param.\n\nIf a double parameter is has ::kOfxParamPropDoubleType set to ::kOfxParamDoubleTypeAbsoluteTime, then this indicates whether\nany marker should be made visible on the host's time line."
     },
     "kOfxParamPropStringFilePathExists": {
@@ -2084,6 +2155,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "A flag to indicate that the host should use a native UI overlay handle for the given parameter.\n\nIf set to 1, then a plugin is flaging to the host that the host should use a native UI overlay handle for the given parameter. A plugin can use this to keep a native look and feel for parameter handles. A plugin can use ::kOfxParamPropHasHostOverlayHandle to see if handles are available on the given parameter."
     },
     "kOfxPluginPropFilePath": {
@@ -2100,7 +2174,7 @@
         "string"
       ],
       "dimension": 0,
-      "doc": "Sets the parameter pages and order of pages.\n\nThis property sets the preferred order of parameter pages on a host. If this is never set, the preferred order is the order the parameters were declared in.\n\n- Valid Values - the names of any page param in the plugin"
+      "doc": "Sets the parameter pages and order of pages.\n\nThis property sets the preferred order of parameter pages on a host. If this is never set, the preferred order is the order the parameters were declared in.\n\n- Valid Values - the names of any page param in the plugin\n- Default - no values"
     },
     "kOfxPropAPIVersion": {
       "value": "OfxPropAPIVersion",
@@ -2155,6 +2229,9 @@
         "string"
       ],
       "dimension": 2,
+      "default": [
+        ""
+      ],
       "hostOptional": true,
       "doc": "If set this tells the host to use an icon instead of a label for some object in the interface.\n\nThe value is a path is defined relative to the Resource folder that points to an SVG or PNG file containing the icon.\n\nThe first dimension, if set, will the name of and SVG file, the second a PNG file.\n\n- Valid Values - ASCII string"
     },
@@ -2164,7 +2241,7 @@
         "pointer"
       ],
       "dimension": 1,
-      "doc": "A private data pointer that the plug-in can store its own data behind.\n\nThis data pointer is unique to each plug-in instance, so two instances of the same plug-in do not share the same data pointer. Use it to hang any needed private data structures."
+      "doc": "A private data pointer that the plug-in can store its own data behind.\n\nThis data pointer is unique to each plug-in instance, so two instances of the same plug-in do not share the same data pointer. Use it to hang any needed private data structures.\n\n- Default - NULL"
     },
     "kOfxPropIsInteractive": {
       "value": "OfxPropIsInteractive",
@@ -2196,7 +2273,7 @@
         "string"
       ],
       "dimension": 1,
-      "doc": "User visible name of an object.\n\nThe label is what a user sees on any interface in place of the object's name.\n\nNote that resetting this will also reset ::kOfxPropShortLabel and ::kOfxPropLongLabel."
+      "doc": "User visible name of an object.\n\nThe label is what a user sees on any interface in place of the object's name.\n\nNote that resetting this will also reset ::kOfxPropShortLabel and ::kOfxPropLongLabel.\n\n- Default - the ::kOfxPropName the object was created with"
     },
     "kOfxPropLongLabel": {
       "value": "OfxPropLongLabel",
@@ -2205,7 +2282,7 @@
       ],
       "dimension": 1,
       "hostOptional": true,
-      "doc": "Long user visible name of an object.\n\nThis is a longer version of the label, typically 32 character glyphs or so. Hosts should use this if they have mucg display space for their object labels."
+      "doc": "Long user visible name of an object.\n\nThis is a longer version of the label, typically 32 character glyphs or so. Hosts should use this if they have mucg display space for their object labels.\n\n- Default - initially ::kOfxPropName, but reset if ::kOfxPropLabel is changed"
     },
     "kOfxPropName": {
       "value": "OfxPropName",
@@ -2221,6 +2298,9 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
       "doc": "States whether the plugin needs to resync its private data\n\nThe plugin should set this flag to true whenever any internal state has not\nbeen flushed to the set of params.\n\nThe host will examine this property each time it does a copy or save\noperation on the instance.\nIf it is set to 1, the host will call SyncPrivateData and then set\nit to zero before doing the copy/save.\nIf it is set to 0, the host will assume that the param data\ncorrectly represents the private state, and will not call\nSyncPrivateData before copying/saving.\nIf this property is not set, the host will always call\nSyncPrivateData before copying or saving the effect (as if the\nproperty were set to 1 -- but the host will not create or\nmodify the property).\n\n- Valid Values -\n- 0 - no need to sync\n- 1 - paramset is not synced"
     },
     "kOfxPropPluginDescription": {
@@ -2229,6 +2309,9 @@
         "string"
       ],
       "dimension": 1,
+      "default": [
+        ""
+      ],
       "doc": "Description of the plug-in to a user.\n\nThis is a string giving a potentially verbose description of the effect.\n\n- Valid Values - UTF8 string"
     },
     "kOfxPropShortLabel": {
@@ -2238,7 +2321,7 @@
       ],
       "dimension": 1,
       "hostOptional": true,
-      "doc": "Short user visible name of an object.\n\nThis is a shorter version of the label, typically 13 character glyphs or less. Hosts should use this if they have limited display space for their object labels."
+      "doc": "Short user visible name of an object.\n\nThis is a shorter version of the label, typically 13 character glyphs or less. Hosts should use this if they have limited display space for their object labels.\n\n- Default - initially ::kOfxPropName, but reset if ::kOfxPropLabel is changed"
     },
     "kOfxPropTime": {
       "value": "OfxPropTime",
@@ -2246,6 +2329,9 @@
         "double"
       ],
       "dimension": 1,
+      "default": [
+        0.0
+      ],
       "doc": "General property used to get/set the time of something."
     },
     "kOfxPropType": {
@@ -2262,6 +2348,9 @@
         "int"
       ],
       "dimension": 0,
+      "default": [
+        0
+      ],
       "doc": "Identifies a specific version of a host or plugin.\n\nThis is a multi dimensional integer property that represents the version of a host (host descriptor), or plugin (plugin descriptor). These represent a version number of the form '1.2.3.4', with each dimension adding another 'dot' on the right.\n\nA version is considered to be more recent than another if its ordered set of values is lexicographically greater than another, reading left to right. (ie: 1.2.4 is smaller than 1.2.6). Also, if the number of dimensions is different, then the values of the missing dimensions are considered to be zero (so 1.2.4 is greater than 1.2).\n\n- Valid Values - positive integers"
     },
     "kOfxPropVersionLabel": {
@@ -2270,7 +2359,7 @@
         "string"
       ],
       "dimension": 1,
-      "doc": "Unique user readable version string of a plugin or host.\n\nThis is purely for user feedback, a plugin or host should use ::kOfxPropVersion if they need\nto check for specific versions.\n\n- Valid Values - ASCII string"
+      "doc": "Unique user readable version string of a plugin or host.\n\nThis is purely for user feedback, a plugin or host should use ::kOfxPropVersion if they need\nto check for specific versions.\n\n- Valid Values - ASCII string\n- Default - none; the host must set this"
     }
   },
   "enums": {

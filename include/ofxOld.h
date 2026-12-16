@@ -19,6 +19,7 @@
     @propdef
     type: bool
     dimension: 1
+    default: 0
     deprecated: "1.4"
 */
 #define kOfxImageEffectPropInAnalysis "OfxImageEffectPropInAnalysis"

@@ -838,15 +838,18 @@ def param_value_types(
     parameter's values, such as the default and the dimension labels, is
     listed as `dimension: valueStruct`. Its metadata then gets
     dimensionFrom: valueStruct, and its dimension becomes 0, since it
-    differs from set to set.
+    differs from set to set. Its default is one value, for every
+    dimension, or one value for each member of the largest struct of the
+    sets that hold it; a set with a smaller struct takes the first values.
 
     Raises ValueError if a property gives more than one type, if a set
     that isn't a parameter type's has a valueType or valueStruct or holds
     a property of type valueType or dimension valueStruct, if a parameter
     type's set holds a property of type valueType but has no valueType,
     or has a valueType but no such property, if its valueStruct doesn't
-    hold values of its valueType, or if no set holds a property of type
-    valueType or dimension valueStruct.
+    hold values of its valueType, if no set holds a property of type
+    valueType or dimension valueStruct, or if such a property's default
+    has too few values for a set that holds it.
     """
     if many := sorted(
         name
@@ -899,6 +902,14 @@ def param_value_types(
             )
         if struct := data.get(VALUE_STRUCT):
             struct_ctype(pset, struct, value_type, None)
+        members = len(STRUCTS[struct]["members"]) if struct else 1
+        for name in sized:
+            defaults = props_metadata[name].get("default", [])
+            if 1 < len(defaults) < members:
+                raise ValueError(
+                    f"{pset}: {name} has {members} values, but its default "
+                    f"gives only {len(defaults)}"
+                )
         if value_type:
             value_types[pset] = value_type
             for name in typed:

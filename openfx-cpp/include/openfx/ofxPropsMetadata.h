@@ -297,23 +297,45 @@ inline constexpr std::array OfxPropChangeReason =
 
 // Separate arrays for the declared spec defaults
 namespace prop_default_values {
+inline constexpr std::array OfxImageClipPropContinuousSamples =
+  {"0"};
 inline constexpr std::array OfxImageClipPropFieldExtraction =
   {"OfxFieldDoubled"};
+inline constexpr std::array OfxImageClipPropIsMask =
+  {"0"};
+inline constexpr std::array OfxImageClipPropOptional =
+  {"0"};
+inline constexpr std::array OfxImageEffectFrameVarying =
+  {"0"};
+inline constexpr std::array OfxImageEffectInstancePropSequentialRender =
+  {"0"};
 inline constexpr std::array OfxImageEffectPluginPropFieldRenderTwiceAlways =
   {"1"};
+inline constexpr std::array OfxImageEffectPluginPropGrouping =
+  {""};
 inline constexpr std::array OfxImageEffectPluginPropHostFrameThreading =
   {"1"};
+inline constexpr std::array OfxImageEffectPluginPropSingleInstance =
+  {"0"};
 inline constexpr std::array OfxImageEffectPluginRenderThreadSafety =
   {"OfxImageEffectRenderInstanceSafe"};
 inline constexpr std::array OfxImageEffectPropCPURenderSupported =
   {"true"};
+inline constexpr std::array OfxImageEffectPropColourManagementStyle =
+  {"OfxImageEffectColourManagementNone"};
 inline constexpr std::array OfxImageEffectPropCudaRenderSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropCudaStreamSupported =
   {"false"};
+inline constexpr std::array OfxImageEffectPropInAnalysis =
+  {"0"};
 inline constexpr std::array OfxImageEffectPropMetalRenderSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropMetalTextureSupported =
+  {"false"};
+inline constexpr std::array OfxImageEffectPropSupportsMultipleClipDepths =
+  {"0"};
+inline constexpr std::array OfxImageEffectPropNoSpatialAwareness =
   {"false"};
 inline constexpr std::array OfxImageEffectPropOpenCLRenderSupported =
   {"false"};
@@ -321,9 +343,21 @@ inline constexpr std::array OfxImageEffectPropOpenCLSupported =
   {"false"};
 inline constexpr std::array OfxImageEffectPropOpenGLRenderSupported =
   {"false"};
+inline constexpr std::array OfxImageEffectPropRenderQualityDraft =
+  {"0"};
 inline constexpr std::array OfxImageEffectPropSupportsMultiResolution =
   {"1"};
+inline constexpr std::array OfxImageEffectPropSupportsMultipleClipPARs =
+  {"0"};
 inline constexpr std::array OfxImageEffectPropSupportsTiles =
+  {"1"};
+inline constexpr std::array OfxImageEffectPropTemporalClipAccess =
+  {"0"};
+inline constexpr std::array OfxImageEffectPropThumbnailRender =
+  {"false"};
+inline constexpr std::array OfxInteractPropSuggestedColour =
+  {"1.0"};
+inline constexpr std::array OfxParamPropAnimates =
   {"1"};
 inline constexpr std::array OfxParamPropCacheInvalidation =
   {"OfxParamInvalidateValueChange"};
@@ -335,6 +369,8 @@ inline constexpr std::array OfxParamPropDefaultCoordinateSystem =
   {"OfxParamCoordinatesCanonical"};
 inline constexpr std::array OfxParamPropDigits =
   {"2"};
+inline constexpr std::array OfxParamPropDimensionLabel =
+  {"x","y","z"};
 inline constexpr std::array OfxParamPropDoubleType =
   {"OfxParamDoubleTypePlain"};
 inline constexpr std::array OfxParamPropEnabled =
@@ -343,6 +379,8 @@ inline constexpr std::array OfxParamPropEvaluateOnChange =
   {"1"};
 inline constexpr std::array OfxParamPropGroupOpen =
   {"1"};
+inline constexpr std::array OfxParamPropHint =
+  {""};
 inline constexpr std::array OfxParamPropIncrement =
   {"1.0"};
 inline constexpr std::array OfxParamPropInteractMinimumSize =
@@ -355,12 +393,32 @@ inline constexpr std::array OfxParamPropParametricDimension =
   {"1"};
 inline constexpr std::array OfxParamPropParametricRange =
   {"0.0","1.0"};
+inline constexpr std::array OfxParamPropParent =
+  {""};
 inline constexpr std::array OfxParamPropPersistant =
   {"1"};
+inline constexpr std::array OfxParamPropPluginMayWrite =
+  {"0"};
+inline constexpr std::array OfxParamPropSecret =
+  {"0"};
+inline constexpr std::array OfxParamPropShowTimeMarker =
+  {"0"};
 inline constexpr std::array OfxParamPropStringFilePathExists =
   {"1"};
 inline constexpr std::array OfxParamPropStringMode =
   {"OfxParamStringIsSingleLine"};
+inline constexpr std::array OfxPropIcon =
+  {""};
+inline constexpr std::array OfxPropParamSetNeedsSyncing =
+  {"0"};
+inline constexpr std::array OfxPropPluginDescription =
+  {""};
+inline constexpr std::array OfxPropTime =
+  {"0"};
+inline constexpr std::array OfxPropVersion =
+  {"0"};
+inline constexpr std::array OfxParamPropUseHostOverlayHandle =
+  {"0"};
 } // namespace prop_default_values
 
 
@@ -591,16 +649,19 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageClipPropConnected",
   openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropConnected_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageClipPropContinuousSamples",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropContinuousSamples_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropContinuousSamples_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageClipPropContinuousSamples.data(), prop_default_values::OfxImageClipPropContinuousSamples.size())},
 { "OfxImageClipPropFieldExtraction",
   openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropFieldExtraction_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageClipPropFieldExtraction.data(), prop_enum_values::OfxImageClipPropFieldExtraction.size()),
   openfx::span<const char* const>(prop_default_values::OfxImageClipPropFieldExtraction.data(), prop_default_values::OfxImageClipPropFieldExtraction.size())},
 { "OfxImageClipPropFieldOrder",
   openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropFieldOrder_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageClipPropFieldOrder.data(), prop_enum_values::OfxImageClipPropFieldOrder.size())},
 { "OfxImageClipPropIsMask",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropIsMask_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropIsMask_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageClipPropIsMask.data(), prop_default_values::OfxImageClipPropIsMask.size())},
 { "OfxImageClipPropOptional",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropOptional_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropOptional_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageClipPropOptional.data(), prop_default_values::OfxImageClipPropOptional.size())},
 { "OfxImageClipPropPreferredColourspaces",
   openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropPreferredColourspaces_types, 1), 0, openfx::span<const char* const>()},
 { "OfxImageClipPropUnmappedComponents",
@@ -608,7 +669,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageClipPropUnmappedPixelDepth",
   openfx::span<const PropType>(prop_type_arrays::OfxImageClipPropUnmappedPixelDepth_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageClipPropUnmappedPixelDepth.data(), prop_enum_values::OfxImageClipPropUnmappedPixelDepth.size())},
 { "OfxImageEffectFrameVarying",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectFrameVarying_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectFrameVarying_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectFrameVarying.data(), prop_default_values::OfxImageEffectFrameVarying.size())},
 { "OfxImageEffectHostPropIsBackground",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectHostPropIsBackground_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectHostPropNativeOrigin",
@@ -616,12 +678,14 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectInstancePropEffectDuration",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectInstancePropEffectDuration_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectInstancePropSequentialRender",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectInstancePropSequentialRender_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectInstancePropSequentialRender_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectInstancePropSequentialRender.data(), prop_default_values::OfxImageEffectInstancePropSequentialRender.size())},
 { "OfxImageEffectPluginPropFieldRenderTwiceAlways",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropFieldRenderTwiceAlways_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropFieldRenderTwiceAlways.data(), prop_default_values::OfxImageEffectPluginPropFieldRenderTwiceAlways.size())},
 { "OfxImageEffectPluginPropGrouping",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropGrouping_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropGrouping_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropGrouping.data(), prop_default_values::OfxImageEffectPluginPropGrouping.size())},
 { "OfxImageEffectPluginPropHostFrameThreading",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropHostFrameThreading_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropHostFrameThreading.data(), prop_default_values::OfxImageEffectPluginPropHostFrameThreading.size())},
@@ -632,7 +696,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPluginPropOverlayInteractV2",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropOverlayInteractV2_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPluginPropSingleInstance",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropSingleInstance_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropSingleInstance_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropSingleInstance.data(), prop_default_values::OfxImageEffectPluginPropSingleInstance.size())},
 { "OfxImageEffectPluginRenderThreadSafety",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginRenderThreadSafety_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPluginRenderThreadSafety.data(), prop_enum_values::OfxImageEffectPluginRenderThreadSafety.size()),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginRenderThreadSafety.data(), prop_default_values::OfxImageEffectPluginRenderThreadSafety.size())},
@@ -648,7 +713,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPropColourManagementConfig",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropColourManagementConfig_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropColourManagementStyle",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropColourManagementStyle_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropColourManagementStyle.data(), prop_enum_values::OfxImageEffectPropColourManagementStyle.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropColourManagementStyle_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropColourManagementStyle.data(), prop_enum_values::OfxImageEffectPropColourManagementStyle.size()),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropColourManagementStyle.data(), prop_default_values::OfxImageEffectPropColourManagementStyle.size())},
 { "OfxImageEffectPropComponents",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropComponents_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropComponents.data(), prop_enum_values::OfxImageEffectPropComponents.size())},
 { "OfxImageEffectPropContext",
@@ -674,7 +740,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPropFrameStep",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropFrameStep_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropInAnalysis",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropInAnalysis_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropInAnalysis_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropInAnalysis.data(), prop_default_values::OfxImageEffectPropInAnalysis.size())},
 { "OfxImageEffectPropInteractiveRenderStatus",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropInteractiveRenderStatus_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropMetalCommandQueue",
@@ -690,9 +757,11 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMetalTextureSupported_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropMetalTextureSupported.data(), prop_enum_values::OfxImageEffectPropMetalTextureSupported.size()),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPropMetalTextureSupported.data(), prop_default_values::OfxImageEffectPropMetalTextureSupported.size())},
 { "OfxImageEffectPropMultipleClipDepths",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMultipleClipDepths_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropMultipleClipDepths_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropSupportsMultipleClipDepths.data(), prop_default_values::OfxImageEffectPropSupportsMultipleClipDepths.size())},
 { "OfxImageEffectPropNoSpatialAwareness",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropNoSpatialAwareness_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropNoSpatialAwareness.data(), prop_enum_values::OfxImageEffectPropNoSpatialAwareness.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropNoSpatialAwareness_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropNoSpatialAwareness.data(), prop_enum_values::OfxImageEffectPropNoSpatialAwareness.size()),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropNoSpatialAwareness.data(), prop_default_values::OfxImageEffectPropNoSpatialAwareness.size())},
 { "OfxImageEffectPropOCIOConfig",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropOCIOConfig_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropOCIODisplay",
@@ -739,7 +808,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxImageEffectPropRegionOfInterest",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropRegionOfInterest_types, 1), 4, openfx::span<const char* const>()},
 { "OfxImageEffectPropRenderQualityDraft",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropRenderQualityDraft_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropRenderQualityDraft_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropRenderQualityDraft.data(), prop_default_values::OfxImageEffectPropRenderQualityDraft.size())},
 { "OfxImageEffectPropRenderScale",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropRenderScale_types, 1), 2, openfx::span<const char* const>()},
 { "OfxImageEffectPropRenderWindow",
@@ -760,16 +830,19 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropSupportsMultiResolution_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPropSupportsMultiResolution.data(), prop_default_values::OfxImageEffectPropSupportsMultiResolution.size())},
 { "OfxImageEffectPropSupportsMultipleClipPARs",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropSupportsMultipleClipPARs_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropSupportsMultipleClipPARs_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropSupportsMultipleClipPARs.data(), prop_default_values::OfxImageEffectPropSupportsMultipleClipPARs.size())},
 { "OfxImageEffectPropSupportsOverlays",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropSupportsOverlays_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPropSupportsTiles",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropSupportsTiles_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPropSupportsTiles.data(), prop_default_values::OfxImageEffectPropSupportsTiles.size())},
 { "OfxImageEffectPropTemporalClipAccess",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropTemporalClipAccess_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropTemporalClipAccess_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropTemporalClipAccess.data(), prop_default_values::OfxImageEffectPropTemporalClipAccess.size())},
 { "OfxImageEffectPropThumbnailRender",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropThumbnailRender_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropThumbnailRender.data(), prop_enum_values::OfxImageEffectPropThumbnailRender.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropThumbnailRender_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxImageEffectPropThumbnailRender.data(), prop_enum_values::OfxImageEffectPropThumbnailRender.size()),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPropThumbnailRender.data(), prop_default_values::OfxImageEffectPropThumbnailRender.size())},
 { "OfxImageEffectPropUnmappedFrameRange",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPropUnmappedFrameRange_types, 1), 2, openfx::span<const char* const>()},
 { "OfxImageEffectPropUnmappedFrameRate",
@@ -807,7 +880,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxInteractPropSlaveToParam",
   openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSlaveToParam_types, 1), 0, openfx::span<const char* const>()},
 { "OfxInteractPropSuggestedColour",
-  openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSuggestedColour_types, 1), 3, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSuggestedColour_types, 1), 3, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxInteractPropSuggestedColour.data(), prop_default_values::OfxInteractPropSuggestedColour.size())},
 { "OfxInteractPropViewport",
   openfx::span<const PropType>(prop_type_arrays::OfxInteractPropViewport_types, 1), 2, openfx::span<const char* const>()},
 { "OfxOpenGLPropPixelDepth",
@@ -835,7 +909,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxParamHostPropSupportsStringAnimation",
   openfx::span<const PropType>(prop_type_arrays::OfxParamHostPropSupportsStringAnimation_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropAnimates",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropAnimates_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropAnimates_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropAnimates.data(), prop_default_values::OfxParamPropAnimates.size())},
 { "OfxParamPropCacheInvalidation",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropCacheInvalidation_types, 1), 1, openfx::span<const char* const>(prop_enum_values::OfxParamPropCacheInvalidation.data(), prop_enum_values::OfxParamPropCacheInvalidation.size()),
   openfx::span<const char* const>(prop_default_values::OfxParamPropCacheInvalidation.data(), prop_default_values::OfxParamPropCacheInvalidation.size())},
@@ -866,7 +941,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropDigits_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxParamPropDigits.data(), prop_default_values::OfxParamPropDigits.size())},
 { "OfxParamPropDimensionLabel",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropDimensionLabel_types, 1), 0, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropDimensionLabel_types, 1), 0, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropDimensionLabel.data(), prop_default_values::OfxParamPropDimensionLabel.size())},
 { "OfxParamPropDisplayMax",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropDisplayMax_types, 2), 0, openfx::span<const char* const>()},
 { "OfxParamPropDisplayMin",
@@ -886,7 +962,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxParamPropHasHostOverlayHandle",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropHasHostOverlayHandle_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropHint",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropHint_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropHint_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropHint.data(), prop_default_values::OfxParamPropHint.size())},
 { "OfxParamPropIncrement",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropIncrement_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxParamPropIncrement.data(), prop_default_values::OfxParamPropIncrement.size())},
@@ -928,18 +1005,22 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxParamPropParametricUIColour",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropParametricUIColour_types, 1), 0, openfx::span<const char* const>()},
 { "OfxParamPropParent",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropParent_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropParent_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropParent.data(), prop_default_values::OfxParamPropParent.size())},
 { "OfxParamPropPersistant",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropPersistant_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxParamPropPersistant.data(), prop_default_values::OfxParamPropPersistant.size())},
 { "OfxParamPropPluginMayWrite",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropPluginMayWrite_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropPluginMayWrite_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropPluginMayWrite.data(), prop_default_values::OfxParamPropPluginMayWrite.size())},
 { "OfxParamPropScriptName",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropScriptName_types, 1), 1, openfx::span<const char* const>()},
 { "OfxParamPropSecret",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropSecret_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropSecret_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropSecret.data(), prop_default_values::OfxParamPropSecret.size())},
 { "OfxParamPropShowTimeMarker",
-  openfx::span<const PropType>(prop_type_arrays::OfxParamPropShowTimeMarker_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxParamPropShowTimeMarker_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropShowTimeMarker.data(), prop_default_values::OfxParamPropShowTimeMarker.size())},
 { "OfxParamPropStringFilePathExists",
   openfx::span<const PropType>(prop_type_arrays::OfxParamPropStringFilePathExists_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxParamPropStringFilePathExists.data(), prop_default_values::OfxParamPropStringFilePathExists.size())},
@@ -961,7 +1042,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxPropHostOSHandle",
   openfx::span<const PropType>(prop_type_arrays::OfxPropHostOSHandle_types, 1), 1, openfx::span<const char* const>()},
 { "OfxPropIcon",
-  openfx::span<const PropType>(prop_type_arrays::OfxPropIcon_types, 1), 2, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxPropIcon_types, 1), 2, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxPropIcon.data(), prop_default_values::OfxPropIcon.size())},
 { "OfxPropInstanceData",
   openfx::span<const PropType>(prop_type_arrays::OfxPropInstanceData_types, 1), 1, openfx::span<const char* const>()},
 { "OfxPropIsInteractive",
@@ -973,23 +1055,28 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxPropName",
   openfx::span<const PropType>(prop_type_arrays::OfxPropName_types, 1), 1, openfx::span<const char* const>()},
 { "OfxPropParamSetNeedsSyncing",
-  openfx::span<const PropType>(prop_type_arrays::OfxPropParamSetNeedsSyncing_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxPropParamSetNeedsSyncing_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxPropParamSetNeedsSyncing.data(), prop_default_values::OfxPropParamSetNeedsSyncing.size())},
 { "OfxPropPluginDescription",
-  openfx::span<const PropType>(prop_type_arrays::OfxPropPluginDescription_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxPropPluginDescription_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxPropPluginDescription.data(), prop_default_values::OfxPropPluginDescription.size())},
 { "OfxPropShortLabel",
   openfx::span<const PropType>(prop_type_arrays::OfxPropShortLabel_types, 1), 1, openfx::span<const char* const>()},
 { "OfxPropTime",
-  openfx::span<const PropType>(prop_type_arrays::OfxPropTime_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxPropTime_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxPropTime.data(), prop_default_values::OfxPropTime.size())},
 { "OfxPropType",
   openfx::span<const PropType>(prop_type_arrays::OfxPropType_types, 1), 1, openfx::span<const char* const>()},
 { "OfxPropVersion",
-  openfx::span<const PropType>(prop_type_arrays::OfxPropVersion_types, 1), 0, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxPropVersion_types, 1), 0, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxPropVersion.data(), prop_default_values::OfxPropVersion.size())},
 { "OfxPropVersionLabel",
   openfx::span<const PropType>(prop_type_arrays::OfxPropVersionLabel_types, 1), 1, openfx::span<const char* const>()},
 { "kOfxImageClipPropDisplayTimeOffset",
   openfx::span<const PropType>(prop_type_arrays::kOfxImageClipPropDisplayTimeOffset_types, 1), 1, openfx::span<const char* const>()},
 { "kOfxParamPropUseHostOverlayHandle",
-  openfx::span<const PropType>(prop_type_arrays::kOfxParamPropUseHostOverlayHandle_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::kOfxParamPropUseHostOverlayHandle_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxParamPropUseHostOverlayHandle.data(), prop_default_values::OfxParamPropUseHostOverlayHandle.size())},
 { "kOfxPropKeyString",
   openfx::span<const PropType>(prop_type_arrays::kOfxPropKeyString_types, 1), 1, openfx::span<const char* const>()},
 { "kOfxPropKeySym",

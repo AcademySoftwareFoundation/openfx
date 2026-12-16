@@ -54,6 +54,7 @@ effect instance.
    @propdef
    type: enum
    dimension: 1
+   default: OfxImageEffectColourManagementNone
    values:
      - OfxImageEffectColourManagementNone
      - OfxImageEffectColourManagementBasic

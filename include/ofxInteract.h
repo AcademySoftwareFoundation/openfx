@@ -41,6 +41,7 @@ links such parameters to the interact.
 The interact can be slaved to multiple parameters (setting index 0, then index 1 etc...)
    
    - Valid Values - the name of any parameter associated with this interact.
+   - Default - no values
    @propdef
    type: string
    dimension: N
@@ -82,6 +83,7 @@ If a host does not support such a colour, it should return kOfxStatReplyDefault
     @propdef
     type: double
     dimension: 3
+    default: 1.0
     struct: rgb
 */
 #define kOfxInteractPropSuggestedColour "OfxInteractPropSuggestedColour"

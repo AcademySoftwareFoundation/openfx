@@ -24,6 +24,7 @@ import yaml
 from ofx_prop_utils import (
     NO_ENUM,
     STRUCTS,
+    VALUE_STRUCT,
     expand_propsets,
     extract_all_inline_metadata,
     get_actions_from_headers,
@@ -133,11 +134,17 @@ def check_default(name: str, md: dict) -> None:
     """Check a @propdef `default:` against the property's type and dimension.
 
     A default is either one value, which fills every dimension, or one value
-    per dimension. An enum default must be one of the declared enum values.
+    per dimension. param_value_types() checks the default of a property whose
+    dimension is its set's. An enum default must be one of the declared enum
+    values.
     """
     defaults = md["default"]
     dimension = md["dimension"]
-    if len(defaults) != 1 and (dimension == 0 or len(defaults) != dimension):
+    if (
+        len(defaults) != 1
+        and md.get("dimensionFrom") != VALUE_STRUCT
+        and (dimension == 0 or len(defaults) != dimension)
+    ):
         raise ValueError(
             f"{name}: default has {len(defaults)} values but the property has "
             f"dimension {dimension}; give one value or one per dimension"
@@ -406,7 +413,9 @@ enum class PropType {
             md = props_metadata[p]
             if md["type"] == "enum":
                 values = "{" + ",".join(f'"{v}"' for v in md["values"]) + "}"
-                outfile.write(f"inline constexpr std::array {p} =\n  {values};\n")
+                outfile.write(
+                    f"inline constexpr std::array {get_prop_id(p, props_metadata)} =\n  {values};\n"
+                )
         outfile.write("} // namespace prop_enum_values\n")
 
         # Property defaults (for props that declare a default), handled the same way
@@ -416,7 +425,9 @@ enum class PropType {
             defaults = props_metadata[p].get("default")
             if defaults:
                 values = "{" + ",".join(f'"{v}"' for v in defaults) + "}"
-                outfile.write(f"inline constexpr std::array {p} =\n  {values};\n")
+                outfile.write(
+                    f"inline constexpr std::array {get_prop_id(p, props_metadata)} =\n  {values};\n"
+                )
         outfile.write("} // namespace prop_default_values\n")
         # Property definitions
 
@@ -487,13 +498,13 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
                 # enum values - use span
                 if md["type"] == "enum":
                     assert isinstance(md["values"], list)
-                    prop_def += f"openfx::span<const char* const>(prop_enum_values::{p}.data(), prop_enum_values::{p}.size())"
+                    prop_def += f"openfx::span<const char* const>(prop_enum_values::{get_prop_id(p, props_metadata)}.data(), prop_enum_values::{get_prop_id(p, props_metadata)}.size())"
                 else:
                     prop_def += "openfx::span<const char* const>()"
                 # spec default, if any - use span; omitted props take the {} member default
                 if md.get("default"):
                     check_default(p, md)
-                    prop_def += f",\n  openfx::span<const char* const>(prop_default_values::{p}.data(), prop_default_values::{p}.size())"
+                    prop_def += f",\n  openfx::span<const char* const>(prop_default_values::{get_prop_id(p, props_metadata)}.data(), prop_default_values::{get_prop_id(p, props_metadata)}.size())"
                 prop_def += "},\n"
                 outfile.write(prop_def)
             except Exception as e:
@@ -602,13 +613,17 @@ def gen_props_by_set(
     builds nothing at startup.
     """
 
-    def prop_entry(name, write, host_optional):
+    def prop_entry(name, write, host_optional, value_struct=None):
         host_write = "true" if write in ("host", "all") else "false"
         plugin_write = "true" if write in ("plugin", "all") else "false"
         optional = "true" if host_optional == "true" else "false"
+        md = props_metadata[name]
+        dimension = md["dimension"]
+        if md.get("dimensionFrom") == VALUE_STRUCT:
+            dimension = len(STRUCTS[value_struct]["members"]) if value_struct else 1
         return (
             f'{{ "{name}", prop_defs[PropId::{get_prop_id(name, props_metadata)}], '
-            f"{host_write}, {plugin_write}, {optional} }}"
+            f"{dimension}, {host_write}, {plugin_write}, {optional} }}"
         )
 
     def write_props(outfile, array_name, entries):
@@ -640,12 +655,14 @@ namespace openfx {
 struct Prop {
   const char *name;
   const PropDef &def;
+  int dimension;  // in this set, 0 for any number; for most properties, def's
   bool host_write;
   bool plugin_write;
   bool host_optional;
 
-  constexpr Prop(const char *n, const PropDef &d, bool hw, bool pw, bool ho)
-       : name(n), def(d), host_write(hw), plugin_write(pw), host_optional(ho) {}
+  constexpr Prop(const char *n, const PropDef &d, int dim, bool hw, bool pw, bool ho)
+       : name(n), def(d), dimension(dim), host_write(hw), plugin_write(pw),
+         host_optional(ho) {}
 };
 
 // The properties of one property set, or of one action's inArgs or outArgs
@@ -713,7 +730,12 @@ struct SortedTable {
                 outfile,
                 pset,
                 [
-                    prop_entry(p["name"], p["write"], p.get("host_optional"))
+                    prop_entry(
+                        p["name"],
+                        p["write"],
+                        p.get("host_optional"),
+                        props_by_set[pset].get(VALUE_STRUCT),
+                    )
                     for p in props_for_set(pset, props_by_set, False)
                 ],
             )
@@ -735,7 +757,9 @@ struct SortedTable {
             "inline constexpr SortedTable<std::string_view, std::string_view, "
             f"{len(by_value)}> param_type_prop_sets {{{{{{\n"
         )
-        outfile.writelines(f'  {{ {t["name"]}, "{t["propset"]}" }},\n' for t in by_value)
+        outfile.writelines(
+            f'  {{ {t["name"]}, "{t["propset"]}" }},\n' for t in by_value
+        )
         outfile.write("}}};\nstatic_assert(param_type_prop_sets.isSorted());\n\n")
 
         actions = sorted(props_by_action.keys())

@@ -190,6 +190,7 @@ Currently custom interacts for parameters can only be drawn using OpenGL.
 APIs will be added later to support using the new Draw Suite.
     
     - Valid Values -  must point to a OfxPluginEntryPoint
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
@@ -261,6 +262,7 @@ A plug-in uses this property to indicate if a parameter is able to animate.
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropAnimates "OfxParamPropAnimates"
 
@@ -295,6 +297,7 @@ operation on the instance.
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxPropParamSetNeedsSyncing "OfxPropParamSetNeedsSyncing"
  
@@ -317,6 +320,7 @@ This is used to tell the host whether the plug-in is going to attempt to set the
     @propdef
     type: bool
     dimension: 1
+    default: 0
     deprecated: "1.4"
 */
 
@@ -350,6 +354,7 @@ Secret params are typically used to hide important state detail that would other
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxParamPropSecret "OfxParamPropSecret"
 
@@ -358,6 +363,7 @@ Secret params are typically used to hide important state detail that would other
 Many hosts have a scripting language that they use to set values of parameters and more. If so, this is the name of a parameter in such scripts.
     
     - Valid Values - ASCII string unique to all parameters in the plug-in.
+    - Default - the unique name the parameter was created with
     @propdef
     type: string
     dimension: 1
@@ -402,6 +408,7 @@ rendered output. Think of the what happens when you add a new key frame.
    @propdef
    type: string
    dimension: 1
+   default: ""
 */
 #define kOfxParamPropHint "OfxParamPropHint"
 
@@ -426,6 +433,7 @@ The exact type and dimension is dependent on the type of the parameter. These ar
   - ::kOfxParamTypePage - does not have this property
   - ::kOfxParamTypePushButton - does not have this property
    
+   - Default - 0 as the parameter's type, or "" for string and custom parameters
    @propdef
    type: valueType
    dimension: valueStruct
@@ -636,6 +644,7 @@ If set to 1, then a plugin is flaging to the host that the host should use a nat
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxParamPropUseHostOverlayHandle "kOfxParamPropUseHostOverlayHandle"
 
@@ -670,6 +679,7 @@ any marker should be made visible on the host's time line.
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxParamPropShowTimeMarker "OfxParamPropShowTimeMarker"
 
@@ -678,6 +688,7 @@ any marker should be made visible on the host's time line.
 This property sets the preferred order of parameter pages on a host. If this is never set, the preferred order is the order the parameters were declared in.
     
     - Valid Values - the names of any page param in the plugin
+    - Default - no values
     @propdef
     type: string
     dimension: N
@@ -691,6 +702,7 @@ This is a property on parameters of type ::kOfxParamTypePage, and tells the page
 Note parameters can appear in more than one page.
     
     - Valid Values - the names of any parameter that is not a group or page, as well as ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn
+    - Default - no values
     @propdef
     type: string
     dimension: N
@@ -704,9 +716,11 @@ Hosts that have hierarchical layouts of their params use this to recursively gro
 By default parameters are added in order of declaration to the 'root' hierarchy. This property is used to reparent params to a predefined param of type ::kOfxParamTypeGroup.
     
     - Valid Values - the name of a parameter with type of ::kOfxParamTypeGroup
+    - Default - "", which means the root of the hierarchy
     @propdef
     type: string
     dimension: 1
+    default: ""
 */
 #define kOfxParamPropParent "OfxParamPropParent"
 
@@ -735,6 +749,7 @@ When set to 0 a user should not be able to modify the value of the parameter. No
 
 This data pointer is unique to each parameter instance, so two instances of the same parameter do not share the same data pointer. Use it to hang any needed private data structures.
     
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
@@ -746,6 +761,7 @@ This data pointer is unique to each parameter instance, so two instances of the 
 This property contains the set of options that will be presented to a user
 from a choice parameter. See @ref ParametersChoice for more details.
     
+    - Default - no values, so no options
     @propdef
     type: string
     dimension: N
@@ -785,6 +801,7 @@ value occurs twice in the list; plugins should not do that.
 
 \since Version 1.5
     
+    - Default - the zero-based order of the options, with as many values as ::kOfxParamPropChoiceOption
     @propdef
     type: int
     dimension: N
@@ -802,6 +819,7 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
 
 \since Version 1.5
     
+    - Default - no values, so no options
     @propdef
     type: string
     dimension: 0
@@ -833,6 +851,7 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
 
 Setting this will also reset ::kOfxParamPropDisplayMin.
     
+    - Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)
     @propdef
     type: valueType
     dimension: valueStruct
@@ -843,6 +862,7 @@ Setting this will also reset ::kOfxParamPropDisplayMin.
 
 Setting this will also reset ::kOfxParamPropDisplayMax.
     
+    - Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)
     @propdef
     type: valueType
     dimension: valueStruct
@@ -853,6 +873,7 @@ Setting this will also reset ::kOfxParamPropDisplayMax.
 
 If a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider.
     
+    - Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)
     @propdef
     type: valueType
     dimension: valueStruct
@@ -863,6 +884,7 @@ If a user interface represents a parameter with a slider or similar, this should
 
 If a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider.
     
+    - Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)
     @propdef
     type: valueType
     dimension: valueStruct
@@ -901,6 +923,7 @@ Use this on 2D and 3D double and integer parameters to change the label on an in
     @propdef
     type: string
     dimension: valueStruct
+    default: ["x", "y", "z"]
 */
 #define kOfxParamPropDimensionLabel "OfxParamPropDimensionLabel"
 
@@ -918,6 +941,7 @@ This is set by the host simply to indicate the state of the property.
 It is an error not to set this property in a custom parameter during a plugin's define call if the custom parameter declares itself to be an animating parameter.
     
     - Valid Values - must point to a ::OfxCustomParamInterpFuncV1
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1

@@ -35,6 +35,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropContinuousSamples`.
 
 .. _prop_OfxImageClipPropIsMask:
@@ -46,6 +47,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropIsMask`.
 
 .. _prop_OfxImageClipPropOptional:
@@ -57,6 +59,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropOptional`.
 
 .. _prop_OfxImageEffectFrameVarying:
@@ -67,6 +70,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxImageEffectFrameVarying`
 - **Type**: bool
 - **Dimension**: 1
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectFrameVarying`.
 
 .. _prop_OfxImageEffectHostPropIsBackground:
@@ -124,6 +128,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropSingleInstance`.
 
 .. _prop_OfxImageEffectPropCudaEnabled:
@@ -144,6 +149,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropInAnalysis`
 - **Type**: bool
 - **Dimension**: 1
+- **Default**: ``0``
 - **Deprecated in**: version 1.4
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropInAnalysis`.
 
@@ -187,6 +193,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportsMultipleClipDepths`.
 
 .. _prop_OfxImageEffectPropOpenCLEnabled:
@@ -219,6 +226,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropRenderQualityDraft`.
 
 .. _prop_OfxImageEffectPropSequentialRenderStatus:
@@ -274,6 +282,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropSupportsMultipleClipPARs`.
 
 .. _prop_OfxImageEffectPropSupportsOverlays:
@@ -308,6 +317,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipDescriptor <propset_ClipDescriptor>` (plugin), :ref:`ClipInstance <propset_ClipInstance>` (host), :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropTemporalClipAccess`.
 
 .. _prop_OfxInteractPropHasAlpha:
@@ -420,6 +430,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ``1``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropAnimates`.
 
 .. _prop_OfxParamPropCanUndo:
@@ -525,6 +536,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ``0``
 - **Deprecated in**: version 1.4
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropPluginMayWrite`.
 
@@ -537,6 +549,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamGroup <propset_ParamGroup>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamPage <propset_ParamPage>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropSecret`.
 
 .. _prop_OfxParamPropShowTimeMarker:
@@ -548,6 +561,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamDouble <propset_ParamDouble>` (plugin)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropShowTimeMarker`.
 
 .. _prop_OfxParamPropStringFilePathExists:
@@ -582,6 +596,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParameterSet <propset_ParameterSet>` (plugin)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropParamSetNeedsSyncing`.
 
 .. _prop_kOfxParamPropUseHostOverlayHandle:
@@ -593,6 +608,7 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropUseHostOverlayHandle`.
 
 
@@ -813,6 +829,7 @@ Double Properties
 - **Dimension**: 3
 - **Struct**: rgb (``OfxRGBColourD``)
 - **Used in Property Sets**: :ref:`InteractInstance <propset_InteractInstance>` (host)
+- **Default**: ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropSuggestedColour`.
 
 .. _prop_OfxParamPropIncrement:
@@ -917,6 +934,7 @@ Double Properties
 - **C #define**: :c:macro:`kOfxPropTime`
 - **Type**: double
 - **Dimension**: 1
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropTime`.
 
 .. _prop_kOfxImageClipPropDisplayTimeOffset:
@@ -1084,6 +1102,7 @@ Enumeration Properties
   - ``OfxImageEffectColourManagementCore`` (``ColourManagementStyle::Core``)
   - ``OfxImageEffectColourManagementFull`` (``ColourManagementStyle::Full``)
   - ``OfxImageEffectColourManagementOCIO`` (``ColourManagementStyle::OCIO``)
+- **Default**: ``OfxImageEffectColourManagementNone``
 - **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropColourManagementStyle`.
 
@@ -1212,6 +1231,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``false``
   - ``true``
+- **Default**: ``false``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropNoSpatialAwareness`.
 
 .. _prop_OfxImageEffectPropOpenCLRenderSupported:
@@ -1361,6 +1381,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``false``
   - ``true``
+- **Default**: ``false``
 - **Introduced in**: version 1.5.1
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropThumbnailRender`.
 
@@ -1523,6 +1544,7 @@ Integer Properties
 - **Type**: int
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectInstancePropSequentialRender`.
 
 .. _prop_OfxImageEffectPropOpenGLTextureIndex:
@@ -1729,6 +1751,7 @@ Integer Properties
 - **Type**: int
 - **Dimension**: Variable (0 or more)
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropVersion`.
 
 .. _prop_kOfxPropKeySym:
@@ -1957,6 +1980,7 @@ String Properties
 - **Type**: string
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ````
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropGrouping`.
 
 .. _prop_OfxImageEffectPropClipPreferencesSlaveParam:
@@ -2106,6 +2130,7 @@ String Properties
 - **Type**: string
 - **Dimension**: the parameter's number of values
 - **Used in Property Sets**: :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin)
+- **Default**: ``x``, ``y``, ``z``
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropDimensionLabel`.
 
 .. _prop_OfxParamPropHint:
@@ -2117,6 +2142,7 @@ String Properties
 - **Type**: string
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamGroup <propset_ParamGroup>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamPage <propset_ParamPage>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ````
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropHint`.
 
 .. _prop_OfxParamPropPageChild:
@@ -2139,6 +2165,7 @@ String Properties
 - **Type**: string
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamGroup <propset_ParamGroup>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamPage <propset_ParamPage>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ````
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropParent`.
 
 .. _prop_OfxParamPropScriptName:
@@ -2194,6 +2221,7 @@ String Properties
 - **Type**: string
 - **Dimension**: 2
 - **Used in Property Sets**: :ref:`ParamBoolean <propset_ParamBoolean>` (plugin), :ref:`ParamBytes <propset_ParamBytes>` (plugin), :ref:`ParamChoice <propset_ParamChoice>` (plugin), :ref:`ParamCustom <propset_ParamCustom>` (plugin), :ref:`ParamDouble <propset_ParamDouble>` (plugin), :ref:`ParamDouble2D <propset_ParamDouble2D>` (plugin), :ref:`ParamDouble3D <propset_ParamDouble3D>` (plugin), :ref:`ParamGroup <propset_ParamGroup>` (plugin), :ref:`ParamInteger <propset_ParamInteger>` (plugin), :ref:`ParamInteger2D <propset_ParamInteger2D>` (plugin), :ref:`ParamInteger3D <propset_ParamInteger3D>` (plugin), :ref:`ParamPage <propset_ParamPage>` (plugin), :ref:`ParamParametric <propset_ParamParametric>` (plugin), :ref:`ParamPushButton <propset_ParamPushButton>` (plugin), :ref:`ParamRGB <propset_ParamRGB>` (plugin), :ref:`ParamRGBA <propset_ParamRGBA>` (plugin), :ref:`ParamStrChoice <propset_ParamStrChoice>` (plugin), :ref:`ParamString <propset_ParamString>` (plugin)
+- **Default**: ````
 - **Host Optional**: a host need not support it
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropIcon`.
 
@@ -2240,6 +2268,7 @@ String Properties
 - **Type**: string
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ````
 - **Doc**: For detailed doc, see :c:macro:`kOfxPropPluginDescription`.
 
 .. _prop_OfxPropShortLabel:

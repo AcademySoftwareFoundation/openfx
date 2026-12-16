@@ -88,6 +88,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
        - ::kOfxBitDepthHalf
        - ::kOfxBitDepthFloat
 
+    - Default - none set
     @propdef
     type: enum
     dimension: N

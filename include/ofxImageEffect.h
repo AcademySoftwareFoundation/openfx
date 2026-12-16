@@ -719,6 +719,7 @@ These are the list of properties used by the Image Effects API.
       - ::kOfxImageEffectContextPaint
       - ::kOfxImageEffectContextGeneral
       - ::kOfxImageEffectContextRetimer
+   - Default - none; a plugin must set this
    @propdef
    type: enum
    dimension: N
@@ -764,6 +765,7 @@ Some plugins, for whatever reason, may only be able to have a single instance in
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPluginPropSingleInstance "OfxImageEffectPluginPropSingleInstance"
 
@@ -815,6 +817,7 @@ the output clip's pixel depth in the ::kOfxImageEffectActionGetClipPreferences a
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPropSupportsMultipleClipDepths "OfxImageEffectPropMultipleClipDepths"
 
@@ -829,6 +832,7 @@ the output clip's aspect ratio in the ::kOfxImageEffectActionGetClipPreferences 
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPropSupportsMultipleClipPARs "OfxImageEffectPropSupportsMultipleClipPARs"
 
@@ -840,6 +844,7 @@ The plugin uses this to inform the host of the subset of parameters that affect 
 The plugin can be slaved to multiple parameters (setting index 0, then index 1 etc...)
    
    - Valid Values - the name of any described parameter
+   - Default - none set
    @propdef
    type: string
    dimension: N
@@ -891,6 +896,7 @@ In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag
    @propdef
    type: int
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectInstancePropSequentialRender "OfxImageEffectInstancePropSequentialRender"
 
@@ -955,6 +961,7 @@ This is purely a user interface hint for the host so it can group related effect
    @propdef
    type: string
    dimension: 1
+   default: ""
 */
 #define kOfxImageEffectPluginPropGrouping "OfxImageEffectPluginPropGrouping"
 
@@ -987,6 +994,7 @@ If set to 1, this indicates the plugin has been made obsolete by a different ver
 The entry point pointed to must be one that handles custom interaction actions.
    
    - Valid Values - must point to an ::OfxPluginEntryPoint
+   - Default - NULL
    @propdef
    type: pointer
    dimension: 1
@@ -1000,6 +1008,7 @@ The entry point pointed to must be one that handles custom interaction actions.
 The entry point pointed to must be one that handles custom interaction actions.
  
    - Valid Values - must point to an ::OfxPluginEntryPoint
+ - Default - NULL
  @propdef
  type: pointer
  dimension: 1
@@ -1049,6 +1058,7 @@ On a clip, it indicates that the clip needs temporal access to images.
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPropTemporalClipAccess "OfxImageEffectPropTemporalClipAccess"
 
@@ -1175,6 +1185,7 @@ errors the frame rate should then be set to 0.
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropContinuousSamples "OfxImageClipPropContinuousSamples"
 
@@ -1263,6 +1274,7 @@ The default for a plugin is to have none set, the plugin \em must define at leas
        - kOfxBitDepthShort
        - kOfxBitDepthHalf
        - kOfxBitDepthFloat
+   - Default - none set on a plugin's descriptor
    @propdef
    type: enum
    dimension: N
@@ -1304,6 +1316,7 @@ The default for a clip descriptor is to have none set, the plugin \em must defin
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropOptional "OfxImageClipPropOptional"
 
@@ -1316,6 +1329,7 @@ This property acts as a hint to hosts indicating that they could feed the effect
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropIsMask "OfxImageClipPropIsMask"
    
@@ -1414,6 +1428,7 @@ or input image changes. For example a generator that creates random noise pixel 
    @propdef
    type: bool
    dimension: 1
+   default: 0
  */
 #define kOfxImageEffectFrameVarying "OfxImageEffectFrameVarying"
 
@@ -1438,6 +1453,7 @@ Also note that some hosts do implement kOfxImageEffectPropRenderScale - these tw
    @propdef
    type: bool
    dimension: 1
+   default: 0
  */
 #define kOfxImageEffectPropRenderQualityDraft "OfxImageEffectPropRenderQualityDraft"
 
@@ -1454,6 +1470,7 @@ If the plugin descriptor has this property set to "true", the plugin is expected
     @propdef
     type: enum
     dimension: 1
+    default: "false"
     values:
       - "false"
       - "true"
@@ -1477,6 +1494,7 @@ A plugin could react to this property by
     @propdef
     type: enum
     dimension: 1
+    default: "false"
     values:
       - "false"
       - "true"
@@ -1735,6 +1753,7 @@ The order of the values is x1, y1, x2, y2.
 
 This will be in \ref CanonicalCoordinates
     
+    - Default - see ::kOfxImageEffectActionGetRegionOfDefinition
     @propdef
     type: double
     dimension: 4

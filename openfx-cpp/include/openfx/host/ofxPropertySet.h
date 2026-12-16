@@ -67,7 +67,7 @@ class PropertySet {
       if (!preDefined(prop))
         continue;
       auto& p =
-          create(prop.name, storageType(prop.def.supportedTypes[0]), prop.def.dimension);
+          create(prop.name, storageType(prop.def.supportedTypes[0]), prop.dimension);
       seedDefault(p, prop.def.defaults);
       if (parent) {
         if (const auto* inherited = parent->find(prop.name);
@@ -86,7 +86,7 @@ class PropertySet {
       const PropDef& def = prop.def;
       if (preDefined(prop))
         seedDefault(
-            set.create(prop.name, storageType(def.supportedTypes[0]), def.dimension),
+            set.create(prop.name, storageType(def.supportedTypes[0]), prop.dimension),
             def.defaults);
     }
     return set;
@@ -381,11 +381,15 @@ class PropertySet {
 
   // Fill a newly created property with the spec default, which the metadata
   // holds as text. A single default fills every dimension. Otherwise there is
-  // one default per dimension. Pointer properties never have a default.
+  // one default per dimension, and a property whose set has fewer dimensions
+  // takes the first. A property of any dimension starts with as many values as
+  // its default gives. Pointer properties never have a default.
   static void seedDefault(Property& p, openfx::span<const char* const> defaults) {
     if (defaults.empty())
       return;
     auto fill = [&](auto& vec, auto convert) {
+      if (p.dimension == 0)
+        vec.resize(defaults.size());
       size_t n =
           defaults.size() == 1 ? vec.size() : std::min(vec.size(), defaults.size());
       for (size_t i = 0; i < n; ++i)

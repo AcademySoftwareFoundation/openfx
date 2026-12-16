@@ -109,20 +109,20 @@ TEST_CASE(propertyset_leaves_an_optional_property_without_a_default_unset) {
 TEST_CASE(propertyset_creates_an_optional_property_when_the_plugin_writes_it) {
   PropertySet desc("EffectDescriptor");
   const OfxPropertySuiteV1* suite = PropertySet::suite();
-  CHECK(!desc.has(kOfxImageEffectPropColourManagementStyle));
-  CHECK(!desc.has(kOfxPropVersion));
+  CHECK(!desc.has(kOfxPropVersionLabel));
+  CHECK(!desc.has(kOfxOpenGLPropPixelDepth));
   const std::size_t before = desc.writes();
-  CHECK(suite->propSetString(desc.handle(), kOfxImageEffectPropColourManagementStyle, 0,
-                             kOfxImageEffectColourManagementBasic) == kOfxStatOK);
-  const int version[3] = {1, 2, 3};
-  CHECK(suite->propSetIntN(desc.handle(), kOfxPropVersion, 3, version) == kOfxStatOK);
-  CHECK(desc.writes() == before + 4);
-  CHECK(desc.getString(kOfxImageEffectPropColourManagementStyle) ==
-        kOfxImageEffectColourManagementBasic);
+  CHECK(suite->propSetString(desc.handle(), kOfxPropVersionLabel, 0, "1.2") ==
+        kOfxStatOK);
+  const char* depths[2] = {kOfxBitDepthByte, kOfxBitDepthFloat};
+  CHECK(suite->propSetStringN(desc.handle(), kOfxOpenGLPropPixelDepth, 2, depths) ==
+        kOfxStatOK);
+  CHECK(desc.writes() == before + 3);
+  CHECK(desc.getString(kOfxPropVersionLabel) == "1.2");
   int n = 0;
-  CHECK(desc.dimension(kOfxPropVersion, &n) == kOfxStatOK);
-  CHECK(n == 3);
-  CHECK(desc.getInt(kOfxPropVersion, 2) == 3);
+  CHECK(desc.dimension(kOfxOpenGLPropPixelDepth, &n) == kOfxStatOK);
+  CHECK(n == 2);
+  CHECK(desc.getString(kOfxOpenGLPropPixelDepth, 1) == kOfxBitDepthFloat);
 }
 
 TEST_CASE(propertyset_seeds_an_optional_property_that_has_a_default) {
@@ -133,15 +133,33 @@ TEST_CASE(propertyset_seeds_an_optional_property_that_has_a_default) {
   PropertySet host("ImageEffectHost");
   CHECK(host.getString(kOfxImageEffectPropCPURenderSupported) == "true");
   CHECK(host.getString(kOfxImageEffectPropMetalTextureSupported) == "false");
+  CHECK(desc.getString(kOfxImageEffectPropColourManagementStyle) ==
+        kOfxImageEffectColourManagementNone);
+  // A property of any dimension starts with as many values as its default.
+  int n = 0;
+  CHECK(desc.dimension(kOfxPropVersion, &n) == kOfxStatOK);
+  CHECK(n == 1);
+  CHECK(desc.getInt(kOfxPropVersion) == 0);
 }
 
-TEST_CASE(propertyset_instance_reads_an_unset_optional_property_from_its_descriptor) {
+TEST_CASE(propertyset_seeds_each_dimension_label_of_its_parameter) {
+  PropertySet d2("ParamDouble2D");
+  int n = 0;
+  CHECK(d2.dimension(kOfxParamPropDimensionLabel, &n) == kOfxStatOK);
+  CHECK(n == 2);
+  CHECK(d2.getString(kOfxParamPropDimensionLabel, 0) == "x");
+  CHECK(d2.getString(kOfxParamPropDimensionLabel, 1) == "y");
+  PropertySet i3("ParamInteger3D");
+  CHECK(i3.dimension(kOfxParamPropDimensionLabel, &n) == kOfxStatOK);
+  CHECK(n == 3);
+  CHECK(i3.getString(kOfxParamPropDimensionLabel, 2) == "z");
+}
+
+TEST_CASE(propertyset_instance_takes_an_optional_property_from_its_descriptor) {
   PropertySet desc("EffectDescriptor");
   PropertySet unset("EffectInstance", &desc);
-  char* style = nullptr;
-  CHECK(PropertySet::suite()->propGetString(unset.handle(),
-                                            kOfxImageEffectPropColourManagementStyle, 0,
-                                            &style) == kOfxStatErrUnknown);
+  CHECK(unset.getString(kOfxImageEffectPropColourManagementStyle) ==
+        kOfxImageEffectColourManagementNone);
 
   desc.set(kOfxImageEffectPropColourManagementStyle, 0,
            kOfxImageEffectColourManagementCore);
@@ -317,13 +335,12 @@ TEST_CASE(propertyset_for_an_unknown_action_is_empty) {
 TEST_CASE(propertyset_seeds_action_arguments_with_their_defaults) {
   PropertySet in = PropertySet::forAction(kOfxImageEffectActionRender, "inArgs");
   CHECK(in.getString(kOfxImageEffectPropCudaRenderSupported) == "false");
+  PropertySet roi =
+      PropertySet::forAction(kOfxImageEffectActionGetRegionsOfInterest, "inArgs");
+  CHECK(roi.getString(kOfxImageEffectPropThumbnailRender) == "false");
 }
 
 TEST_CASE(propertyset_for_an_action_leaves_optional_arguments_without_a_default_unset) {
-  PropertySet in =
-      PropertySet::forAction(kOfxImageEffectActionGetRegionsOfInterest, "inArgs");
-  CHECK(in.has(kOfxPropTime));
-  CHECK(!in.has(kOfxImageEffectPropThumbnailRender));
   PropertySet render = PropertySet::forAction(kOfxImageEffectActionRender, "inArgs");
   CHECK(!render.has(kOfxImageEffectPropCudaEnabled));
   int enabled = -1;
