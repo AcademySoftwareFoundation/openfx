@@ -439,7 +439,9 @@ jobs:
           if [[ $MATRIX_OSTYPE = windows ]]; then
             cmake --build $BUILD_DIR --target install --config Release --parallel
           else
-            cmake --build $BUILD_DIR --target install --parallel
+            # The Linux containers use Unix Makefiles, where --parallel alone
+            # runs make -j with no limit, which can exhaust the runner's memory.
+            cmake --build $BUILD_DIR --target install --parallel "$(getconf _NPROCESSORS_ONLN)"
           fi
 
       - name: Install with cmake
@@ -460,7 +462,7 @@ jobs:
           if [[ $MATRIX_OSTYPE = windows ]]; then
             echo No Windows nmake build yet
           else
-            (cd Examples; make -j)
+            (cd Examples; make -j"$(getconf _NPROCESSORS_ONLN)")
             # should build Support/Plugins too, but those need work
           fi
 
