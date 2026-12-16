@@ -4058,6 +4058,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamBoolean& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -4248,6 +4253,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamBytes& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4458,6 +4468,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamChoice& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -4747,6 +4762,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamCustom& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -4964,6 +4984,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamDouble& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5235,6 +5260,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamDouble2D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -5502,6 +5532,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamDouble3D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -5834,6 +5869,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamInteger& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -6071,6 +6111,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamInteger2D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -6306,6 +6351,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamInteger3D& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -6656,6 +6706,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamParametric& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -6839,6 +6894,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamPushButton& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -6975,6 +7035,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamRGB& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -7214,6 +7279,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamRGBA& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect
@@ -7471,6 +7541,11 @@ public:
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
     }
 
+    ParamStrChoice& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
+    }
+
     // kOfxParamPropInteractSizeAspect
     double interactSizeAspect() const {
         return props_.get<PropId::OfxParamPropInteractSizeAspect>();
@@ -7677,6 +7752,11 @@ public:
     // kOfxParamPropInteractSize
     OfxPointD interactSize() const {
         return props_.getStruct<PropId::OfxParamPropInteractSize, OfxPointD>();
+    }
+
+    ParamString& setInteractSize(const OfxPointD& value) {
+        props_.set<PropId::OfxParamPropInteractSize>(value);
+        return *this;
     }
 
     // kOfxParamPropInteractSizeAspect

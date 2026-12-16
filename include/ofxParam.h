@@ -1466,7 +1466,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
 
 /** @propsetdef ParamAllButGroupPage
     - OfxParamPropInteractV1
-    - OfxParamPropInteractSize
+    - OfxParamPropInteractSize | write=host
     - OfxParamPropInteractSizeAspect
     - OfxParamPropInteractMinimumSize
     - OfxParamPropInteractPreferedSize

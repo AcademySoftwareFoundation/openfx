@@ -3596,7 +3596,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -3723,7 +3723,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -3858,7 +3858,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -3989,7 +3989,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4130,7 +4130,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4292,7 +4292,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4454,7 +4454,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4670,7 +4670,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4816,7 +4816,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -4962,7 +4962,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5184,7 +5184,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5305,7 +5305,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5402,7 +5402,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5551,7 +5551,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5706,7 +5706,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5841,7 +5841,7 @@
         },
         {
           "name": "kOfxParamPropInteractSize",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect",
@@ -5924,7 +5924,8 @@
           "name": "kOfxParamPropInteractV1"
         },
         {
-          "name": "kOfxParamPropInteractSize"
+          "name": "kOfxParamPropInteractSize",
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect"
@@ -6093,7 +6094,8 @@
           "name": "kOfxParamPropInteractV1"
         },
         {
-          "name": "kOfxParamPropInteractSize"
+          "name": "kOfxParamPropInteractSize",
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect"
@@ -6237,7 +6239,8 @@
           "name": "kOfxParamPropInteractV1"
         },
         {
-          "name": "kOfxParamPropInteractSize"
+          "name": "kOfxParamPropInteractSize",
+          "write": "host"
         },
         {
           "name": "kOfxParamPropInteractSizeAspect"
