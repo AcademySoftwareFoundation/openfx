@@ -84,7 +84,9 @@ cover more of the plugin, use `--plugin ID` to pick one plugin from a bundle
 that holds several, `--param NAME=VALUE` to set parameters (which also sends
 InstanceChanged), `--frames 0-9` for a sequence, `--interact` with `--pen` and
 `--draw` to drive an overlay, `--verbose` to trace every action, and
-`--help` for the rest. Inputs can be PPM or PFM files (`--in`), and
+`--help` for the rest. `--dump-props` prints every property of the plugin's
+descriptor, clips and params, including those the host gives a default, so
+that you can compare two versions of a plugin with `diff`. Inputs can be PPM or PFM files (`--in`), and
 `--out` writes the result.
 
 ## Testing a host
