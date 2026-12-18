@@ -53,7 +53,8 @@
  *     if (Extraction::isValid(kOfxImageFieldSingle))
  *       props.set<PropId::OfxImageClipPropFieldExtraction>(kOfxImageFieldSingle);
  *
- *     // For a property that the set may not have, use soft(), find() or exists().
+ *     // For a property that the set may not have, or may hold no value for yet,
+ *     // use soft(), find() or exists().
  *     auto space = props.soft().get<PropId::OfxImageClipPropColourspace>();  // or ""
  *     auto found = props.find<PropId::OfxImageClipPropColourspace>();  // or nullopt
  *     bool hasColourspace = props.exists<PropId::OfxImageClipPropColourspace>();
@@ -203,9 +204,10 @@ struct EnumValue {
 // a failure. This applies equally to a property that the specification lets a
 // host or a plugin leave out.
 //
-// For a property that may be missing, soft() returns a copy of the accessor that
-// forgives that one failure and no other. Writing or resetting a property that
-// the set doesn't have does nothing, and reading such a property returns the
+// For a property that may be missing, or that a host may hold with no values
+// until it knows them, soft() returns a copy of the accessor that forgives those
+// two failures and no other. Writing or resetting a property that the set
+// doesn't have does nothing. Reading either kind of property returns the
 // fallback for its type, which is the same from every getter:
 //
 //   int, bool     0, false
@@ -216,10 +218,11 @@ struct EnumValue {
 //   dimension     0, so a soft getAll() of a variable-dimension property
 //                 returns no values
 //
-// Any other failure, such as a bad handle, an index past the end or a value of
-// the wrong type, throws from a soft copy just as from a strict one. To tell a
-// missing property from a property that holds the fallback value, use find<id>()
-// or findRaw<T>(), which return std::nullopt for a missing property, or exists().
+// Any other failure, such as a bad handle, an index past the values a property
+// holds or a value of the wrong type, throws from a soft copy just as from a
+// strict one. To tell a property with no value from a property that holds the
+// fallback value, use find<id>() or findRaw<T>(), which return std::nullopt for
+// a missing property or one that holds no values; exists() tells those two apart.
 class PropertyAccessor {
  public:
   // Basic constructor
@@ -308,8 +311,9 @@ class PropertyAccessor {
   }
 
   // Returns the value at index, or std::nullopt if the set doesn't have the
-  // property. Use this to tell a missing property from a property that holds the
-  // fallback value. Any other failure throws, as with get<id>().
+  // property or holds no values for it. Use this to tell a property with no value
+  // from a property that holds the fallback value. Any other failure throws, as
+  // with get<id>().
   template <auto id, std::enable_if_t<!PropTraits_t<id>::is_multitype, int> = 0>
   std::optional<PropValue_t<typename PropTraits_t<id>::type>> find(int index = 0) const {
     using Traits = PropTraits_t<id>;
@@ -560,8 +564,8 @@ class PropertyAccessor {
     return readOr<T>(name, index, soft_);
   }
 
-  // The same, but returns std::nullopt if the set doesn't have the property. Any
-  // other failure throws.
+  // The same, but returns std::nullopt if the set doesn't have the property or
+  // holds no values for it. Any other failure throws.
   template <typename T>
   std::optional<T> findRaw(const char* name, int index = 0) const {
     return read<T>(name, index, true);
@@ -579,8 +583,8 @@ class PropertyAccessor {
 
   // Wraps the propGet*N calls, which read the first count values at once into
   // values. The values array must have room for count values. T is int, double,
-  // const char* or void*. From soft(), a property that the set doesn't have fills
-  // values with the fallback.
+  // const char* or void*. From soft(), a property that the set doesn't have, or
+  // holds no values for, fills values with the fallback.
   template <typename T>
   void getRawN(const char* name, int count, T* values) const {
     assert(propset_ != nullptr);
@@ -596,7 +600,7 @@ class PropertyAccessor {
       status = propSuite_->propGetPointerN(propset_, name, count, values);
     else
       static_assert(always_false<T>::value, "Unsupported property value type");
-    if (!check(status, name, soft_))
+    if (!checkRead(status, name, soft_))
       std::fill_n(values, count, fallback<T>());
   }
 
@@ -671,7 +675,8 @@ class PropertyAccessor {
 
   // A copy of this accessor that forgives a missing property (kOfxStatErrUnknown),
   // for use with a property that may not exist. A getter returns the fallback for
-  // its type, and a setter or reset does nothing. Any other failure still throws.
+  // its type, as it does for a property that holds no values, and a setter or
+  // reset does nothing. Any other failure still throws.
   // Calls chain as usual: props.soft().set<A>(a).set<B>(b).
   [[nodiscard]] PropertyAccessor soft() const {
     PropertyAccessor copy(*this);
@@ -749,6 +754,20 @@ class PropertyAccessor {
     throw OfxException(status, what);
   }
 
+  // check() for a read, which also returns false if the read failed because the
+  // set holds no values for the property and forgiveMissing is true.
+  bool checkRead(OfxStatus status, const char* name, bool forgiveMissing) const {
+    if (status == kOfxStatErrBadIndex && forgiveMissing && holdsNoValues(name))
+      return false;
+    return check(status, name, forgiveMissing);
+  }
+
+  bool holdsNoValues(const char* name) const {
+    int dimension = 0;
+    return propSuite_->propGetDimension(propset_, name, &dimension) == kOfxStatOK &&
+           dimension == 0;
+  }
+
   // Fails to compile unless the values of the property make a Struct.
   template <auto id, typename Struct>
   static constexpr void checkStruct() {
@@ -783,30 +802,30 @@ class PropertyAccessor {
   }
 
   // Reads one value through the propGet call for its type, reading a bool as an
-  // int. Returns std::nullopt if the set doesn't have the property and
-  // forgiveMissing is true. Any other failure throws.
+  // int. Returns std::nullopt if the set doesn't have the property, or holds no
+  // values for it, and forgiveMissing is true. Any other failure throws.
   template <typename T>
   std::optional<T> read(const char* name, int index, bool forgiveMissing) const {
     assert(propset_ != nullptr);
     if constexpr (std::is_same_v<T, int> || std::is_same_v<T, bool>) {
       int value = 0;
-      if (check(propSuite_->propGetInt(propset_, name, index, &value), name,
-                forgiveMissing))
+      if (checkRead(propSuite_->propGetInt(propset_, name, index, &value), name,
+                    forgiveMissing))
         return static_cast<T>(value);
     } else if constexpr (std::is_same_v<T, double>) {
       double value = 0;
-      if (check(propSuite_->propGetDouble(propset_, name, index, &value), name,
-                forgiveMissing))
+      if (checkRead(propSuite_->propGetDouble(propset_, name, index, &value), name,
+                    forgiveMissing))
         return value;
     } else if constexpr (std::is_same_v<T, const char*>) {
       char* value = nullptr;
-      if (check(propSuite_->propGetString(propset_, name, index, &value), name,
-                forgiveMissing))
+      if (checkRead(propSuite_->propGetString(propset_, name, index, &value), name,
+                    forgiveMissing))
         return value;
     } else if constexpr (std::is_same_v<T, void*>) {
       void* value = nullptr;
-      if (check(propSuite_->propGetPointer(propset_, name, index, &value), name,
-                forgiveMissing))
+      if (checkRead(propSuite_->propGetPointer(propset_, name, index, &value), name,
+                    forgiveMissing))
         return value;
     } else {
       static_assert(always_false<T>::value, "Unsupported property value type");
@@ -819,11 +838,11 @@ class PropertyAccessor {
   // resized, such as a std::vector, is resized to the property's dimension. A
   // container of fixed size, such as a std::array, must have room for exactly
   // the property's values, or this throws OfxException with
-  // kOfxStatErrBadIndex. From soft(), a property that the set doesn't have
-  // leaves a resizable container empty and fills a fixed one with the
-  // fallback. One call keeps the strings valid together: under a next-call
-  // string lifetime, each further call would end the strings that the calls
-  // before it returned.
+  // kOfxStatErrBadIndex. From soft(), a property that the set doesn't have,
+  // or holds no values for, leaves a resizable container empty and fills a
+  // fixed one with the fallback. One call keeps the strings valid together:
+  // under a next-call string lifetime, each further call would end the strings
+  // that the calls before it returned.
   template <typename Container>
   void readAll(const char* name, Container& values) const {
     assert(propset_ != nullptr);
@@ -834,7 +853,7 @@ class PropertyAccessor {
         check(propSuite_->propGetDimension(propset_, name, &dimension), name, soft_);
     if constexpr (detail::is_resizable_v<Container>) {
       values.resize(found ? static_cast<std::size_t>(dimension) : 0);
-    } else if (!found) {
+    } else if (!found || (soft_ && dimension == 0)) {
       std::fill(values.begin(), values.end(), T(fallback<C>()));
       return;
     } else if (static_cast<std::size_t>(dimension) != values.size()) {

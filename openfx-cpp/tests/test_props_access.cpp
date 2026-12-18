@@ -184,7 +184,8 @@ TEST_CASE(accessor_gets_all_values_into_a_vector_of_the_propertys_dimension) {
 
 // A fixed-dimension property is read into an array of its dimension, and a
 // property that has more or fewer values than that is an error rather than a
-// partial read. A soft copy forgives only a missing property.
+// partial read. A soft copy forgives only a missing property, or one that holds
+// no values.
 TEST_CASE(accessor_refuses_a_fixed_dimension_property_with_another_number_of_values) {
   for (const int dimension : {1, 3}) {
     Props props("ClipDescriptor");  // has no render scale of its own
@@ -505,6 +506,39 @@ TEST_CASE(accessor_soft_read_of_a_missing_property_gives_one_fallback_per_type) 
   CHECK(a.getAll<PropId::OfxParamPropChoiceOption>().empty());
 
   CHECK(log.messages.empty());
+}
+
+// A host may hold a property with no values until it knows the value, as it may
+// hold a clip's colourspace until the clip's input is connected. A soft copy
+// reads such a property as it reads a missing one, and find() returns
+// std::nullopt, but exists() is true. An index past the values that a property
+// holds is still an error.
+TEST_CASE(accessor_soft_read_of_a_property_with_no_values_gives_the_fallback) {
+  Props props("ClipDescriptor");
+  props.set.define(kOfxImageClipPropColourspace, PropertySet::Type::String, 0);
+  props.set.define(kOfxImageEffectPropRenderScale, PropertySet::Type::Double, 0);
+  const PropertyAccessor soft = props.accessor.soft();
+  const tests::LogCapture log(openfx::Logger::Level::Debug);
+
+  CHECK(soft.get<PropId::OfxImageClipPropColourspace>().empty());
+  CHECK(std::string(soft.getRaw<const char*>(kOfxImageClipPropColourspace)).empty());
+  const OfxPointD scale = soft.getPointD<PropId::OfxImageEffectPropRenderScale>();
+  CHECK(scale.x == 0.0);
+  CHECK(scale.y == 0.0);
+  CHECK(!props.accessor.find<PropId::OfxImageClipPropColourspace>());
+  CHECK(!props.accessor.findRaw<const char*>(kOfxImageClipPropColourspace));
+  CHECK(props.accessor.exists<PropId::OfxImageClipPropColourspace>());
+  CHECK(log.messages.empty());
+
+  // Read strictly, a property with no values is an error.
+  CHECK(thrownStatus([&] {
+          (void)props.accessor.get<PropId::OfxImageClipPropColourspace>();
+        }) == kOfxStatErrBadIndex);
+
+  props.accessor.set<PropId::OfxImageClipPropColourspace>("ACEScg");
+  CHECK(soft.get<PropId::OfxImageClipPropColourspace>() == "ACEScg");
+  CHECK(thrownStatus([&] { (void)soft.get<PropId::OfxImageClipPropColourspace>(1); }) ==
+        kOfxStatErrBadIndex);
 }
 
 // When a soft copy writes or resets a property that the set refuses as unknown,
