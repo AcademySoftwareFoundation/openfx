@@ -265,6 +265,11 @@ ofx_host_test(cppgain-colour-basic $<TARGET_FILE:example-CppGain>
 ofx_host_test(cppgain-colour-core-host $<TARGET_FILE:example-CppGain>
   --colour-management core --colourspace ACEScct --verbose --param gain=2,2,2,1
   --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+# A host may hold a clip's colourspace with no value until its input is
+# connected, and the output's until the plugin chooses it.
+ofx_host_test(cppgain-colour-on-connect $<TARGET_FILE:example-CppGain>
+  --colour-management basic --colourspace-on-connect --verbose --param gain=2,2,2,1
+  --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
 # CppGain reads the clip's preferred colourspaces, a list of strings, while
 # each string the host returns expires at the host's next call.
 ofx_host_test(cppgain-colour-next-call $<TARGET_FILE:example-CppGain>
@@ -286,6 +291,10 @@ ofx_host_test(colour-core-plugin-basic-host $<TARGET_FILE:example-ColourSpace>
   --plugin io.aswf.openfx.example.ColourspacePluginCore
   --colour-management basic --verbose --size 64x200 --fill 0.25,0.5,0.75,1
   --expect 5,5,0.25,0.5,0.75,1)
+ofx_host_test(colour-core-on-connect $<TARGET_FILE:example-ColourSpace>
+  --plugin io.aswf.openfx.example.ColourspacePluginCore --colour-management core
+  --colourspace-on-connect --verbose
+  --size 64x200 --fill 0.25,0.5,0.75,1 --expect 5,5,0.25,0.5,0.75,1)
 ofx_host_test(colour-core-colourspace $<TARGET_FILE:example-ColourSpace>
   --plugin io.aswf.openfx.example.ColourspacePluginCore --colour-management core
   --colourspace ACEScct --verbose --param output_colourspace=ACEScg

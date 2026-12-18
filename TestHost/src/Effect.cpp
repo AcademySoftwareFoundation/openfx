@@ -555,6 +555,9 @@ void EffectInstance::connectInput(std::string_view clipName,
     throw std::runtime_error("cannot connect an image to the output clip");
   pixels(*c).buffer = std::move(image);
   c->props().set(kOfxImageClipPropConnected, 0, 1);
+  if (project_.colourspaceOnConnect && colourStyle_ != ColourManagementStyle::None &&
+      !colourManagementDisabled(*c))
+    c->props().set(kOfxImageClipPropColourspace, 0, inputColourspace_.c_str());
 }
 
 void EffectInstance::setParam(std::string_view name, std::string_view value,
@@ -722,7 +725,10 @@ void EffectInstance::setUpColourManagement() {
       const std::vector<std::string> preferred = preferredColourspaces();
       for (size_t i = 0; i < preferred.size(); ++i)
         ci.setPreferredColourspaces(preferred[i].c_str(), static_cast<int>(i));
-    } else
+    }
+    if (project_.colourspaceOnConnect)
+      c->props().define(kOfxImageClipPropColourspace, PropertySet::Type::String, 0);
+    else if (!c->isOutput())
       ci.setColourspace(inputColourspace_.c_str());
   }
 }

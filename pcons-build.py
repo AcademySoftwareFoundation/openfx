@@ -1233,6 +1233,22 @@ if BUILD_PLUGINS:
         "--expect",
         "5,5,0.5,0.5,0.5,1",
     )
+    # A host may hold a clip's colourspace with no value until its input is
+    # connected, and the output's until the plugin chooses it.
+    host_test(
+        "cppgain-colour-on-connect",
+        bundle("example-CppGain"),
+        "--colour-management",
+        "basic",
+        "--colourspace-on-connect",
+        "--verbose",
+        "--param",
+        "gain=2,2,2,1",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "5,5,0.5,0.5,0.5,1",
+    )
     if have_colourspace:
         # The ColourSpace examples copy the source and draw a label on the copy.
         # The label starts at x=100, so a narrower frame is a plain copy.
@@ -1260,6 +1276,22 @@ if BUILD_PLUGINS:
             "io.aswf.openfx.example.ColourspacePluginCore",
             "--colour-management",
             "basic",
+            "--verbose",
+            "--size",
+            "64x200",
+            "--fill",
+            "0.25,0.5,0.75,1",
+            "--expect",
+            "5,5,0.25,0.5,0.75,1",
+        )
+        host_test(
+            "colour-core-on-connect",
+            bundle("example-ColourSpace"),
+            "--plugin",
+            "io.aswf.openfx.example.ColourspacePluginCore",
+            "--colour-management",
+            "core",
+            "--colourspace-on-connect",
             "--verbose",
             "--size",
             "64x200",

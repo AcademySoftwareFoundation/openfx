@@ -133,6 +133,13 @@ any pixels. The colourspace is only a label on the images the host already
 has, so that a plugin's negotiation can be driven and checked without a
 colour pipeline behind it.
 
+`--colourspace-on-connect` holds each input clip's `kOfxImageClipPropColourspace`
+with no value until its input is connected, and the output clip's until the
+plugin chooses it, as a host may that doesn't know a clip's colourspace when it
+creates the instance. Reading the property at index 0 then fails with
+`kOfxStatErrBadIndex`, so a plugin that reads it in `kOfxActionCreateInstance`
+must allow for that.
+
 ```sh
 ofxtesthost build/pcons/release/plugins/example-ColourSpace.ofx.bundle \
     --plugin io.aswf.openfx.example.ColourspacePluginCore \

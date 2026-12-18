@@ -93,6 +93,10 @@ Host choices the spec leaves open (default: what each plugin lists first):
                         before the one request
   --colourspace NAME    the colourspace the host supplies its input images in
                         (default: ofx_scene_linear for basic, ACEScg for core)
+  --colourspace-on-connect
+                        hold each input clip's colourspace with no value until its
+                        input is connected, and the output's until the plugin chooses
+                        it, as a host may
   --gpu metal           offer Metal render (macOS): a plugin that supports it gets its
                         images as Metal buffers and the host's command queue; the
                         host reads the output back when the queue has finished
@@ -216,6 +220,8 @@ struct Options {
   int rowPadding = 0;
   openfx::ColourManagementStyle colourManagement = openfx::ColourManagementStyle::None;
   std::string colourspace;
+  bool colourspaceOnConnect = false;  // --colourspace-on-connect
+
   std::string hostName;          // --host-name
   bool metal = false;            // --gpu metal
   bool cuda = false;             // --gpu cuda
@@ -449,6 +455,8 @@ Options parseArgs(int argc, char** argv) {
       o.colourManagement = it->second;
     } else if (a == "--colourspace")
       o.colourspace = need(i, "--colourspace");
+    else if (a == "--colourspace-on-connect")
+      o.colourspaceOnConnect = true;
     else if (a == "--host-name")
       o.hostName = need(i, "--host-name");
     else if (a == "--without-suite")
@@ -610,6 +618,9 @@ Options parseArgs(int argc, char** argv) {
         "--gpu cuda needs an NVIDIA GPU and driver, and a host built with CUDA");
   if (o.cuda)
     openfx::Logger::info("CUDA render on {}", cuda::deviceName());
+  if (o.colourspaceOnConnect && o.colourManagement == openfx::ColourManagementStyle::None)
+    throw std::runtime_error(
+        "--colourspace-on-connect needs --colour-management basic or core");
   if (!o.colourspace.empty()) {
     if (o.colourManagement == openfx::ColourManagementStyle::None)
       throw std::runtime_error("--colourspace needs --colour-management basic or core");
@@ -845,6 +856,8 @@ class Randomizer {
     if (chance(0.25))
       o.outputComponents = kOfxImageComponentNone;
     o.attachInSteps = chance(0.5);
+    o.colourspaceOnConnect =
+        o.colourManagement != openfx::ColourManagementStyle::None && chance(0.5);
   }
 
   // Per-effect choices, made once the plugin is described. Over a frame range,
@@ -1019,6 +1032,8 @@ std::string reproLine(const Options& o, const std::vector<EffectSpec>& specs) {
        << (o.colourManagement == openfx::ColourManagementStyle::Basic ? "basic" : "core");
   if (!o.colourspace.empty())
     os << " --colourspace " << o.colourspace;
+  if (o.colourspaceOnConnect)
+    os << " --colourspace-on-connect";
   if (!o.hostName.empty())
     os << " --host-name " << o.hostName;
   for (const auto& name : o.leftOutSuites) os << " --without-suite " << name;
@@ -1148,6 +1163,7 @@ int run(Options o) {
   project.preferredDepth = o.depth;
   project.colourManagement = o.colourManagement;
   project.colourspace = o.colourspace;
+  project.colourspaceOnConnect = o.colourspaceOnConnect;
   project.firstFrame = range.min;
   project.frames = frameCount;
   project.sequential = o.frames.has_value();

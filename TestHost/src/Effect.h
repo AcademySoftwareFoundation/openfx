@@ -160,6 +160,11 @@ struct Project {
   // colourspace means the host's default for the style.
   openfx::ColourManagementStyle colourManagement = openfx::ColourManagementStyle::None;
   std::string colourspace;
+  // Whether the host holds each input clip's colourspace with no value until the
+  // clip's input is connected, and the output's until the plugin chooses it, as
+  // a host may that doesn't know a clip's colourspace when it creates the
+  // instance.
+  bool colourspaceOnConnect = false;
 };
 
 // ---------------------------------------------------------------------------
