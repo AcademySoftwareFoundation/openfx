@@ -55,6 +55,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed the DepthConverter example asking for an output depth different from its input's on a host that does not support multiple clip depths, and claiming clip preferences it had not set.
 - CMake: the Support library is now built with hidden symbol visibility, so plugins built on it export only the OFX entry points rather than hundreds of C++ symbols. Its `OfxGetPlugin` and `OfxGetNumberOfPlugins` definitions inherit `OfxExport` from `ofxCore.h`, and `add_ofx_plugin` now adds `-fvisibility-inlines-hidden` to its `-fvisibility=hidden`.
 - CMake: configuring a project no longer writes into `PLUGIN_INSTALLDIR`, which by default is a system folder. `add_ofx_plugin` wrote each plugin's `Info.plist` straight into the installed bundle; it now writes it in the build tree, and `cmake --install` installs it in the bundle with the plugin binary.
+- HostSupport: the effect descriptor now defines the plugin-written properties it was missing: `kOfxImageEffectPluginPropObsolete`, `kOfxImageEffectPluginPropOverlayInteractV2`, `kOfxPluginPropParamPageOrder`, `kOfxImageEffectPropCPURenderSupported`, `kOfxImageEffectPropOpenCLSupported`, `kOfxImageEffectPropMetalTextureSupported`, `kOfxOpenGLPropPixelDepth`, `kOfxImageEffectPropNoSpatialAwareness` and the colour management style and configs. A plugin that set one of them in describe got `kOfxStatErrUnknown` from a HostSupport-based host (issue #301).
 
 ## Documentation Improvements
 
