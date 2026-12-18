@@ -1281,11 +1281,16 @@ static OfxStatus describeInContext(OfxImageEffectHandle effect,
   accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
       {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
 
-  // define the single source clip
+  // define the single source clip. In the general context it is optional, so
+  // that a host can be checked with no input connected; render then gives black.
   gEffectSuite->clipDefine(effect, kOfxImageEffectSimpleSourceClipName, &props);
   accessor = PropertyAccessor(props, gPropSuite);
   accessor.setAll<PropId::OfxImageEffectPropSupportedComponents>(
       {kOfxImageComponentRGBA, kOfxImageComponentAlpha});
+  if (std::string_view(PropertyAccessor(inArgs, gPropSuite)
+                           .get<PropId::OfxImageEffectPropContext>()) ==
+      kOfxImageEffectContextGeneral)
+    accessor.set<PropId::OfxImageClipPropOptional>(1);
 
   if (gParamSuite)
     defineParams(effect);

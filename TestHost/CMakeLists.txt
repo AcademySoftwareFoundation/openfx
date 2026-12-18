@@ -174,6 +174,11 @@ ofx_host_test(props-failing-reads $<TARGET_FILE:example-TestProps>
 ofx_host_test(props-needs-effect-suite $<TARGET_FILE:example-TestProps>
   --without-suite OfxImageEffectSuite --fill 0.5,0.5,0.5,1)
 set_tests_properties(host.props-needs-effect-suite PROPERTIES WILL_FAIL TRUE)
+# With no input in the general context, the default region of definition is
+# the project window, which here doesn't start at the origin.
+ofx_host_test(props-no-input $<TARGET_FILE:example-TestProps>
+  --context OfxImageEffectContextGeneral --no-input --origin 10,20 --size 100x50
+  --expect 50,25,0,0,0,0)
 # A position default given in normalised coordinates lands in the middle of
 # the project, wherever the project is.
 ofx_host_test(normalised-default-position $<TARGET_FILE:example-TestProps>

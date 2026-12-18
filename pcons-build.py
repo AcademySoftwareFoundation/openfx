@@ -899,6 +899,21 @@ if BUILD_PLUGINS:
         "0.5,0.5,0.5,1",
         should_fail=True,
     )
+    # With no input in the general context, the default region of definition
+    # is the project window, which here doesn't start at the origin.
+    host_test(
+        "props-no-input",
+        bundle("example-TestProps"),
+        "--context",
+        "OfxImageEffectContextGeneral",
+        "--no-input",
+        "--origin",
+        "10,20",
+        "--size",
+        "100x50",
+        "--expect",
+        "50,25,0,0,0,0",
+    )
     # A position default given in normalised coordinates lands in the middle of
     # the project, wherever the project is.
     host_test(
