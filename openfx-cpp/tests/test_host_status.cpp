@@ -24,6 +24,7 @@
 #include <atomic>
 #include <cstring>
 #include <functional>
+#include <map>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -70,14 +71,15 @@ OfxPlugin* stubPlugin() {
 const OfxPropertySuiteV1* props() { return host::PropertySet::suite(); }
 
 // A filter over the stub plugin, loaded and described, with a source and an
-// output clip. The handler is installed after Load and the two describe
-// actions, and removed again when the Filter is destroyed.
+// output clip; or the same described in another context. The handler is installed after
+// Load and the two describe actions, and removed again when the Filter is destroyed.
 struct Filter {
-  explicit Filter(Handler answer = {}) : plugin(stubPlugin(), "/stub/Status.ofx.bundle") {
+  explicit Filter(Handler answer = {}, const char* context = kOfxImageEffectContextFilter)
+      : plugin(stubPlugin(), "/stub/Status.ofx.bundle") {
     handler() = {};
     plugin.load(host);
     global = plugin.describe();
-    descriptor = plugin.describeInContext(*global, kOfxImageEffectContextFilter);
+    descriptor = plugin.describeInContext(*global, context);
     descriptor->defineClip(kOfxImageEffectSimpleSourceClipName);
     descriptor->defineClip(kOfxImageEffectOutputClipName);
     handler() = std::move(answer);
@@ -242,6 +244,89 @@ TEST_CASE(region_of_definition_starts_the_plugin_at_the_default_region) {
   const OfxRectD rod = instance.regionOfDefinition(0);
   CHECK(rod.x2 > rod.x1 && rod.y2 > rod.y1);
   CHECK(seen.x1 == rod.x1 && seen.y1 == rod.y1 && seen.x2 == rod.x2 && seen.y2 == rod.y2);
+}
+
+// An instance whose connected inputs have the given regions of definition.
+// An input not given is not connected.
+class Connected : public tests::Instance {
+ public:
+  Connected(const host::EffectDescriptor& descriptor,
+            const host::InstanceProject& project, std::map<std::string, OfxRectD> regions)
+      : tests::Instance(descriptor, project), regions_(std::move(regions)) {}
+
+  bool clipRegionOfDefinition(host::Clip& clip, OfxTime time, OfxRectD& out) override {
+    if (auto it = regions_.find(clip.name()); it != regions_.end()) {
+      out = it->second;
+      return true;
+    }
+    return tests::Instance::clipRegionOfDefinition(clip, time, out);
+  }
+
+ private:
+  std::map<std::string, OfxRectD> regions_;
+};
+
+// The region of definition of an effect that leaves the action to the host, in
+// a project whose window doesn't start at the origin.
+OfxRectD defaultRegion(const char* context, std::map<std::string, OfxRectD> connected) {
+  Filter effect({}, context);
+  host::Clip* mask = effect.descriptor->defineClip("Mask");
+  mask->props().set(kOfxImageClipPropOptional, 0, 1);
+  effect.descriptor->defineClip("Extra");  // not optional
+  if (context == std::string_view(kOfxImageEffectContextGeneral))
+    effect.descriptor->clip(kOfxImageEffectSimpleSourceClipName)
+        ->props()
+        .set(kOfxImageClipPropOptional, 0, 1);
+  host::InstanceProject project;
+  project.offset = {10, 20};
+  project.size = {40, 30};
+  project.extent = {60, 60};
+  Connected instance(*effect.descriptor, project, std::move(connected));
+  instance.create();
+  return instance.regionOfDefinition(0);
+}
+
+bool operator==(const OfxRectD& a, const OfxRectD& b) {
+  return a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2;
+}
+
+constexpr OfxRectD kProjectWindow{10, 20, 50, 50};
+constexpr OfxRectD kWide{-100, -100, 100, 100};
+
+// A general effect with none of its inputs that count connected covers the
+// project window, not the extent from the origin. An optional input other than
+// Source, such as a mask, never counts.
+TEST_CASE(default_region_of_a_general_effect_with_no_input_is_the_project_window) {
+  CHECK(defaultRegion(kOfxImageEffectContextGeneral, {}) == kProjectWindow);
+  CHECK(defaultRegion(kOfxImageEffectContextGeneral, {{"Mask", kWide}}) ==
+        kProjectWindow);
+}
+
+// In the general context the default is the union of the inputs that aren't
+// optional and Source.
+TEST_CASE(default_region_of_a_general_effect_is_the_union_of_its_main_inputs) {
+  const OfxRectD rod =
+      defaultRegion(kOfxImageEffectContextGeneral,
+                    {{kOfxImageEffectSimpleSourceClipName, OfxRectD{0, 0, 8, 4}},
+                     {"Extra", OfxRectD{-2, -2, 3, 3}},
+                     {"Mask", kWide}});
+  CHECK(rod == (OfxRectD{-2, -2, 8, 4}));
+}
+
+// In the filter context the default is Source's alone.
+TEST_CASE(default_region_of_a_filter_is_its_sources) {
+  const OfxRectD rod =
+      defaultRegion(kOfxImageEffectContextFilter,
+                    {{kOfxImageEffectSimpleSourceClipName, OfxRectD{1, 1, 5, 3}},
+                     {"Extra", kWide},
+                     {"Mask", kWide}});
+  CHECK(rod == (OfxRectD{1, 1, 5, 3}));
+}
+
+// A generator covers the project window whatever its inputs.
+TEST_CASE(default_region_of_a_generator_is_the_project_window) {
+  CHECK(defaultRegion(kOfxImageEffectContextGenerator,
+                      {{kOfxImageEffectSimpleSourceClipName, kWide}}) == kProjectWindow);
 }
 
 TEST_CASE(the_drivers_of_actions_without_an_answer_return_the_status) {

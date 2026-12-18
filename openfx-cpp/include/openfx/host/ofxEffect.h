@@ -1356,13 +1356,28 @@ inline OfxRectD EffectInstance::regionOfDefinition(OfxTime time, OfxPointD rende
   return fallback;
 }
 
-// The union of the connected inputs, else the project window.
+// As the specification has it for each context: in the filter, paint and
+// retimer contexts the Source clip's; in the transition and general contexts
+// the union of the inputs that aren't optional and of Source; in the generator
+// context, or with no such input connected, the project window. An optional
+// input other than Source, such as a mask, never counts.
 inline OfxRectD EffectInstance::defaultRegionOfDefinition(OfxTime time) {
+  const std::string& context = desc_.context();
+  const bool sourceOnly = context == kOfxImageEffectContextFilter ||
+                          context == kOfxImageEffectContextPaint ||
+                          context == kOfxImageEffectContextRetimer;
+  auto counts = [&](const Clip& c) {
+    if (c.isOutput() || context == kOfxImageEffectContextGenerator)
+      return false;
+    if (c.name() == kOfxImageEffectSimpleSourceClipName)
+      return true;
+    return !sourceOnly && c.props().getInt(kOfxImageClipPropOptional, 0, 0) == 0;
+  };
   OfxRectD rod{0, 0, 0, 0};
   bool any = false;
   for (const auto& c : clips_) {
     OfxRectD b{0, 0, 0, 0};
-    if (c->isOutput() || !clipRegionOfDefinition(*c, time, b))
+    if (!counts(*c) || !clipRegionOfDefinition(*c, time, b))
       continue;
     rod = any ? OfxRectD{std::min(rod.x1, b.x1), std::min(rod.y1, b.y1),
                          std::max(rod.x2, b.x2), std::max(rod.y2, b.y2)}
