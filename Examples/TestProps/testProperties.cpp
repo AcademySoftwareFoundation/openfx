@@ -440,6 +440,17 @@ static constexpr SpatialProbe kSpatialProbes[] = {
     {"normalisedXYAbsolute", kOfxParamDoubleTypeNormalisedXYAbsolute, true, true},
 };
 
+// Whether the host implements the API at version major.minor or later. A host
+// that doesn't give kOfxPropAPIVersion implements 1.0.
+static bool hostImplementsApi(int major, int minor) {
+  const std::vector<int> version = PropertyAccessor(gHost->host, gPropSuite)
+                                       .soft()
+                                       .getAll<PropId::OfxPropAPIVersion>();
+  const int hostMajor = version.empty() ? 1 : version[0];
+  const int hostMinor = version.size() < 2 ? 0 : version[1];
+  return std::pair(hostMajor, hostMinor) >= std::pair(major, minor);
+}
+
 // Runs one check, so that an exception ends only that check and the checks
 // after it still run.
 template <typename Check>
@@ -451,8 +462,8 @@ static void runCheck(std::string_view what, Check&& check) {
   }
 }
 
-// Defines the probe parameters and a StrChoice parameter, and reports which
-// of them the host accepts.
+// Defines the probe parameters, and a StrChoice parameter if the host says it
+// supports them, and reports which of them the host accepts.
 static void reportParamSupport(OfxParamSetHandle paramSet) {
   const PropertyAccessor host(gHost->host, gPropSuite);
   runCheck("the host's identity", [&] {
@@ -500,8 +511,18 @@ static void reportParamSupport(OfxParamSetHandle paramSet) {
     });
   }
 
+  // A host may accept the definition of a StrChoice parameter that it doesn't
+  // support, and then fail to create the instance, so one is defined only if
+  // the host says it supports them.
   runCheck("StrChoice parameters", [&] {
     const auto advertised = host.find<PropId::OfxParamHostPropSupportsStrChoice>();
+    if (!advertised || !*advertised) {
+      Logger::info(
+          "host support: StrChoice parameters: "
+          "kOfxParamHostPropSupportsStrChoice {}, so none is defined",
+          advertised ? "0" : "missing");
+      return;
+    }
     OfxPropertySetHandle props;
     const OfxStatus s =
         gParamSuite->paramDefine(paramSet, kOfxParamTypeStrChoice, "strChoice", &props);
@@ -1255,10 +1276,15 @@ static void defineParams(OfxImageEffectHandle effect) {
         .set<PropId::OfxPropLabel>("Caption");
   else
     Logger::warn("the host refused a string parameter: {}", ofxStatusToString(s));
-  // Bytes parameters are new in OFX 1.5; a host may not have them.
-  if (OfxStatus s =
-          gParamSuite->paramDefine(paramSet, kOfxParamTypeBytes, "data", &props);
-      s == kOfxStatOK)
+  // Bytes parameters are new in OFX 1.5. An older host may fail on a parameter
+  // type it doesn't know rather than refuse it, so only a 1.5 host is asked.
+  if (!hostImplementsApi(1, 5))
+    Logger::info(
+        "host support: the host implements an API before 1.5, so no bytes "
+        "parameter is defined");
+  else if (OfxStatus s =
+               gParamSuite->paramDefine(paramSet, kOfxParamTypeBytes, "data", &props);
+           s == kOfxStatOK)
     PropertyAccessor(props, gPropSuite).set<PropId::OfxPropLabel>("Data");
   else
     Logger::warn("the host refused a bytes parameter: {}", ofxStatusToString(s));
