@@ -4,18 +4,43 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = [
+#     "jsonschema>=4.18",
 #     "pyyaml>=1.0",
 # ]
 # ///
 
+import argparse
+import difflib
+import json
+import logging
 import os
 import re
-import difflib
-import argparse
-import yaml
-import logging
+import sys
+import textwrap
+from collections import Counter
 from pathlib import Path
-from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers, parse_prop_entry
+
+import yaml
+from ofx_prop_utils import (
+    NO_ENUM,
+    STRUCTS,
+    VALUE_STRUCT,
+    expand_propsets,
+    extract_all_inline_metadata,
+    get_actions_from_headers,
+    get_enums,
+    get_native_colourspaces,
+    get_param_types,
+    get_properties_from_headers,
+    get_propset_fragments,
+    get_propsets_from_headers,
+    get_status_codes_from_headers,
+    get_string_defines,
+    get_suites,
+    param_value_types,
+    parse_prop_entry,
+    struct_ctype,
+)
 
 # Set up basic configuration for logging
 logging.basicConfig(
@@ -23,6 +48,7 @@ logging.basicConfig(
     format="%(levelname)s: %(message)s",  # Format of the log messages
     datefmt="%Y-%m-%d %H:%M:%S",  # Date format
 )
+log = logging.getLogger(__name__)
 
 # Global vars and config
 
@@ -43,8 +69,8 @@ def getPropertiesFromFile(path):
         try:
             lines = f.readlines()
         except UnicodeDecodeError as e:
-            logging.error(f"error reading {path}: {e}")
-            raise e
+            log.error(f"error reading {path}: {e}")
+            raise
         for l in lines:
             # Detect lines that correspond to a property definition, e.g:
             # #define kOfxPropLala "OfxPropLala"
@@ -54,9 +80,7 @@ def getPropertiesFromFile(path):
             if splits[0] != "#define":
                 continue
             # ignore these
-            nonProperties = (
-                "kOfxPropertySuite",
-            )
+            nonProperties = ("kOfxPropertySuite",)
             if splits[1] in nonProperties:
                 continue
             # these are props, as well as anything with Prop in the name
@@ -88,30 +112,6 @@ def getPropertiesFromDir(dir):
     return list(props)
 
 
-def get_string_defines(dir):
-    """Collect every `#define kName "value"` macro and its string value.
-
-    Returns {value: cname}, mapping each string literal to the C macro that
-    defines it. Used to resolve enum @propdef values back to the #define they
-    name, so we can emit static_asserts and catch typo'd value names. If two
-    macros share a value the lexically-first cname wins (either asserts the
-    same string, so the choice is immaterial).
-    """
-    extensions = {".c", ".h", ".cxx", ".hxx", ".cpp", ".hpp"}
-    value_to_cname = {}
-    pattern = re.compile(r'#define\s+(k\w+)\s+"([^"]+)"')
-    for root, _dirs, files in os.walk(dir):
-        for file in sorted(files):
-            if os.path.splitext(file)[1] not in extensions:
-                continue
-            with open(os.path.join(root, file)) as f:
-                for m in pattern.finditer(f.read()):
-                    cname, value = m.group(1), m.group(2)
-                    if value not in value_to_cname or cname < value_to_cname[value]:
-                        value_to_cname[value] = cname
-    return value_to_cname
-
-
 def enum_value_cname(value, value_to_cname):
     """Resolve an enum @propdef value to the #define that names it.
 
@@ -122,7 +122,7 @@ def enum_value_cname(value, value_to_cname):
     """
     if value in value_to_cname:
         return value_to_cname[value]
-    if value.startswith("Ofx") or value.startswith("kOfx"):
+    if value.startswith(("Ofx", "kOfx")):
         raise ValueError(
             f"enum value '{value}' has no matching #define; "
             f"the @propdef value must equal a macro's string literal"
@@ -130,42 +130,61 @@ def enum_value_cname(value, value_to_cname):
     return None  # bare literal value, not a #define
 
 
-def get_def(name: str, defs):
-    if name.endswith("_REF"):
-        defname = name.replace("_REF", "_DEF")
-        return defs[defname]
-    else:
-        return [name]
+def check_default(name: str, md: dict) -> None:
+    """Check a @propdef `default:` against the property's type and dimension.
 
-
-def expand_set_props(props_by_set):
-    """Expand refs in props_by_sets.
-    YAML can't interpolate a list, so we do it here, using
-    our own method:
-    - A prop set may end with _DEF in which case it's just a definition
-      containing a list of prop names.
-    - A prop *name* may be <name>_REF which means to interpolate the
-      corresponding DEF list into this set's props.
-    Returns a new props_by_set with DEFs removed and all lists interpolated.
+    A default is either one value, which fills every dimension, or one value
+    per dimension. param_value_types() checks the default of a property whose
+    dimension is its set's. An enum default must be one of the declared enum
+    values.
     """
-    # First get all the list defs
-    defs = {}
-    sets = {}
-    for key, value in props_by_set.items():
-        if key.endswith("_DEF"):
-            defs[key] = value  # should be a list to be interpolated
-        else:
-            sets[key] = value
-    for key in sets:
-        if not sets[key].get("props"):
-            pass  # do nothing, no expansion needed in inArgs/outArgs for now
-        else:
-            sets[key]["props"] = [
-                item
-                for element in sets[key]["props"]
-                for item in get_def(element, defs)
-            ]
-    return sets
+    defaults = md["default"]
+    dimension = md["dimension"]
+    if (
+        len(defaults) != 1
+        and md.get("dimensionFrom") != VALUE_STRUCT
+        and (dimension == 0 or len(defaults) != dimension)
+    ):
+        raise ValueError(
+            f"{name}: default has {len(defaults)} values but the property has "
+            f"dimension {dimension}; give one value or one per dimension"
+        )
+    if isinstance(md["type"], list):
+        raise TypeError(
+            f"{name}: a multi-typed property cannot have a constant default"
+        )
+    if md["type"] == "pointer":
+        raise ValueError(f"{name}: a pointer property cannot have a default")
+    if md["type"] == "enum":
+        for v in defaults:
+            if v not in md["values"]:
+                raise ValueError(
+                    f"{name}: default '{v}' is not one of the declared enum values"
+                )
+
+
+# The @propsetdef fragments that get accessor classes of their own, for code
+# that handles a parameter of any type: the plugin's ParamBase::common(), and
+# the result of Menu::define(), whose type is Choice or StrChoice.
+GROUP_ACCESSORS = ("ParamCommon", "ParamValue")
+
+
+def group_propsets(propsets: dict[str, dict]) -> dict[str, dict]:
+    """Return the fragments in GROUP_ACCESSORS as property sets of their own,
+    for accessor generation only. Each takes the side that writes the sets
+    that include it.
+    """
+    groups = {}
+    fragments = get_propset_fragments(propsets)
+    for name in GROUP_ACCESSORS:
+        fragment = fragments[name]
+        writers = {propsets[user].get("write") for user in fragment["users"]}
+        if len(writers) != 1:
+            raise ValueError(f"group {name} is in sets that different sides write")
+        if name in propsets:
+            raise ValueError(f"group {name} has the name of a property set")
+        groups[name] = {**fragment, "write": writers.pop()}
+    return groups
 
 
 def actions_to_propsets(props_by_action):
@@ -190,11 +209,10 @@ def actions_to_propsets(props_by_action):
         # OfxActionLoad -> ActionLoad
         # OfxInteractActionDraw -> InteractActionDraw
         simple_name = action_name
-        if simple_name.startswith("Ofx"):
-            simple_name = simple_name[3:]  # Remove "Ofx" prefix
+        simple_name = simple_name.removeprefix("Ofx")  # Remove "Ofx" prefix
 
         # Generate InArgs property set
-        if "inArgs" in args and args["inArgs"]:
+        if args.get("inArgs"):
             key = f"{simple_name}_InArgs"
             result[key] = {
                 "props": args["inArgs"],
@@ -202,7 +220,7 @@ def actions_to_propsets(props_by_action):
             }
 
         # Generate OutArgs property set
-        if "outArgs" in args and args["outArgs"]:
+        if args.get("outArgs"):
             key = f"{simple_name}_OutArgs"
             result[key] = {
                 "props": args["outArgs"],
@@ -221,16 +239,13 @@ def get_cname(propname, props_metadata):
     return props_metadata[propname].get("cname", "k" + propname)
 
 
-def get_prop_id(propname):
-    """HACK ALERT: a few props' names (string values) start with k.
-    Those are also the #define names. If we use those as PropId enum
-    values, they'll get expanded into the strings which will lead to
-    compile errors. This means the names to be looked up always don't
-    have the "k". We could prefix them or something but this should be
-    OK."""
-    if propname.startswith("k"):
-        return propname[1:]
-    return propname
+def get_prop_id(propname, props_metadata):
+    """Get a property's PropId enum name: its C #define name without the "k",
+    so kOfxImageEffectPropProjectPixelAspectRatio, whose string value is
+    "OfxImageEffectPropPixelAspectRatio", is
+    PropId::OfxImageEffectPropProjectPixelAspectRatio. The name drops the "k"
+    because the #define would expand it into the string."""
+    return get_cname(propname, props_metadata).removeprefix("k")
 
 
 def find_stringname(cname, props_metadata):
@@ -257,15 +272,15 @@ def find_missing(all_props, props_metadata):
     for p in sorted(all_props):  # constants from #include files, with "k" prefix
         stringval = find_stringname(p, props_metadata)
         if not props_metadata.get(stringval):
-            logging.error(f"No @propdef metadata found for {p}")
+            log.error(f"No @propdef metadata found for {p}")
             errs += 1
     for p in sorted(props_metadata):
         cname = get_cname(p, props_metadata)
         if cname not in all_props:
-            logging.error(f"No prop definition found for '{p}' in source/include")
+            log.error(f"No prop definition found for '{p}' in source/include")
             matches = difflib.get_close_matches(p, all_props, 3, 0.9)
             if matches:
-                logging.info(f" Did you mean: {matches}")
+                log.info(f" Did you mean: {matches}")
             errs += 1
     return errs
 
@@ -299,7 +314,7 @@ def check_props_by_set(props_by_set, props_by_action, props_metadata):
     for pset in sorted(props_by_set):
         for p in props_for_set(pset, props_by_set):
             if not props_metadata.get(p):
-                logging.error(f"No props metadata found for {pset}.{p}")
+                log.error(f"No props metadata found for {pset}.{p}")
                 errs += 1
     for pset in sorted(props_by_action):
         # For actions, the value of props_by_set[pset] is a dict, each
@@ -310,9 +325,7 @@ def check_props_by_set(props_by_set, props_by_action, props_metadata):
             for entry in props_by_action[pset][subset]:
                 p = parse_prop_entry(entry)[0]
                 if not props_metadata.get(p):
-                    logging.error(
-                        f"No props metadata found for action {pset}.{subset}.{p}"
-                    )
+                    log.error(f"No props metadata found for action {pset}.{subset}.{p}")
                     errs += 1
     return errs
 
@@ -339,7 +352,7 @@ def check_props_used_by_set(props_by_set, props_by_action, props_metadata):
                     if parse_prop_entry(entry)[0] == prop:
                         found += 1
         if not found and not props_metadata[prop].get("deprecated"):
-            logging.error(f"Prop {prop} not used in any prop set")
+            log.error(f"Prop {prop} not used in any prop set")
     return errs
 
 
@@ -374,17 +387,17 @@ enum class PropType {
 };
 
 // Each prop has a PropId::<propname> enum, a runtime-accessible PropDef struct, and a compile-time PropTraits<id>.
-// These can be used by Support/include/PropsAccess.h for type-safe property access.
+// PropertyAccessor (openfx/ofxPropsAccess.h) uses them for type-safe property access.
 
 """)
-        outfile.write(f"//Property ID enum for compile-time lookup and type safety\n")
-        outfile.write(f"enum class PropId {{\n")
+        outfile.write("//Property ID enum for compile-time lookup and type safety\n")
+        outfile.write("enum class PropId {\n")
         id = 0
         for p in sorted(props_metadata):
-            pname = get_prop_id(p)
+            pname = get_prop_id(p, props_metadata)
             orig_name_msg = ""
             if pname != p:
-                orig_name_msg = f" (orig name: {pname})"
+                orig_name_msg = f' (string "{p}")'
             outfile.write(f"  {pname}, // {id}{orig_name_msg}\n")
             id += 1
         outfile.write(f"  NProps // {id}\n")
@@ -400,8 +413,22 @@ enum class PropType {
             md = props_metadata[p]
             if md["type"] == "enum":
                 values = "{" + ",".join(f'"{v}"' for v in md["values"]) + "}"
-                outfile.write(f"constexpr std::array {p} =\n  {values};\n")
+                outfile.write(
+                    f"inline constexpr std::array {get_prop_id(p, props_metadata)} =\n  {values};\n"
+                )
         outfile.write("} // namespace prop_enum_values\n")
+
+        # Property defaults (for props that declare a default), handled the same way
+        outfile.write("\n// Separate arrays for the declared spec defaults\n")
+        outfile.write("namespace prop_default_values {\n")
+        for p in sorted(props_metadata):
+            defaults = props_metadata[p].get("default")
+            if defaults:
+                values = "{" + ",".join(f'"{v}"' for v in defaults) + "}"
+                outfile.write(
+                    f"inline constexpr std::array {get_prop_id(p, props_metadata)} =\n  {values};\n"
+                )
+        outfile.write("} // namespace prop_default_values\n")
         # Property definitions
 
         outfile.write("""
@@ -419,7 +446,7 @@ namespace prop_type_arrays {
                 "{" + ",".join(f"PropType::{t.capitalize()}" for t in types) + "}"
             )
             outfile.write(
-                f"static constexpr PropType {p}_types[] = {prop_type_defs};\n"
+                f"inline constexpr PropType {p}_types[] = {prop_type_defs};\n"
             )
         outfile.write("} // namespace prop_type_arrays\n\n")
 
@@ -429,6 +456,7 @@ struct PropDef {
    openfx::span<const PropType> supportedTypes; // Supported data types
    int dimension;                       // Property dimension (0 means variable/N)
    openfx::span<const char* const> enumValues;  // Valid values for enum properties
+   openfx::span<const char* const> defaults{};  // Spec default, as text, one value or one per dimension; empty if none
 };
 
 // Array type for storing all PropDefs, indexed by PropId for simplicity
@@ -450,7 +478,7 @@ struct PropDefsArray {
 };
 
 // Property definitions
-static inline constexpr PropDefsArray<PropDef> prop_defs = {
+inline constexpr PropDefsArray<PropDef> prop_defs = {
   {{
 """)
 
@@ -464,23 +492,48 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
                     types = (types,)
                 # types - use span pointing to type array
                 type_count = len(types)
-                prop_def += f"openfx::span(prop_type_arrays::{p}_types, {type_count}), "
+                prop_def += f"openfx::span<const PropType>(prop_type_arrays::{p}_types, {type_count}), "
                 # dimension
                 prop_def += f"{md['dimension']}, "
                 # enum values - use span
                 if md["type"] == "enum":
                     assert isinstance(md["values"], list)
-                    prop_def += f"openfx::span(prop_enum_values::{p}.data(), prop_enum_values::{p}.size())"
+                    prop_def += f"openfx::span<const char* const>(prop_enum_values::{get_prop_id(p, props_metadata)}.data(), prop_enum_values::{get_prop_id(p, props_metadata)}.size())"
                 else:
                     prop_def += "openfx::span<const char* const>()"
+                # spec default, if any - use span; omitted props take the {} member default
+                if md.get("default"):
+                    check_default(p, md)
+                    prop_def += f",\n  openfx::span<const char* const>(prop_default_values::{get_prop_id(p, props_metadata)}.data(), prop_default_values::{get_prop_id(p, props_metadata)}.size())"
                 prop_def += "},\n"
                 outfile.write(prop_def)
             except Exception as e:
-                logging.error(f"Error: {p} is missing metadata? {e}")
-                raise (e)
+                log.error(f"Error: {p} is missing metadata? {e}")
+                raise
         outfile.write(" }}\n};\n\n")
 
         outfile.write("""
+// Look up a property definition by name (prop_defs is sorted by name); nullptr if unknown.
+inline constexpr const PropDef* find_prop_def(std::string_view name) {
+  size_t lo = 0, hi = prop_defs.Size;
+  while (lo < hi) {
+    size_t mid = lo + (hi - lo) / 2;
+    int cmp = std::string_view(prop_defs[mid].name).compare(name);
+    if (cmp == 0) return &prop_defs[mid];
+    if (cmp < 0) lo = mid + 1; else hi = mid;
+  }
+  return nullptr;
+}
+
+namespace assertions {
+inline constexpr bool prop_defs_sorted = [] {
+  for (size_t i = 1; i < prop_defs.Size; ++i)
+    if (std::string_view(prop_defs[i - 1].name) >= std::string_view(prop_defs[i].name)) return false;
+  return true;
+}();
+static_assert(prop_defs_sorted, "prop_defs must be sorted by name for find_prop_def");
+}  // namespace assertions
+
 //Template specializations for each property
 namespace properties {
 
@@ -488,11 +541,12 @@ namespace properties {
 template<PropId id>
 struct PropTraits;
 
-#define DEFINE_PROP_TRAITS(id, _type, _is_multitype) \\
+#define DEFINE_PROP_TRAITS(id, _type, _is_multitype, _dimension) \\
 template<> \\
 struct PropTraits<PropId::id> { \\
     using type = _type; \\
     static constexpr bool is_multitype = _is_multitype; \\
+    static constexpr int dimension = _dimension; \\
     static constexpr const PropDef& def = prop_defs[PropId::id]; \\
 }
 
@@ -514,11 +568,11 @@ struct PropTraits<PropId::id> { \\
                 }
                 is_multitype_bool = "true" if len(types) > 1 else "false"
                 outfile.write(
-                    f"DEFINE_PROP_TRAITS({get_prop_id(p)}, {ctypes[types[0]]}, {is_multitype_bool});\n"
+                    f"DEFINE_PROP_TRAITS({get_prop_id(p, props_metadata)}, {ctypes[types[0]]}, {is_multitype_bool}, {md['dimension']});\n"
                 )
             except Exception as e:
-                logging.error(f"Error: {p} is missing metadata? {e}")
-                raise (e)
+                log.error(f"Error: {p} is missing metadata? {e}")
+                raise
 
         outfile.write("} // namespace properties\n\n")
         # Generate static asserts to ensure our constants match the string values
@@ -549,17 +603,43 @@ struct PropTraits<PropId::id> { \\
         outfile.write("} // namespace openfx\n")
 
 
-def gen_props_by_set(props_by_set, props_by_action, outfile_path: Path):
-    """Generate a header file with definitions of all prop sets, including their props"""
+def gen_props_by_set(
+    props_by_set, props_by_action, param_types, props_metadata, outfile_path: Path
+):
+    """Generate a header file with definitions of all prop sets, including their props.
+
+    Every table is constant data, sorted by key, so a translation unit that
+    includes the header compiles no code to build the tables, and the program
+    builds nothing at startup.
+    """
+
+    def prop_entry(name, write, host_optional, value_struct=None):
+        host_write = "true" if write in ("host", "all") else "false"
+        plugin_write = "true" if write in ("plugin", "all") else "false"
+        optional = "true" if host_optional == "true" else "false"
+        md = props_metadata[name]
+        dimension = md["dimension"]
+        if md.get("dimensionFrom") == VALUE_STRUCT:
+            dimension = len(STRUCTS[value_struct]["members"]) if value_struct else 1
+        return (
+            f'{{ "{name}", prop_defs[PropId::{get_prop_id(name, props_metadata)}], '
+            f"{dimension}, {host_write}, {plugin_write}, {optional} }}"
+        )
+
+    def write_props(outfile, array_name, entries):
+        body = ",\n  ".join(entries)
+        outfile.write(f"inline constexpr Prop {array_name}[] = {{\n  {body} }};\n")
+
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
         outfile.write("""
 #pragma once
 
-#include <string>
-#include <vector>
-#include <map>
 #include <array>
+#include <cstddef>
+#include <stdexcept>
+#include <string_view>
+#include <utility>
 #include <ofxImageEffect.h>
 #include <ofxGPURender.h>
 #include <ofxColour.h>
@@ -575,38 +655,118 @@ namespace openfx {
 struct Prop {
   const char *name;
   const PropDef &def;
+  int dimension;  // in this set, 0 for any number; for most properties, def's
   bool host_write;
   bool plugin_write;
   bool host_optional;
 
-  Prop(const char *n, const PropDef &d, bool hw, bool pw, bool ho)
-       : name(n), def(d), host_write(hw), plugin_write(pw), host_optional(ho) {}
+  constexpr Prop(const char *n, const PropDef &d, int dim, bool hw, bool pw, bool ho)
+       : name(n), def(d), dimension(dim), host_write(hw), plugin_write(pw),
+         host_optional(ho) {}
+};
+
+// The properties of one property set, or of one action's inArgs or outArgs
+using PropList = span<const Prop>;
+
+namespace detail {
+// The order of the keys in a SortedTable. std::array's operator< is constexpr
+// only from C++20.
+constexpr bool keyLess(std::string_view a, std::string_view b) { return a < b; }
+constexpr bool keyLess(const std::array<std::string_view, 2>& a,
+                       const std::array<std::string_view, 2>& b) {
+  return a[0] < b[0] || (a[0] == b[0] && a[1] < b[1]);
+}
+}  // namespace detail
+
+// A constant table sorted by key, with the lookups of a const std::map: find(),
+// at(), begin(), end() and size(). Each entry is a std::pair of key and value.
+template <typename Key, typename Value, std::size_t N>
+struct SortedTable {
+  using value_type = std::pair<Key, Value>;
+  using const_iterator = const value_type*;
+
+  std::array<value_type, N> entries;
+
+  constexpr const_iterator begin() const { return entries.data(); }
+  constexpr const_iterator end() const { return entries.data() + N; }
+  constexpr std::size_t size() const { return N; }
+
+  constexpr const_iterator find(const Key& key) const {
+    const_iterator first = begin();
+    std::size_t count = N;
+    while (count > 0) {
+      const std::size_t half = count / 2;
+      if (detail::keyLess(first[half].first, key)) {
+        first += half + 1;
+        count -= half + 1;
+      } else {
+        count = half;
+      }
+    }
+    return first != end() && !detail::keyLess(key, first->first) ? first : end();
+  }
+
+  const Value& at(const Key& key) const {
+    const const_iterator it = find(key);
+    if (it == end())
+      throw std::out_of_range("openfx: the metadata has no such entry");
+    return it->second;
+  }
+
+  constexpr bool isSorted() const {
+    for (std::size_t i = 1; i < N; ++i)
+      if (!detail::keyLess(entries[i - 1].first, entries[i].first))
+        return false;
+    return true;
+  }
 };
 
 """)
+        set_names = sorted(props_by_set.keys())
+        outfile.write("// The properties of each property set\n")
+        outfile.write("namespace set_props {\n")
+        for pset in set_names:
+            write_props(
+                outfile,
+                pset,
+                [
+                    prop_entry(
+                        p["name"],
+                        p["write"],
+                        p.get("host_optional"),
+                        props_by_set[pset].get(VALUE_STRUCT),
+                    )
+                    for p in props_for_set(pset, props_by_set, False)
+                ],
+            )
+        outfile.write("}  // namespace set_props\n\n")
+
         outfile.write("// Properties for property sets\n")
         outfile.write(
-            "static inline const std::map<const char *, std::vector<Prop>> prop_sets {\n"
+            f"inline constexpr SortedTable<std::string_view, PropList, {len(set_names)}>"
+            " prop_sets {{{\n"
         )
+        outfile.writelines(
+            f'  {{ "{pset}", PropList(set_props::{pset}) }},\n' for pset in set_names
+        )
+        outfile.write("}}};\nstatic_assert(prop_sets.isSorted());\n\n")
 
-        for pset in sorted(props_by_set.keys()):
-            propdefs = []
-            for p in props_for_set(pset, props_by_set, False):
-                host_write = "true" if p["write"] in ("host", "all") else "false"
-                plugin_write = "true" if p["write"] in ("plugin", "all") else "false"
-                host_optional = "true" if p.get("host_optional") == "true" else "false"
-                propdefs.append(
-                    f'{{ "{p["name"]}", prop_defs[PropId::{get_prop_id(p["name"])}], {host_write}, {plugin_write}, {host_optional} }}'
-                )
-            propdefs_str = ",\n   ".join(propdefs)
-            outfile.write(f'// {pset}\n{{ "{pset}", {{\n   {propdefs_str} }} }},\n')
-        outfile.write("};\n\n")
+        outfile.write("// The property set of each parameter type\n")
+        by_value = sorted(param_types, key=lambda t: t["value"])
+        outfile.write(
+            "inline constexpr SortedTable<std::string_view, std::string_view, "
+            f"{len(by_value)}> param_type_prop_sets {{{{{{\n"
+        )
+        outfile.writelines(
+            f'  {{ {t["name"]}, "{t["propset"]}" }},\n' for t in by_value
+        )
+        outfile.write("}}};\nstatic_assert(param_type_prop_sets.isSorted());\n\n")
 
         actions = sorted(props_by_action.keys())
 
         outfile.write("// Actions\n")
         outfile.write(
-            f"static inline const std::array<const char *, {len(actions)}> actions {{\n"
+            f"inline constexpr std::array<const char *, {len(actions)}> actions {{\n"
         )
         for pset in actions:
             if not pset.startswith("kOfx"):
@@ -614,30 +774,41 @@ struct Prop {
             outfile.write(f"  {pset},\n")
         outfile.write("};\n\n")
 
-        outfile.write("// Properties for action args\n")
-        outfile.write(
-            "static inline const std::map<std::array<std::string_view, 2>, std::vector<const char *>> action_props {\n"
-        )
+        action_sets = []
+        outfile.write("// The properties of each action's arguments\n")
+        outfile.write("namespace action_args_props {\n")
         for pset in actions:
-            for subset in props_by_action[pset]:
+            for subset in sorted(props_by_action[pset]):
                 if not props_by_action[pset][subset]:
                     continue
-                propnames = ",\n    ".join(
-                    sorted(
-                        f'"{parse_prop_entry(p)[0]}"'
-                        for p in props_by_action[pset][subset]
+                # The host writes an action's inArgs and the plugin writes its
+                # outArgs, unless an entry says otherwise.
+                default_write = "host" if subset == "inArgs" else "plugin"
+                entries = []
+                for entry in props_by_action[pset][subset]:
+                    name, options = parse_prop_entry(entry)
+                    write = options.get("write", default_write)
+                    entries.append(
+                        (name, prop_entry(name, write, options.get("host_optional")))
                     )
-                )
-                if not pset.startswith("kOfx"):
-                    psetname = '"' + pset + '"'  # quote if it's not a known constant
-                else:
-                    psetname = pset
-                outfile.write(f"// {pset}.{subset}\n")
-                outfile.write(
-                    f'{{ {{ {psetname}, "{subset}" }},\n  {{ {propnames} }} }},\n'
-                )
+                array_name = re.sub(r"\W", "_", f"{pset}_{subset}")
+                write_props(outfile, array_name, [prop for _, prop in sorted(entries)])
+                action_sets.append((pset, subset, array_name))
+        outfile.write("}  // namespace action_args_props\n\n")
 
-        outfile.write("};\n\n")
+        outfile.write("// Properties for action args\n")
+        outfile.write(
+            "inline constexpr SortedTable<std::array<std::string_view, 2>, PropList, "
+            f"{len(action_sets)}> action_props {{{{{{\n"
+        )
+        for pset, subset, array_name in action_sets:
+            # quote the name if it's not a known constant
+            psetname = pset if pset.startswith("kOfx") else f'"{pset}"'
+            outfile.write(
+                f'  {{ {{ {psetname}, "{subset}" }}, '
+                f"PropList(action_args_props::{array_name}) }},\n"
+            )
+        outfile.write("}}};\nstatic_assert(action_props.isSorted());\n\n")
 
         outfile.write("// Static asserts for standard action names\n")
         for pset in actions:
@@ -650,58 +821,141 @@ struct Prop {
         outfile.write("} // namespace openfx\n")
 
 
+CPP_KEYWORDS = {
+    "default",
+    "delete",
+    "new",
+    "class",
+    "int",
+    "double",
+    "bool",
+    "float",
+    "char",
+    "template",
+    "typename",
+    "this",
+    "operator",
+    "return",
+    "const",
+    "static",
+    "using",
+}
+
+# A property whose metadata gives an enum gets a getter that reads it as the
+# enum, named after its other getter with Enum added, as fieldOrderEnum(), or
+# Enums for a list. These getters have names of their own.
+ENUM_GETTER_NAMES = {
+    "OfxImageEffectPropPixelDepth": "depthEnum",
+    "OfxImageClipPropUnmappedPixelDepth": "unmappedDepthEnum",
+}
+
+
+def property_enum(prop_def: dict) -> str | None:
+    """Return the enum that a property's values belong to, if it has one."""
+    enum = prop_def.get("enum")
+    return None if enum == NO_ENUM else enum
+
+
+# The categories of object that a property can belong to (kOfx<Category>Prop...),
+# longest first. An accessor class already identifies its object, so the class's
+# method names leave these categories out. Any other category, such as OpenGL,
+# qualifies the property and stays in the method name.
+OBJECT_CATEGORIES = (
+    "ImageEffectInstance",
+    "ImageEffectHost",
+    "ImageEffectPlugin",
+    "ImageEffect",
+    "ImageClip",
+    "Image",
+    "ParamHost",
+    "Param",
+    "Plugin",
+    "Interact",
+)
+
+
+def split_category(propname: str) -> tuple[str, str]:
+    """Split a property's name into its category and the rest of the name.
+
+    OfxImageEffectPropRenderScale -> ("ImageEffect", "RenderScale"),
+    OfxPropLabel -> ("", "Label"). A name with no "Prop" in it splits after
+    its object category: OfxImageEffectFrameVarying -> ("ImageEffect",
+    "FrameVarying").
+    """
+    name = propname.removeprefix("k").removeprefix("Ofx")
+    match = re.match(r"(\w*?)Prop(?=[A-Z])(\w*)", name)
+    if match:
+        return match.group(1), match.group(2)
+    for category in OBJECT_CATEGORIES:
+        if name.startswith(category):
+            return category, name.removeprefix(category)
+    return "", name
+
+
+def lower_first_word(name: str) -> str:
+    """Lower-case the leading word: Label -> label, APIVersion -> apiVersion,
+    OpenGLPixelDepth -> openGLPixelDepth, OCIOConfig -> ocioConfig."""
+    run = re.match(r"[A-Z]+", name)
+    caps = len(run.group()) if run else 0
+    if caps == len(name):
+        return name.lower()
+    if caps > 1:
+        return name[: caps - 1].lower() + name[caps - 1 :]
+    return name[:1].lower() + name[1:]
+
+
+def method_name(cname: str, keep_category: bool = False) -> str:
+    """Return the accessor method name for a property, derived from its C
+    #define name. For a few properties that name differs from the string value
+    (kOfxImageEffectPropProjectPixelAspectRatio is
+    "OfxImageEffectPropPixelAspectRatio"), and the method follows the #define:
+    projectPixelAspectRatio()."""
+    category, rest = split_category(cname)
+    if keep_category or category not in ("", *OBJECT_CATEGORIES):
+        rest = category + rest
+    name = lower_first_word(rest)
+    # A method can't be named after a C++ keyword (OfxParamPropDefault -> default)
+    return name + "Value" if name in CPP_KEYWORDS else name
+
+
+def method_names(props: list[str], props_metadata) -> dict[str, str]:
+    """Choose the accessor method names for the properties of one property set.
+
+    Two properties that would share a name (kOfxPropType and
+    kOfxParamPropType are both "type") each keep their category instead
+    (type and paramType).
+    """
+    cnames = {p: get_cname(p, props_metadata) for p in props}
+    names = {p: method_name(cnames[p]) for p in props}
+    counts = Counter(names.values())
+    return {
+        p: method_name(cnames[p], keep_category=True) if counts[name] > 1 else name
+        for p, name in names.items()
+    }
+
+
 def gen_propset_accessors(
-    props_by_set, props_metadata, outfile_path: Path, for_host=False
+    props_by_set,
+    props_metadata,
+    value_types: dict[str, str],
+    outfile_path: Path,
+    for_host=False,
 ):
     """Generate type-safe accessor classes for each property set.
 
     Args:
-        for_host: If True, generate host accessors (setters for host_write, getters for plugin_write).
-                  If False, generate plugin accessors (getters for host_write, setters for plugin_write).
+        value_types: The value type of each parameter type's set, from
+                  param_value_types().
+        for_host: If True, generate host accessors, else plugin accessors. Both
+                  read every property, and write the properties that their side
+                  writes.
     """
 
-    def get_prop_id(propname):
-        """Get PropId enum name from property name."""
-        if propname.startswith("k"):
-            # kOfxParamPropUseHostOverlayHandle -> OfxParamPropUseHostOverlayHandle
-            return propname[1:]
-        return propname
-
-    def prop_to_method_name(propname):
-        """Convert property name to method name."""
-        # Strip prefixes: OfxPropLabel -> Label, OfxImageEffectPropContext -> Context
-        name = propname
-        if name.startswith("Ofx"):
-            # Remove Ofx prefix
-            name = name[3:]
-            # Remove category prefixes like ImageEffect, ImageClip, Param, etc.
-            for prefix in [
-                "ImageEffect",
-                "ImageClip",
-                "Param",
-                "Image",
-                "Plugin",
-                "OpenGL",
-            ]:
-                if name.startswith(prefix + "Prop"):
-                    name = name[len(prefix) + 4 :]  # +4 for "Prop"
-                    break
-            else:
-                # Just remove Prop if it's there
-                if name.startswith("Prop"):
-                    name = name[4:]
-        elif name.startswith("kOfx"):
-            # Handle kOfxParamPropUseHostOverlayHandle -> UseHostOverlayHandle
-            name = name[1:]  # Remove 'k'
-            name = prop_to_method_name(name)  # Recursive call
-
-        # Convert first letter to lowercase for getter
-        if name:
-            name = name[0].lower() + name[1:]
-        return name
-
-    def get_cpp_type(prop_def, include_array=True):
-        """Get C++ type for a property."""
+    def get_cpp_type(
+        prop_def: dict, include_array: bool = True, getter: bool = False
+    ) -> str:
+        """Get the C++ type that a setter takes for a property or, with getter,
+        the type that a getter returns, in which a string is a CStringView."""
         types = prop_def.get("type")
         if isinstance(types, str):
             types = [types]
@@ -719,6 +973,8 @@ def gen_propset_accessors(
         }
 
         cpp_type = type_map.get(types[0], "void*")
+        if getter and cpp_type == "const char*":
+            cpp_type = "CStringView"
 
         # If dimension > 1, return array type
         if include_array and dimension > 1:
@@ -726,85 +982,184 @@ def gen_propset_accessors(
 
         return cpp_type
 
+    side = "host" if for_host else "plugin"
+    if for_host:
+        usage = """//   ImageEffectHost host(hostProps, propSuite);
+//   host.setSupportsTiles(true);              // a host-written property
+//   EffectDescriptor desc(descriptorProps, propSuite);
+//   CStringView label = desc.label();         // a plugin-written property"""
+        soft_usage = """//   CStringView text = desc.soft().pluginDescription();"""
+    else:
+        usage = """//   EffectDescriptor desc(descriptorProps, propSuite);
+//   desc.setLabel("My Effect");               // a plugin-written property
+//   ImageEffectHost host(hostProps, propSuite);
+//   bool tiles = host.supportsTiles();        // a host-written property"""
+        soft_usage = (
+            """//   desc.soft().setPluginDescription("Gain").setVersionLabel("1.0");"""
+        )
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
-        target = "HOST" if for_host else "PLUGIN"
+        target = side.upper()
         outfile.write(f"""
 #pragma once
 
 #include <array>
+#include <optional>
+#include <string>
+#include <type_traits>
+#include <utility>
 #include <vector>
-#include "ofxPropsAccess.h"
-#include "ofxPropsMetadata.h"
+#include "openfx/ofxEnums.h"
+#include "openfx/ofxPixels.h"
+#include "openfx/ofxPropsAccess.h"
+#include "openfx/ofxPropsMetadata.h"
 
-namespace openfx {{
+namespace openfx::{side}::propsets {{
 
 // Type-safe property set accessor classes for {target}S
 //
 // These wrapper classes provide convenient, type-safe access to property sets.
-// - For plugins: getters for host-written properties, setters for plugin-written properties
-// - For hosts: setters for host-written properties, getters for plugin-written properties
+// Each class has a getter for every property in the set, and a setter for each
+// property that the {side} writes.
+//
+// Before each property's methods is a comment that gives the property's C
+// #define, and "(optional)" where the metadata lets this set leave the property
+// out. Every method is strict even so; use soft() when an optional property may
+// be missing.
 //
 // Usage:
-//   PropertyAccessor accessor(handle, propSuite);
+{usage}
+//
+// An existing PropertyAccessor works just as well:
+//   PropertyAccessor accessor(descriptorProps, propSuite);
 //   EffectDescriptor desc(accessor);
-//   desc.setLabel("My Effect");  // Type-safe setter
-//   auto label = desc.label();    // Type-safe getter
+//
+// Either way the object is a self-contained value holding its own
+// PropertyAccessor, so it can be copied and returned freely.
+//
+// soft() returns a copy of the same class that, like PropertyAccessor::soft(),
+// forgives a property that the set doesn't have. The copy chains like the
+// original:
+{soft_usage}
 
-// Base class for property set accessors
+// Base class for property set accessors. Derived is the accessor class itself,
+// so that soft() can return a copy of the accessor class.
+template <class Derived>
 class PropertySetAccessor {{
 protected:
-    PropertyAccessor& props_;
+    PropertyAccessor props_;
 public:
-    explicit PropertySetAccessor(PropertyAccessor& p) : props_(p) {{}}
+    // Public, because an accessor class inherits these constructors with the
+    // access they have here. Private constructors with Derived as a friend
+    // would leave the accessor class with no constructors that callers can use.
+    // NOLINTBEGIN(bugprone-crtp-constructor-accessibility)
+    explicit PropertySetAccessor(PropertyAccessor props) : props_(props) {{}}
+    PropertySetAccessor(OfxPropertySetHandle handle, const OfxPropertySuiteV1* suite)
+        : props_(handle, suite) {{}}
+    PropertySetAccessor(OfxPropertySetHandle handle, const SuiteContainer& suites)
+        : props_(handle, suites) {{}}
+    // NOLINTEND(bugprone-crtp-constructor-accessibility)
 
-    // Access to underlying PropertyAccessor for advanced use
+    // The underlying PropertyAccessor, for properties these classes do not cover
     PropertyAccessor& props() {{ return props_; }}
     const PropertyAccessor& props() const {{ return props_; }}
+
+    // A copy that forgives a property that the set does not have
+    [[nodiscard]] Derived soft() const {{ return Derived(props_.soft()); }}
 }};
 
 """)
 
+        # A set with the same writer and entries as an earlier set gets an
+        # alias of the earlier set's class, which saves its users compile time.
+        first_set = {}
         # Generate a class for each property set
         for pset_name in sorted(props_by_set.keys()):
             # Derive class name from property set name
             class_name = pset_name.replace(" ", "")
+            pset = props_by_set[pset_name]
+            key = (
+                pset.get("write"),
+                tuple(pset.get("props") or ()),
+                value_types.get(pset_name),
+                pset.get("valueStruct"),
+            )
+            if not pset.get("users") and (same := first_set.get(key)):
+                outfile.write(
+                    f"// {pset_name} has the same properties as {same}\n"
+                    f"using {class_name} = {same};\n\n"
+                )
+                continue
+            first_set.setdefault(key, class_name)
 
-            outfile.write(f"// Property set accessor for: {pset_name}\n")
-            outfile.write(f"class {class_name} : public PropertySetAccessor {{\n")
+            if users := props_by_set[pset_name].get("users"):
+                outfile.write(
+                    f"// Property group accessor for: {pset_name}, part of\n"
+                    + textwrap.fill(
+                        ", ".join(users),
+                        width=90,
+                        initial_indent="//   ",
+                        subsequent_indent="//   ",
+                    )
+                    + "\n"
+                )
+            else:
+                outfile.write(f"// Property set accessor for: {pset_name}\n")
+            outfile.write(
+                f"class {class_name} : public PropertySetAccessor<{class_name}> {{\n"
+            )
             outfile.write("public:\n")
-            outfile.write(f"    using PropertySetAccessor::PropertySetAccessor;\n\n")
+            outfile.write("    using PropertySetAccessor::PropertySetAccessor;\n\n")
 
-            # Track which methods we've generated to avoid duplicates
-            generated_methods = set()
+            # A parameter of several values also takes its default and range
+            # as the struct they form, such as OfxPointD.
+            value_struct = pset.get("valueStruct") and struct_ctype(
+                pset_name, pset["valueStruct"], value_types[pset_name], None
+            )
+
+            set_props = dict.fromkeys(
+                p for p in props_for_set(pset_name, props_by_set) if p in props_metadata
+            )
+            names = method_names(list(set_props), props_metadata)
+            generated_methods = {}  # method name -> property
+            setters = set()  # the properties this side sets
 
             # Generate methods for each property
             for prop in props_for_set(pset_name, props_by_set, name_only=False):
                 propname = prop["name"]
                 write_access = prop["write"]
-                is_host_optional = prop.get("host_optional") == "true"
 
                 # Get property metadata
                 if propname not in props_metadata:
                     continue
 
                 prop_def = props_metadata[propname]
-                method_name = prop_to_method_name(propname)
-                prop_id = get_prop_id(propname)
+                method = names[propname]
+                prop_id = get_prop_id(propname, props_metadata)
 
-                # Skip if we've already generated this method
-                if method_name in generated_methods:
+                # A property listed twice gets its methods only once. Two
+                # properties whose names still clash after keeping their
+                # categories are reported.
+                if method in generated_methods:
+                    if generated_methods[method] != propname:
+                        print(
+                            f"WARNING: {class_name}: {propname} and {generated_methods[method]} "
+                            f"both map to method {method}; skipping {propname}",
+                            file=sys.stderr,
+                        )
                     continue
-                generated_methods.add(method_name)
-
-                # Default for error_if_missing based on whether property is optional
-                # Optional properties default to not erroring, required ones do
-                error_default = "false" if is_host_optional else "true"
+                generated_methods[method] = propname
 
                 # Check if this is a multi-type property
                 types = prop_def.get("type")
                 if isinstance(types, str):
                     types = [types]
+                # In a parameter type's set, a property whose type depends on
+                # the parameter's type takes the parameter's value type alone.
+                narrowed = len(types) > 1 and pset_name in value_types
+                if narrowed:
+                    types = [value_types[pset_name]]
+                    prop_def = {**prop_def, "type": types}
                 is_multitype = len(types) > 1
 
                 dimension = prop_def["dimension"]
@@ -813,25 +1168,34 @@ public:
                     if not is_multitype
                     else None
                 )
+                # PropertyAccessor still sees a narrowed property as multi-type,
+                # so the calls for it give the type and use the Typed variants.
+                value_type = cpp_type and get_cpp_type(
+                    prop_def, include_array=False, getter=True
+                )
+                ids = f"PropId::{prop_id}" + (f", {cpp_type}" if narrowed else "")
+                all_ids = f"PropId::{prop_id}" + (f", {value_type}" if narrowed else "")
+                typed = "Typed" if narrowed else ""
+                # A property whose values form a struct, such as a point, is
+                # read and written as the struct.
+                struct = (
+                    struct_ctype(propname, prop_def["struct"], types[0], dimension)
+                    if "struct" in prop_def
+                    else None
+                )
 
-                # Determine what to generate based on for_host flag
-                # For plugins: getters for host-written, setters for plugin-written
-                # For hosts: setters for host-written, getters for plugin-written
-                generate_getter = False
-                generate_setter = False
+                # Either side reads any property, and sets only those it writes.
+                generate_getter = True
+                generate_setter = write_access in (side, "all")
 
-                if for_host:
-                    # Host accessors: host sets, host reads plugin-written
-                    if write_access in ("host", "all"):
-                        generate_setter = True
-                    if write_access in ("plugin", "all"):
-                        generate_getter = True
-                else:
-                    # Plugin accessors: plugin reads host-written, plugin sets
-                    if write_access in ("host", "all"):
-                        generate_getter = True
-                    if write_access in ("plugin", "all"):
-                        generate_setter = True
+                optional = " (optional)" if prop.get("host_optional") == "true" else ""
+                cname = get_cname(propname, props_metadata)
+                value = (
+                    ""
+                    if cname.removeprefix("k") == propname.removeprefix("k")
+                    else f' ("{propname}")'
+                )
+                outfile.write(f"    // {cname}{value}{optional}\n")
 
                 # Generate getter
                 if generate_getter:
@@ -840,223 +1204,419 @@ public:
                         outfile.write(
                             f"    // Multi-type property (supports: {', '.join(types)})\n"
                         )
-                        outfile.write(f"    template<typename T>\n")
+                        outfile.write("    template<typename T>\n")
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
+                            outfile.write(f"    T {method}() const {{\n")
                             outfile.write(
-                                f"    T {method_name}(bool error_if_missing = {error_default}) const {{\n"
-                            )
-                            outfile.write(
-                                f"        return props_.get<PropId::{prop_id}, T>(0, error_if_missing);\n"
+                                f"        return props_.get<PropId::{prop_id}, T>();\n"
                             )
                         else:
                             # Dimension 0 or > 1: include index parameter
+                            outfile.write(f"    T {method}(int index = 0) const {{\n")
                             outfile.write(
-                                f"    T {method_name}(int index = 0, bool error_if_missing = {error_default}) const {{\n"
+                                f"        return props_.get<PropId::{prop_id}, T>(index);\n"
                             )
-                            outfile.write(
-                                f"        return props_.get<PropId::{prop_id}, T>(index, error_if_missing);\n"
-                            )
-                        outfile.write(f"    }}\n\n")
+                        outfile.write("    }\n\n")
 
                         # Also provide getAll for multi-type (returns vector)
                         if dimension != 1:  # dimension 0 or > 1
-                            outfile.write(f"    template<typename T>\n")
+                            outfile.write("    template<typename T>\n")
                             outfile.write(
-                                f"    std::vector<T> {method_name}All() const {{\n"
+                                f"    std::vector<T> {method}All() const {{\n"
                             )
                             outfile.write(
-                                f"        return props_.getAll<PropId::{prop_id}, T>();\n"
+                                f"        return props_.getAllTyped<PropId::{prop_id}, T>();\n"
                             )
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("    }\n\n")
                     else:
                         # Single-type property
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
-                            outfile.write(
-                                f"    {cpp_type} {method_name}(bool error_if_missing = {error_default}) const {{\n"
-                            )
-                            outfile.write(
-                                f"        return props_.get<PropId::{prop_id}>(0, error_if_missing);\n"
-                            )
-                            outfile.write(f"    }}\n\n")
+                            outfile.write(f"    {value_type} {method}() const {{\n")
+                            outfile.write(f"        return props_.get<{ids}>();\n")
+                            outfile.write("    }\n\n")
+                            if enum := property_enum(prop_def):
+                                getter = ENUM_GETTER_NAMES.get(prop_id, method + "Enum")
+                                outfile.write(
+                                    "    // As an enum, which holds no host string; empty for\n"
+                                    "    // a value the enum doesn't cover\n"
+                                    f"    std::optional<{enum}> {getter}() const {{\n"
+                                    f"        return {enum_function(enum, 'FromName')}({method}());\n"
+                                    "    }\n\n"
+                                )
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(
-                                f"    {cpp_type} {method_name}(int index = 0, bool error_if_missing = {error_default}) const {{\n"
+                                f"    {value_type} {method}(int index = 0) const {{\n"
+                            )
+                            outfile.write(f"        return props_.get<{ids}>(index);\n")
+                            outfile.write("    }\n\n")
+
+                            # ... and every value at once
+                            outfile.write(
+                                f"    std::vector<{value_type}> {method}All() const {{\n"
                             )
                             outfile.write(
-                                f"        return props_.get<PropId::{prop_id}>(index, error_if_missing);\n"
+                                f"        return props_.getAll{typed}<{all_ids}>();\n"
                             )
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("    }\n\n")
+                            if enum := property_enum(prop_def):
+                                outfile.write(
+                                    "    // As enums, leaving out any value the enum doesn't cover\n"
+                                    f"    std::vector<{enum}> {method}Enums() const {{\n"
+                                    f"        std::vector<{enum}> result;\n"
+                                    f"        for (const CStringView& value : {method}All())\n"
+                                    f"            if (auto e = {enum_function(enum, 'FromName')}(value))\n"
+                                    "                result.push_back(*e);\n"
+                                    "        return result;\n"
+                                    "    }\n\n"
+                                )
+                        elif struct:
+                            outfile.write(f"    {struct} {method}() const {{\n")
+                            outfile.write(
+                                f"        return props_.getStruct<PropId::{prop_id}, {struct}>();\n"
+                            )
+                            outfile.write("    }\n\n")
                         else:
                             # Dimension > 1: array getter
-                            array_type = get_cpp_type(prop_def, include_array=True)
-                            outfile.write(
-                                f"    {array_type} {method_name}() const {{\n"
+                            array_type = get_cpp_type(
+                                prop_def, include_array=True, getter=True
                             )
+                            outfile.write(f"    {array_type} {method}() const {{\n")
                             outfile.write(
                                 f"        return props_.getAll<PropId::{prop_id}>();\n"
                             )
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("    }\n\n")
 
                 # Generate setter
                 if generate_setter:
-                    setter_name = "set" + method_name[0].upper() + method_name[1:]
+                    setters.add(propname)
+                    setter_name = "set" + method[0].upper() + method[1:]
 
                     if is_multitype:
                         # Multi-type property - generate templated setter
                         outfile.write(
                             f"    // Multi-type property (supports: {', '.join(types)})\n"
                         )
-                        outfile.write(f"    template<typename T>\n")
+                        outfile.write("    template<typename T>\n")
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
                             outfile.write(
-                                f"    {class_name}& {setter_name}(T value, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(T value) {{\n"
                             )
                             outfile.write(
-                                f"        props_.set<PropId::{prop_id}, T>(value, 0, error_if_missing);\n"
+                                f"        props_.set<PropId::{prop_id}, T>(value);\n"
                             )
-                            outfile.write(f"        return *this;\n")
+                            outfile.write("        return *this;\n")
                         else:
                             # Dimension 0 or > 1: include index parameter
                             outfile.write(
-                                f"    {class_name}& {setter_name}(T value, int index = 0, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(T value, int index = 0) {{\n"
                             )
                             outfile.write(
-                                f"        props_.set<PropId::{prop_id}, T>(value, index, error_if_missing);\n"
+                                f"        props_.set<PropId::{prop_id}, T>(value, index);\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                        outfile.write(f"    }}\n\n")
+                            outfile.write("        return *this;\n")
+                        outfile.write("    }\n\n")
 
                         # Also provide setAll for multi-type
                         if dimension != 1:  # dimension 0 or > 1
                             outfile.write(
-                                f"    // Set all values from a container (vector, array, span, etc.)\n"
+                                "    // Set all values from a container (vector, array, span, etc.)\n"
                             )
                             outfile.write(
-                                f"    // SFINAE: only enabled for container types (not scalars)\n"
+                                "    // SFINAE: only for a container, not a number, string or struct\n"
                             )
                             outfile.write(
-                                f"    template<typename T, typename Container,\n"
+                                "    template<typename T, typename Container,\n"
                             )
                             outfile.write(
-                                f"             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>\n"
+                                "             typename = std::enable_if_t<::openfx::detail::is_value_list_v<Container>>>\n"
                             )
                             outfile.write(
-                                f"    {class_name}& {setter_name}(const Container& values, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(const Container& values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAllTyped<PropId::{prop_id}, T>(values, error_if_missing);\n"
+                                f"        props_.setAllTyped<PropId::{prop_id}, T>(values);\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
 
                             # Also provide initializer_list overload for multi-type
                             outfile.write(
-                                f"    // Set all values from an initializer list (e.g., {{1, 2, 3}})\n"
+                                "    // Set all values from an initializer list (e.g., {1, 2, 3})\n"
                             )
-                            outfile.write(f"    template<typename T>\n")
+                            outfile.write("    template<typename T>\n")
                             outfile.write(
-                                f"    {class_name}& {setter_name}(std::initializer_list<T> values, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(std::initializer_list<T> values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAllTyped<PropId::{prop_id}, T>(values, error_if_missing);\n"
+                                f"        props_.setAllTyped<PropId::{prop_id}, T>(values);\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
                     else:
-                        # Single-type property
+                        # Single-type property. A string setter takes any
+                        # string, as a StringArg.
+                        arg_type, arg = (
+                            ("StringArg", "value.c_str()")
+                            if cpp_type == "const char*"
+                            else (cpp_type, "value")
+                        )
                         if dimension == 1:
                             # Dimension 1: exactly one value, no index needed
+                            if note := SETTER_NOTES.get(prop_id):
+                                outfile.write(f"    // {note}\n")
                             outfile.write(
-                                f"    {class_name}& {setter_name}({cpp_type} value, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}({arg_type} value) {{\n"
                             )
-                            outfile.write(
-                                f"        props_.set<PropId::{prop_id}>(value, 0, error_if_missing);\n"
-                            )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write(f"        props_.set<{ids}>({arg});\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
+                            if is_flag(prop_def):
+                                outfile.write(
+                                    '    // The same from a bool, as "true" or "false"\n'
+                                    "    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>\n"
+                                    f"    {class_name}& {setter_name}(Bool value) {{\n"
+                                    f'        props_.set<{ids}>(value ? "true" : "false");\n'
+                                    "        return *this;\n"
+                                    "    }\n\n"
+                                )
                         elif dimension == 0:
                             # Dimension 0: variable dimension, include index
                             outfile.write(
-                                f"    {class_name}& {setter_name}({cpp_type} value, int index = 0, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}({arg_type} value, int index = 0) {{\n"
                             )
-                            outfile.write(
-                                f"        props_.set<PropId::{prop_id}>(value, index, error_if_missing);\n"
-                            )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write(f"        props_.set<{ids}>({arg}, index);\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
+
+                            # A list that the writer builds one value at a time
+                            if not narrowed:
+                                append_name = "append" + method[0].upper() + method[1:]
+                                outfile.write("    // Add a value after the last one\n")
+                                outfile.write(
+                                    f"    {class_name}& {append_name}({arg_type} value) {{\n"
+                                )
+                                outfile.write(
+                                    f"        props_.set<{ids}>({arg}, props_.getDimension<PropId::{prop_id}>());\n"
+                                )
+                                outfile.write("        return *this;\n")
+                                outfile.write("    }\n\n")
 
                             # Also generate a container/span setter for dimension 0
                             outfile.write(
-                                f"    // Set all values from a container (vector, array, span, etc.)\n"
+                                "    // Set all values from a container (vector, array, span, etc.)\n"
                             )
                             outfile.write(
-                                f"    // SFINAE: only enabled for container types (not scalars)\n"
+                                "    // SFINAE: only for a container, not a number, string or struct\n"
                             )
-                            outfile.write(f"    template<typename Container,\n")
+                            outfile.write("    template<typename Container,\n")
                             outfile.write(
-                                f"             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>\n"
-                            )
-                            outfile.write(
-                                f"    {class_name}& {setter_name}(const Container& values, bool error_if_missing = {error_default}) {{\n"
+                                "             typename = std::enable_if_t<::openfx::detail::is_value_list_v<Container>>>\n"
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values, error_if_missing);\n"
+                                f"    {class_name}& {setter_name}(const Container& values) {{\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write(
+                                f"        props_.setAll{typed}<{ids}>(values);\n"
+                            )
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
 
                             # Also generate an initializer_list overload for dimension 0
                             outfile.write(
-                                f"    // Set all values from an initializer list (e.g., {{1, 2, 3}})\n"
+                                "    // Set all values from an initializer list (e.g., {1, 2, 3})\n"
                             )
                             outfile.write(
-                                f"    {class_name}& {setter_name}(std::initializer_list<{cpp_type}> values, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(std::initializer_list<{cpp_type}> values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values, error_if_missing);\n"
+                                f"        props_.setAll{typed}<{ids}>(values);\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
+
+                            if narrowed and value_struct:
+                                outfile.write(
+                                    "    // Set all values from the parameter's value type\n"
+                                    f"    {class_name}& {setter_name}(const {value_struct}& value) {{\n"
+                                    f"        props_.setAll{typed}<{ids}>(::openfx::detail::toArray(value));\n"
+                                    "        return *this;\n"
+                                    "    }\n\n"
+                                )
+                        elif struct:
+                            outfile.write(
+                                f"    {class_name}& {setter_name}(const {struct}& value) {{\n"
+                            )
+                            outfile.write(
+                                f"        props_.set<PropId::{prop_id}>(value);\n"
+                            )
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
                         else:
-                            # Dimension > 1: array setter
-                            array_type = get_cpp_type(prop_def, include_array=True)
-                            outfile.write(
-                                f"    {class_name}& {setter_name}(const {array_type}& values, bool error_if_missing = {error_default}) {{\n"
+                            # Dimension > 1: array setter, of the type the getter returns
+                            array_type = get_cpp_type(
+                                prop_def, include_array=True, getter=True
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values, error_if_missing);\n"
+                                f"    {class_name}& {setter_name}(const {array_type}& values) {{\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write(
+                                f"        props_.setAll<PropId::{prop_id}>(values);\n"
+                            )
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
 
                             # Also generate an initializer_list overload for dimension > 1
                             outfile.write(
-                                f"    // Set all values from an initializer list (e.g., {{1, 2}})\n"
+                                "    // Set all values from an initializer list (e.g., {1, 2})\n"
                             )
                             outfile.write(
-                                f"    {class_name}& {setter_name}(std::initializer_list<{cpp_type}> values, bool error_if_missing = {error_default}) {{\n"
+                                f"    {class_name}& {setter_name}(std::initializer_list<{cpp_type}> values) {{\n"
                             )
                             outfile.write(
-                                f"        props_.setAll<PropId::{prop_id}>(values, error_if_missing);\n"
+                                f"        props_.setAll<PropId::{prop_id}>(values);\n"
                             )
-                            outfile.write(f"        return *this;\n")
-                            outfile.write(f"    }}\n\n")
+                            outfile.write("        return *this;\n")
+                            outfile.write("    }\n\n")
 
+            write_extra_setters(
+                outfile,
+                class_name,
+                pset,
+                value_types.get(pset_name),
+                value_struct,
+                setters,
+            )
             outfile.write("};\n\n")
 
-        outfile.write("} // namespace openfx\n")
+        outfile.write(f"}} // namespace openfx::{side}::propsets\n")
 
 
-def gen_host_metadata(props_metadata, outfile_path: Path, namespace: str):
+# What a setter sets, where the property's name alone may mislead.
+SETTER_NOTES = {
+    "OfxImageEffectPropOpenCLRenderSupported": (
+        "Rendering with OpenCL buffers, given in kOfxImagePropData"
+    ),
+    "OfxImageEffectPropOpenCLSupported": (
+        "Rendering with OpenCL images, given in kOfxImageEffectPropOpenCLImage"
+    ),
+}
+
+
+def is_flag(prop_def: dict) -> bool:
+    """True for an enum property whose values are "false" and "true", and
+    perhaps "needed", which a setter may also take as a bool."""
+    values = set(prop_def.get("values") or ())
+    return {"false", "true"} <= values <= {"false", "true", "needed"}
+
+
+# The properties that a parameter's range setters set, with the setters' names.
+RANGE_SETTERS = {
+    "setRange": ("OfxParamPropMin", "OfxParamPropMax"),
+    "setDisplayRange": ("OfxParamPropDisplayMin", "OfxParamPropDisplayMax"),
+}
+LABELS = ("OfxPropLabel", "OfxPropShortLabel", "OfxPropLongLabel")
+
+
+def write_extra_setters(
+    outfile,
+    class_name: str,
+    pset: dict,
+    value_type: str | None,
+    value_struct: str | None,
+    setters: set[str],
+) -> None:
+    """Write the setters that go beyond one property's own: setLabels() for
+    a set whose three labels this side sets, setRange() and
+    setDisplayRange() for a numeric parameter type's set, which set the
+    minimum and maximum of each of the parameter's values, with an overload
+    that takes them as the parameter's value struct, if it has one, and an
+    appendPageChild() that takes a parameter's accessor rather than its name."""
+    if "OfxParamPropPageChild" in setters:
+        outfile.write(
+            "    // Add the parameter that a parameter's accessor, as from\n"
+            "    // ParamSet::defineDouble(), describes\n"
+            "    template <class Param, typename = decltype(std::declval<const Param&>().name())>\n"
+            f"    {class_name}& appendPageChild(const Param& param) {{\n"
+            "        // A copy, because the next suite call may end the host's string\n"
+            "        const std::string name(param.name());\n"
+            "        return appendPageChild(name);\n"
+            "    }\n\n"
+        )
+    if all(label in setters for label in LABELS):
+        outfile.write(
+            "    // The label, short label and long label at once\n"
+            f"    {class_name}& setLabels(StringArg label, StringArg shortLabel,\n"
+            "                    StringArg longLabel) {\n"
+            "        props_.set<PropId::OfxPropLabel>(label.c_str());\n"
+            "        props_.set<PropId::OfxPropShortLabel>(shortLabel.c_str());\n"
+            "        props_.set<PropId::OfxPropLongLabel>(longLabel.c_str());\n"
+            "        return *this;\n"
+            "    }\n\n"
+        )
+    if value_type not in ("double", "int"):
+        return
+    count = len(STRUCTS[pset["valueStruct"]]["members"]) if "valueStruct" in pset else 1
+    for name, (low, high) in RANGE_SETTERS.items():
+        if low not in setters or high not in setters:
+            continue
+        if count == 1:
+            comment = f"k{low} and k{high} at once"
+            body = (
+                f"        props_.set<PropId::{low}, {value_type}>(min, 0);\n"
+                f"        props_.set<PropId::{high}, {value_type}>(max, 0);\n"
+            )
+        else:
+            comment = f"k{low} and k{high} of each of the {count} values at once"
+            body = (
+                f"        for (int i = 0; i < {count}; ++i) {{\n"
+                f"            props_.set<PropId::{low}, {value_type}>(min, i);\n"
+                f"            props_.set<PropId::{high}, {value_type}>(max, i);\n"
+                "        }\n"
+            )
+        outfile.write(
+            f"    // {comment}\n"
+            f"    {class_name}& {name}({value_type} min, {value_type} max) {{\n"
+            + body
+            + "        return *this;\n"
+            "    }\n\n"
+        )
+        if value_struct:
+            outfile.write(
+                "    // The same, a value each, from the parameter's value type\n"
+                f"    {class_name}& {name}(const {value_struct}& min,\n"
+                f"        const {value_struct}& max) {{\n"
+                f"        props_.setAllTyped<PropId::{low}, {value_type}>(\n"
+                "            ::openfx::detail::toArray(min));\n"
+                f"        props_.setAllTyped<PropId::{high}, {value_type}>(\n"
+                "            ::openfx::detail::toArray(max));\n"
+                "        return *this;\n"
+                "    }\n\n"
+            )
+
+
+def host_enum_values(name: str, md: dict) -> list[str]:
+    """Return the declared values of a host-defined enum property, checking
+    that they are strings."""
+    values = md.get("values")
+    if not values:
+        raise ValueError(f"{name}: an enum property needs a list of values")
+    for v in values:
+        if not isinstance(v, str):
+            raise TypeError(f"{name}: enum value {v!r} is not a string; quote it")
+    return values
+
+
+def gen_host_metadata(props_metadata: dict, outfile_path: Path, namespace: str) -> None:
     """Generate a metadata header for host-specific properties.
 
     This generates a self-contained header that references openfx::PropType
     and openfx::PropDef from the main OpenFX metadata, but defines its own
-    PropId enum, prop_defs array, and PropTraits in the given namespace.
+    PropId enum, prop_defs array, and PropTraits in the given namespace, and
+    a C name macro per property (k<key>, or the property's `cname`).
     """
     ctypes = {
         "string": "const char*",
@@ -1066,10 +1626,11 @@ def gen_host_metadata(props_metadata, outfile_path: Path, namespace: str):
         "double": "double",
         "pointer": "void*",
     }
+    cnames = {p: md.get("cname", "k" + p) for p, md in props_metadata.items()}
 
     with open(outfile_path, "w") as outfile:
         outfile.write(generated_source_header)
-        outfile.write(f"""
+        outfile.write("""
 #pragma once
 
 #include <array>
@@ -1077,6 +1638,16 @@ def gen_host_metadata(props_metadata, outfile_path: Path, namespace: str):
 #include <openfx/ofxPropsMetadata.h>
 #include <openfx/ofxSpan.h>
 
+// The C name of each property, defined as the OFX headers define theirs, so
+// that C and C++ code use the same constant. The host's own C header may define
+// these names first.
+""")
+        for p, md in props_metadata.items():
+            name = md.get("name", p)
+            outfile.write(
+                f'#ifndef {cnames[p]}\n#define {cnames[p]} "{name}"\n#endif\n'
+            )
+        outfile.write(f"""
 // ============== Host-specific property definitions for {namespace} ==============
 
 namespace {namespace} {{
@@ -1101,12 +1672,17 @@ enum class PropId {{
                 ptype = [ptype]
             type_list = ", ".join(f"openfx::PropType::{t.capitalize()}" for t in ptype)
             outfile.write(
-                f"static constexpr openfx::PropType {p}_types[] = {{{type_list}}};\n"
+                f"inline constexpr openfx::PropType {p}_types[] = {{{type_list}}};\n"
             )
+            if "enum" in ptype:
+                values = ", ".join(f'"{v}"' for v in host_enum_values(p, md))
+                outfile.write(
+                    f"inline constexpr const char* {p}_values[] = {{{values}}};\n"
+                )
         outfile.write("\n")
 
         # prop_defs array
-        outfile.write("constexpr openfx::PropDef prop_defs[] = {\n")
+        outfile.write("inline constexpr openfx::PropDef prop_defs[] = {\n")
         for p in props:
             md = props_metadata[p]
             name = md.get("name", p)
@@ -1115,12 +1691,28 @@ enum class PropId {{
             if isinstance(ptype, str):
                 ptype = [ptype]
             desc = md.get("description", "")
+            if "enum" in ptype:
+                values = (
+                    f"openfx::span<const char* const>({p}_values, {len(md['values'])})"
+                )
+            else:
+                values = "openfx::span<const char* const>()"
             outfile.write(f'  // {p} - "{desc}"\n')
             outfile.write(f'  {{ "{name}",\n')
             outfile.write(
-                f"    openfx::span({p}_types, {len(ptype)}), {dimension}, openfx::span<const char* const>() }},\n"
+                f"    openfx::span<const openfx::PropType>({p}_types, {len(ptype)}), {dimension}, {values} }},\n"
             )
         outfile.write("};\n\n")
+
+        outfile.write(
+            "// A C name defined before this header must have the same value as here\n"
+        )
+        for p in props:
+            name = props_metadata[p].get("name", p)
+            outfile.write(
+                f'static_assert(std::string_view({cnames[p]}) == "{name}");\n'
+            )
+        outfile.write("\n")
 
         # PropTraits
         outfile.write("// Base template (leave undefined - specializations required)\n")
@@ -1135,7 +1727,7 @@ enum class PropId {{
             dimension = md.get("dimension", 1)
             cpp_type = ctypes.get(ptype[0], "void*")
             is_multitype = "true" if len(ptype) > 1 else "false"
-            outfile.write(f"template<>\n")
+            outfile.write("template<>\n")
             outfile.write(f"struct PropTraits<PropId::{p}> {{\n")
             outfile.write(f"  using type = {cpp_type};\n")
             outfile.write(f"  static constexpr bool is_multitype = {is_multitype};\n")
@@ -1143,9 +1735,9 @@ enum class PropId {{
             outfile.write(
                 f"  static constexpr const openfx::PropDef& def = prop_defs[static_cast<size_t>(PropId::{p})];\n"
             )
-            outfile.write(f"}};\n\n")
+            outfile.write("};\n\n")
 
-        outfile.write(f"}}  // namespace properties\n\n")
+        outfile.write("}  // namespace properties\n\n")
 
         # ADL helper
         outfile.write("// ADL helper for openfx::PropertyAccessor lookup\n")
@@ -1157,23 +1749,452 @@ enum class PropId {{
         outfile.write(f"}}  // namespace {namespace}\n")
 
 
+def gen_status_strings(include_dir: Path, outfile_path: Path) -> None:
+    """Generate ofxStatusToString() from the status codes the headers define."""
+    codes = get_status_codes_from_headers(include_dir)
+    first_by_value: dict[int, dict] = {}
+    for code in codes:
+        first_by_value.setdefault(code["value"], code)
+    headers = sorted({code["header"] for code in codes})
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write("\n#pragma once\n\n")
+        outfile.write("".join(f"#include <{header}>\n" for header in headers))
+        outfile.write("""
+// The name of an OfxStatus code, or "Unknown OFX Status". When two names share
+// a code, this returns the name that the headers define first.
+inline const char* ofxStatusToString(OfxStatus s) {
+  switch (s) {
+""")
+        for value in sorted(first_by_value):
+            name = first_by_value[value]["name"]
+            outfile.write(f'    case {name}:\n      return "{name}";\n')
+        outfile.write("""    default:
+      return "Unknown OFX Status";
+  }
+}
+""")
+
+
+def gen_colourspace_list(include_dir: Path, outfile_path: Path) -> None:
+    """Generate kColourspaces from the native config header that ofxColour.h
+    includes."""
+    config = get_native_colourspaces(include_dir)
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write(f"""
+#pragma once
+
+#include <ofxColour.h>
+
+namespace openfx {{
+
+// One colourspace or role of the native config, with the attributes that the
+// config header's macros give it. A role has no encoding of its own, since the
+// config decides which colourspace the role stands for.
+struct ColourspaceInfo {{
+  const char* name;
+  bool isBasic;
+  bool isCore;
+  const char* encoding;
+}};
+
+// Every colourspace and role of {config["identifier"]}, in config header order.
+inline constexpr ColourspaceInfo kColourspaces[] = {{
+""")
+        for cs in config["colourspaces"]:
+            name = cs["name"]
+            encoding = '""' if cs["encoding"] is None else f"{name}Encoding"
+            outfile.write(f"    {{{name}, {name}IsBasic, {name}IsCore, {encoding}}},\n")
+        outfile.write("""};
+
+}  // namespace openfx
+""")
+
+
+def gen_suite_list(include_dir: Path, outfile_path: Path) -> None:
+    """Generate OPENFX_STANDARD_SUITES, the list of every suite version that
+    the C headers define."""
+    suites = get_suites(include_dir)
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write("\n#pragma once\n\n")
+        outfile.writelines(
+            f"#include <{header}>\n" for header in sorted({s["header"] for s in suites})
+        )
+        outfile.write("""
+// Every suite version that the OFX headers define. OPENFX_STANDARD_SUITES(X)
+// expands to X(struct, name macro, version) for each suite, where X is a macro
+// of the caller's, such as OPENFX_DEFINE_SUITE.
+#define OPENFX_STANDARD_SUITES(X) \\
+""")
+        outfile.write(
+            " \\\n".join(
+                f"  X({s['struct']}, {s['name']}, {s['version']})" for s in suites
+            )
+            + "\n"
+        )
+
+
+def enum_function(enum: str, suffix: str) -> str:
+    """Return the name of an enum's conversion function: pixelDepthName for
+    PixelDepth and Name, pixelDepthFromName for FromName."""
+    return lower_first_word(enum) + suffix
+
+
+def gen_enums(include_dir: Path, enums: dict, props_metadata: dict, outfile_path: Path):
+    """Generate an enum class for each enum of get_enums(), with its <name>Name()
+    and <name>FromName() conversions."""
+    texts = {h.name: h.read_text() for h in sorted(include_dir.glob("*.h"))}
+    headers = sorted(
+        {
+            next(h for h, text in texts.items() if re.search(rf"#define\s+{v}\b", text))
+            for enum in enums.values()
+            for v in (value["name"] for value in enum["values"])
+            if v
+        }
+    )
+    with open(outfile_path, "w") as outfile:
+        outfile.write(generated_source_header)
+        outfile.write("""
+#pragma once
+
+// An enum for each set of enum property values that the specification lists,
+// as the `enum` key of each property's @propdef metadata gives it: PixelDepth
+// for kOfxImageEffectPropPixelDepth and the other pixel depth properties, for
+// example. <name>Name() gives the property value for an enumerator, and
+// <name>FromName() the enumerator for a property value, or nothing for a value
+// the enum doesn't cover, such as a host's own. An enum holds no host string, so
+// it stays valid however long a plugin keeps it. The generated accessors read
+// each such property as its enum too, with a getter such as contextEnum().
+
+""")
+        outfile.writelines(f"#include <{header}>\n" for header in headers)
+        outfile.write("""
+#include <cstddef>
+#include <iterator>
+#include <optional>
+#include <string_view>
+
+namespace openfx {
+
+// The property value of each enumerator of an enum, in enumerator order:
+// EnumNames<PixelDepth>::values[std::size_t(PixelDepth::Half)] is kOfxBitDepthHalf.
+template <class Enum>
+struct EnumNames;
+
+// A list of enums, as AllEnums below lists every enum in this header.
+template <class... Enums>
+struct EnumList {};
+
+namespace detail {
+
+template <class Enum>
+constexpr const char* enumName(Enum value) {
+  const auto& values = EnumNames<Enum>::values;
+  const auto i = static_cast<std::size_t>(value);
+  return i < std::size(values) ? values[i] : "";
+}
+
+template <class Enum>
+std::optional<Enum> enumFromName(std::string_view name) {
+  const auto& values = EnumNames<Enum>::values;
+  for (std::size_t i = 0; i < std::size(values); ++i)
+    if (name == values[i])
+      return static_cast<Enum>(i);
+  return std::nullopt;
+}
+
+}  // namespace detail
+""")
+        for name, enum in enums.items():
+            props = [get_cname(p, props_metadata) for p in enum["properties"]]
+            enumerators = ", ".join(v["enumerator"] for v in enum["values"])
+            names = ", ".join(v["name"] or f'"{v["value"]}"' for v in enum["values"])
+            outfile.write(f"""
+{cpp_wrap("// The values of " + ", ".join(props), "// ")}
+{cpp_wrap(f"enum class {name} {{ {enumerators} }};")}
+
+template <>
+struct EnumNames<{name}> {{
+{cpp_wrap(f"  static constexpr const char* values[] = {{{names}}};")}
+}};
+
+constexpr const char* {enum_function(name, "Name")}({name} value) {{
+  return detail::enumName(value);
+}}
+
+inline std::optional<{name}> {enum_function(name, "FromName")}(std::string_view name) {{
+  return detail::enumFromName<{name}>(name);
+}}
+""")
+        outfile.write(f"""
+{cpp_wrap(f"using AllEnums = EnumList<{', '.join(enums)}>;")}
+
+}}  // namespace openfx
+""")
+
+
+def cpp_wrap(line: str, indent: str = "    ") -> str:
+    """Wrap a line of generated C++ at spaces, indenting the lines after the
+    first."""
+    return textwrap.fill(
+        line,
+        width=88,
+        subsequent_indent=indent,
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+
+
+# The version of ofxMetadata.json's format. Raise it for any change that could
+# break a reader, such as a removed or renamed key, or a value of another type.
+METADATA_JSON_VERSION = 1
+
+
+def json_default(values: list[str], types: list[str]) -> list:
+    """Return a property's default values, kept as text in the metadata, as
+    JSON values of the property's type. A property of several types keeps
+    the text."""
+    if types in (["int"], ["bool"]):
+        return [int(v) for v in values]
+    if types == ["double"]:
+        return [float(v) for v in values]
+    return values
+
+
+def camel_case(key: str) -> str:
+    first, *rest = key.split("_")
+    return first + "".join(word.title() for word in rest)
+
+
+def gen_metadata_json(
+    include_dir: Path,
+    propsets: dict,
+    props_by_set: dict,
+    props_by_action: dict,
+    param_types: list[dict],
+    value_types: dict[str, str],
+    props_metadata: dict,
+    value_to_cname: dict[str, str],
+    enums: dict,
+    outfile_path: Path,
+) -> None:
+    """Write the headers' metadata as JSON, for bindings in other languages.
+
+    Properties, actions and parameter types are keyed by their C names, and
+    each gives its string value. Every reference to a property, in a set, a
+    fragment or an action's arguments, is by C name too.
+    """
+    docs = {
+        prop: data["doc"].removeprefix("@brief").strip()
+        for prop, data in extract_all_inline_metadata(include_dir).items()
+    }
+
+    def cname(prop: str) -> str:
+        return get_cname(prop, props_metadata)
+
+    def entry(prop: str, options: dict) -> dict:
+        result = {"name": cname(prop)}
+        if "write" in options:
+            result["write"] = options["write"]
+        if options.get("host_optional") == "true":
+            result["hostOptional"] = True
+        return result
+
+    def entries(items: list[str]) -> list[dict]:
+        return [entry(*parse_prop_entry(item)) for item in items or []]
+
+    def includes(items: list[str]) -> list[str]:
+        return [i.removesuffix("_REF") for i in items or [] if i.endswith("_REF")]
+
+    properties = {}
+    for prop in sorted(props_metadata, key=cname):
+        md = props_metadata[prop]
+        types = md["type"] if isinstance(md["type"], list) else [md["type"]]
+        out = {"value": prop, "type": types}
+        if "typeFrom" in md:
+            out["typeFrom"] = md["typeFrom"]
+        out["dimension"] = md["dimension"]
+        if "dimensionFrom" in md:
+            out["dimensionFrom"] = md["dimensionFrom"]
+        if "values" in md:
+            out["values"] = [
+                {"name": value_to_cname.get(v), "value": v} for v in md["values"]
+            ]
+        if enum := property_enum(md):
+            out["enum"] = enum
+        if "default" in md:
+            out["default"] = json_default(md["default"], types)
+        for key in ("introduced", "deprecated"):
+            if key in md:
+                out[key] = str(md[key])
+        if md.get("hostOptional"):
+            out["hostOptional"] = True
+        if "struct" in md:
+            out["struct"] = md["struct"]
+        out["doc"] = docs[prop]
+        properties[cname(prop)] = out
+
+    property_sets = {}
+    for name in sorted(props_by_set):
+        out = {"write": props_by_set[name]["write"]}
+        if name in value_types:
+            out["valueType"] = value_types[name]
+        if "valueStruct" in props_by_set[name]:
+            out["valueStruct"] = props_by_set[name]["valueStruct"]
+        out["includes"] = includes(propsets[name].get("props"))
+        out["props"] = [
+            entry(p["name"], p)
+            for p in props_for_set(name, props_by_set, name_only=False)
+        ]
+        property_sets[name] = out
+
+    fragments = {
+        name: {
+            "includes": includes(propsets[name + "_DEF"]),
+            "props": entries(fragment["props"]),
+            "users": fragment["users"],
+        }
+        for name, fragment in sorted(get_propset_fragments(propsets).items())
+    }
+
+    # An action is a #define, except the custom parameter interpolation
+    # function, which is a typedef and has no string value.
+    actions = {
+        value_to_cname.get(action, action): {
+            "value": action if action in value_to_cname else None,
+            "inArgs": entries(args.get("inArgs")),
+            "outArgs": entries(args.get("outArgs")),
+        }
+        for action, args in sorted(
+            props_by_action.items(), key=lambda a: value_to_cname.get(a[0], a[0])
+        )
+    }
+
+    param_type_json = {}
+    for param_type in param_types:
+        out = {"value": param_type["value"], "propertySet": param_type["propset"]}
+        if param_type["propset"] in value_types:
+            out["valueType"] = value_types[param_type["propset"]]
+        if struct := props_by_set[param_type["propset"]].get("valueStruct"):
+            out["valueStruct"] = struct
+        param_type_json[param_type["name"]] = out
+
+    colour_config = get_native_colourspaces(include_dir)
+    colour_config["colourspaces"] = [
+        {camel_case(key): value for key, value in colourspace.items()}
+        for colourspace in colour_config["colourspaces"]
+    ]
+
+    metadata = {
+        "formatVersion": METADATA_JSON_VERSION,
+        "generatedBy": "scripts/gen-props.py from include/*.h; do not edit",
+        "properties": properties,
+        "enums": {
+            name: {
+                "properties": [cname(p) for p in enum["properties"]],
+                "values": enum["values"],
+            }
+            for name, enum in enums.items()
+        },
+        "propertySets": property_sets,
+        "fragments": fragments,
+        "actions": actions,
+        "paramTypes": param_type_json,
+        "suites": get_suites(include_dir),
+        "statusCodes": get_status_codes_from_headers(include_dir),
+        "nativeColourConfig": colour_config,
+    }
+    check_metadata_json(metadata, outfile_path.with_name("ofxMetadata.schema.json"))
+    outfile_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
+
+
+def check_metadata_json(metadata: dict, schema_path: Path) -> None:
+    """Check the metadata against its JSON schema, and check that every name
+    it refers to is defined in it, which the schema can't express."""
+    import jsonschema
+
+    schema = json.loads(schema_path.read_text())
+    errors = sorted(
+        jsonschema.Draft202012Validator(schema).iter_errors(metadata),
+        key=lambda e: list(e.absolute_path),
+    )
+    problems = [f"{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in errors]
+
+    props, sets = metadata["properties"], metadata["propertySets"]
+    fragments = metadata["fragments"]
+
+    def check_entries(where: str, entries: list) -> None:
+        problems.extend(
+            f"{where}: unknown property {e['name']}"
+            for e in entries
+            if e["name"] not in props
+        )
+
+    for name, data in sets.items():
+        check_entries(f"propertySets/{name}", data["props"])
+    for name, data in fragments.items():
+        check_entries(f"fragments/{name}", data["props"])
+        problems.extend(
+            f"fragments/{name}: unknown user {u}"
+            for u in data["users"]
+            if u not in sets
+        )
+    for name, data in list(sets.items()) + list(fragments.items()):
+        problems.extend(
+            f"{name}: unknown fragment {i}"
+            for i in data["includes"]
+            if i not in fragments
+        )
+    for name, data in props.items():
+        enum = metadata["enums"].get(data.get("enum"), {"properties": ()})
+        if "enum" in data and name not in enum["properties"]:
+            problems.append(f"properties/{name}: not among the properties of its enum")
+    for name, data in metadata["enums"].items():
+        problems.extend(
+            f"enums/{name}: property {p} has another enum or none"
+            for p in data["properties"]
+            if props.get(p, {}).get("enum") != name
+        )
+    for name, data in metadata["actions"].items():
+        check_entries(f"actions/{name}/inArgs", data["inArgs"])
+        check_entries(f"actions/{name}/outArgs", data["outArgs"])
+    problems.extend(
+        f"paramTypes/{name}: unknown property set {data['propertySet']}"
+        for name, data in metadata["paramTypes"].items()
+        if data["propertySet"] not in sets
+    )
+    if problems:
+        raise ValueError(
+            f"{len(problems)} problem(s) in the metadata JSON:\n  "
+            + "\n  ".join(problems)
+        )
+
+
 def main(args):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     include_dir = Path(script_dir).parent / "include"
     all_props = getPropertiesFromDir(include_dir)
-    logging.info(f'Got {len(all_props)} props from "include" dir')
+    log.info(f'Got {len(all_props)} props from "include" dir')
 
     # All data is now extracted from inline blocks in headers
-    props_by_set = expand_set_props(get_propsets_from_headers(include_dir))
-    props_by_action = get_actions_from_headers(include_dir)
+    propsets = get_propsets_from_headers(include_dir)
+    groups = group_propsets(propsets)
+    props_by_set = expand_propsets(propsets)
+    param_types = get_param_types(include_dir, propsets)
     props_metadata = get_properties_from_headers(include_dir)
+    value_types = param_value_types(param_types, props_by_set, props_metadata)
+    props_by_action = get_actions_from_headers(include_dir)
     value_to_cname = get_string_defines(include_dir)
+    enums = get_enums(props_metadata, value_to_cname)
 
     # Convert action argument property sets to the same format as regular property sets
     action_propsets = actions_to_propsets(props_by_action)
 
-    # Merge action property sets with regular property sets for accessor generation
-    all_propsets = {**props_by_set, **action_propsets}
+    # Merge the action property sets, and the groups that sets share, with the
+    # regular property sets for accessor generation
+    all_propsets = {**props_by_set, **action_propsets, **groups}
 
     if args.verbose:
         print(
@@ -1184,17 +2205,13 @@ def main(args):
         print(" ✔️ ALL OK")
 
     if args.verbose:
-        print(
-            "\n=== Checking: every prop in a set should have metadata"
-        )
+        print("\n=== Checking: every prop in a set should have metadata")
     errs = check_props_by_set(props_by_set, props_by_action, props_metadata)
     if not errs and args.verbose:
         print(" ✔️ ALL OK")
 
     if args.verbose:
-        print(
-            "\n=== Checking: every prop should be used in at least one set"
-        )
+        print("\n=== Checking: every prop should be used in at least one set")
     errs = check_props_used_by_set(props_by_set, props_by_action, props_metadata)
     if not errs and args.verbose:
         print(" ✔️ ALL OK")
@@ -1204,15 +2221,41 @@ def main(args):
     gen_props_metadata(props_metadata, value_to_cname, dest_path / args.props_metadata)
 
     if args.verbose:
+        print(f"=== Generating {args.enums}")
+    gen_enums(include_dir, enums, props_metadata, dest_path / args.enums)
+
+    if args.verbose:
+        print(f"=== Generating {args.status_strings}")
+    gen_status_strings(include_dir, dest_path / args.status_strings)
+
+    if args.verbose:
+        print(f"=== Generating {args.colourspace_list}")
+    gen_colourspace_list(include_dir, dest_path / args.colourspace_list)
+
+    if args.verbose:
+        print(f"=== Generating {args.suite_list}")
+    gen_suite_list(include_dir, dest_path / args.suite_list)
+
+    if args.verbose:
         print(f"=== Generating props by set header {args.props_by_set}")
-    gen_props_by_set(props_by_set, props_by_action, dest_path / args.props_by_set)
+    gen_props_by_set(
+        props_by_set,
+        props_by_action,
+        param_types,
+        props_metadata,
+        dest_path / args.props_by_set,
+    )
 
     if args.verbose:
         print(
             f"=== Generating property set accessor classes for plugins: {args.propset_accessors}"
         )
     gen_propset_accessors(
-        all_propsets, props_metadata, dest_path / args.propset_accessors, for_host=False
+        all_propsets,
+        props_metadata,
+        value_types,
+        dest_path / args.propset_accessors,
+        for_host=False,
     )
 
     if args.verbose:
@@ -1222,8 +2265,24 @@ def main(args):
     gen_propset_accessors(
         all_propsets,
         props_metadata,
+        value_types,
         dest_path / args.propset_accessors_host,
         for_host=True,
+    )
+
+    if args.verbose:
+        print(f"=== Generating {args.metadata_json}")
+    gen_metadata_json(
+        include_dir,
+        propsets,
+        props_by_set,
+        props_by_action,
+        param_types,
+        value_types,
+        props_metadata,
+        value_to_cname,
+        enums,
+        Path(args.metadata_json),
     )
 
 
@@ -1262,19 +2321,44 @@ if __name__ == "__main__":
         help="Generate property metadata into this file",
     )
     parser.add_argument(
+        "--enums",
+        default=dest_path / "ofxEnums.h",
+        help="Generate the enums of the enum properties into this file",
+    )
+    parser.add_argument(
+        "--status-strings",
+        default=dest_path / "ofxStatusStrings.h",
+        help="Generate the status code names into this file",
+    )
+    parser.add_argument(
+        "--colourspace-list",
+        default=dest_path / "ofxColourspaceList.h",
+        help="Generate the native config's colourspace list into this file",
+    )
+    parser.add_argument(
+        "--suite-list",
+        default=dest_path / "ofxSuiteList.h",
+        help="Generate the list of standard suites into this file",
+    )
+    parser.add_argument(
         "--props-by-set",
         default=dest_path / "ofxPropsBySet.h",
         help="Generate props by set metadata into this file",
     )
     parser.add_argument(
         "--propset-accessors",
-        default=dest_path / "ofxPropSetAccessors.h",
+        default=dest_path / "plugin" / "ofxPropSetAccessors.h",
         help="Generate property set accessor classes for plugins into this file",
     )
     parser.add_argument(
         "--propset-accessors-host",
-        default=dest_path / "ofxPropSetAccessorsHost.h",
+        default=dest_path / "host" / "ofxPropSetAccessors.h",
         help="Generate property set accessor classes for hosts into this file",
+    )
+    parser.add_argument(
+        "--metadata-json",
+        default=Path(script_dir).parent / "include" / "ofxMetadata.json",
+        help="Write the headers' metadata, for other language bindings, to this JSON file",
     )
 
     # Subcommand: host-metadata

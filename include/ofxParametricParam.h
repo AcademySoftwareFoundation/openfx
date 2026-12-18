@@ -51,6 +51,7 @@ This indicates the dimension of the parametric param.
     @propdef
     type: int
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropParametricDimension "OfxParamPropParametricDimension"
 
@@ -78,6 +79,7 @@ The openGL transform will be set so that it is an orthographic transform that ma
 'parametric' space, so that 'x' represents the parametric position and 'y' represents the evaluated
 value.
     
+    - Default - NULL, which means the host draws its own default background
     @propdef
     type: pointer
     dimension: 1
@@ -103,6 +105,8 @@ This controls the min and max values that the parameter will be evaluated at.
     @propdef
     type: double
     dimension: 2
+    struct: range
+    default: [0.0, 1.0]
 */
 #define kOfxParamPropParametricRange "OfxParamPropParametricRange"
 

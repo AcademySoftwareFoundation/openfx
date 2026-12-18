@@ -27,6 +27,10 @@ option(OFX_SUPPORTS_CUDARENDER
        "Build examples with support for CUDA GPU rendering" OFF)
 option(PLUGIN_INSTALLDIR "Location to install plugins (default depends on OS)"
        "")
+option(OFX_BUILD_OPENFX_CPP_CHECK
+       "Compile-check the openfx-cpp C++ bindings" ON)
+option(OFX_BUILD_OPENFX_CPP_TESTS
+       "Build the openfx-cpp unit tests and ofxtesthost, with CTest tests" ON)
 
 if(APPLE)
   set(OFX_SUPPORTS_CUDARENDER OFF)
@@ -71,6 +75,15 @@ endif()
 include(OpenFX)
 set_property(GLOBAL PROPERTY OFX_PROJECT_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
+# Where the plugin bundles go in the build tree (see add_ofx_plugin). A host
+# such as ofxtesthost can load the bundles from there without installing them.
+get_property(OFX_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(OFX_MULTI_CONFIG)
+  set(OFX_PLUGIN_BUILD_DIR "${PROJECT_BINARY_DIR}/plugins/$<CONFIG>")
+else()
+  set(OFX_PLUGIN_BUILD_DIR "${PROJECT_BINARY_DIR}/plugins")
+endif()
+
 # C Headers
 set(OFX_HEADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 file(GLOB_RECURSE OFX_HEADER_FILES "${OFX_HEADER_DIR}/*.h")
@@ -82,9 +95,13 @@ endif()
 
 # Build
 enable_testing()
+add_subdirectory(openfx-cpp)
 add_subdirectory(HostSupport)
 add_subdirectory(Support)
 add_subdirectory(contrib/colour)
 if(BUILD_EXAMPLE_PLUGINS)
   add_subdirectory(Examples)
+endif()
+if(OFX_BUILD_OPENFX_CPP_TESTS)
+  add_subdirectory(TestHost)
 endif()

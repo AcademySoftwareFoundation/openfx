@@ -44,7 +44,7 @@ cd Documentation
 This script performs the following steps:
 
 1. Generates property and property-set RST reference pages from inline `@propdef`/`@propset` metadata using `scripts/gen-props-doc.py`
-2. Builds Doxygen documentation from the header files (using `include/doxy-filter.sh` to strip metadata blocks)
+2. Builds Doxygen documentation from the header files (using `include/doxy-filter.sh` to turn each property's metadata into Type, Dimension and Default bullets)
 3. Uses Breathe to collect Doxygen API docs
 4. Builds the final HTML documentation with Sphinx
 
@@ -173,10 +173,12 @@ The Breathe extension bridges Doxygen and Sphinx, enabling:
 Properties, property sets, and actions are documented using inline YAML
 metadata blocks embedded in doxygen comments in the C header files
 (`include/ofx*.h`). These blocks are parsed by `scripts/gen-props.py`
-(to generate C++ metadata headers) and `scripts/gen-props-doc.py` (to
-generate RST reference pages). A doxygen input filter
-(`include/doxy-filter.sh`) strips them from the doxygen output so they
-don't appear in the API reference HTML.
+(to generate C++ metadata headers, and `include/ofxMetadata.json` for
+other languages) and `scripts/gen-props-doc.py` (to generate RST
+reference pages). A doxygen input filter (`include/doxy-filter.sh`)
+turns each `@propdef` block into "Type", "Dimension" and "Default"
+bullets in the API reference, and leaves out its other keys and the
+`@actiondef` blocks.
 
 ### `@propdef` — Property Definitions
 
@@ -203,13 +205,148 @@ Supported YAML fields:
 
 | Field         | Description                                          | Example                              |
 |---------------|------------------------------------------------------|--------------------------------------|
-| `type`        | Property type                                        | `string`, `int`, `double`, `pointer`, `bool`, `enum` |
-| `dimension`   | Number of values (integer or `N`)                    | `1`, `2`, `N`                        |
+| `type`        | Property type, or `valueType` for the parameter's value type (see `@propset`) | `string`, `int`, `double`, `pointer`, `bool`, `enum`, `valueType` |
+| `dimension`   | Number of values (integer or `N`), or `valueStruct` for the parameter's number of values (see `@propset`) | `1`, `2`, `N`, `valueStruct` |
 | `values`      | List of valid enum/string values                     | `["false", "true", "needed"]`        |
 | `default`     | Default value                                        | `"false"`, `0`                       |
 | `introduced`  | Version when this property was added                 | `"1.4"`                              |
 | `deprecated`  | Version when this property was deprecated            | `"1.4"`                              |
-| `cname`       | Override the C macro name (rare, for misnamed props) | `kOfxImageEffectFrameVarying`        |
+| `hostOptional` | A host need not support this property; give it only when true | `true`                  |
+| `struct`      | The struct the values form, in order, for a property of fixed dimension | `point`, `range`, `rect`, `rgb` |
+| `enum`        | Required for `type: enum`: the enum the values belong to, or `none` (see [Enum properties](#enum-properties)) | `PixelDepth`, `none` |
+| `enumerators` | The enum's values in order, and any enumerator names; on one of the enum's properties only (see [Enum properties](#enum-properties)) | `[OfxBitDepthByte, OfxBitDepthShort]` |
+
+A `struct` is one of these, with the C type that holds a property of
+each type it may have:
+
+| `struct` | Dimension | Members      | C type                   |
+|----------|-----------|--------------|--------------------------|
+| `point`  | 2         | x, y         | `OfxPointD`, `OfxPointI` |
+| `range`  | 2         | min, max     | `OfxRangeD`, `OfxRangeI` |
+| `rect`   | 4         | x1, y1, x2, y2 | `OfxRectD`, `OfxRectI` |
+| `rgb`    | 3         | r, g, b      | `OfxRGBColourD`          |
+| `rgba`   | 4         | r, g, b, a   | `OfxRGBAColourD`         |
+| `point3D` | 3        | x, y, z      | none; `Ofx3DPointD`, `Ofx3DPointI` in C++ |
+
+The dimension alone doesn't say which struct two numbers form, so a
+property of two numbers gives `struct` when they are a point or a range.
+The C++ bindings read and write such a property as its C type.
+
+The property's C name and string value come from the `#define` that
+follows the block. `gen-props.py` rejects any other field, and the same
+goes for keys that `@propset` and `@actiondef` blocks don't define.
+
+#### Enum properties
+
+Every property of `type: enum` gives an `enum` key: the name of the enum
+that its values belong to, such as `PixelDepth`, or `none`. The C++
+bindings generate each enum, as an `enum class` in
+`openfx-cpp/include/openfx/ofxEnums.h` with its conversions to and from the
+property values (`pixelDepthName()` and `pixelDepthFromName()`), and give
+each of its properties a getter that reads it as the enum (`depthEnum()`,
+`fieldOrderEnum()`, and `supportedPixelDepthsEnums()` for a list).
+`include/ofxMetadata.json` lists the enums too, for other languages'
+bindings. Several properties may share an enum: `Field` serves
+`kOfxImagePropField`, `kOfxImageEffectPropFieldToRender`,
+`kOfxImageClipPropFieldOrder` and `kOfxImageClipPropFieldExtraction`. An
+enum's name is CamelCase, and its values are those of all its properties.
+
+`enum: none` is for the flags whose values are "false" and "true", which a
+C++ setter also takes as a bool, including
+`kOfxImageEffectPropOpenGLRenderSupported`, which may also be "needed".
+
+An enumerator is named after its value's C name, without the prefix that
+the C names of all the enum's values share, up to a capital letter:
+`kOfxBitDepthByte` gives `PixelDepth::Byte`, and `kOfxImageFieldLower`
+gives `Field::Lower`.
+
+The properties of an enum list the same values in the same order, which is
+the order of the enumerators, unless one of them gives `enumerators`. That
+key lists the enum's values in the order of the enumerators, and each
+property's values must then be among them, in any order. An entry may also
+name its enumerator, as `value: Enumerator`, for a value that has no
+`#define`, or whose enumerator would otherwise be a poor name. `PixelDepth`
+lists its values this way to keep the order its enumerators had before they
+were generated:
+
+```yaml
+    enum: PixelDepth
+    enumerators:
+      - OfxBitDepthByte
+      - OfxBitDepthShort
+      - OfxBitDepthFloat
+      - OfxBitDepthHalf
+      - OfxBitDepthNone
+```
+
+A flag with an enum of its own would name its enumerators, since "false",
+"true" and "needed" have no `#define`:
+
+```yaml
+    enumerators:
+      - "false": Unsupported      # quote "false" and "true", which YAML reads as booleans
+      - "true": Supported
+      - needed: Needed
+```
+
+Code may depend on the order of the enumerators, so add a new value at the
+end. `gen-props.py` stops with an error that says what to change if an enum
+property has no `enum`, if the properties of an enum disagree about its
+values, or if an enumerator has no name or the same name as another.
+
+#### Adding a property
+
+Write the `@propdef` with the `#define`, then add the property to each
+`@propset` or `@actiondef` that has it, and regenerate. For an enum
+property, choose its `enum`:
+
+- **Values that an enum already has.** Give its name. `Field` lists its
+  values in `enumerators`, so a field property may take some of them, as a
+  field order takes three:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values:
+        - OfxFieldNone
+        - OfxFieldLower
+        - OfxFieldUpper
+      enum: Field
+  ```
+
+  If the enum has no `enumerators`, the new property must list the same
+  values, in the same order, as its other properties.
+
+- **Values of their own.** Give a new name; the enum is generated with an
+  enumerator for each value, named after its `#define`, as for
+  `kOfxImageEffectPluginRenderThreadSafety`:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values:
+        - OfxImageEffectRenderUnsafe
+        - OfxImageEffectRenderInstanceSafe
+        - OfxImageEffectRenderFullySafe
+      enum: RenderThreadSafety
+  ```
+
+- **A flag.** Give `enum: none`:
+
+  ```yaml
+      type: enum
+      dimension: 1
+      values: ["false", "true"]
+      enum: none
+  ```
+
+To add a value to an existing enum property, define its `#define` and add
+it at the end of the property's `values`. If the enum has `enumerators`, add
+the value at the end of that list too; if not, add it to every property of
+the enum, or give `enumerators` on one of them, listing the old values in
+their order and the new value after them. Hand-written C++ that switches on
+the enum, such as `bytesPerChannel()` for `PixelDepth`, needs a case for the
+new enumerator; compilers warn about a switch that misses one.
 
 ### `@propset` — Property Set Definitions
 
@@ -229,13 +366,31 @@ are standalone `/** ... */` comments, not attached to a `#define`.
 ```
 
 - `write:` sets the default write permission (`plugin` or `host`)
+- `valueType:`, only in a parameter type's set, gives the type of the
+  parameter's values (`int`, `double`, `string` or `pointer`, or
+  `bool` for an `int` that holds 0 or 1). Properties whose type
+  depends on the parameter's type, such as `OfxParamPropDefault` and
+  `OfxParamPropMin`, give `type: valueType` in their `@propdef`,
+  meaning they have the same type as the param's valueType.
+- `valueStruct:`, only in the set of a parameter type with several
+  values, gives the struct they form, as `struct` does for a property:
+  `point`, `rgb`, `rgba` or `point3D`. The C API has no struct for a 3D
+  point, so the C++ bindings define `Ofx3DPointD` and `Ofx3DPointI`. The
+  generated accessors set the default and the ranges from the struct too.
+  Properties with one value for each of the parameter's values, such as
+  `OfxParamPropDefault` and `OfxParamPropDimensionLabel`, give
+  `dimension: valueStruct` in their `@propdef`, meaning they have as many
+  values as the set's `valueStruct` has members, or one if it has none.
 - Each property in `props:` can be followed by `|` and comma-separated
   modifiers:
   - `write=host` (or `plugin`, or `all` for both) — override the write
     permission for this property
-  - `host_optional=true`, or `optional` for short — mark a property the
-    set may lack, which the generated C++ accessors then read and write
-    without treating its absence as an error
+  - `optional`, or `host_optional=true` — mark a property the host may
+    leave out of the set, which the generated C++ accessors then read
+    and write without treating its absence as an error. Write `optional`
+    for a property the host writes, as in action arguments, and
+    `host_optional=true` for one the plugin writes, where `optional`
+    alone could be taken to mean the plugin need not set it.
 
 ### `@propsetdef` — Reusable Property Lists
 
@@ -243,22 +398,23 @@ When multiple property sets share a common subset of properties, use
 `@propsetdef` to define the shared list, then reference it with `_REF`:
 
 ```c
-/** @propsetdef ParamsCommon
+/** @propsetdef ParamCommon
     - OfxPropType
     - OfxPropName
     - OfxPropLabel
 */
 
-/** @propset IntParam
+/** @propset ParamInteger
     write: plugin
+    valueType: int
     props:
-      - ParamsCommon_REF
+      - ParamCommon_REF
       - OfxParamPropDefault
 */
 ```
 
-`ParamsCommon_REF` expands to all the properties listed in the
-`ParamsCommon` `@propsetdef` block.
+`ParamCommon_REF` expands to all the properties listed in the
+`ParamCommon` `@propsetdef` block.
 
 ### `@actiondef` — Action Argument Definitions
 
@@ -305,3 +461,52 @@ Run `scripts/gen-props.py` to validate the metadata. It checks that:
 - All property names referenced in `@propset` and `@actiondef` blocks
   have corresponding `@propdef` definitions
 - No duplicate property or property set names exist
+
+### `include/ofxMetadata.json` — the Metadata for Other Languages
+
+`scripts/gen-props.py` also writes all of this metadata, with what it
+reads from the headers' `#define`s, to `include/ofxMetadata.json`, so
+that bindings in other languages need not parse the headers. Like the
+generated C++ headers it is committed, and the release's include
+archive carries it. Everything is keyed by C name (`kOfxPropLabel`),
+and gives its string value (`OfxPropLabel`) as `value`:
+
+- `properties`: each property's `type` (a list), `dimension` (0 for any
+  number), and, where it has them, `typeFrom` (`valueType` for a property
+  that takes the parameter's value type), `dimensionFrom` (`valueStruct`
+  for a property with one value for each of the parameter's values, whose
+  `dimension` is then 0), `values` (each enum value's C name,
+  or null if no `#define` gives it, and string value), `enum`, `default`,
+  `introduced`, `deprecated`, `hostOptional` and `struct`; and `doc`, the
+  text of its doxygen comment.
+- `enums`: each enum, by name, with the C names of its `properties` and
+  its `values`, in enumerator order: each value's C name (or null), string
+  value and `enumerator`, the enumerator's name, which the C++ bindings
+  use and other languages' bindings can use too. An enum property
+  without `enum` has `enum: none` in its metadata.
+- `propertySets`: each set's `write` side, its parameter type's
+  `valueType` and `valueStruct` if it is one, the fragments it `includes`, and its
+  `props`, in order, with the fragments expanded. Each entry gives the
+  property's C name, the side that writes it, and `hostOptional` where
+  a host may leave it out.
+- `fragments`: each `@propsetdef`, with the sets that use it.
+- `actions`: each action's `inArgs` and `outArgs`.
+  `CustomParamInterpFunc`, the custom parameter interpolation function,
+  is a typedef rather than a `#define`, so its `value` is null.
+- `paramTypes`: each parameter type's property set, value type and
+  value struct.
+- `suites`, `statusCodes` and `nativeColourConfig`: the suite versions,
+  the status codes and the native colour config's colourspaces.
+
+`formatVersion` goes up with any change that could break a reader:
+removing or renaming a key, or changing what a value means or its type.
+Adding a key is not such a change, so readers should ignore keys they
+don't know.
+
+`include/ofxMetadata.schema.json` is a JSON Schema (draft 2020-12) for
+the file. It rejects keys it doesn't define, so that the generator and
+the schema stay in step: a new key in the JSON needs a matching change
+to the schema. A reader that validates the file should use the schema
+from the same release. `scripts/gen-props.py` checks its output against
+the schema before writing it, and also checks that every property,
+fragment and property set the JSON refers to is defined in it.
