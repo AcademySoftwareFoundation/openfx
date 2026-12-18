@@ -1027,6 +1027,18 @@ namespace OFX {
         return st;
       }
 
+      /// the project window, in canonical coordinates
+      static OfxRectD projectWindow(const Instance& instance)
+      {
+        OfxRectD rod;
+        double width, height;
+        instance.getProjectOffset(rod.x1, rod.y1);
+        instance.getProjectSize(width, height);
+        rod.x2 = rod.x1 + width;
+        rod.y2 = rod.y1 + height;
+        return rod;
+      }
+
       /// calculate the default rod for this effect instance
       OfxRectD Instance::calcDefaultRegionOfDefinition(OfxTime  time,
                                                        OfxPointD   /*renderScale*/) const
@@ -1036,9 +1048,8 @@ namespace OFX {
         // figure out the default contexts
         if(
            _context == kOfxImageEffectContextGenerator) {
-          // generator is the extent
-          rod.x1 = rod.y1 = 0;
-          getProjectExtent(rod.x2, rod.y2);
+          // generator is the project window
+          rod = projectWindow(*this);
         }                                     
         else if(_context == kOfxImageEffectContextFilter ||
                 _context == kOfxImageEffectContextPaint) {
@@ -1063,13 +1074,15 @@ namespace OFX {
         }
         else if(_context == kOfxImageEffectContextGeneral
                 ) {
-          // general context is the union of all the non optional clips
+          // general context is the union of the connected clips that are not
+          // optional, and of Source if it is connected
           bool gotOne = false;
           for(std::map<std::string, ClipInstance*>::const_iterator it=_clips.begin();
               it!=_clips.end();
               ++it) {
             ClipInstance *clip = it->second;
-            if(!clip->isOutput() && (!clip->isOptional() || (clip->getConnected() && clip->getName() == kOfxImageEffectSimpleSourceClipName))) {
+            if(!clip->isOutput() && clip->getConnected() &&
+               (!clip->isOptional() || clip->getName() == kOfxImageEffectSimpleSourceClipName)) {
               if(!gotOne)
                 rod = clip->getRegionOfDefinition(time);
               else
@@ -1079,9 +1092,8 @@ namespace OFX {
           }
             
           if(!gotOne) {
-            /// no non optionals? then be the extent
-            rod.x1 = rod.y1 = 0;
-            getProjectExtent(rod.x2, rod.y2);
+            /// none connected? then be the project window
+            rod = projectWindow(*this);
           }
             
         }
