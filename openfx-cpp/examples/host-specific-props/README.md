@@ -1,21 +1,19 @@
-# Host-Extensible Property System
+# Host-Specific Properties
 
-This directory contains examples showing how OpenFX hosts can define custom properties that plugins can access with full type safety, without modifying OpenFX core code.
+This example shows how a host can define its own properties, so that plugins can
+use them through `PropertyAccessor` with the same compile-time checks as the
+standard properties. It doesn't require any change to the OpenFX headers.
 
 ## Overview
 
-The OpenFX C++ property system supports **host-extensible properties** through C++17 `auto` template parameters and argument-dependent lookup (ADL). This allows hosts to:
+The host lists its properties in a YAML file, and generates a header from it with
+`scripts/gen-props.py host-metadata`. The header defines the properties in the
+host's own namespace. The host ships the header to plugin developers, who include
+it and use the properties by `PropId`, as in `get<myhost::PropId::...>()`.
 
-- Define custom properties in their own namespace
-- Provide the same type safety as standard OpenFX properties
-- Maintain zero coupling with OpenFX core code
-- Give plugins optional access to host-specific features
+### How it works
 
-Hosts just need to ship a `HOST-props.yml` and the corresponding generated header with the plugins in a unique namespace. Plugins include the generated header and get the same type safety provided by the built-in property accessors. The  `gen-props.py` script takes a `host-metadata` command to generate the props metadata header from a HOST-props.yml.
-
-### Key Mechanism: ADL (Argument-Dependent Lookup)
-
-The `PropertyAccessor` uses `template<auto id>` to accept any enum type:
+`PropertyAccessor` uses `template<auto id>` to accept any enum type:
 
 ```cpp
 template<auto id>
@@ -25,7 +23,8 @@ auto get() {
 }
 ```
 
-The `PropTraits_t` type alias uses decltype + ADL:
+`PropTraits_t` finds the traits for an enum value through argument-dependent lookup
+(ADL):
 
 ```cpp
 template<auto id>
@@ -46,7 +45,9 @@ template<PropId id>
 properties::PropTraits<id> prop_traits_helper(std::integral_constant<PropId, id>);
 ```
 
-When the compiler sees `prop_traits_helper(std::integral_constant<myhost::PropId, ...>{})`, ADL finds the `myhost::prop_traits_helper` function because the argument type (`std::integral_constant<myhost::PropId, ...>`) is associated with the `myhost` namespace.
+For a `myhost::PropId`, the argument type is
+`std::integral_constant<myhost::PropId, ...>`. That type is associated with the
+`myhost` namespace, so the compiler finds `myhost::prop_traits_helper`.
 
 ## For Hosts: Defining Custom Properties
 
@@ -98,10 +99,10 @@ python scripts/gen-props.py host-metadata \
 Besides the C++ metadata, the header defines a C name for each property, as
 the OFX headers do for their properties: `#define kMyHostViewerProcess
 "com.example.myhost.ViewerProcess"`. The C name is `k` followed by the
-property's key, unless the property has a `cname:` key to override it. Each
-definition is guarded by `#ifndef`, so a host C header that defines the same
-names can be included first, and a `static_assert` checks that the two
-definitions agree.
+property's key, unless the property has a `cname:` key. If the host also has a C
+header that defines the same names, include that one first. The generated header
+doesn't redefine them, and a `static_assert` checks that the two definitions are
+the same.
 
 ### Step 3: Distribute Header to Plugin Developers
 
@@ -123,7 +124,7 @@ MyHostSDK/
 #include <myhost/myhostPropsMetadata.h> // Host-specific
 ```
 
-### Step 2: Use Properties with Type Safety
+### Step 2: Use the Properties
 
 ```cpp
 using namespace openfx;
@@ -145,22 +146,23 @@ void describe(OfxImageEffectHandle effect, const SuiteContainer& suites) {
 }
 ```
 
-### Step 3: Handle Missing Properties Gracefully
+### Step 3: Handle Missing Properties
 
-Host properties do not exist when running in other hosts, and every call is
-strict: reading or writing a property that a host doesn't have will throw
-`PropertyNotFoundException`. To read or write a property that may be missing:
+Other hosts don't have your host's properties. By default, reading or writing a
+property that a host doesn't have throws `PropertyNotFoundException`. To read or
+write a property that may be missing:
 
 ```cpp
-// Method 1: soft() returns a copy of the accessor that reads a missing property
-// as 0, 0.0, "" or nullptr, depending on its type, and ignores writes to it
+// Method 1: soft() returns a copy of the accessor. If the property is missing or
+// has no values, a read returns 0, 0.0, "" or nullptr, depending on its type.
+// Writing a missing property does nothing.
 CStringView path = props.soft().get<myhost::PropId::MyHostProjectPath>();
 if (!path.empty()) {
   // Use the value
 }
 
-// Method 2: find() returns std::nullopt for a missing property, to tell a
-// missing property from an empty one
+// Method 2: find() returns std::nullopt if the property is missing or has no
+// values, so you can tell that from an empty string
 if (auto name = props.find<myhost::PropId::MyHostNodeName>()) {
   // Use *name
 }
@@ -172,8 +174,8 @@ if (props.exists<myhost::PropId::MyHostNodeColor>()) {
 }
 ```
 
-`soft()` and `find()` forgive only a missing property. Any other failure,
-such as a bad handle or a value of the wrong type, still throws.
+Any other failure, such as a bad handle or a value of the wrong type, still
+throws an exception from `soft()` and `find()`.
 
 ## Examples
 

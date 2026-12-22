@@ -1,11 +1,8 @@
-# OFX API Wrapper Logging System
+# Logging in openfx-cpp
 
+`openfx/ofxLog.h` is a small thread-safe logger with `{}`-style formatting.
 
-## Overview
-
-The OFX API Wrapper provides a lightweight, thread-safe customizable logging system. It supports very simple `fmt`-style formatting.
-
-## Basic Usage
+## Basic usage
 
 ```cpp
 #include "openfx/ofxLog.h"
@@ -23,20 +20,11 @@ openfx::Logger::warn("Memory usage: {}MB", memory_usage);
 openfx::Logger::error("Failed to process item {} in category {}", item_id, category);
 ```
 
-## Log Levels
+## Log levels
 
-The logging system supports four log levels, from lowest to highest severity:
-
-- **Debug**: Detailed diagnostic messages, useful during development
-- **Info**: General information messages
-- **Warning**: Warning messages that don't prevent operation
-- **Error**: Error messages indicating failures
-
-A fifth level, **Off**, is higher than all of them. No message is logged at that level, so
-setting it silences the log.
-
-By default, `Logger::debug` messages are filtered out. Use `setLevel`/`getLevel` to control the
-minimum level that gets logged:
+There are four levels, from lowest to highest: `Debug`, `Info`, `Warning` and `Error`. The
+default level is `Info`, so debug messages aren't logged. `setLevel` sets the lowest level to
+log, and `Level::Off` turns logging off:
 
 ```cpp
 // Only log warnings and errors
@@ -51,15 +39,21 @@ openfx::Logger::setLevel(openfx::Logger::Level::Off);
 openfx::Logger::Level current = openfx::Logger::getLevel();
 ```
 
-Messages below the current level are dropped before they are formatted or passed to the log
-handler, so filtered-out `debug` calls are cheap.
+Messages below the current level are not formatted or passed to the log handler, but their
+arguments are still evaluated. If an argument takes a long time to compute, check the level
+first:
 
-## Logging to a File
+```cpp
+if (openfx::Logger::getLevel() <= openfx::Logger::Level::Debug)
+  openfx::Logger::debug("State: {}", describeState());
+```
 
-Most hosts send a plugin's standard output nowhere, so `logToFile` appends the log to a file
-instead. Each message is written as one line with the local time to the millisecond, the thread
-and the level. Each line is flushed as it is written, so if the host crashes, the last message
-is still in the file:
+## Logging to a file
+
+Many hosts discard a plugin's standard output. `logToFile` appends the log to a file instead.
+Each message is one line, with the local time to the millisecond, the thread and the level.
+Each line is flushed as it is written, so the last message is in the file even if the host
+crashes:
 
 ```cpp
 openfx::Logger::logToFile("/tmp/myplugin.log");  // false if it can't be opened
@@ -70,25 +64,25 @@ openfx::Logger::logToFile("/tmp/myplugin.log");  // false if it can't be opened
 2026-10-25 06:00:13.519 0x1d2c3 debug OfxImageEffectActionRender -> kOfxStatOK
 ```
 
-To let whoever is debugging decide, use `logToFileFromEnvironment`. It logs to a file only
-when an environment variable chosen by the plugin gives a file, and then also sets the level to
-Debug. Call it once, early, such as from `OfxGetPlugin`:
+`logToFileFromEnvironment` lets a user turn this on without rebuilding the plugin. If the
+environment variable is set to a file path, it logs to that file and sets the level to Debug.
+Call it once, early, for example from `OfxGetPlugin`:
 
 ```cpp
 openfx::Logger::logToFileFromEnvironment("MYPLUGIN_LOG");
 ```
 
-## Tracing a Plugin's Actions
+## Tracing a plugin's actions
 
 At debug level, `ImageEffectPlugin` and `InteractPlugin` log each action before handling it,
-and log the returned status afterwards, including the status for a thrown exception. Actions
-sent to an overlay are marked `interact`. If a host crashes or misbehaves, the log then shows
-which action was in progress, and what each earlier action returned.
+and then log the status it returned. This includes the status returned for an exception.
+Actions sent to an overlay are marked `interact`. If a host crashes, the log shows which action
+was in progress and what the earlier ones returned.
 
-To also log what each render was asked to do, record the parameter names as they're defined,
-with `ParamSet::rememberNames`, and log `ParamSet::valuesChanged`. That gives every value that
-isn't at its default, as `name=value`, on one line. If a render never finishes, the last such
-line is enough to try that render again:
+You can also log the parameter values used for each render. Record the parameter names as you
+define them, with `ParamSet::rememberNames`, and log `ParamSet::valuesChanged`. It returns every
+value that isn't at its default, as `name=value`, on one line. If a render never finishes, you
+can use the last such line to try it again:
 
 ```cpp
 // In describeInContext
@@ -102,26 +96,27 @@ if (Logger::getLevel() <= Logger::Level::Debug)
   Logger::debug("render at {}: {}", time, effect.params().valuesChanged(params_, time));
 ```
 
-The level check avoids reading the values when the log would drop the line anyway. A spatial
-parameter with a normalised default is listed even when it's left at that default, because its
-value, in canonical coordinates, is compared with a default in normalised coordinates.
+The level check avoids reading the values if the line won't be logged. A spatial parameter with
+a normalised default is always listed, because its value is in canonical coordinates and its
+default is in normalised coordinates.
 
 ## Thread IDs
 
-When several renders run at once, or the host sends an action while the plugin is still
-handling another, it matters which thread logged each line. The default and file handlers put
-the thread's ID on every line, as the system's debugger shows it: lldb's thread ID on macOS (in
-hex, as lldb writes it), the kernel thread ID (gdb's LWP) on Linux, and `GetCurrentThreadId()`
-on Windows. A line in the log can then be matched with a thread in the debugger.
+The default and file handlers include the ID of the thread that logged each line, in the same
+form as the system's debugger: lldb's thread ID on macOS (in hex), the kernel thread ID (gdb's
+LWP) on Linux, and `GetCurrentThreadId()` on Windows. You can use it to follow one of several
+renders that run at the same time, or to find the thread in the debugger.
+
 `Logger::threadId()` returns the calling thread's ID. A custom handler runs on the thread that
-logged the message, so the handler can call `threadId()` too.
+logged the message, so it can call `threadId()` too.
 
-## Custom Log Handlers
+## Custom log handlers
 
-You can customize where and how log messages are processed by providing your own log handler:
+To send the messages somewhere else, set a log handler. `setLogHandler(nullptr)` restores the
+default.
 
 ```cpp
-// A custom log handler, which here writes to a file in its own format
+// Write to a file in a different format
 std::shared_ptr<std::ofstream> logfile = 
     std::make_shared<std::ofstream>("application.log", std::ios::app);
     
@@ -155,9 +150,10 @@ openfx::Logger::setLogHandler(
 );
 ```
 
-## String Formatting
+## String formatting
 
-The logging system includes a simple string formatting utility that uses `{}` placeholders, similar to `std::format`:
+Each `{}` in a message is replaced by the next argument, as in `std::format`, but format
+specifiers such as `{:x}` aren't supported:
 
 ```cpp
 // Single placeholder
@@ -170,9 +166,9 @@ openfx::Logger::info("Transfer completed: {} bytes in {} seconds", bytes, second
 std::string msg = openfx::format("User {} logged in from {}", username, ip_address);
 ```
 
-## Default Log Format
+## Default log format
 
-The default log handler formats messages as:
+The default log handler writes messages as:
 
 ```
 [YYYY-MM-DD HH:MM:SS][LEVEL][THREAD] Message
@@ -186,40 +182,25 @@ For example, on macOS:
 [2025-02-28 14:30:47][ERROR][0x1d2c3] Failed to connect to database
 ```
 
-## Thread Safety
+## Thread safety
 
-The logging system is thread-safe and can be used from multiple threads simultaneously. A mutex
-guards the handler and the context while a message is prepared, but the handler runs outside
-the lock, so a handler may itself log or read the context. A handler may be called from several
-threads at once, so it must serialize its own output if that matters.
+You can log from several threads at once. The handler is called without a lock held, so it can
+log messages itself, but it may also be called from several threads at once. A custom handler
+must use a lock if its output needs one.
 
-## Performance Considerations
+## Exceptions
 
-- The logging system is designed to be lightweight, but frequent logging can impact performance
-- When using custom log handlers, consider implementing buffering for high-volume logging
-- A message is formatted only if its level passes the filter, but its arguments are evaluated
-  either way, so consider checking the level before computing an expensive argument:
+A log call never throws. If formatting a message or running the handler throws an exception, the
+message is lost. You can therefore log anywhere, including in a function that is called through
+a C function pointer, where an exception must not escape.
 
-```cpp
-if (openfx::Logger::getLevel() <= openfx::Logger::Level::Debug) {
-    openfx::Logger::debug("Detailed debug info: {}", expensive_to_compute_string());
-}
-```
-
-## Integration with Error Handling
-
-A log call never throws. Any exception from formatting the message or from the log handler is
-swallowed and the message is lost, so logging is safe anywhere, even in a function called
-through a C function pointer, where an exception must not escape.
-
-The logging system is designed to work well with the OFX API Wrapper's exception system:
+To log an `OfxException`:
 
 ```cpp
 try {
     // Some operation
 } catch (const openfx::OfxException& e) {
-    openfx::Logger::error("API error occurred: {} (code: {})", e.what(), e.code());
-    // Handle the exception
+    openfx::Logger::error("{} (status {})", e.what(), e.code());
 }
 ```
 

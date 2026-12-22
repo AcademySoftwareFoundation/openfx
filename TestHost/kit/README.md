@@ -71,27 +71,26 @@ bin/ofxtesthost --string-lifetime next-call /path/to/YourPlugin.ofx.bundle
 The host describes the plugin, creates an instance, renders a 64x64 ramp
 through it and unloads it. Under each rule, every string the host returns is
 a copy in its own memory, and that memory is made inaccessible when the rule
-says the string has expired. A plugin that reads a string after it expires
-crashes at the read, and the host prints the plugin, the action and a
+says the string has expired. If a plugin reads a string after it expires, it
+crashes immediately, and the host prints the plugin, the action and a
 backtrace (on macOS and Linux; on Windows the process just ends). If a plugin
 passes an expired string back to the host, for instance by setting a property
-to that string, the host refuses the call with a warning. If the run
-completes with no such output, the plugin respects that rule, at least on the
-code paths this run took.
+to that string, the call fails and the host logs a warning. If neither happens,
+the plugin follows that rule, at least in the code that this run used.
 
 Try each rule, strictest first: `next-call`, `same-value`, `entry-call`. To
 cover more of the plugin, use `--plugin ID` to pick one plugin from a bundle
-that holds several, `--param NAME=VALUE` to set parameters (which also sends
+that has several, `--param NAME=VALUE` to set parameters (which also sends
 InstanceChanged), `--frames 0-9` for a sequence, `--interact` with `--pen` and
-`--draw` to drive an overlay, `--verbose` to trace every action, and
+`--draw` to test an overlay, `--verbose` to log every action, and
 `--help` for the rest. `--dump-props` prints every property of the plugin's
 descriptor, clips and params, including those the host gives a default, so
-that you can compare two versions of a plugin with `diff`. Inputs can be PPM or PFM files (`--in`), and
-`--out` writes the result.
+that you can compare two versions of a plugin with `diff`. Inputs can be PPM or
+PFM files (`--in`), and `--out` writes the result.
 
 ## Testing a host
 
-TestProps checks the host instead. Install
+Use the TestProps plugin to test a host. Install
 `plugins/example-TestProps.ofx.bundle` where your host finds plugins, or add
 the `plugins` directory to `OFX_PLUGIN_PATH`. Edit `config/ofxtest.toml` to
 choose the rule to check, then set `OPENFX_TEST_CONFIG` to the file's full
@@ -120,17 +119,16 @@ string audit (same-value): 202 strings checked, 0 expired early, 0 kept by point
 
 TestProps also passes each of its own string values to the host as a
 temporary copy, which is made inaccessible as soon as the call returns. A host
-that kept the pointer instead of copying the string crashes when it later
-reads the string, inside the host's own code. A host that passes that pointer
-back to the plugin is reported.
+that kept the pointer instead of copying the string will crash when it reads the
+string later. TestProps also logs an error if the host passes that pointer back to
+it.
 
 ### With AddressSanitizer
 
-The audit compares the string's bytes, so a host that frees a string too
-early but leaves the memory unchanged can still pass. The AddressSanitizer
-build of TestProps catches that as well: reading the freed string is
-reported as a heap use after free, with the stack where the host freed the
-string.
+The audit compares the text of the strings, so it can't detect a host that frees a
+string too early if the memory hasn't changed. The AddressSanitizer build of
+TestProps can: it reports a heap use after free when it reads the string, with the
+stack where the host freed it.
 
 The host itself need not be built with AddressSanitizer, but on macOS and
 Linux the host must be started with the sanitizer runtime already loaded. In
@@ -176,5 +174,5 @@ options override the file, and an unknown key produces a warning.
 Please post what you find on
 [issue #273](https://github.com/AcademySoftwareFoundation/openfx/issues/273):
 your host or plugin, the platform, the rule, and the log lines or backtrace.
-A rule your software can't meet without a lot of work is as useful to hear
-about as a crash.
+Please also say if it would take a lot of work for your software to follow one of
+the rules.
