@@ -56,70 +56,79 @@ Layout
 The headers are in three directories: one for plugins and hosts alike, one
 for plugins only and one for hosts only. Each directory has its own namespace.
 
-``openfx/`` (namespace ``openfx``), for plugins and hosts
-    Property metadata (``ofxPropsMetadata.h``, ``ofxPropsBySet.h``); the
-    type-safe ``PropertyAccessor`` (``ofxPropsAccess.h``); ``CStringView``,
-    the string type returned by ``PropertyAccessor``'s getters
-    (``ofxCStringView.h``); ``SuiteContainer`` (``ofxSuites.h``); pixel sizes,
-    and views of an image's pixels (``ofxPixels.h``); an enum for each enum
-    property's values, such as ``PixelDepth`` and ``Context``, generated from
-    the metadata (``ofxEnums.h``); colour management styles and the native
-    config's colourspaces (``ofxColourspaces.h``); exceptions; logging; status
-    strings; rect, point and per-clip property-name helpers (``ofxMisc.h``);
-    canonical and pixel coordinates, and rectangle arithmetic
-    (``ofxCoords.h``); ``GuardedText``, a string copy whose memory can be made
-    inaccessible, for test tools (``ofxGuardedText.h``); and the span shim.
+``openfx/`` (namespace ``openfx``), for plugins and hosts:
 
-``openfx/plugin/`` (namespace ``openfx::plugin``), for plugins only
-    RAII ``Image`` and ``Clip`` wrappers for the image effect suite
-    (``ofxImage.h``, ``ofxClip.h``); ``ImageEffect``, ``ActionArgs`` and
-    ``ImageMemory`` for an effect handle (``ofxEffect.h``); ``ParamSet`` and
-    a class per parameter type (``ofxParam.h``); wrappers for the message,
-    progress, memory, multithread and timeline suites (``ofxMessage.h``,
-    ``ofxProgress.h``, ``ofxMemory.h``, ``ofxMultiThread.h``,
-    ``ofxTimeLine.h``); ``PixelProcessor``, which runs a kernel over a render
-    window on the host's threads (``ofxProcessing.h``); ``Interact`` and the
-    ``InteractPlugin`` dispatcher for overlays (``ofxInteract.h``), with ``Draw`` for the OFX 1.5 draw suite
-    (``ofxDraw.h``); the ``ImageEffectPlugin`` action dispatcher, with
-    ``PluginEntry`` and ``PluginEntries`` to export it (``ofxPluginBase.h``);
-    and the generated accessor classes for each property set, in
-    ``openfx::plugin::propsets``: getters for every property, and setters for
-    the properties that the plugin writes.
+* ``ofxPropsAccess.h``: the type-safe ``PropertyAccessor``
+* ``ofxPropsMetadata.h`` and ``ofxPropsBySet.h``: property metadata
+* ``ofxEnums.h``: an enum for each enum property's values, such as
+  ``PixelDepth`` and ``Context``, generated from the metadata
+* ``ofxCStringView.h``: ``CStringView``, the string type that
+  ``PropertyAccessor``'s getters return
+* ``ofxSuites.h``: ``SuiteContainer``
+* ``ofxPixels.h``: pixel sizes, and views of an image's pixels
+* ``ofxCoords.h``: canonical and pixel coordinates, and rectangle arithmetic
+* ``ofxColourspaces.h``: colour management styles and the native config's
+  colourspaces
+* ``ofxExceptions.h``, ``ofxLog.h`` and ``ofxStatusStrings.h``: exceptions,
+  logging and status strings
+* ``ofxMisc.h``: helpers for rectangles, points and per-clip property names
+* ``ofxSpan.h``: ``std::span``, or a substitute before C++20
+* ``ofxGuardedText.h``: ``GuardedText``, a string copy whose memory can be made
+  inaccessible, for test tools
 
-``openfx/host/`` (namespace ``openfx::host``), for hosts only
-    ``PropertySet``, a property store driven by the metadata, with an
-    ``OfxPropertySuiteV1`` over it for plugins and another for the host's own
-    use (``ofxPropertySet.h``); ``PluginBinary``,
-    which loads a plugin binary or bundle and lists its plugins, and the
-    standard plugin search paths (``ofxPluginBinary.h``); default memory,
-    multithread, message, progress and timeline suites
-    (``ofxDefaultSuites.h``); ``Host``, the ``OfxHost`` struct with its
-    property set and suites (``ofxHost.h``); ``Plugin``, which drives one
-    plugin through its main entry point (``ofxPlugin.h``); the effect model
-    (parameters, clips, images, descriptors, and an abstract
-    ``EffectInstance`` that sends the actions) with the image effect and
-    parameter suites over it (``ofxEffect.h``); ``Strings``, which keeps the
-    strings the suites return for as long as the chosen lifetime requires,
-    where the choices are the lifetimes proposed in OpenFX issue #273
-    (``ofxStringLifetime.h``); the overlay model
-    (``InteractDescriptor``, ``InteractInstance``, and drivers for the draw,
-    pen, key and focus actions) with the interact suite over it
-    (``ofxInteract.h``); the abstract ``DrawContext``, which a host implements
-    behind ``OfxDrawSuiteV1`` (``ofxDrawSuiteHost.h``); and the generated
-    accessor classes in ``openfx::host::propsets``: getters for every property,
-    and setters for the properties that the host writes.
+``openfx/plugin/`` (namespace ``openfx::plugin``), for plugins only:
 
-Code in ``openfx/`` takes the suites it needs as arguments, so it works the
-same in a plugin, with the host's suites, and in a host, with its own.
-``plugin/`` and ``host/`` each have an ``ofxPropSetAccessors.h`` with the same
-class names; the namespace tells them apart.
+* ``ofxPluginBase.h``: the ``ImageEffectPlugin`` action dispatcher, and
+  ``PluginEntry`` and ``PluginEntries`` to export it
+* ``ofxEffect.h``: ``ImageEffect``, ``ActionArgs`` and ``ImageMemory``
+* ``ofxClip.h`` and ``ofxImage.h``: RAII ``Clip`` and ``Image`` wrappers
+* ``ofxParam.h``: ``ParamSet``, and a class for each parameter type
+* ``ofxProcessing.h``: ``PixelProcessor``, which runs a kernel over a render
+  window on the host's threads
+* ``ofxInteract.h`` and ``ofxDraw.h``: ``Interact`` and the ``InteractPlugin``
+  dispatcher for overlays, and ``Draw`` for the OFX 1.5 draw suite
+* ``ofxMessage.h``, ``ofxProgress.h``, ``ofxMemory.h``, ``ofxMultiThread.h`` and
+  ``ofxTimeLine.h``: wrappers for the other suites
+* ``ofxPropSetAccessors.h``: the generated accessor class for each property set,
+  in ``openfx::plugin::propsets``, with getters for every property and setters
+  for the properties that the plugin writes
+
+``openfx/host/`` (namespace ``openfx::host``), for hosts only:
+
+* ``ofxHost.h``: ``Host``, the ``OfxHost`` struct with its property set and
+  suites
+* ``ofxPropertySet.h``: ``PropertySet``, a property store driven by the metadata,
+  with the property suite
+* ``ofxPluginBinary.h``: ``PluginBinary``, which loads a plugin binary or bundle
+  and lists its plugins, and the standard plugin search paths
+* ``ofxPlugin.h``: ``Plugin``, which calls a plugin's main entry point
+* ``ofxEffect.h``: the effect model (parameters, clips, images, descriptors, and
+  an abstract ``EffectInstance`` that sends the actions), with the image effect
+  and parameter suites
+* ``ofxInteract.h``: the overlay model (``InteractDescriptor`` and
+  ``InteractInstance``, which send the draw, pen, key and focus actions), with
+  the interact suite
+* ``ofxDrawSuiteHost.h``: the draw suite, and the abstract ``DrawContext`` that a
+  host implements for it
+* ``ofxDefaultSuites.h``: default memory, multithread, message, progress and
+  timeline suites
+* ``ofxStringLifetime.h``: ``Strings``, which sets how long the strings that the
+  suites return stay valid, using the lifetimes proposed in OpenFX issue #273
+* ``ofxPropSetAccessors.h``: the generated accessor class for each property set,
+  in ``openfx::host::propsets``, with getters for every property and setters for
+  the properties that the host writes
+
+Code in ``openfx/`` takes the suites it needs as arguments, so a plugin can
+pass the host's suites and a host can pass its own. ``plugin/`` and ``host/``
+each have an ``ofxPropSetAccessors.h`` with the same class names; the
+namespace tells them apart.
 
 Four programs in the OpenFX tree use the bindings and serve as their tests:
 ``TestHost/`` (a command-line host built on the host side),
 ``Examples/TestProps/`` (a plugin that checks a host's property sets against
 the metadata), ``Examples/CppGain/`` (a gain filter that uses only the
-plugin-side wrappers and calls no suite directly) and
-``openfx-cpp/examples/minimal-plugin/minimal.cpp``, the plugin below.
+plugin-side wrappers) and ``openfx-cpp/examples/minimal-plugin/minimal.cpp``,
+the plugin below.
 
 Writing a plugin
 ----------------
@@ -172,11 +181,11 @@ Here is the complete plugin, a brightness filter on float RGBA images, from
 The examples in this guide leave out the namespaces. ``minimal.cpp`` refers to
 the plugin side through an alias, ``namespace ofx = openfx::plugin;``, as in
 ``ofx::ImageEffect``. A ``using namespace openfx::plugin;`` also works, but
-then names such as ``Image`` and ``Clip`` clash with any of the plugin's own.
+then names such as ``Image`` and ``Clip`` can clash with the plugin's own.
 
 ``Examples/CppGain/cppgain.cpp`` is a fuller version of the same plugin, with
 every pixel depth, multithreading, progress reporting, abort checks, OFX 1.5
-colour management and Metal render. It too calls no suite directly.
+colour management and Metal render.
 
 A plugin can also change its parameters' properties on an instance, typically
 in ``instanceChanged``, to hide controls that don't apply or to change their
@@ -216,27 +225,27 @@ and each property name includes the clip's name. ``ClipPreferencesOutArgs``
 adds setters that take the clip's name, alongside the generated setters:
 ``out.as<ClipPreferencesOutArgs>().setClipComponents(kOfxImageEffectOutputClipName, kOfxImageComponentRGBA)``,
 and likewise ``setClipDepth``, ``setClipPAR`` and
-``setClipPreferredColourspaces``. An effect that may have no input connected
-should set the components of its output clip. With no input to follow, a host
-may offer the output no components at all.
+``setClipPreferredColourspaces``. If an effect can run with no input
+connected, it should set the components of its output clip. The host then has
+no input to take them from, and may not offer any.
 
-``getRegionsOfInterest`` and ``getFramesNeeded`` give their results in the
-same way, one property per input clip.
-``RegionsOfInterestOutArgs::setClipRoI(clip, region)`` sets the region that
-the effect needs of a clip, and
+``getRegionsOfInterest`` and ``getFramesNeeded`` also return their results in
+one property per input clip.
+``RegionsOfInterestOutArgs::setClipRoI(clip, region)`` sets the region the
+effect needs from a clip, and
 ``FramesNeededOutArgs::setClipFrameRanges(clip, {{time - 1, time + 1}})`` sets
-the ranges of frames that it needs. Like ``ClipPreferencesOutArgs``, both are
-property set accessors, with ``props()`` and ``soft()``.
+the ranges of frames it needs. Both classes have ``props()`` and ``soft()``,
+as ``ClipPreferencesOutArgs`` does.
 
 Render code works in pixels, while regions of definition and interest are
 canonical. ``openfx/ofxCoords.h`` converts between the two with the render
 scale and pixel aspect ratio: ``toPixel`` and ``toCanonical`` for points,
 ``toPixelEnclosing`` for a canonical rectangle, which it rounds outwards to
 the pixels that cover it, and ``toCanonical`` for a pixel rectangle. It also
-has ``intersection``, ``boundingBox`` and ``isEmpty`` for rectangles. These
-treat empty rectangles as ``ofxsCoords.h`` in openfx-supportext does, so a
-plugin ported from it keeps its behaviour: converting an empty rectangle, or
-intersecting two rectangles that are apart, gives ``{0, 0, 0, 0}``, and two
+has ``intersection``, ``boundingBox`` and ``isEmpty`` for rectangles. They
+treat empty rectangles the same way as ``ofxsCoords.h`` in openfx-supportext,
+so a plugin ported from it behaves as before: converting an empty rectangle,
+or intersecting two rectangles that are apart, gives ``{0, 0, 0, 0}``, and two
 rectangles that meet along an edge intersect in an empty rectangle on that
 edge.
 
@@ -244,41 +253,43 @@ A plugin may change its tiles and GPU render support on an instance, typically
 in ``instanceChanged``: ``effect.instance().setSupportsTiles(false)``. Until
 it does, the instance has the values from the descriptor.
 
-``hostProps()`` returns the host's own properties, such as
-``hostProps().supportsOverlays()``. The plugin fetches the suites in the Load
-action, so override ``load()`` to check what the host supports. ``setHost()``
-isn't virtual.
+``hostProps()`` returns the host's properties, such as
+``hostProps().supportsOverlays()``. It needs the property suite, which the
+plugin fetches in the Load action, so override ``load()`` to check what the
+host supports. (``setHost()`` isn't virtual.)
 
 A plugin that declares GPU render support calls ``renderDevice(in)`` in each
 render to get the API the host has enabled (``RenderDevice::Api::Metal``,
 ``Cuda``, ``OpenCL``, ``OpenGL`` or ``Cpu``) and the host's command queue or
 stream. Each image's ``data()`` is then that API's memory, such as an
 ``id<MTLBuffer>``. The properties that enable an API are optional, so
-``renderDevice`` reads them softly and returns ``Cpu`` if the host sets none
-of them. CppGain renders float RGBA on Metal this way.
+``renderDevice`` returns ``Cpu`` if the host sets none of them. CppGain
+renders float RGBA on Metal this way.
 
 A GPU support flag's setter also takes a bool:
-``desc.setCudaRenderSupported(true)``. Only a bool converts; a string such as
-``"false"`` is still the value itself. ``setOpenCLRenderSupported()`` declares
-render with OpenCL buffers, which come in ``kOfxImagePropData``, and
-``setOpenCLSupported()`` render with OpenCL images, which come in
-``kOfxImageEffectPropOpenCLImage`` (``Image::openCLImage()``), where ``data()`` is
-null.
+``desc.setCudaRenderSupported(true)``. A string such as ``"false"`` is stored
+unchanged. ``setOpenCLRenderSupported()`` declares support for OpenCL buffers,
+which the host passes in ``kOfxImagePropData``. ``setOpenCLSupported()``
+declares support for OpenCL images, which the host passes in
+``kOfxImageEffectPropOpenCLImage``. Get an OpenCL image with
+``Image::openCLImage()``; its ``data()`` is null.
 
 Pixels and render loops
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-``Image::pixels()`` reads the properties that address an image's pixels once
-and returns a ``PixelView``, so render threads make no suite calls.
-``view.at(x, y)`` is the address of a pixel, or null outside the image's bounds,
-as Support's ``getPixelAddress``. ``view.as<float, 4>()`` gives a
-``TypedPixelView<float, 4>``, which checks once that the image holds float RGBA
-pixels and then addresses them with no checks: ``row(y)`` and ``pixel(x, y)``. A
-missing image gives an empty view, whose ``at()`` is null everywhere.
+``Image::pixels()`` returns a ``PixelView``, which reads the image's address,
+bounds and row bytes once, so that render threads don't need to call the
+property suite. ``view.at(x, y)`` returns the address of a pixel, or null
+outside the image's bounds, like Support's ``getPixelAddress``.
+``view.as<float, 4>()`` checks that the image holds float RGBA pixels and
+returns a ``TypedPixelView<float, 4>``, whose ``row(y)`` and ``pixel(x, y)`` do
+no further checks. A missing image gives an empty view, whose ``at()`` always
+returns null.
 
-``PixelProcessor`` (``ofxProcessing.h``) runs a kernel over a render window on the
-host's threads, as Support's ``ImageProcessor`` does, without a class per
-kernel. The first image is the destination, and the rest are sources:
+``PixelProcessor`` (``ofxProcessing.h``) runs a kernel over a render window on
+the host's threads. It does the same job as Support's ``ImageProcessor``, but
+you don't need to write a class for each kernel. The first image is the
+destination, and the rest are sources:
 
 .. code-block:: cpp
 
@@ -290,46 +301,50 @@ kernel. The first image is the destination, and the rest are sources:
        },
        dst, src);
 
-* The kernel gets a pointer to each image's pixel, and the pixel's ``x`` and
-  ``y`` first if it takes them. A source pointer is null where the source has
-  no pixel, as ``getPixelAddress`` returns null outside an image.
-* ``forEachRow()`` calls a kernel once per run of a row instead, with the run's
-  start, length and first pixel in each image, for a kernel with its own loop.
-* Images of different types go in as ``TypedPixelView`` objects:
+* The kernel is passed a pointer to the pixel in each image. If it takes two
+  more arguments before the pointers, they are the pixel's ``x`` and ``y``. A
+  source pointer is null where the source has no pixel.
+* ``forEachRow()`` is for a kernel that has its own loop. It calls the kernel
+  once for each run of pixels in a row, with the run's start, its length and
+  its first pixel in each image.
+* For images of different types, pass ``TypedPixelView`` objects:
   ``forEachPixel(window, op, dst.as<float, 4>(), mask.as<const float, 1>())``.
-* The window is clipped to the destination's bounds. Rows are split into bands
-  as Support splits them, about one thread per 4096 pixels up to the CPU
-  count, and a single band runs on the calling thread. ``setMaxThreads()`` and
-  ``setMinPixelsPerThread()`` change the split.
-* With the effect, the processor checks for abort once per row and returns
-  false once the host asks it to stop. The result is ``[[nodiscard]]``, so
-  that a render can't miss that it stopped early.
+* The window is clipped to the destination's bounds. The rows are split into
+  bands in the same way as in Support: about one thread per 4096 pixels, up to
+  the number of CPUs. If there is only one band, it runs on the calling
+  thread. ``setMaxThreads()`` and ``setMinPixelsPerThread()`` change the
+  split.
+* If you pass the effect, the processor checks for abort once per row, and
+  returns false if the host asked it to stop. The result is ``[[nodiscard]]``,
+  so the compiler warns if a render ignores it.
 
-The kernel is a template parameter, so it is inlined into the loop over each
-row, and each row is split into runs in which every source is present or
-absent throughout, so a test of a source pointer costs nothing. That loop
-steps a pointer through each image by a constant number of channels, which
-lets the compiler vectorize it: single-threaded, a gain or a blend runs as
-fast as a hand-written loop. Capture the kernel's parameters by value. Each
-thread runs a copy of the kernel, so it can't be mutable, and a large table
-should be captured by reference.
+The kernel is a template parameter, so the compiler can inline it into the loop
+over each row. Each row is split into runs of pixels in which every source is
+either present or missing for the whole run, so testing a source pointer for
+null adds no cost per pixel. The loop advances a pointer into each image by a
+constant number of channels, which lets the compiler vectorize it.
+Single-threaded, a gain or a blend runs as fast as a hand-written loop.
 
-``multiThreadRows(suites, window, fn)`` (``ofxMultiThread.h``) makes the same
-split for code that runs its own loops, calling ``fn(band)`` for each band.
-Without the multithread suite, ``multiThread()`` and ``multiThreadRows()`` run
-on the calling thread, and ``numCPUs()`` returns 1.
+Capture the kernel's parameters by value. Each thread runs its own copy of the
+kernel, so the kernel can't be mutable. Capture a large table by reference.
 
-One contiguous band per thread, the default, suits a kernel that costs about
-the same on every row, such as a gain or a blend. When the cost varies from row
-to row, as for a blur whose radius grows across the image or a kernel that
-skips empty rows, the thread with the costliest band finishes last while the
-others wait. ``setRowsPerChunk(k)`` then has each thread take the next ``k``
-rows, again and again until none are left, so that the threads finish within
-about a chunk of each other. The thread count is still ``rowBandCount()``'s,
-or the number of chunks if that is smaller, and the abort checks, the
-exceptions and the inlined loops are the same as with bands.
-``multiThreadRows()`` takes the setting in a ``RowSplit``, along with
-``minPixelsPerThread`` and ``maxThreads``:
+``multiThreadRows(suites, window, fn)`` (``ofxMultiThread.h``) splits a window
+in the same way for code that has its own loops, and calls ``fn(band)`` for
+each band. If the host has no multithread suite, ``multiThread()`` and
+``multiThreadRows()`` run on the calling thread, and ``numCPUs()`` returns 1.
+
+By default, each thread gets one contiguous band of rows. That works well for a
+kernel that costs about the same on every row, such as a gain or a blend. If the
+cost varies from row to row, as in a blur whose radius grows across the image or
+a kernel that skips empty rows, the thread with the most expensive band finishes
+last while the others wait. In that case, call ``setRowsPerChunk(k)``. Each
+thread then takes ``k`` rows at a time until none are left, so all the threads
+finish at about the same time.
+
+``rowBandCount()`` still sets the number of threads, but there are never more
+threads than chunks. Abort checks and exceptions work as they do with bands, and
+the kernel's loops are still inlined. ``multiThreadRows()`` takes the setting in
+a ``RowSplit``, along with ``minPixelsPerThread`` and ``maxThreads``:
 
 .. code-block:: cpp
 
@@ -342,42 +357,48 @@ exceptions and the inlined loops are the same as with bands.
    multiThreadRows(suites(), window, [&](const OfxRectI& rows) { blurRows(rows); },
                    split);
 
-Start with 8 rows. In a benchmark on 1920x1080 and 3840x2160 float RGBA
-images over 10 threads, chunks of 1 to 16 rows ran kernels whose cost per row
-grows linearly or quadratically with y 1.6 to 2 times as fast as bands. Chunks
-of 32 or 64 rows gave back part of that gain, since the threads finish up to
-a chunk apart, and there the last chunks held the costliest rows. On a
-uniform gain, chunks of 4 to 64 rows ran up to 10% faster than bands, on a
-CPU whose cores run at two speeds, while single rows were 5 to 13% slower.
+Start with 8 rows. In a benchmark on 1920x1080 and 3840x2160 float RGBA images
+with 10 threads:
 
-By default the bands run on the host's threads, through the multithread
-suite. ``setExecutor(exec)`` runs a processor's bands with another executor,
-and ``multiThreadRows(exec, suites, window, fn)`` does the same for
-``multiThreadRows()``. An executor is any callable ``exec(nBands, band)`` that
-calls ``band(index, count)`` for each index in ``[0, count)``, where count is
-nBands or fewer, returns once every band has returned, and rethrows a band's
-exception once no band is still running. ``HostExecutor(suites)`` is the
-default, and ``InlineExecutor`` runs the bands one after another on the
-calling thread. The executor changes neither the split into bands nor the
-abort checks, and the kernel's loops stay inlined: the executor gets the band
-through one indirect call per band. A single band always runs on the calling
-thread.
+* For kernels whose cost per row grows linearly or quadratically with y, chunks
+  of 1 to 16 rows were 1.6 to 2 times as fast as bands. Chunks of 32 or 64 rows
+  gained less, because the last chunks held the most expensive rows.
+* For a uniform gain, on a CPU with cores of two speeds, chunks of 4 to 64 rows
+  were up to 10% faster than bands. Single rows were 5 to 13% slower.
 
-Prefer the host's threads. The host knows what else it is running: when it
-renders several frames at once, or other effects alongside this one, it can
-share its threads among them, whereas a private pool assumes that it has every
-CPU, and several such pools, or one pool used by several render threads,
-oversubscribe the machine. A private pool may pay off where a host's
-multithread suite starts new threads for every call, which can cost a hundred
-microseconds or more a call, against tens for a pool. That matters when a
-render calls the processor many times on small windows, and much less for
-large windows. For a small window, one thread (``setMaxThreads(1)``) is
-often faster than any of them.
+By default the bands run on the host's threads, through the multithread suite.
+To run them somewhere else, call ``setExecutor(exec)`` on the processor, or use
+``multiThreadRows(exec, suites, window, fn)``.
 
-A plugin's own pool needs only a few lines to become an executor. With a pool
-whose ``submit(task)`` returns a ``std::future<void>``, this runs band 0 on the
-calling thread and the rest on the pool, and waits for every band even after
-one throws, since the bands refer to the caller's stack:
+An executor is any callable ``exec(nBands, band)`` that:
+
+* calls ``band(index, count)`` for each index in ``[0, count)``, where ``count``
+  is ``nBands`` or fewer
+* returns after every band has returned
+* if a band throws, waits for the bands that are still running and then rethrows
+  the exception
+
+``HostExecutor(suites)`` is the default. ``InlineExecutor`` runs the bands one
+after another on the calling thread. The executor doesn't affect how the rows
+are split, the abort checks or the inlining of the kernel's loops; it adds one
+indirect call per band. A single band always runs on the calling thread.
+
+Use the host's threads if you can. The host knows what else it is running, so
+when it renders several frames or effects at once it can share its threads among
+them. A private pool assumes that it has every CPU to itself, so several pools,
+or one pool used by several render threads, will oversubscribe the machine.
+
+A private pool can help if the host's multithread suite starts new threads for
+every call. That can take a hundred microseconds or more, compared with tens of
+microseconds for a pool. The difference matters if a render calls the processor
+many times on small windows, and much less for large windows. For a single small
+window, one thread (``setMaxThreads(1)``) is often the fastest choice.
+
+It takes only a few lines to use a plugin's own pool as an executor. This
+example is for a pool whose ``submit(task)`` returns a ``std::future<void>``.
+It runs band 0 on the calling thread and the rest on the pool. If a band
+throws, it still waits for the others, because they refer to the caller's
+stack:
 
 .. code-block:: cpp
 
@@ -406,18 +427,19 @@ one throws, since the bands refer to the caller's stack:
                              .setExecutor(onPool)
                              .forEachPixel<float, 4>(window, kernel, dst, src);
 
-Don't use it from one of the pool's own threads: a task that waits for tasks
-queued behind it can leave the pool with no thread free to run them.
+Don't use this executor from one of the pool's own threads. If every thread in
+the pool is waiting for tasks that are still in the queue, the pool deadlocks.
 
 Per-instance state
 ~~~~~~~~~~~~~~~~~~
 
-``ImageEffectPluginWithState<State>`` is an ``ImageEffectPlugin`` whose instances
-each keep a ``State``. The dispatcher makes it before ``createInstance()``, from
-the ``ImageEffect`` if ``State`` has such a constructor, keeps it in
-``kOfxPropInstanceData``, and deletes it after ``destroyInstance()``, or when
-``createInstance()`` fails. ``state(effect)`` returns it, and throws on a
-descriptor, which has none:
+If you derive from ``ImageEffectPluginWithState<State>``, each instance of the
+plugin has its own ``State`` object. The dispatcher creates it before
+``createInstance()``, passing the ``ImageEffect`` to its constructor if the
+constructor takes one. It deletes the object after ``destroyInstance()``, or if
+``createInstance()`` fails. ``state(effect)`` returns the object, and throws if
+``effect`` is a descriptor. The object's address is stored in
+``kOfxPropInstanceData``, so don't use that property for anything else:
 
 .. code-block:: cpp
 
@@ -428,20 +450,19 @@ descriptor, which has none:
        const std::vector<float>& table = state(effect).table;
        ...
 
-A host may run several actions on one instance at once, render in
-particular, so state that changes after ``createInstance()`` needs its own
-locking.
+A host may run several actions on one instance at the same time, especially
+render, so use a lock for any state that changes after ``createInstance()``.
 
 Parameter and clip changes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Unless a plugin overrides ``instanceChanged()``, InstanceChanged goes to
 ``changedParam(effect, name, in)`` or ``changedClip(effect, name, in)``, as in
-Support. The name is a copy, so a hook may make any suite call and still use
-it. ``in`` is the action's arguments, from which a hook reads the time, the
-reason and the render scale: ``in.time()``, ``in.changeReasonEnum()`` (a
-``ChangeReason``: ``UserEdited``, ``PluginEdited`` or ``Time``, or empty for a
-reason the specification doesn't list) and ``in.renderScale()``.
+Support. The name is a copy, so it stays valid whatever suite calls the hook
+makes. ``in`` has the time, the reason and the render scale: ``in.time()``,
+``in.changeReasonEnum()`` (a ``ChangeReason``: ``UserEdited``,
+``PluginEdited`` or ``Time``, or empty for a reason the specification doesn't
+list) and ``in.renderScale()``.
 
 .. code-block:: cpp
 
@@ -453,28 +474,29 @@ reason the specification doesn't list) and ``in.renderScale()``.
      return kOfxStatOK;
    }
 
-The hooks get the strict accessor, since the specification requires every
-InstanceChanged in-arg, so reading one that a host leaves out throws. A plugin
-that tolerates such a host reads through ``in.soft()`` (see
-`Missing properties`_):
+The specification requires a host to set all of these arguments, so reading
+one that is missing throws an exception. To support a host that leaves some
+out, read them through ``in.soft()`` (see `Missing properties`_):
 
 .. code-block:: cpp
 
    ChangeReason reason = in.soft().changeReasonEnum().value_or(ChangeReason::UserEdited);
 
-A property whose values are strings that the specification lists, such as
-the context, an image's field or a pixel depth, also has an enum getter:
-``contextEnum()``, ``fieldEnum()``, ``fieldToRenderEnum()``, ``fieldOrderEnum()``,
-``changeReasonEnum()``, ``depthEnum()``, ``componentsEnum()``,
-``preMultiplicationEnum()`` and the like. A list of such values has one that
-returns a ``std::vector`` of the enums, such as ``supportedPixelDepthsEnums()``,
-which leaves out any value the enum doesn't cover. An enum holds no host
-string, so it stays valid after the next suite call. The enums and their
-conversions to and from the property values, such as ``pixelDepthName()`` and
-``pixelDepthFromName()``, are generated in ``ofxEnums.h``, and each getter
-returns an empty ``std::optional`` for a value the enum doesn't cover. The
-flags whose values are "false" and "true" have no enum; their setters also
-take a bool.
+For some string properties, such as the context, an image's field or a pixel
+depth, the specification lists the possible values. These properties also have a
+getter that returns an enum: ``contextEnum()``, ``fieldEnum()``,
+``fieldToRenderEnum()``, ``fieldOrderEnum()``, ``changeReasonEnum()``,
+``depthEnum()``, ``componentsEnum()``, ``preMultiplicationEnum()`` and so on.
+The getter returns an empty ``std::optional`` for a value that isn't in the
+enum. If the property is a list, such as the supported pixel depths, the getter
+(``supportedPixelDepthsEnums()``) returns a ``std::vector`` of enums and leaves
+out any value that isn't in the enum.
+
+Unlike a string from the host, an enum is still valid after the next suite call.
+The enums are generated in ``ofxEnums.h``, with functions that convert them to
+and from the property values, such as ``pixelDepthName()`` and
+``pixelDepthFromName()``. Flags whose values are "false" and "true" have no
+enum, but their setters also take a bool.
 
 Several plugins, and a main entry of your own
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -490,11 +512,10 @@ own instance, ``setHost`` and main entry, as with ``PluginEntry``:
    OfxPlugin* OfxGetPlugin(int nth) { return Entries::get(nth); }
 
 ``PluginEntries`` builds each plugin's ``OfxPlugin`` struct from the class's
-``kIdentifier`` and version, and constructs the plugin itself, so each class
-must be complete where ``PluginEntries`` lists it: include the headers that
-define the classes, not just declare them. A bundle can keep each plugin in a
-file of its own and list them all in one file that defines the two exported
-functions.
+``kIdentifier`` and version, and constructs the plugin. It needs the full
+class definitions, not just forward declarations. You can put each plugin in
+its own source file, with the class definition in a header, and list them all
+in the file that defines the two exported functions.
 
 To port a C plugin one action at a time, keep your own main entry and pass the
 ported actions to ``dispatch()``. ``dispatch()`` fetches the suites in the
@@ -562,28 +583,29 @@ several. The host redraws the overlay when any of those parameters changes.
 ``Interact::effect()`` returns the overlay's effect, which gives access to the
 effect's parameters and clips.
 
-An overlay that keeps state between actions gives its type as a second
-template argument, ``InteractPlugin<Crosshair, State>``. As for an effect's
-state, the dispatcher makes a ``State`` for each interact instance before
-``createInstance()``, from the ``Interact`` if ``State`` has such a constructor, and
-deletes it after ``destroyInstance()``. ``state(interact)`` returns it. The pen
-actions' arguments all have the type ``PenArgs``, and the key actions'
-arguments ``KeyArgs``, so one function can serve ``penDown``, ``penMotion`` and
-``penUp``.
+If an overlay needs to keep state between actions, give the state's type as a
+second template argument: ``InteractPlugin<Crosshair, State>``. This works like
+an effect's state. The dispatcher creates a ``State`` for each interact instance
+before ``createInstance()``, passing the ``Interact`` to its constructor if the
+constructor takes one, and deletes it after ``destroyInstance()``.
+``state(interact)`` returns it.
 
-An effect sometimes changes what its overlays show other than through a
-parameter they are slaved to, for example in ``changedClip()``. The dispatcher
-keeps track of the live interact instances of each effect instance, so effect
-code can ask the host to redraw them all, from any thread:
-``Crosshair::instance().redrawOverlays(effect.handle())``. ``interactsOf(effect)``
-lists them.
+The pen actions all have the same arguments, which you can read as ``PenArgs``,
+so ``penDown``, ``penMotion`` and ``penUp`` can share a function. For the key
+actions, use ``KeyArgs``.
+
+Sometimes an overlay needs to be redrawn even though none of the parameters it
+is slaved to has changed, for example after a clip changes. The effect can ask
+the host to redraw all of its overlays, from any thread, with
+``Crosshair::instance().redrawOverlays(effect.handle())``.
+``interactsOf(effect)`` returns the effect's current interact instances.
 
 The same class works for an OpenGL (V1) overlay, set with
-``setOverlayInteractV1()``, and for a parameter's custom interact, set with the
-parameter's ``setInteractV1()``. Only the drawing differs: a V1 overlay draws
-with OpenGL calls of its own rather than ``Draw``. The entry point dispatches
-to the class's single ``instance()``, so each parameter interact is a class of
-its own. A class template makes one class per parameter:
+``setOverlayInteractV1()``, and for a parameter's custom interact, set with
+the parameter's ``setInteractV1()``. Only the drawing differs: a V1 overlay
+calls OpenGL directly instead of using ``Draw``. The entry point dispatches to
+the class's single ``instance()``, so each parameter interact needs a separate
+class. You can use a class template to define them:
 
 .. code-block:: cpp
 
@@ -601,7 +623,8 @@ exception, as the specification says. In particular:
 
 * ``effect.clip(name)``, or constructing a ``Clip`` by name, throws
   ``ClipNotFoundException`` if there is no such clip. ``defineClip()`` throws
-  ``OfxException`` if it fails. Both exceptions carry the host's status.
+  ``OfxException`` if it fails. In both cases, the exception's ``code()`` is
+  the host's status.
 * ``Clip::getImage()`` returns an empty ``Image`` if the host returns
   ``kOfxStatFailed``, which means the clip has no image at that time; treat
   the missing image as transparent black. Any other failure throws
@@ -619,14 +642,14 @@ exception, as the specification says. In particular:
 Mixing the wrappers with C calls
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A plugin can mix the wrappers and raw C calls freely, in either direction.
+A plugin can mix the wrappers with raw C calls.
 
 **From a wrapper to C.** Every wrapper gives access to its C handle:
 ``handle()`` on ``ImageEffect``, ``ActionArgs``, ``Clip``, ``Image``,
 ``ImageMemory``, ``ParamSet``, the typed parameters, ``Interact``, ``Draw``,
 ``Mutex`` and ``PropertyAccessor``; ``propertySetHandle()`` on ``Clip`` and
-the parameters; and ``data()`` on ``Memory``. The wrappers also give the
-suites they use: ``ImageEffect::effectSuite()``, ``propertySuite()`` and
+the parameters; and ``data()`` on ``Memory``. You can also get the suites that
+a wrapper uses: ``ImageEffect::effectSuite()``, ``propertySuite()`` and
 ``paramSuite()``, ``ParamSet::suite()`` and ``PropertyAccessor::suite()``.
 
 .. code-block:: cpp
@@ -773,13 +796,13 @@ Most of the Support library has a direct counterpart:
    * - ``abort()``
      - ``effect.abort()``, or the processor's own check
 
-A ported plugin behaves as the original, but a host that logs the actions and
-suite calls shows two differences:
+A ported plugin should behave the same as the original, with two differences
+that you may see in a host's log:
 
-* An action that the plugin doesn't implement returns ``kOfxStatReplyDefault``,
-  as the specification requires. Support returns ``kOfxStatOK`` for some
-  actions whatever the plugin does, such as Load, CreateInstance and
-  DestroyInstance.
+* An action that the plugin doesn't implement returns
+  ``kOfxStatReplyDefault``, as the specification requires. For some actions,
+  such as Load, CreateInstance and DestroyInstance, Support always returns
+  ``kOfxStatOK``.
 * The plugin fetches every standard suite that the host has in the Load
   action, including some that Support doesn't fetch, such as the draw and
   dialog suites.
@@ -787,16 +810,17 @@ suite calls shows two differences:
 Writing a host
 --------------
 
-The host side is a set of building blocks you can use separately: a property
-store with the property suite, plugin loading, the image effect model with the
-image effect and parameter suites, overlays with the interact and draw suites,
-and the generic suites. Each object is what its C handle points to, and each
-suite is a plain C struct, so you can replace any block with your own (see
-`Taking the host side apart`_) and call C anywhere. Policy, such as pixel
-storage, format negotiation, threading (see `Threads`_) and the UI, stays
-with the host.
-``TestHost/`` in the OpenFX tree is a complete example; its ``README.md`` and
-``DESIGN.md`` explain its design.
+The host side is a set of building blocks that you can use separately: a
+property store with the property suite, plugin loading, the image effect model
+with the image effect and parameter suites, overlays with the interact and draw
+suites, and the generic suites. A C handle is a pointer to the corresponding
+object, and each suite is a plain C struct, so you can replace any block with
+your own (see `Taking the host side apart`_) and call C anywhere.
+
+Your host decides where pixels are stored, which formats to negotiate, how to
+use threads (see `Threads`_) and how the UI works. ``TestHost/`` in the OpenFX
+tree is a complete example; its ``README.md`` and ``DESIGN.md`` explain its
+design.
 
 A host that uses all the blocks provides five things:
 
@@ -817,9 +841,10 @@ A host that uses all the blocks provides five things:
    ``clipProperties()``, which returns the format and timing the host chooses
    for a clip; ``fetchImage()``, which returns a clip's image at a time and
    over a region; and ``releaseImage()``. Override ``makeClip()`` if your
-   clips carry storage, and ``abort()`` and ``clipRegionOfDefinition()`` if
-   you need them. ``openfx::host`` provides the descriptors, the parameters
-   and their animation, and the actions with their argument property sets.
+   clips store pixels or other data, and ``abort()`` and
+   ``clipRegionOfDefinition()`` if you need them. ``openfx::host`` provides
+   the descriptors, the parameters and their animation, and the actions with
+   their argument property sets.
 4. **Image storage.** Derive from ``openfx::host::Image``, attach the pixel
    buffer, and set the image properties with the generated
    ``openfx::host::propsets::Image`` setters (``setData``, ``setBounds``,
@@ -854,7 +879,8 @@ How the drivers handle the status the plugin returns:
   error, so the host should not render either.
 * ``Plugin::load()``, ``describe()``, ``describeInContext()``,
   ``EffectInstance::create()`` and ``describeOverlay()`` throw
-  ``OfxException`` if the plugin fails, since nothing else can proceed.
+  ``OfxException`` if the plugin fails, since the host can't continue without
+  them.
 * Every other driver returns the status. ``paramChanged()`` always sends
   BeginInstanceChanged, InstanceChanged and EndInstanceChanged, and returns
   the first failure, or else InstanceChanged's status.
@@ -911,11 +937,12 @@ yet destroyed. ``InteractInstance`` has the same two hooks.
    };
 
 ``EffectBase::currentTime()`` returns the time that ``paramGetValue`` and
-``paramSetValue`` use for the effect's parameters. It returns the default
-timeline's current time; a host with a time per viewer or per instance can
-override it. ``EffectBase::paramSetHandle()`` returns the parameter set that
-``getParamSet`` gives the plugin. The table in `Taking the host side apart`_
-says what else to change if you override either function.
+``paramSetValue`` use for the effect's parameters. By default it returns the
+default timeline's current time. Override it if your host has a separate time
+for each viewer or instance. ``EffectBase::paramSetHandle()`` returns the
+parameter set that ``getParamSet`` gives the plugin. The table in
+`Taking the host side apart`_ says what else to change if you override either
+function.
 
 What the suites return
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -943,78 +970,85 @@ The suites in ``openfx::host`` return these statuses for bad calls:
 * Draw suite calls return ``kOfxStatFailed`` outside a Draw action, and
   ``kOfxStatErrValue`` for an unknown primitive.
 
-The strings that the property and parameter suites return stay valid for the
-lifetime set by ``Strings::setLifetime()``. The choices are the lifetimes
-proposed in OpenFX issue #273 (``ofxStringLifetime.h``). The default,
-``StringLifetime::Storage``, returns a property's string as a pointer into the
-host's own storage, valid until the value changes, and a parameter's string
-as a per-thread copy. Under the strict lifetimes, which are for testing
-plugins, each string is a copy that faults if read after it expires. Under
-every lifetime, the strings of the host's own property set stay valid from
-load to unload, so a host must not change them while a plugin is loaded.
+``Strings::setLifetime()`` sets how long the strings that the property and
+parameter suites return stay valid. The choices are the lifetimes proposed in
+OpenFX issue #273 (``ofxStringLifetime.h``):
 
-The default multithread suite runs a call's thread functions on a pool of
-threads that it keeps from one call to the next. The calling thread runs
-thread function 0, and each of the others has a pool thread of its own from
-the start, so every thread function runs at once and they may wait for each
-other. When too few pool threads are idle, a call starts more, so the pool
-grows to the most thread functions that have run at once, and several host
-threads can call at once. Since thread function 0 runs on the calling thread,
-which is the render thread, a plugin must not hold a lock during render that
-its thread functions need. Each thread function is an entry call for the
-string lifetimes. ``setMultiThreadMode(MultiThreadMode::Spawn)`` instead starts new
-threads for each call, thread function 0 included, and joins them before it
-returns, which helps catch a plugin that holds such a lock.
-The pool's threads are joined when the program exits, except on Windows,
-where the pool is never destroyed: if the suites are built into a DLL, its
-static destructors run under the loader lock, where joining a thread
-deadlocks. A host that unloads such a DLL calls ``stopThreadPool()`` first.
+* With the default, ``StringLifetime::Storage``, a property's string is a
+  pointer into the host's own storage, valid until the value changes. A
+  parameter's string is a copy for the calling thread.
+* The strict lifetimes are for testing plugins. Each string is a copy, and
+  reading it after it expires causes a fault.
+
+The strings in the host's own property set always stay valid from load to
+unload, so a host must not change them while a plugin is loaded.
+
+The default multithread suite runs thread functions on a pool of threads, which
+it keeps from one ``multiThread`` call to the next. Thread function 0 runs on the
+calling thread, and each of the others runs on its own pool thread. They all run
+at the same time, so they can wait for each other. If there aren't enough idle
+threads, the pool starts more, so several host threads can call ``multiThread``
+at once. For the string lifetimes, each thread function counts as an entry call.
+
+Because thread function 0 runs on the calling thread, a plugin must not hold a
+lock that its thread functions need while it calls ``multiThread``. To find a
+plugin that does, call ``setMultiThreadMode(MultiThreadMode::Spawn)``. The
+suite then starts new threads for every call, including one for thread
+function 0, and joins them before it returns.
+
+The pool's threads are joined when the program exits, except on Windows. There,
+if the suites are built into a DLL, its static destructors run under the loader
+lock, and joining a thread would deadlock, so the pool is never destroyed. A
+host that unloads such a DLL must call ``stopThreadPool()`` first.
 
 Threads
 ~~~~~~~
 
-``PropertySet`` and ``Param`` have no locks. Reading them changes nothing in
-them: the property suite's getters and ``propGetDimension``, and the
-parameter suite's ``paramGetHandle``, ``paramGetValue``,
-``paramGetValueAtTime``, ``paramGetDerivative``, ``paramGetIntegral`` and the
-key queries, only look up stored values. A string value is handed out as a
-pointer into the set, as a copy for the calling thread, or, under a strict
-lifetime, as a copy that ``Strings`` tracks. So several threads may read the
-same property set or parameter at once, as long as nothing changes it
-meanwhile. The host must serialize each change, whether a plugin's set call
-or its own, with every read of the same set or parameter. An instance's
-property sets read through to its descriptor's for any property they don't
-hold, so a change to a descriptor's property is a change to every instance
-of it. ``paramGetValue`` reads ``EffectBase::currentTime()``, so an override
-of that function must be safe to call from any thread, as the default, which
-reads an atomic, is. In practice, a host doesn't change parameters or
-instance properties while a render, or its thread functions, can read them.
+``PropertySet`` and ``Param`` have no locks. Several threads may read the same
+property set or parameter at once, as long as nothing changes it at the same
+time. The host must make sure that no thread changes a set or parameter, whether
+through a plugin's call or its own code, while another thread reads it. In
+practice, a host doesn't change parameters or instance properties while a render
+or its thread functions can read them.
+
+* These calls only read: the property suite's getters and
+  ``propGetDimension``, and the parameter suite's ``paramGetHandle``,
+  ``paramGetValue``, ``paramGetValueAtTime``, ``paramGetDerivative``,
+  ``paramGetIntegral`` and key queries.
+* If an instance's property set doesn't have a property, it reads the property
+  from the descriptor. Changing a property on a descriptor can therefore affect
+  every instance made from it.
+* ``paramGetValue`` calls ``EffectBase::currentTime()``. If you override that
+  function, make sure it can be called from any thread.
 
 The specification lets a host call only these actions on a render thread:
 BeginSequenceRender, Render, EndSequenceRender, IsIdentity, GetFramesNeeded,
-GetRegionOfDefinition and GetRegionsOfInterest (see :doc:`Thread and
-Recursion Safety <../Reference/ofxThreadSafety>`). In them a plugin reads
-parameters with ``paramGetValueAtTime``, not ``paramGetValue``, and it
-changes a parameter's value or keys only in InstanceChanged or, for some of
-the calls, in an interact action; the note on each function in
-``ofxParam.h`` says which. The argument sets that the drivers build belong to
-one call, so a plugin's writes to its outArgs need no lock. A host that does
-change values on its main thread during a render has two ways, which the
-specification describes: lock each suite call, so that a write waits for
-reads and reads wait for a write but not for each other, or render a separate
-instance that follows the one the user edits, as many hosts do. Since each
-suite is a plain C struct, a host can add the lock by wrapping the suites it
-registers.
+GetRegionOfDefinition and GetRegionsOfInterest (see
+:doc:`Thread and Recursion Safety <../Reference/ofxThreadSafety>`). In these
+actions a plugin reads parameters with ``paramGetValueAtTime``, not
+``paramGetValue``. It may change a parameter's value or keys only in
+InstanceChanged or, for some of the calls, in an interact action; see the note on
+each function in ``ofxParam.h``. The drivers build new argument sets for each
+call, so a plugin can write to its outArgs without a lock.
+
+If a host needs to change values on its main thread during a render, the
+specification describes two ways to do it:
+
+* Use a read/write lock around each suite call, so that reads can overlap each
+  other but not a write. Each suite is a plain C struct, so a host can add the
+  lock by wrapping the suites it registers.
+* Render a separate instance that is kept up to date with the one the user
+  edits. Many hosts do this.
 
 The string-lifetime tracking (``Strings``) and the default multithread suite
-do their own locking, so neither needs the host's.
+do their own locking.
 
 Taking the host side apart
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Each piece of ``openfx/host/`` is its own header, and a host can use any of
-them. The table shows what each piece needs from the others, and what a host
-must provide if it replaces that piece:
+Each part of ``openfx/host/`` has its own header, and a host can use any of
+them. The table shows what each part needs from the others, and what a host
+must provide to replace it:
 
 .. list-table::
    :header-rows: 1
@@ -1092,7 +1126,7 @@ must provide if it replaces that piece:
        ``DrawContext``, the host sends Draw through
        ``InteractDescriptor::call()``, with in-args that it builds itself.
 
-Most hosts keep the pieces and customize them by overriding virtuals:
+Most hosts will keep these parts and override virtual functions:
 
 * ``EffectInstance``: ``fetchImage()``, ``releaseImage()`` and
   ``clipProperties()``, which a host must implement; ``makeClip()``,
@@ -1106,35 +1140,41 @@ Most hosts keep the pieces and customize them by overriding virtuals:
   ``on...()`` virtual for each other draw suite call, which a host must
   implement; and ``onOpen()``.
 
-``DrawContext`` is the object behind ``OfxDrawContextHandle``. It is an
-interface, not a renderer: it enforces the specification's rules (calls only
-during a Draw action, argument checks, and the colour, line width and stipple
-a plugin can read back) and passes the drawing to those virtuals. The test
-host's versions of these pieces are in ``TestHost/src/``.
-``RecordingDrawContext`` (``DrawRecorder.h``) records each draw call and can
-rasterise the result. ``testhost::EffectInstance``, ``TestClip`` and
-``TestImage`` (``Effect.h``) hold the pixel buffers. ``Overlay`` and
-``CountingInteractInstance`` (``Interact.h``) script an overlay session, and
-``Host.cpp`` sets the host's identity and registers its suites.
+An ``OfxDrawContextHandle`` points to a ``DrawContext``. The base class enforces
+the specification's rules: it allows calls only during a Draw action, checks
+their arguments, and keeps the current colour, line width and stipple. It calls
+the ``on...()`` virtuals to do the drawing, which is up to the host.
+
+The test host's versions of these classes are in ``TestHost/src/``:
+
+* ``RecordingDrawContext`` (``DrawRecorder.h``) records each draw call and can
+  rasterise the result.
+* ``testhost::EffectInstance``, ``TestClip`` and ``TestImage`` (``Effect.h``)
+  store the pixel buffers.
+* ``Overlay`` and ``CountingInteractInstance`` (``Interact.h``) run a scripted
+  overlay session.
+* ``Host.cpp`` sets the host's identity and registers its suites.
 
 Mixing the host side with C calls
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Every object in ``openfx::host`` is what its C handle points to. ``handle()``
-returns the handle, also on a const object, and the static ``from(handle)``
-returns the object. These classes have both: ``PropertySet``, ``EffectBase``
-(a descriptor or instance, for ``OfxImageEffectHandle``), ``Clip``, ``Image``
-(a ``PropertySet``, whose handle is the image's property set), ``ParamSet``,
-``Param``, ``InteractBase`` (for ``OfxInteractHandle``) and ``DrawContext``.
-``Host::ofx()`` returns the ``OfxHost*`` to give a plugin. ``from()`` is an
-unchecked cast, so use it only on handles these objects gave out.
+A C handle is a pointer to the corresponding ``openfx::host`` object.
+``handle()`` returns an object's handle, even if the object is const, and the
+static ``from(handle)`` returns the object for a handle. These classes have
+both: ``PropertySet``, ``EffectBase`` (a descriptor or instance, for
+``OfxImageEffectHandle``), ``Clip``, ``Image`` (a ``PropertySet``, whose
+handle is the image's property set), ``ParamSet``, ``Param``, ``InteractBase``
+(for ``OfxInteractHandle``) and ``DrawContext``. ``Host::ofx()`` returns the
+``OfxHost*`` to give a plugin. ``from()`` is an unchecked cast, so use it only
+on a handle that came from one of these objects.
 
 The suites are plain C structs of function pointers: ``PropertySet::suite()``,
 ``effectSuite()``, ``paramSuite()``, ``interactSuite()``, ``drawSuite()``,
 ``memorySuite()``, ``multiThreadSuite()``, ``messageSuiteV1()`` and ``V2()``,
 ``progressSuiteV1()`` and ``V2()``, and ``timeLineSuite()``. Host code can
-call them as a plugin would, return them from its own ``fetchSuite``, or pass
-calls on to them from its own suites for handles it didn't create.
+call them directly or return them from its own ``fetchSuite``. A host that has
+its own version of a suite can also pass calls on to these suites, for handles
+that belong to ``openfx::host``.
 
 Host code reads and writes a property set with ``PropertySet``'s own
 functions (``set``, ``getInt``, ``getDouble``, ``getString``, ``define``), or
@@ -1145,8 +1185,7 @@ which just calls the plugin's main entry, or
 ``EffectInstance::action(name, inArgs, outArgs)``, which adds the instance's
 hooks and its CreateInstance tracking.
 
-Host objects don't adopt or release anything: the host owns every object, and
-a plugin holds only handles to them.
+The host owns all of these objects. A plugin only has handles to them.
 
 .. code-block:: cpp
 
@@ -1184,9 +1223,9 @@ When a C call fails, the wrappers throw ``openfx::OfxException``, whose
 
 No exception may escape a function called through a C function pointer: a
 plugin's ``setHost`` and main entry, an overlay's entry point, a thread
-function passed to ``multiThread``, and each suite function and
-``fetchSuite`` a host provides. ``openfx/ofxExceptions.h`` has three
-functions to help, none of which throws:
+function passed to ``multiThread``, and each suite function and ``fetchSuite``
+a host provides. ``openfx/ofxExceptions.h`` has three functions to help with
+this. They never throw:
 
 ``callAtCBoundary(f, fallback = kOfxStatFailed)``
     Runs ``f``, which returns an ``OfxStatus``. If ``f`` throws,
@@ -1222,15 +1261,14 @@ behind them may throw:
   throws. ``~Plugin``, which sends Unload, and ``destroyInstance()`` log an
   exception from the action instead of throwing it.
 
-MSVC's ``/EHsc`` is fine for both. The ``c`` lets the compiler assume that a
-function *declared* ``extern "C"`` never throws, and drop a ``catch`` around a
-direct call to such a function. The host side calls plugins only through
-function pointers, where MSVC keeps the ``catch``. In your own code under
-``/EHsc``, don't rely on a ``catch`` around a direct call to an
-``extern "C"`` function.
+With MSVC, you can build both sides with ``/EHsc``. The ``c`` lets the compiler
+assume that a function *declared* ``extern "C"`` never throws, so it may remove a
+``catch`` around a direct call to one. That doesn't affect the host side, which
+calls plugins only through function pointers. In your own code, don't rely on a
+``catch`` around a direct call to an ``extern "C"`` function.
 
-Anywhere else, handle the boundary yourself. If a C entry point of your own
-calls the wrappers, wrap its body:
+If you write your own C entry point that calls the wrappers, wrap its body
+yourself:
 
 .. code-block:: cpp
 
@@ -1240,7 +1278,7 @@ calls the wrappers, wrap its body:
          [&] { return handleAction(action, handle, inArgs, outArgs); });
    }
 
-Code that must continue after a failure catches the exception itself:
+If your code can continue after a failure, catch the exception:
 
 .. code-block:: cpp
 
@@ -1259,32 +1297,31 @@ A plugin should export only the OFX entry points, ``OfxGetNumberOfPlugins``,
 host or with other plugins. On macOS and Linux, when two binaries export the
 same symbol, the dynamic loader may bind both to one definition. A plugin can
 then share a function's static data with its host, or run the host's copy of a
-function, which may come from another version of the same library. Inline
-functions, templates and static members are such symbols, even in a
-header-only library. The bindings have them too, such as the ``Logger``'s
-settings, so a plugin that exports them may set its host's log level and
-handler when it means to set its own.
+function, which may come from another version of the same library. This can
+happen even with a header-only library, because it applies to inline
+functions, templates and static members. The bindings are affected too: a
+plugin that exports the ``Logger``'s symbols may change its host's log level
+and handler instead of its own.
 
 The C headers mark only the entry points, with ``OfxExport``, and leave the
 visibility of everything else to the build. The bindings' headers do the same.
-What follows is a recommendation for a plugin's build, which the headers don't
-enforce. A host makes its own choice, such as letting its own shared libraries
-share one copy of the bindings' state.
+We recommend the following for a plugin's build, but the headers don't enforce
+it. A host may choose differently, for example so that its own shared
+libraries can share one copy of the bindings' state.
 
 On macOS and Linux, link the plugin with a list of the symbols to export (an
 exported-symbols list on macOS, a version script on Linux), so that nothing
-else is exported. ``OfxSetHost`` is optional, so the list gives it as a
-pattern, which a linker doesn't require to match. Hidden visibility alone
-isn't enough: libc++ gives some of its types default visibility, so a plugin
-built with ``-fvisibility=hidden`` still exports their typeinfo, and a static
-library built with default visibility exports its symbols from any plugin that
-links it. Build the plugin with ``-fvisibility=hidden`` as well, so that the
-compiler treats the plugin's own symbols as local.
+else is exported. ``OfxSetHost`` is optional, so list it as a pattern; some
+linkers report an error if a plain name isn't defined. Build the plugin with
+``-fvisibility=hidden`` as well, so that the compiler treats the plugin's own
+symbols as local. Hidden visibility isn't enough by itself: a plugin built
+that way still exports the typeinfo of some libc++ types, and the symbols of
+any static library that was built with default visibility.
 
 With CMake, ``add_ofx_plugin()`` builds with hidden visibility and links with
-that list. For a plugin target made some other way, call
-``openfx_export_entry_points()``. Both are in ``cmake/OpenFX.cmake``, which
-``find_package(openfx)`` includes when the package comes from Conan.
+that list. If you create the plugin target another way, call
+``openfx_export_entry_points()`` on it. Both are in ``cmake/OpenFX.cmake``,
+which ``find_package(openfx)`` includes when the package comes from Conan.
 
 .. code-block:: cmake
 
@@ -1297,19 +1334,21 @@ With pcons 0.34 or later, set the plugin target's ``exported_symbols`` option:
 
    plugin.set_option("exported_symbols", ["OfxGetNumberOfPlugins", "OfxGetPlugin", "OfxSetHost*"])
 
-A Windows DLL exports only what is marked ``dllexport``, which ``OfxExport``
-in ``ofxCore.h`` does for the entry points, so neither is needed there.
-``openfx_export_entry_points()`` does nothing on Windows, and pcons refuses a
-pattern there, so set the option only on other platforms.
+A Windows DLL exports only what is marked ``dllexport``, and ``OfxExport`` in
+``ofxCore.h`` marks the entry points, so you don't need an export list there.
+``openfx_export_entry_points()`` does nothing on Windows. With pcons, set
+``exported_symbols`` only on other platforms, because pcons doesn't accept a
+pattern on Windows.
 
-Link a plugin's dependencies, such as fmt, spdlog or OpenCV, statically,
-built with hidden visibility. A dependency that has to be a shared library
-should be the plugin's own copy, in its bundle, found through an
-``@loader_path`` rpath on macOS or an ``$ORIGIN`` rpath on Linux. On Windows, put
-the DLL beside the ``.ofx`` and give it a name of its own: Windows uses a DLL
-of the same name that the process has already loaded, such as the host's
-copy. Whether Windows looks beside the ``.ofx`` at all depends on how the host
-loads the plugin, so a plugin that can't count on it loads the DLL itself,
+Link a plugin's dependencies, such as fmt, spdlog or OpenCV, statically, and
+build them with hidden visibility. If a dependency has to be a shared library,
+put a private copy in the plugin's bundle, and find it through an
+``@loader_path`` rpath on macOS or an ``$ORIGIN`` rpath on Linux.
+
+On Windows, put the DLL beside the ``.ofx`` and give it a unique name. If the
+process has already loaded a DLL of the same name, such as the host's copy,
+Windows uses that one. Windows may not look beside the ``.ofx`` at all, depending
+on how the host loads the plugin. To be sure of finding the DLL, load it yourself
 by its full path.
 
 Property access
@@ -1317,33 +1356,34 @@ Property access
 
 ``PropertyAccessor`` (``ofxPropsAccess.h``) reads and writes one property set
 through the C property suite. ``get<id>()``, ``set<id>()``, ``getAll<id>()``,
-``setAll<id>()`` and ``getStruct<id, S>()`` take a ``PropId``, which carries
-the property's name, type and dimension from the metadata, so a wrong name or
-type is a compile error. For a property with more than one type, give the type
-too: ``get<PropId::OfxParamPropDefault, double>()``. The raw calls take any
-property by name (see `Mixing the wrappers with C calls`_).
+``setAll<id>()`` and ``getStruct<id, S>()`` take a ``PropId``. The compiler
+gets the property's name, type and dimension from the metadata, so code with a
+wrong name or type doesn't compile. For a property with more than one type,
+give the type too: ``get<PropId::OfxParamPropDefault, double>()``. The raw
+calls take any property by name (see `Mixing the wrappers with C calls`_).
 
 ``getStruct<id, S>()`` reads a property of two, three or four numbers as a
 struct with as many members, such as ``OfxPointD``, ``OfxRangeI`` or
 ``OfxRectD``, and ``set<id>()`` of such a struct writes it.
 ``getPointD<id>()``, ``getPointI<id>()``, ``getRectD<id>()`` and
-``getRectI<id>()`` are short for the most common structs.
+``getRectI<id>()`` are shorthand for the most common structs.
 
-``setAll<id>()`` leaves a property of variable dimension with exactly the
-values given. If the property held more values, ``setAll`` resets it first, so
-a choice parameter's options can be shortened on an instance. A string
-property's values may be passed as ``std::string``.
+After ``setAll<id>()``, a property of variable dimension has exactly the
+values given. If it had more values before, ``setAll`` resets it first. You
+can use this to shorten a choice parameter's list of options on an instance. A
+string property's values may be passed as ``std::string``.
 
 ``exists<id>()`` and ``exists(name)`` check at run time whether the property
 set has the property. Don't confuse them with ``prop::exists<id>()``, which
 checks at compile time that ``id`` is declared in the metadata. That function
-is for generic code, and says nothing about any property set.
+is for generic code; it doesn't look at a property set.
 
-Every call is strict. It throws ``PropertyNotFoundException`` if the set
-doesn't have the property (``kOfxStatErrUnknown``), and ``OfxException`` with
-the suite's status for any other failure. The message gives the property and
-the status. Nothing is logged: the exception is the only report. For a
-property that may be missing, see `Missing properties`_.
+By default, every call throws an exception if it fails:
+``PropertyNotFoundException`` if the set doesn't have the property
+(``kOfxStatErrUnknown``), and ``OfxException`` with the suite's status for any
+other failure. The message gives the property and the status. The accessor
+doesn't log the failure. For a property that may be missing, see
+`Missing properties`_.
 
 Strings
 ~~~~~~~
@@ -1352,21 +1392,21 @@ Strings
 enum properties as ``openfx::CStringView`` (``ofxCStringView.h``), or a
 ``std::vector`` or ``std::array`` of them. With a plain ``const char*``,
 ``==`` compares addresses, so ``image.pixelDepth() == kOfxBitDepthFloat``
-could be false even when the text matches. ``CStringView``'s ``==`` and
-``!=`` compare the text, against a ``const char*``, ``std::string_view``,
-``std::string`` or another ``CStringView``. ``CStringView``\ s also order by
-content, so sorting and ``std::set`` work on the text.
+could be false even when the text matches. ``CStringView``'s ``==`` and ``!=``
+compare the text, against a ``const char*``, ``std::string_view``,
+``std::string`` or another ``CStringView``. Ordering also compares the text,
+so you can sort ``CStringView`` objects or put them in a ``std::set``.
 
 ``CStringView`` converts implicitly to ``const char*`` and
 ``std::string_view``, so you can pass it straight to a C call or a
 ``string_view`` parameter. ``std::string(s)`` copies the text, and ``<<``
 streams it, so ``openfx::format()`` and the ``Logger`` accept a
 ``CStringView``. ``std::format`` and fmt format it as a ``std::string_view``.
-A ``CStringView`` is never null: a null from the host reads as ``""``. Use
-``c_str()`` for printf and other varargs functions, which can't take a class
-type. The raw calls and the multi-type getter return the type you ask for, so
-``getRaw<const char*>(name)`` and ``get<id, const char*>()`` return a
-``const char*``.
+A ``CStringView`` is never null; if the host returns a null pointer, you get
+``""``. Use ``c_str()`` for printf and other varargs functions, which can't
+take a class type. The raw calls and the multi-type getter return the type you
+ask for, so ``getRaw<const char*>(name)`` and ``get<id, const char*>()``
+return a ``const char*``.
 
 .. code-block:: cpp
 
@@ -1375,13 +1415,14 @@ type. The raw calls and the multi-type getter return the type you ask for, so
      std::printf("%s\n", depth.c_str());     // varargs take the pointer
    std::string kept(depth);                  // a copy that outlives the image
 
-``CStringView`` owns nothing. The host owns the characters, and may reuse them
-at the plugin's next suite call or when the action ends. Copy them into a
-``std::string`` to keep them longer.
+A ``CStringView`` doesn't copy the string. The host owns the characters, and
+may reuse the memory at the plugin's next suite call or when the action ends.
+If you need the string for longer, copy it into a ``std::string``.
 
-Under the strictest lifetime, the next suite call may end the last string.
-Each getter is a suite call, so two host strings in one expression, or two
-results held at once, may leave the first one invalid:
+Under the strictest lifetime proposed, a string is valid only until the next
+suite call that returns a string. Each getter is a suite call, so if you use
+two host strings in one expression, or keep two results, the first may no
+longer be valid:
 
 .. code-block:: cpp
 
@@ -1392,17 +1433,19 @@ results held at once, may leave the first one invalid:
    if (src.depthEnum() == dst.depthEnum())            // safe: enums, not strings
      ...
 
-``Image`` and ``Clip`` give the pixel depth and components as enums, which
-hold no host string: ``depthEnum()`` and ``componentsEnum()``, and on ``Clip``
-also ``unmappedDepthEnum()`` and ``unmappedComponentsEnum()``. So do the
-generated accessors of the property sets that have those properties, such as
+To avoid this for the pixel depth and components, use the enum getters of
+``Image`` and ``Clip``: ``depthEnum()`` and ``componentsEnum()``, and on ``Clip``
+also ``unmappedDepthEnum()`` and ``unmappedComponentsEnum()``. The generated
+accessors have them too, for each property set with those properties, such as
 ``propsets::OpenGLTexture`` for the texture that ``clipLoadTexture`` returns.
-The enums cover every depth and component layout in the specification,
-including half float and ``None``. Each returns an empty ``std::optional`` for
-a value that they don't cover, such as a host's own components, so two
-different values of that kind compare equal; compare the strings to tell them
-apart. A string argument that the dispatch passes to a virtual, such as the
-context of ``describeInContext``, is a copy and lasts until the virtual
+
+The enums cover every depth and component layout in the specification, including
+half float and ``None``. For any other value, such as a host's own components,
+the getter returns an empty ``std::optional``. Two different values that aren't
+in the enum therefore compare equal; compare the strings to tell them apart.
+
+If the dispatcher passes a string to a virtual function, such as the context in
+``describeInContext``, the string is a copy that lasts until the function
 returns.
 
 Missing properties
@@ -1419,9 +1462,11 @@ generated headers mark optional properties in the comment above their methods:
 There are two ways to access a property that may be missing.
 
 ``soft()`` returns a copy of a ``PropertyAccessor`` or generated ``propsets``
-object that tolerates a missing property but no other failure. Writing or
-resetting a missing property does nothing, and reading a missing property
-returns the fallback for the property's type:
+object that doesn't throw if the property is missing, or if the set has the
+property but it has no values. A host may do the latter if it doesn't know the
+value yet. Writing or resetting a missing property does nothing. Reading a
+property that is missing or has no values returns the fallback for the
+property's type:
 
 .. list-table::
    :header-rows: 1
@@ -1440,7 +1485,7 @@ returns the fallback for the property's type:
      - ``0``, so a soft ``getAll()`` of a variable-dimension property returns
        no values
 
-The copy works like the original, and its setters chain in the same way:
+You can chain calls on the copy, as on the original:
 
 .. code-block:: cpp
 
@@ -1449,30 +1494,34 @@ The copy works like the original, and its setters chain in the same way:
    CStringView space = props.soft().get<PropId::OfxImageClipPropColourspace>();
    int pass = props.soft().getRaw<int>("com.example.Pass");
 
-A soft copy still throws for any other failure, such as a bad handle, an index
-out of range or a value of the wrong type.
+The copy still throws for any other failure, such as a bad handle, an index
+past the property's last value or a value of the wrong type.
 
 ``PropertyAccessor``'s ``find<id>(index)`` and ``findRaw<T>(name, index)``
 return a ``std::optional``, which is ``std::nullopt`` if the property is
-missing. That distinguishes a missing property from a property that holds the
-fallback value. Other failures throw, as with ``get``. The generated classes
-have no ``find``; use the ``PropertyAccessor`` returned by their ``props()``.
+missing or has no values. Use them if you need to tell that case from a
+property whose value is the same as the fallback. To tell a missing property
+from one with no values, call ``exists()``. Other failures throw, as with
+``get``. The generated classes have no ``find``; use the ``PropertyAccessor``
+returned by their ``props()``.
 
 .. code-block:: cpp
 
    if (auto path = props.find<myhost::PropId::MyHostProjectPath>())
      openProject(*path);   // a property specific to MyHost
 
-Use the strict calls for a property the set must have, where a missing
-property is a bug. Use ``soft()`` where the fallback value is good enough: a
-capability that an older host lacks, a property that a plugin need not set,
-or a host-specific property read in a different host. Use ``find()`` when you
-need to know that the property is missing.
+In general:
 
-A soft setter does nothing when the set lacks the property, so the plugin
-can't tell that the value wasn't kept. Where that matters, as when a plugin
-falls back to something else on a host without the property, use the strict
-setter and catch ``PropertyNotFoundException``.
+* Use the default, strict calls for a property that the set must have.
+* Use ``soft()`` if the fallback value is good enough, for example for a
+  capability that an older host doesn't know about, a property that a plugin
+  doesn't have to set, or a host-specific property read in a different host.
+* Use ``find()`` if you need to know that the property has no value.
+
+A soft setter does nothing if the set doesn't have the property, and doesn't
+tell you so. If you need to know, for example to do something else on a host
+without the property, use the strict setter and catch
+``PropertyNotFoundException``.
 
 Suites
 ------
@@ -1512,42 +1561,50 @@ regenerate them:
 
 ``Documentation/README.md`` documents the metadata block format.
 
-Accessor method names come from the property name, without the ``Ofx``, the
-``Prop`` and the object type: ``kOfxImageClipPropConnected`` becomes
-``connected()``, and ``kOfxImageEffectPropSupportedPixelDepths`` becomes
-``supportedPixelDepths()`` and ``setSupportedPixelDepths()``. Other
-qualifiers stay, as in ``setOpenGLPixelDepth()`` for
-``kOfxOpenGLPropPixelDepth``. The object type also stays where two properties
-in a set would otherwise get the same method (``type()`` and
-``paramType()``). The names follow the ``#define``, which for a few
-properties differs from the string value:
-``kOfxImageEffectPropProjectPixelAspectRatio`` is
-``"OfxImageEffectPropPixelAspectRatio"``, and its methods are
-``projectPixelAspectRatio()`` and ``setProjectPixelAspectRatio()``. Its
-``PropId`` is ``PropId::OfxImageEffectPropProjectPixelAspectRatio``, which,
-like every ``PropId``, is the ``#define`` without the ``k``. In the generated
-headers, a comment above each property's methods gives its ``#define``, and
-its string value if different, so you can search for either. The comment ends
-in "(optional)" if the property may be missing (see `Missing properties`_). A
-property of variable dimension has a getter that takes an index and another
-that returns all values: ``supportedContexts(i)`` and
-``supportedContextsAll()``. A parameter type's own set, such as
-``ParamDouble``, reads and writes the default and the ranges as the
-parameter's value type: ``setDefaultValue(1.0)`` and ``defaultValueAll()``.
-``ParamValue`` serves parameters of every type, so there the call gives the
-type: ``defaultValue<double>(i)`` and ``defaultValueAll<double>()``. A property
-whose values form a point, a range, a rectangle or a colour is read and written
-as the struct: ``OfxPointD``, ``OfxRangeD``, ``OfxRectI``, ``OfxRGBColourD`` and
-so on, as in ``renderScale()`` and ``setFrameRange({1, 100})``. The ``struct``
-key of the property's ``@propdef`` says which.
+Accessor method names are derived from the property names:
 
-A host with its own properties lists them in a YAML file and generates their
-metadata in its own namespace with ``gen-props.py host-metadata``.
-``PropertyAccessor`` then reads them by ``PropId``, as it does OpenFX's own
-properties: ``props.get<myhost::PropId::MyHostViewerProcess>()``. Other hosts
-don't have these properties, so a plugin reads them through ``soft()`` or
-``find()``. The generated
-header also defines a C macro for each property, as the OFX headers do:
+* The ``Ofx``, the ``Prop`` and the object type are left out.
+  ``kOfxImageClipPropConnected`` becomes ``connected()``, and
+  ``kOfxImageEffectPropSupportedPixelDepths`` becomes
+  ``supportedPixelDepths()`` and ``setSupportedPixelDepths()``.
+* Other qualifiers stay, as in ``setOpenGLPixelDepth()`` for
+  ``kOfxOpenGLPropPixelDepth``. The object type also stays if two properties in a
+  set would otherwise get the same method (``type()`` and ``paramType()``).
+* The names follow the ``#define``, which for a few properties differs from the
+  string value. ``kOfxImageEffectPropProjectPixelAspectRatio`` is
+  ``"OfxImageEffectPropPixelAspectRatio"``, and its methods are
+  ``projectPixelAspectRatio()`` and ``setProjectPixelAspectRatio()``.
+* A ``PropId`` is the ``#define`` without the ``k``, such as
+  ``PropId::OfxImageEffectPropProjectPixelAspectRatio``.
+
+In the generated headers, a comment above each property's methods gives its
+``#define``, and its string value if different, so you can search for either.
+The comment ends in "(optional)" if the property may be missing (see
+`Missing properties`_).
+
+The methods' types also come from the metadata:
+
+* A property of variable dimension has a getter that takes an index and another
+  that returns all values: ``supportedContexts(i)`` and
+  ``supportedContextsAll()``.
+* In a parameter type's own set, such as ``ParamDouble``, the default and the
+  ranges have the parameter's value type: ``setDefaultValue(1.0)`` and
+  ``defaultValueAll()``. ``ParamValue`` is for parameters of any type, so there
+  you give the type in the call: ``defaultValue<double>(i)`` and
+  ``defaultValueAll<double>()``.
+* A property whose values form a point, a range, a rectangle or a colour uses the
+  corresponding struct: ``OfxPointD``, ``OfxRangeD``, ``OfxRectI``,
+  ``OfxRGBColourD`` and so on, as in ``renderScale()`` and
+  ``setFrameRange({1, 100})``. The ``struct`` key of the property's ``@propdef``
+  says which.
+
+If a host has its own properties, it can list them in a YAML file and generate
+their metadata in its own namespace with ``gen-props.py host-metadata``.
+``PropertyAccessor`` then reads them by ``PropId``, like the standard properties:
+``props.get<myhost::PropId::MyHostViewerProcess>()``. Other hosts don't have
+these properties, so a plugin should read them through ``soft()`` or ``find()``.
+The generated header also defines a C macro for each property, as the OFX headers
+do:
 
 .. code-block:: cpp
 
@@ -1561,21 +1618,24 @@ definitions agree.
 Logging
 -------
 
-``openfx/ofxLog.h`` is a small thread-safe logger with ``{}``-style
-formatting: ``Logger::debug``, ``info``, ``warn`` and ``error``, a settable
-level, and a settable handler to send messages elsewhere.
-``Logger::setLevel(Logger::Level::Off)`` turns logging off. Messages below the
-level are not formatted. Log calls never throw, so they are safe at a C
-boundary. ``Logger::logToFile`` sends the log to a file, for hosts whose
-standard output goes nowhere, and
-``Logger::logToFileFromEnvironment("MYPLUGIN_LOG")`` does the same at debug
-level when that environment variable gives a file. At debug level, the plugin
-base classes log each action and the status it returned. Each line includes
-the ID of the thread that logged it, in the form the system's debugger shows.
-``Logger::setLogHandler(nullptr)`` restores the default handler, which writes
-to standard output. A plugin that exports only the OFX entry points has a
-logger of its own, apart from its host's (see `Symbol visibility`_).
-See ``openfx-cpp/include/openfx/README-logging.md`` for details.
+``openfx/ofxLog.h`` is a small thread-safe logger with ``{}``-style formatting.
+
+* ``Logger::debug``, ``info``, ``warn`` and ``error`` log a message. They never
+  throw, so you can call them at a C boundary.
+* ``Logger::setLevel()`` sets the lowest level to log. Messages below that level
+  are not formatted. ``Logger::Level::Off`` turns logging off.
+* ``Logger::logToFile`` sends the log to a file, which is useful in a host that
+  discards its standard output.
+  ``Logger::logToFileFromEnvironment("MYPLUGIN_LOG")`` does the same if that
+  environment variable is set to a file path, and sets the level to debug.
+* ``Logger::setLogHandler()`` sets a function to receive the messages. Passing
+  ``nullptr`` restores the default handler, which writes to standard output.
+
+At debug level, the plugin base classes log each action and the status it
+returned. Each line includes the ID of the thread that logged it, in the same
+form as the system's debugger. If a plugin exports only the OFX entry points, its
+logger is separate from the host's (see `Symbol visibility`_). See
+``openfx-cpp/include/openfx/README-logging.md`` for details.
 
 Testing
 -------
@@ -1611,18 +1671,18 @@ builds:
    uvx pcons -B build/pcons/tidy CLANG_TIDY=1      # clang-tidy alongside every compile
    uvx pcons -B build/pcons/asan SANITIZE=1 test   # ASan and UBSan
 
-``TestHost/fuzz.py`` runs the test host with randomised host choices, to find
-assumptions a plugin makes about its host.
+``TestHost/fuzz.py`` runs plugins in the test host with random settings, to
+find assumptions that a plugin makes about its host.
 
 Status
 ------
 
-Prerelease. The headers are complete enough to write a real filter or host,
-but the interfaces may still change. Fields and field rendering work through
-the generated properties and their enum getters, and OpenGL (V1) overlay
-interacts through ``InteractPlugin`` and ``setOverlayInteractV1()``, though
-they draw with OpenGL calls of their own. These parts of OpenFX have no
-wrappers yet:
+The bindings are a prerelease. They are complete enough to write a real filter or
+host, but the interfaces may still change. Fields and field rendering are
+supported through the generated properties and their enum getters. OpenGL (V1)
+overlay interacts are supported through ``InteractPlugin`` and
+``setOverlayInteractV1()``, but must call OpenGL directly to draw. These parts of
+OpenFX have no wrappers yet:
 
 * the OpenGL render suite (``renderDevice()`` covers GPU render through
   properties: Metal, CUDA and OpenCL)
