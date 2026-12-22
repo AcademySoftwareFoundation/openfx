@@ -182,10 +182,9 @@ TEST_CASE(accessor_gets_all_values_into_a_vector_of_the_propertys_dimension) {
   CHECK(labels.at(2) == "z");
 }
 
-// A fixed-dimension property is read into an array of its dimension, and a
-// property that has more or fewer values than that is an error rather than a
-// partial read. A soft copy forgives only a missing property, or one that holds
-// no values.
+// A fixed-dimension property is read into an array of its dimension. If the property
+// has more or fewer values than that, the read throws. A soft copy doesn't throw if
+// the property is missing or has no values.
 TEST_CASE(accessor_refuses_a_fixed_dimension_property_with_another_number_of_values) {
   for (const int dimension : {1, 3}) {
     Props props("ClipDescriptor");  // has no render scale of its own
@@ -571,9 +570,8 @@ TEST_CASE(accessor_soft_copy_chains) {
   CHECK(props.accessor.get<PropId::OfxPropLabel>() == "Source");
 }
 
-// A soft copy is soft only about a missing property. Any other status that the
-// suite returns throws from a soft copy, from the getters, the setters and the
-// raw calls alike.
+// A soft copy accepts only a missing property, or one that has no values. For any
+// other status from the suite, its getters, setters and raw calls throw.
 TEST_CASE(accessor_soft_copy_throws_every_failure_but_a_missing_property) {
   for (const OfxStatus status :
        {kOfxStatFailed, kOfxStatErrBadHandle, kOfxStatErrBadIndex, kOfxStatErrValue,
@@ -719,8 +717,8 @@ TEST_CASE(accessor_writes_by_name_from_a_convertible_value) {
   CHECK(!a.getRaw<bool>(kOfxParamPropSecret));
 }
 
-// getRawN and setRawN call propGet*N and propSet*N. On a soft copy they are
-// soft only about a missing property, as every other call is.
+// getRawN and setRawN call propGet*N and propSet*N. On a soft copy they accept a
+// missing property, like every other call.
 TEST_CASE(accessor_reads_and_writes_several_values_by_name) {
   Props descriptor("EffectDescriptor");
   const std::array<const char*, 2> contexts{kOfxImageEffectContextFilter,

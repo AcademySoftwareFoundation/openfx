@@ -4,14 +4,13 @@
 
 #pragma once
 
-// An enum for each set of enum property values that the specification lists,
-// as the `enum` key of each property's @propdef metadata gives it: PixelDepth
-// for kOfxImageEffectPropPixelDepth and the other pixel depth properties, for
-// example. <name>Name() gives the property value for an enumerator, and
-// <name>FromName() the enumerator for a property value, or nothing for a value
-// the enum doesn't cover, such as a host's own. An enum holds no host string, so
-// it stays valid however long a plugin keeps it. The generated accessors read
-// each such property as its enum too, with a getter such as contextEnum().
+// An enum for each `enum` key in the headers' @propdef metadata. PixelDepth, for
+// example, is for kOfxImageEffectPropPixelDepth and the other pixel depth
+// properties. <name>Name() returns the property value for an enumerator, and
+// <name>FromName() returns the enumerator for a property value, or std::nullopt for
+// a value that isn't in the enum, such as one that a host defines. Unlike a string
+// from the host, an enum is always valid. The generated accessors have a getter that
+// returns the enum for each of these properties, such as contextEnum().
 
 #include <ofxColour.h>
 #include <ofxCore.h>

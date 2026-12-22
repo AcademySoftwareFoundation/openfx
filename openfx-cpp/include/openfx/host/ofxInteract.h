@@ -252,8 +252,8 @@ class InteractInstance : public InteractBase {
   // --- The events ----------------------------------------------------------
 
   // Sends kOfxInteractActionDraw. The draw context is open only during this
-  // action, so if a plugin keeps the context and draws later, its calls are
-  // refused, as they should be.
+  // action. If a plugin keeps the context and draws later, its calls fail, as
+  // the specification requires.
   OfxStatus draw(DrawContext& context) {
     PropertySet in = inArgs(kOfxInteractActionDraw);
     propsets::InteractActionDraw_InArgs args(in.handle(), PropertySet::hostSuite());
@@ -298,12 +298,11 @@ class InteractInstance : public InteractBase {
   }
 
  protected:
-  // Called before and after every action this instance sends, as
-  // EffectInstance::beforeAction() and afterAction() are for an effect's
-  // actions. inArgs is the property set the driver built, or null for
-  // CreateInstance and DestroyInstance. Interact actions have no out-args.
-  // InteractDescriptor::call() bypasses both hooks. The DestroyInstance action
-  // sent by this class's destructor reaches only these base no-ops, unless a
+  // Called before and after every action this instance sends, like
+  // EffectInstance::beforeAction() and afterAction() for an effect. inArgs is the
+  // action's property set, or null for CreateInstance and DestroyInstance. Interact
+  // actions have no out-args. InteractDescriptor::call() doesn't call these. If this
+  // class's destructor sends DestroyInstance, it calls these base versions, unless a
   // derived destructor calls destroy() first.
   virtual void beforeAction(const char* /*action*/, PropertySet* /*inArgs*/) {}
   virtual void afterAction(const char* /*action*/, PropertySet* /*inArgs*/,
@@ -317,16 +316,15 @@ class InteractInstance : public InteractBase {
     return status;
   }
 
-  // The properties that every interact action carries: which effect, where it
-  // is being drawn, at what time, and at what render scale.
+  // The in-args of an interact action: the effect, the time, the render scale
+  // and the view.
   PropertySet inArgs(const char* action) const {
     PropertySet in = PropertySet::forAction(action, "inArgs");
     in.set(kOfxPropEffectInstance, 0, reinterpret_cast<void*>(effect_.handle()));
     in.set(kOfxPropTime, 0, time_);
     in.set(kOfxImageEffectPropRenderScale, 0, renderScale_.x);
     in.set(kOfxImageEffectPropRenderScale, 1, renderScale_.y);
-    // The key actions carry neither the pixel scale nor the background colour,
-    // as forAction() reflects, so write those only for actions that have them.
+    // The key actions don't have the pixel scale or the background colour.
     if (in.has(kOfxInteractPropPixelScale)) {
       in.set(kOfxInteractPropPixelScale, 0, pixelScale_.x);
       in.set(kOfxInteractPropPixelScale, 1, pixelScale_.y);
@@ -357,12 +355,11 @@ class InteractInstance : public InteractBase {
     return send(action, &in);
   }
 
-  // Writes the view to the instance's own property set.
-  // kOfxInteractPropViewportSize was removed from the API in OFX 1.4 (it is now
-  // in ofxOld.h), so the InteractInstance property set rightly omits that
-  // property. It is written anyway for plugins built against 1.3 and earlier,
-  // which still read it. The property store creates the property on the first
-  // write, from the store's own metadata.
+  // Writes the view to the instance's own property set. This includes
+  // kOfxInteractPropViewportSize, which was removed from the API in OFX 1.4 (it is now
+  // in ofxOld.h) and isn't in the InteractInstance property set. Plugins built with
+  // OFX 1.3 and earlier still read it. The property set creates it when it is first
+  // written.
   void writeView() {
     props_.set(kOfxInteractPropViewportSize, 0, viewportSize_.x);
     props_.set(kOfxInteractPropViewportSize, 1, viewportSize_.y);

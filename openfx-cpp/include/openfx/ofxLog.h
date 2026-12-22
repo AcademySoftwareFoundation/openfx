@@ -27,8 +27,7 @@
 #  include <sys/syscall.h>
 #  include <unistd.h>
 #elif defined(_WIN32)
-// Declared here rather than through <windows.h>, which defines far too much
-// for a header every plugin includes.
+// Declared here so that plugins don't have to include <windows.h>.
 extern "C" __declspec(dllimport) unsigned long __stdcall GetCurrentThreadId();
 #endif
 
@@ -44,10 +43,10 @@ template <typename T, typename... Args>
 void format_impl(std::ostringstream& oss, const char* fmt, T&& value, Args&&... args);
 
 /**
- * @brief Simple, customizable logging facility for the OpenFX API wrapper
+ * @brief A small thread-safe logger; see README-logging.md
  *
- * A log call never throws. Any exception from formatting the message or from the
- * handler is swallowed, so logging is safe anywhere, including at a C boundary.
+ * A log call never throws, so you can log anywhere, including at a C boundary. If
+ * formatting the message or running the handler throws, the message is lost.
  */
 class Logger {
  public:
@@ -83,12 +82,12 @@ class Logger {
   /**
    * @brief Append the log to a file instead
    *
-   * For a plugin running in a host whose standard output goes nowhere, as it does
-   * in most hosts. Each message is written as one line with the local time to the
-   * millisecond, the thread and the level. Each line is flushed as it is written,
-   * so if the host crashes, the last message is still in the file.
+   * Use this in a host that discards a plugin's standard output. Each message is written
+   * as one line with the local time to the millisecond, the thread and the level. Each
+   * line is flushed as it is written, so if the host crashes, the last message is still
+   * in the file.
    *
-   * @param path The file, created if need be
+   * @param path The file, which is created if it doesn't exist
    * @return Whether the file could be opened. If not, the log output is unchanged.
    */
   static bool logToFile(const std::string& path);
@@ -96,10 +95,9 @@ class Logger {
   /**
    * @brief Log at debug level to the file given by an environment variable
    *
-   * For debugging a plugin in a host. When @p variable gives a file, the log goes
-   * to that file (see logToFile) and the level becomes Debug, so the log shows
-   * every action the plugin receives and the status the plugin returns. Otherwise
-   * nothing changes.
+   * Use this to debug a plugin in a host. If @p variable is set to a file path, this
+   * calls logToFile() and sets the level to Debug, so the log shows every action
+   * the plugin receives and the status it returns. Otherwise it does nothing.
    *
    * @param variable The environment variable, such as "MYPLUGIN_LOG"
    * @return Whether the log now goes to the file

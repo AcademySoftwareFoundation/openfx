@@ -41,9 +41,8 @@ namespace openfx::plugin::propsets {
 // Either way the object is a self-contained value holding its own
 // PropertyAccessor, so it can be copied and returned freely.
 //
-// soft() returns a copy of the same class that, like PropertyAccessor::soft(),
-// forgives a property that the set doesn't have. The copy chains like the
-// original:
+// soft() returns a copy of the same class that doesn't throw if a property is missing
+// or has no values, like PropertyAccessor::soft(). Calls on the copy can be chained:
 //   desc.soft().setPluginDescription("Gain").setVersionLabel("1.0");
 
 // Base class for property set accessors. Derived is the accessor class itself,
@@ -68,7 +67,7 @@ public:
     PropertyAccessor& props() { return props_; }
     const PropertyAccessor& props() const { return props_; }
 
-    // A copy that forgives a property that the set does not have
+    // A copy that doesn't throw if a property is missing or has no values
     [[nodiscard]] Derived soft() const { return Derived(props_.soft()); }
 };
 
@@ -82,7 +81,7 @@ public:
         return props_.get<PropId::OfxPropChangeReason>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ChangeReason> changeReasonEnum() const {
         return changeReasonFromName(changeReason());
@@ -105,7 +104,7 @@ public:
         return props_.get<PropId::OfxPropChangeReason>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ChangeReason> changeReasonEnum() const {
         return changeReasonFromName(changeReason());
@@ -133,7 +132,7 @@ public:
         return props_.get<PropId::OfxPropChangeReason>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ChangeReason> changeReasonEnum() const {
         return changeReasonFromName(changeReason());
@@ -280,7 +279,7 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldExtraction>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldExtractionEnum() const {
         return fieldFromName(fieldExtraction());
@@ -399,7 +398,7 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldExtraction>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldExtractionEnum() const {
         return fieldFromName(fieldExtraction());
@@ -420,7 +419,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelDepth> depthEnum() const {
         return pixelDepthFromName(pixelDepth());
@@ -431,7 +430,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropComponents>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelComponents> componentsEnum() const {
         return pixelComponentsFromName(components());
@@ -442,7 +441,7 @@ public:
         return props_.get<PropId::OfxImageClipPropUnmappedPixelDepth>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelDepth> unmappedDepthEnum() const {
         return pixelDepthFromName(unmappedPixelDepth());
@@ -453,7 +452,7 @@ public:
         return props_.get<PropId::OfxImageClipPropUnmappedComponents>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelComponents> unmappedComponentsEnum() const {
         return pixelComponentsFromName(unmappedComponents());
@@ -464,7 +463,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PreMultiplication> preMultiplicationEnum() const {
         return preMultiplicationFromName(preMultiplication());
@@ -490,7 +489,7 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldOrder>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldOrderEnum() const {
         return fieldFromName(fieldOrder());
@@ -757,7 +756,7 @@ public:
         return props_.get<PropId::OfxImageEffectPluginRenderThreadSafety>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<RenderThreadSafety> renderThreadSafetyEnum() const {
         return renderThreadSafetyFromName(renderThreadSafety());
@@ -1174,7 +1173,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
         return colourManagementStyleFromName(colourManagementStyle());
@@ -1228,7 +1227,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropContext>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Context> contextEnum() const {
         return contextFromName(context());
@@ -1393,7 +1392,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
         return colourManagementStyleFromName(colourManagementStyle());
@@ -1426,7 +1425,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelDepth> depthEnum() const {
         return pixelDepthFromName(pixelDepth());
@@ -1437,7 +1436,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropComponents>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelComponents> componentsEnum() const {
         return pixelComponentsFromName(components());
@@ -1448,7 +1447,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PreMultiplication> preMultiplicationEnum() const {
         return preMultiplicationFromName(preMultiplication());
@@ -1489,7 +1488,7 @@ public:
         return props_.get<PropId::OfxImagePropField>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldEnum() const {
         return fieldFromName(field());
@@ -1632,7 +1631,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<UnlicensedBehaviour> behaviourWhenUnlicensedEnum() const {
         return unlicensedBehaviourFromName(behaviourWhenUnlicensed());
@@ -1650,7 +1649,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropContext>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Context> contextEnum() const {
         return contextFromName(context());
@@ -1790,7 +1789,7 @@ public:
         return props_.get<PropId::OfxImageClipPropFieldOrder>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldOrderEnum() const {
         return fieldFromName(fieldOrder());
@@ -1806,7 +1805,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PreMultiplication> preMultiplicationEnum() const {
         return preMultiplicationFromName(preMultiplication());
@@ -1987,7 +1986,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropFieldToRender>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldToRenderEnum() const {
         return fieldFromName(fieldToRender());
@@ -2052,7 +2051,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropFieldToRender>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldToRenderEnum() const {
         return fieldFromName(fieldToRender());
@@ -2173,7 +2172,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<UnlicensedBehaviour> behaviourWhenUnlicensedEnum() const {
         return unlicensedBehaviourFromName(behaviourWhenUnlicensed());
@@ -2438,7 +2437,7 @@ public:
         return props_.get<PropId::OfxImageEffectHostPropNativeOrigin>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<NativeOrigin> nativeOriginEnum() const {
         return nativeOriginFromName(nativeOrigin());
@@ -2458,7 +2457,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropColourManagementStyle>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ColourManagementStyle> colourManagementStyleEnum() const {
         return colourManagementStyleFromName(colourManagementStyle());
@@ -2753,7 +2752,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPixelDepth>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelDepth> depthEnum() const {
         return pixelDepthFromName(pixelDepth());
@@ -2764,7 +2763,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropComponents>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PixelComponents> componentsEnum() const {
         return pixelComponentsFromName(components());
@@ -2775,7 +2774,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropPreMultiplication>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<PreMultiplication> preMultiplicationEnum() const {
         return preMultiplicationFromName(preMultiplication());
@@ -2811,7 +2810,7 @@ public:
         return props_.get<PropId::OfxImagePropField>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<Field> fieldEnum() const {
         return fieldFromName(field());
@@ -3094,7 +3093,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -3396,7 +3395,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -3768,7 +3767,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -4220,7 +4219,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -4272,7 +4271,7 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<DoubleType> doubleTypeEnum() const {
         return doubleTypeFromName(doubleType());
@@ -4288,7 +4287,7 @@ public:
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
         return coordinateSystemFromName(defaultCoordinateSystem());
@@ -4564,7 +4563,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -4756,7 +4755,7 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<DoubleType> doubleTypeEnum() const {
         return doubleTypeFromName(doubleType());
@@ -4772,7 +4771,7 @@ public:
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
         return coordinateSystemFromName(defaultCoordinateSystem());
@@ -5089,7 +5088,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -5329,7 +5328,7 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<DoubleType> doubleTypeEnum() const {
         return doubleTypeFromName(doubleType());
@@ -5345,7 +5344,7 @@ public:
         return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CoordinateSystem> defaultCoordinateSystemEnum() const {
         return coordinateSystemFromName(defaultCoordinateSystem());
@@ -5662,7 +5661,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -6309,7 +6308,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -6782,7 +6781,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -7303,7 +7302,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -8000,7 +7999,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -8239,7 +8238,7 @@ public:
         return props_.get<PropId::OfxParamPropColourManagement>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ParamColourManagement> colourManagementEnum() const {
         return paramColourManagementFromName(colourManagement());
@@ -8521,7 +8520,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -8741,7 +8740,7 @@ public:
         return props_.get<PropId::OfxParamPropColourManagement>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<ParamColourManagement> colourManagementEnum() const {
         return paramColourManagementFromName(colourManagement());
@@ -9023,7 +9022,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -9608,7 +9607,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -9650,7 +9649,7 @@ public:
         return props_.get<PropId::OfxParamPropStringMode>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<StringMode> stringModeEnum() const {
         return stringModeFromName(stringMode());
@@ -9936,7 +9935,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());
@@ -10066,7 +10065,7 @@ public:
         return props_.get<PropId::OfxParamPropCacheInvalidation>();
     }
 
-    // As an enum, which holds no host string; empty for
+    // As an enum, so there is no host string to copy; empty for
     // a value the enum doesn't cover
     std::optional<CacheInvalidation> cacheInvalidationEnum() const {
         return cacheInvalidationFromName(cacheInvalidation());

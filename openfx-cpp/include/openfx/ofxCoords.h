@@ -9,10 +9,9 @@
 // SY are the render scale and PAR is the pixel aspect ratio. An edge at
 // kOfxFlagInfiniteMin or kOfxFlagInfiniteMax stays infinite.
 //
-// Empty rectangles give the results that openfx-supportext's ofxsCoords.h
-// gives, so a plugin ported from it keeps its behaviour: converting an empty
-// rectangle gives an empty one at the origin, and so does intersecting two
-// rectangles that are apart.
+// Empty rectangles are treated as in openfx-supportext's ofxsCoords.h, so that a
+// plugin ported from it behaves the same: converting an empty rectangle, or
+// intersecting two rectangles that are apart, gives an empty rectangle at the origin.
 
 #include <ofxCore.h>
 
@@ -48,7 +47,7 @@ inline double canonicalEdge(int pixel, double scale) {
 
 }  // namespace detail
 
-// A point in canonical coordinates in pixel coordinates, and back.
+// Convert a point from canonical to pixel coordinates, and back.
 inline OfxPointD toPixel(OfxPointD canonical, OfxPointD renderScale, double par) {
   return {canonical.x * renderScale.x / par, canonical.y * renderScale.y};
 }
@@ -87,9 +86,9 @@ inline OfxRectD toCanonical(const OfxRectI& pixel, OfxPointD renderScale, double
           detail::canonicalEdge(pixel.x2, sx), detail::canonicalEdge(pixel.y2, sy)};
 }
 
-// The area two rectangles share. Two that meet only along an edge or at a
-// corner share an empty rectangle there. An empty rectangle, or two rectangles
-// that are apart, give {0, 0, 0, 0}.
+// The area that two rectangles share. If they touch only along an edge or at a
+// corner, the result is an empty rectangle there. If either one is empty, or they are
+// apart, the result is {0, 0, 0, 0}.
 template <typename Rect>
 Rect intersection(const Rect& a, const Rect& b) {
   const bool apart = a.x1 > b.x2 || b.x1 > a.x2 || a.y1 > b.y2 || b.y1 > a.y2;
@@ -99,8 +98,8 @@ Rect intersection(const Rect& a, const Rect& b) {
           std::min(a.y2, b.y2)};
 }
 
-// The smallest rectangle that covers both. An empty rectangle covers nothing,
-// so the result is then the other one.
+// The smallest rectangle that covers both. If one is empty, the result is the
+// other one.
 template <typename Rect>
 Rect boundingBox(const Rect& a, const Rect& b) {
   if (isEmpty(a))

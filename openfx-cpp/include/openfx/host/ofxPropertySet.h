@@ -27,20 +27,18 @@ namespace openfx::host {
 // Storage for one OFX property set, plus the host's OfxPropertySuiteV1.
 //
 // A set is normally created from the generated metadata (openfx::prop_sets or
-// openfx::action_props) and starts with the properties the spec lists, each
-// with its type, dimension and, where the spec gives one, default value. The
-// exception is an optional property without a default: the spec lets it be
-// absent, so the set leaves it out until host code or the plugin writes it,
-// and reading it before then returns kOfxStatErrUnknown.
-// Through the suite, a plugin may also write a property that the set does not
-// pre-define but the metadata knows about. The set creates that property with
-// the type from the metadata. Writing any other name returns
-// kOfxStatErrUnknown, as the specification requires. Host code is not held to
-// that rule: define() and set() create whatever property they are given. So if
-// a plugin is to write a property of the host's own, the host define()s it
-// first. A set may have a parent. Reads of properties that the set doesn't hold
-// locally fall through to the parent, which is how an instance sees its
-// descriptor.
+// openfx::action_props). It starts with the properties that the specification lists,
+// each with its type, its dimension and its default value, if there is one. An
+// optional property without a default is left out until host code or the plugin
+// writes it. Before then, reading it returns kOfxStatErrUnknown.
+//
+// - A plugin can also write a property that isn't in the set if the metadata has a
+//   definition for it. The set creates the property with the type from the metadata.
+//   Otherwise, writing it returns kOfxStatErrUnknown, as the specification requires.
+// - Host code can create any property, with define() or set(). If a plugin needs to
+//   write one of the host's own properties, the host must define() it first.
+// - A set can have a parent. If the set doesn't have a property, it is read from the
+//   parent. An instance's parent is its descriptor.
 class PropertySet {
  public:
   enum class Type { Int, Double, String, Pointer };
@@ -97,8 +95,8 @@ class PropertySet {
   PropertySet(PropertySet&&) = default;
   PropertySet& operator=(PropertySet&&) = default;
 
-  // A C handle has no const, so a const set gives the same handle as a
-  // non-const set, and that handle may be passed to C code as it is.
+  // A C handle can't be const, so a const set returns the same handle as a non-const
+  // one.
   OfxPropertySetHandle handle() const {
     return reinterpret_cast<OfxPropertySetHandle>(const_cast<PropertySet*>(this));
   }
@@ -419,11 +417,10 @@ class PropertySet {
   // ---------------------------------------------------------------------
   template <bool kForPlugin>
   struct SuiteCallbacks {
-    // Wraps every entry point. A null handle or property name is refused before
-    // anything else, and an exception becomes a status instead of unwinding
-    // into the plugin. A null pointer for a returned value gives
-    // kOfxStatErrBadHandle, which is the only status the getters have for a bad
-    // argument. A null array of values to set gives kOfxStatErrValue.
+    // Wraps every entry point, and turns an exception into a status. A null handle or
+    // property name, or a null pointer for a returned value, gives kOfxStatErrBadHandle,
+    // since the specification has no other status for a bad argument to a getter. A null
+    // array of values to set gives kOfxStatErrValue.
     template <class F>
     static OfxStatus guarded(OfxPropertySetHandle h, const char* name, F&& f) noexcept {
       return callAtCBoundary([&] {
@@ -448,13 +445,14 @@ class PropertySet {
       return kOfxStatErrUnknown;
     }
 
-    // When the plugin writes a string to a property, the strings the plugin
-    // read from that property expire, at every index, because writing past the
-    // end moves the other values. A string that the host has already expired
-    // can't be read, so writing it is refused. Under a strict StringLifetime, a
-    // string the plugin reads is a copy that expires as the lifetime requires,
-    // unless the set keepsStrings(). Every string read also starts a new
-    // string-returning suite call.
+    // When the plugin writes a string to a property, the strings that it read from that
+    // property expire. This applies to every index, because writing past the end moves
+    // the other values. If the plugin writes a string that has already expired, the
+    // write fails, since the host can't read the string.
+    //
+    // Under a strict StringLifetime, each string that the plugin reads is a copy that
+    // expires as the lifetime requires, unless the set keepsStrings(). Reading a string
+    // also counts as a string-returning suite call.
     template <typename T>
     static OfxStatus beforeWrite(OfxPropertySetHandle h, const char* name, T value) {
       if constexpr (kForPlugin && std::is_same_v<T, const char*>) {

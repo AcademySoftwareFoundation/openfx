@@ -1037,9 +1037,8 @@ namespace openfx::{side}::propsets {{
 // Either way the object is a self-contained value holding its own
 // PropertyAccessor, so it can be copied and returned freely.
 //
-// soft() returns a copy of the same class that, like PropertyAccessor::soft(),
-// forgives a property that the set doesn't have. The copy chains like the
-// original:
+// soft() returns a copy of the same class that doesn't throw if a property is missing
+// or has no values, like PropertyAccessor::soft(). Calls on the copy can be chained:
 {soft_usage}
 
 // Base class for property set accessors. Derived is the accessor class itself,
@@ -1064,7 +1063,7 @@ public:
     PropertyAccessor& props() {{ return props_; }}
     const PropertyAccessor& props() const {{ return props_; }}
 
-    // A copy that forgives a property that the set does not have
+    // A copy that doesn't throw if a property is missing or has no values
     [[nodiscard]] Derived soft() const {{ return Derived(props_.soft()); }}
 }};
 
@@ -1239,7 +1238,7 @@ public:
                             if enum := property_enum(prop_def):
                                 getter = ENUM_GETTER_NAMES.get(prop_id, method + "Enum")
                                 outfile.write(
-                                    "    // As an enum, which holds no host string; empty for\n"
+                                    "    // As an enum, so there is no host string to copy; empty for\n"
                                     "    // a value the enum doesn't cover\n"
                                     f"    std::optional<{enum}> {getter}() const {{\n"
                                     f"        return {enum_function(enum, 'FromName')}({method}());\n"
@@ -1790,8 +1789,8 @@ def gen_colourspace_list(include_dir: Path, outfile_path: Path) -> None:
 namespace openfx {{
 
 // One colourspace or role of the native config, with the attributes that the
-// config header's macros give it. A role has no encoding of its own, since the
-// config decides which colourspace the role stands for.
+// config header's macros give it. A role has no encoding, since the config decides
+// which colourspace it is.
 struct ColourspaceInfo {{
   const char* name;
   bool isBasic;
@@ -1859,14 +1858,13 @@ def gen_enums(include_dir: Path, enums: dict, props_metadata: dict, outfile_path
         outfile.write("""
 #pragma once
 
-// An enum for each set of enum property values that the specification lists,
-// as the `enum` key of each property's @propdef metadata gives it: PixelDepth
-// for kOfxImageEffectPropPixelDepth and the other pixel depth properties, for
-// example. <name>Name() gives the property value for an enumerator, and
-// <name>FromName() the enumerator for a property value, or nothing for a value
-// the enum doesn't cover, such as a host's own. An enum holds no host string, so
-// it stays valid however long a plugin keeps it. The generated accessors read
-// each such property as its enum too, with a getter such as contextEnum().
+// An enum for each `enum` key in the headers' @propdef metadata. PixelDepth, for
+// example, is for kOfxImageEffectPropPixelDepth and the other pixel depth
+// properties. <name>Name() returns the property value for an enumerator, and
+// <name>FromName() returns the enumerator for a property value, or std::nullopt for
+// a value that isn't in the enum, such as one that a host defines. Unlike a string
+// from the host, an enum is always valid. The generated accessors have a getter that
+// returns the enum for each of these properties, such as contextEnum().
 
 """)
         outfile.writelines(f"#include <{header}>\n" for header in headers)

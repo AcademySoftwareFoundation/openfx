@@ -115,11 +115,11 @@ inline void multiThread(const SuiteContainer& suites, unsigned nThreads,
     throw OfxException(status, "multiThread");
 }
 
-// The number of threads multiThreadRows() uses for `window`: about one for
-// each minPixelsPerThread pixels, where a row wider than that counts as that
-// wide, at least one, and at most numCPUs() or maxThreads, whichever is
-// smaller (maxThreads == 0 means no limit but the CPUs). With chunks, it uses
-// no more threads than there are chunks.
+// The number of threads that multiThreadRows() uses for `window`: about one for each
+// minPixelsPerThread pixels, but at least one, and at most numCPUs() or maxThreads,
+// whichever is smaller. If maxThreads is 0, only numCPUs() applies. No thread gets less
+// than a row, so a row wider than minPixelsPerThread counts as that many pixels. With
+// chunks, there are never more threads than chunks.
 inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& window,
                              unsigned minPixelsPerThread = 4096,
                              unsigned maxThreads = 0) {
@@ -137,16 +137,21 @@ inline unsigned rowBandCount(const SuiteContainer& suites, const OfxRectI& windo
   return static_cast<unsigned>(std::max<std::uint64_t>(1, std::min(wanted, limit)));
 }
 
-// An executor runs the bands of multiThreadRows() and PixelProcessor. It is
-// any callable `exec(nBands, band)` that calls band(index, count) for each
-// index in [0, count) and returns once they have all returned, where count is
-// nBands, or fewer if the executor runs fewer bands. If a band throws, the
-// executor rethrows the exception once no band is still running. With chunks
-// (see RowSplit), each band takes chunks until none are left, so the bands
-// that run cover the window however many there are.
-// HostExecutor, the default, runs the bands on the host's threads, and
-// InlineExecutor runs them on the calling thread. A plugin's own thread pool
-// needs only a few lines to become one.
+// An executor runs the bands of multiThreadRows() and PixelProcessor. It is any
+// callable `exec(nBands, band)` that:
+//
+// - calls band(index, count) for each index in [0, count), where count is nBands or
+//   fewer
+// - returns after they have all returned
+// - if a band throws, waits for the bands that are still running and then rethrows the
+//   exception
+//
+// With chunks (see RowSplit), each band takes chunks until none are left, so the whole
+// window is processed even if the executor runs fewer bands.
+//
+// HostExecutor, the default, runs the bands on the host's threads. InlineExecutor runs
+// them on the calling thread. It takes only a few lines to use a plugin's own thread
+// pool as an executor.
 
 // Runs the bands on the host's threads, through multiThread(). The suites must
 // outlive the executor.
@@ -171,27 +176,32 @@ struct InlineExecutor {
   }
 };
 
-// How multiThreadRows() and PixelProcessor split a window's rows among
-// threads. rowBandCount() gives the thread count from minPixelsPerThread and
-// maxThreads. With rowsPerChunk == 0, each thread takes one contiguous band of
-// rows, which suits a kernel that costs about the same on every row. With
-// rowsPerChunk > 0, each thread takes the next rowsPerChunk rows, again and
-// again until none are left, so that a thread whose rows cost less takes on
-// more of them. That evens out a kernel whose cost varies from row to row.
+// How multiThreadRows() and PixelProcessor split a window's rows among threads.
+// rowBandCount() calculates the number of threads from minPixelsPerThread and
+// maxThreads.
+//
+// - If rowsPerChunk is 0, each thread gets one contiguous band of rows. Use this for a
+//   kernel that costs about the same on every row.
+// - Otherwise, each thread takes rowsPerChunk rows at a time until none are left. Use
+//   this if the cost varies from row to row, so that all the threads finish at about
+//   the same time.
 struct RowSplit {
   unsigned minPixelsPerThread = 4096;
   unsigned maxThreads = 0;
   unsigned rowsPerChunk = 0;
 };
 
-// Split the rows of `window` among threads as `split` says, and call fn(rows)
-// for each band or chunk, running the threads with `exec`. Without chunks,
-// this is the split that Support's ImageProcessor makes: one band per thread,
-// the bands differing in height by at most a row. With chunks, each call gets
-// rowsPerChunk rows, or the rows left at the end, and there are no more
-// threads than chunks. A single thread runs on the calling thread, without
-// the executor, and gets the whole window. An empty window calls nothing. An
-// exception from any thread is rethrown here once every thread has finished.
+// Split the rows of `window` among threads according to `split`, and call fn(rows) for
+// each band or chunk, using `exec` to run the threads.
+//
+// - Without chunks, there is one band per thread, and the heights of the bands differ
+//   by at most one row, as in Support's ImageProcessor.
+// - With chunks, each call gets rowsPerChunk rows, or fewer for the last one. There
+//   are never more threads than chunks.
+// - If there is only one thread, fn gets the whole window on the calling thread, and
+//   the executor isn't used. If the window is empty, fn isn't called.
+// - If fn throws on any thread, the exception is rethrown here after every thread has
+//   finished.
 template <class Executor, class Fn>
 void multiThreadRows(Executor&& exec, const SuiteContainer& suites,
                      const OfxRectI& window, Fn&& fn, const RowSplit& split = {}) {

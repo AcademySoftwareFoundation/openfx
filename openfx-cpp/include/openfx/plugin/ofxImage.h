@@ -56,18 +56,17 @@ class Image {
   }
 
  public:
-  // Fetch an image from a clip with clipGetImage. The Image is empty if the
-  // clip has no image at that time or over that region, and the plugin then
-  // carries on as if the image were transparent black. Any other failure
-  // throws ImageNotFoundException with the host's status, or with
+  // Fetch an image from a clip with clipGetImage. The Image is empty if the clip has
+  // no image at that time or over that region; treat it as transparent black. Any
+  // other failure throws ImageNotFoundException with the host's status, or with
   // kOfxStatErrBadHandle for a null clip.
   Image(OfxImageClipHandle clip, OfxTime time, const OfxImageEffectSuiteV1* effectSuite,
         const OfxPropertySuiteV1* propSuite, const OfxRectD* rect = nullptr)
       : Image(fetch(effectSuite, clip, time, rect), effectSuite, propSuite) {}
 
-  // Adopt an image that C code fetched with clipGetImage. From then on the Image
-  // releases that image, even if this constructor throws for want of a
-  // property suite.
+  // Adopt an image that C code fetched with clipGetImage. The Image releases
+  // that image, even if this constructor throws because there is no property
+  // suite.
   Image(OfxPropertySetHandle image, const OfxImageEffectSuiteV1* effectSuite,
         const OfxPropertySuiteV1* propSuite)
       : effectSuite_(effectSuite), image_(image) {
@@ -89,8 +88,7 @@ class Image {
   Image(const Image&) = delete;
   Image& operator=(const Image&) = delete;
 
-  // Enable moving. A moved-from Image has released nothing and holds nothing,
-  // so it is empty and must not be read.
+  // Enable moving. A moved-from Image is empty and must not be read.
   Image(Image&& other) noexcept
       : effectSuite_(other.effectSuite_), image_(std::exchange(other.image_, nullptr)),
         imageProps_(std::move(other.imageProps_)) {}
@@ -140,11 +138,11 @@ class Image {
   // Convenience getters for the remaining image properties
   CStringView pixelDepth() const { return propsets::Image(acc()).pixelDepth(); }
   CStringView components() const { return propsets::Image(acc()).components(); }
-  // The depth and components as enums. Compare these rather than the strings
-  // above, because the plugin's next suite call may end a host's string. Empty
-  // for a value that the enums don't cover, such as a host's own components,
-  // so two different values of that kind compare equal here; compare the
-  // strings to tell them apart.
+  // The depth and components as enums. Use these instead of the strings above, because a
+  // string from the host may not be valid after the plugin's next suite call. The result
+  // is empty for a value that isn't in the enum, such as a host's own components. Two
+  // different values of that kind therefore compare equal; compare the strings to tell
+  // them apart.
   std::optional<PixelDepth> depthEnum() const {
     return propsets::Image(acc()).depthEnum();
   }

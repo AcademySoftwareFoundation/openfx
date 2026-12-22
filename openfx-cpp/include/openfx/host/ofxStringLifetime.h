@@ -80,10 +80,9 @@ inline std::optional<StringLifetime> stringLifetimeFromName(std::string_view nam
   return std::nullopt;
 }
 
-// Tracks the strings the host has returned to the plugin, per thread and per
-// entry call, under the chosen lifetime. The property and parameter suites hand
-// out strings through this class. Under StringLifetime::Storage it holds
-// nothing.
+// Tracks the strings that the property and parameter suites return to the plugin, per
+// thread and per entry call, under the chosen lifetime. Under StringLifetime::Storage
+// there is nothing to track.
 class Strings {
  public:
   // Where a string was read from: the property set or parameter, the property

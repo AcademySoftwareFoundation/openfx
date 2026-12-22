@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
-// The pixel vocabulary shared by plugins and hosts: the arithmetic that
-// follows from bit depth and component layout (channel counts, byte sizes), and
-// views that address the pixels of an image in CPU memory. The enums for depth
-// and layout, PixelDepth and PixelComponents, and their kOfx* property values
-// are generated in ofxEnums.h. This covers the CPU formats in the
-// specification, and None, which a host gives a clip with nothing to show.
-// YUV and custom component layouts are out of scope.
+// Pixel sizes, and views of an image's pixels, for plugins and hosts. The enums for
+// the pixel depth and components, PixelDepth and PixelComponents, and their kOfx*
+// property values are generated in ofxEnums.h. This header supports the CPU formats in
+// the specification, and None, which a host uses for a clip with no image. It doesn't
+// support YUV or custom components.
 
 #include <ofxImageEffect.h>
 
@@ -56,13 +54,12 @@ constexpr int bytesPerPixel(PixelComponents c, PixelDepth d) {
   return channelCount(c) * bytesPerChannel(d);
 }
 
-// The pixels of an image in CPU memory, with the channels of a pixel of type
-// PIX, N to a pixel. PIX is const for an image that is only read. A typed view
-// comes from PixelView::as<PIX, N>(), which checks that the image holds such
-// pixels. It addresses the pixels as an OFX image lays them out: row 0, at
-// data, is the bottom row of the bounds (y1), and each row starts rowBytes
-// after the one below, a distance that may be negative or include padding.
-// An empty view has no pixels, as for a clip with no image.
+// A typed view of an image's pixels in CPU memory. Each pixel has N channels of type
+// PIX, which is const for an image that is only read. PixelView::as<PIX, N>() returns
+// a typed view after checking the image's format. Rows are in the order of an OFX
+// image: row 0, at data, is the bottom row of the bounds (y1), and each row starts
+// rowBytes after the one below, which may be negative or include padding. A view of a
+// clip with no image is empty, and has no pixels.
 template <class PIX, int N>
 class TypedPixelView {
  public:
@@ -93,8 +90,8 @@ class TypedPixelView {
            y < bounds_.y2;
   }
 
-  // The first channel of pixel (x, y), or null outside the bounds, as Support's
-  // Image::getPixelAddress.
+  // The first channel of pixel (x, y), or null outside the bounds, like
+  // Support's Image::getPixelAddress.
   PIX* at(int x, int y) const { return contains(x, y) ? pixel(x, y) : nullptr; }
 
   // The first channel of pixel (x, y), with no bounds check: (x, y) must be
@@ -118,11 +115,10 @@ class TypedPixelView {
   std::ptrdiff_t rowBytes_ = 0;
 };
 
-// The pixels of an image in CPU memory, with the image's properties read once,
-// so that render code, and render threads in particular, make no suite calls
-// to address them. Get one from Image::pixels(), or build one from the
-// properties. An empty view has no pixels: at() returns null everywhere, as
-// Support does for a clip with no image.
+// A view of an image's pixels in CPU memory. It reads the image's properties once, so
+// render threads don't need to make suite calls. Get one from Image::pixels(), or
+// construct one from the properties. If the clip has no image the view is empty, and
+// at() always returns null.
 class PixelView {
  public:
   PixelView() = default;
@@ -152,7 +148,7 @@ class PixelView {
            y < bounds_.y2;
   }
 
-  // The address of pixel (x, y), or null outside the bounds, as Support's
+  // The address of pixel (x, y), or null outside the bounds, like Support's
   // Image::getPixelAddress: at(x, y) for a void*, at<float>(x, y) for the first
   // channel of a float pixel.
   template <class PIX = void>

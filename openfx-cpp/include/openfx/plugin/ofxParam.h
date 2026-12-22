@@ -263,15 +263,13 @@ class TypedParam : public ParamBase {
   // Typed view of this parameter's properties.
   Accessor accessor() const { return Accessor(props()); }
 
-  // Sets the value at the current time to the parameter's default, from
-  // getDefault(), as setValue() does, so any keyframes stay. The specification
-  // doesn't say whether resetting a parameter removes its animation, and a
-  // plugin can't find out what its host does, so this leaves the keyframes
-  // alone. A plugin that wants them gone calls deleteAllKeys() first.
+  // Sets the value at the current time to the parameter's default, with setValue(). This
+  // doesn't delete keyframes, because the specification doesn't say whether resetting a
+  // parameter should. To delete them, call deleteAllKeys() first.
   //
-  // A double parameter's default may be normalised to the project's size, and
-  // is then in other coordinates from the value, so for one of those this
-  // throws OfxException with kOfxStatErrValue.
+  // A double parameter's default may be normalised to the project's size, so it isn't in
+  // the same coordinates as the value. This then throws OfxException with
+  // kOfxStatErrValue.
   void resetToDefault() {
     if constexpr (detail::hasDefaultCoordinateSystem<Accessor>) {
       if (accessor().soft().defaultCoordinateSystem() == kOfxParamCoordinatesNormalised)
@@ -758,11 +756,10 @@ class ParamSet {
     return define<PageParam>(name);
   }
 
-  // Group parameter changes into one undo/redo block. Use either these or an
-  // EditScope for an edit, not both. editEnd() cannot know that a scope holds
-  // the edit, and the scope would end the edit again when it is destroyed. To
-  // end a scope's edit early, reset() the scope. To see paramEditEnd's status,
-  // release() the scope and then call editEnd().
+  // Group parameter changes into one undo/redo block. Use either these or an EditScope
+  // for an edit, but not both: the scope also ends the edit when it is destroyed. To end
+  // a scope's edit early, call reset() on the scope. To get paramEditEnd's status, call
+  // release() on the scope and then editEnd().
   void editBegin(std::string_view label) {
     detail::checkParamStatus(
         paramSuite_->paramEditBegin(set_, std::string(label).c_str()), "paramEditBegin");
@@ -771,15 +768,13 @@ class ParamSet {
     detail::checkParamStatus(paramSuite_->paramEditEnd(set_), "paramEditEnd");
   }
 
-  // RAII form of editBegin/editEnd, and an alternative to them. An EditScope
-  // holds an edit and ends it with paramEditEnd when the EditScope is destroyed,
-  // so calling editEnd() for the same edit would end it twice. An EditScope
-  // holds the set's handle and suite rather than the ParamSet, so it may outlive
-  // the ParamSet it came from. That is also why no ParamSet can tell that an
-  // EditScope holds the set's edit. An EditScope can take over an edit that C
-  // code began, and can hand the edit back with release(). The edit belongs to
-  // the set and has no handle of its own, so taking over an edit is a named
-  // function rather than a constructor.
+  // An RAII alternative to editBegin() and editEnd(). It ends the edit with paramEditEnd
+  // when it is destroyed, so don't also call editEnd(). It keeps the set's handle and
+  // suite, not the ParamSet, so it can outlive the ParamSet.
+  //
+  // An EditScope can take over an edit that C code began, and release() hands the edit
+  // back. An edit has no handle, so taking one over is a named function and not a
+  // constructor.
   class EditScope {
    public:
     // Begin an edit with paramEditBegin.
@@ -973,14 +968,15 @@ void setAt(P param, std::optional<OfxTime> time, const V& value) {
     param.setValue(value);
 }
 
-// A menu of options, each with an id and a label to show. If the host accepts a
-// StrChoice parameter, the menu is a StrChoice parameter, which saves the chosen
-// option's id. A later version of the plugin may then add, remove or reorder
-// options without changing the choices in saved projects. Otherwise the menu is
-// a Choice parameter, which saves the option's position in the list. Either
-// way, the menu's value is an option id. A parameter must keep its type from
-// one version of a plugin to the next, so a menu that replaces a published
-// Choice parameter needs a new name.
+// A menu of options, each with an id and a label. The menu's value is an option id.
+//
+// If the host supports StrChoice parameters, the menu is one, and saves the chosen
+// option's id. A later version of the plugin can then add, remove or reorder options
+// without changing the choices in saved projects. Otherwise the menu is a Choice
+// parameter, which saves the option's position in the list.
+//
+// A parameter must keep its type from one version of a plugin to the next, so if you
+// replace a published Choice parameter with a menu, give the menu a new name.
 class Menu {
  public:
   struct Option {

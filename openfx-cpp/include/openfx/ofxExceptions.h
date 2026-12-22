@@ -18,7 +18,7 @@
 namespace openfx {
 
 /**
- * @brief Base exception class for the OpenFX API wrapper
+ * @brief An error status from the C API, and the base class of the exceptions below
  */
 class OfxException : public std::runtime_error {
  public:

@@ -14,17 +14,19 @@
 
 namespace openfx::host {
 
-// The three things every host gives a plugin: the OfxHost struct, the
-// "ImageEffectHost" property set that the struct points to, and the suites the
-// plugin may fetch through the struct.
+// What every host gives a plugin: the OfxHost struct, the "ImageEffectHost" property
+// set that the struct points to, and the suites that the plugin can fetch.
 //
-// Nothing here describes a particular host. A host fills in its identity and
-// capabilities through accessor(), and registers the suites it offers in
-// suites(). Those are the host's own suites, the suites that openfx::host
-// implements on its effect model (PropertySet::suite(), effectSuite(),
-// paramSuite() and so on), and the generic memory, multithread, message,
-// progress and timeline suites, which addDefaultSuites(suites()) adds. A host
-// that builds its own OfxHost passes that struct to Plugin::load(OfxHost*)
+// The host sets its identity and capabilities through accessor(), and registers its
+// suites in suites(). These can be:
+//
+// - the host's own suites
+// - the suites that openfx::host implements for its effect model, such as
+//   PropertySet::suite(), effectSuite() and paramSuite()
+// - the default memory, multithread, message, progress and timeline suites, which
+//   addDefaultSuites(suites()) adds
+//
+// If a host creates its own OfxHost, it can pass that to Plugin::load(OfxHost*)
 // instead.
 class Host {
  public:
@@ -56,8 +58,7 @@ class Host {
 
  private:
   // fetchSuite receives only the handle of the host's property set, so that
-  // property set holds a back-pointer to its Host, the way an Image knows its
-  // Clip.
+  // property set has a pointer to its Host.
   struct HostProperties : PropertySet {
     explicit HostProperties(Host* owner) : PropertySet("ImageEffectHost"), host(owner) {
       keepStrings();

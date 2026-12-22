@@ -102,38 +102,3 @@ constexpr auto make_span(const Container& cont) noexcept
 
 }  // namespace openfx
 #endif  // OPENFX_HAS_STD_SPAN
-
-/**
- * Usage Examples:
- *
- * // From vector:
- * std::vector<int> vec = {1, 2, 3};
- * openfx::span<const int> s1 = vec;
- *
- * // From array:
- * std::array<double, 4> arr = {1.0, 2.0, 3.0, 4.0};
- * openfx::span<double> s2 = arr;
- *
- * // From C-style array:
- * const char* items[] = {"a", "b", "c"};
- * openfx::span<const char*> s3 = openfx::make_span(items, 3);
- *
- * // Range-for:
- * for (auto item : s3) {
- *   // process item
- * }
- *
- * // Bounds-checked access (debug mode with tcbrindle/span):
- * auto first = s1[0];      // OK
- * auto oob = s1[100];      // Throws/asserts in debug mode
- *
- * // Named accessors:
- * auto front = s1.front();
- * auto back = s1.back();
- * bool empty = s1.empty();
- * size_t size = s1.size();
- *
- * // Subspans:
- * auto first_two = s1.subspan(0, 2);
- * auto last_two = s1.subspan(s1.size() - 2);
- */

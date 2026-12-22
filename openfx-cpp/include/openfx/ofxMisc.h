@@ -26,8 +26,8 @@ struct Ofx3DPointI {
   int x, y, z;
 };
 
-// The GetClipPreferences out-args carry three properties per clip whose names
-// are the clip's name appended to a fixed prefix (see
+// The GetClipPreferences out-args have three properties for each clip. Each name is a
+// fixed prefix followed by the clip's name (see
 // kOfxImageEffectActionGetClipPreferences).
 inline std::string clipPrefComponentsProp(std::string_view clipName) {
   return "OfxImageClipPropComponents_" + std::string(clipName);
@@ -44,9 +44,9 @@ inline std::string clipPrefColourspacesProp(std::string_view clipName) {
   return "OfxImageClipPropPreferredColourspaces_" + std::string(clipName);
 }
 
-// The GetRegionsOfInterest and GetFramesNeeded out-args are named the same way:
-// one property per clip, giving the region the plugin needs of that clip, and
-// the frame ranges it needs from that clip (see those actions).
+// The GetRegionsOfInterest and GetFramesNeeded out-args are named in the same way. Each
+// clip has one property, for the region or the frame ranges that the plugin needs from
+// it.
 inline std::string clipRoIProp(std::string_view clipName) {
   return "OfxImageClipPropRoI_" + std::string(clipName);
 }
@@ -102,8 +102,8 @@ struct ValueStruct<Ofx3DPointD> : ValueStructOf<double, 3> {};
 template <>
 struct ValueStruct<Ofx3DPointI> : ValueStructOf<int, 3> {};
 
-// A struct from the first of a container's values, converted to the struct's
-// member type.
+// Makes a struct from the first values in a container, converted to the type of
+// the struct's members.
 template <typename S, typename Container, size_t... I>
 S toStruct(const Container& values, std::index_sequence<I...>) {
   using T = typename ValueStruct<S>::type;

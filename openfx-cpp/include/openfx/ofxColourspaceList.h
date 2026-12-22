@@ -9,8 +9,8 @@
 namespace openfx {
 
 // One colourspace or role of the native config, with the attributes that the
-// config header's macros give it. A role has no encoding of its own, since the
-// config decides which colourspace the role stands for.
+// config header's macros give it. A role has no encoding, since the config decides
+// which colourspace it is.
 struct ColourspaceInfo {
   const char* name;
   bool isBasic;

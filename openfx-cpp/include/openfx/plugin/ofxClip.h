@@ -28,8 +28,8 @@ class Clip {
   std::unique_ptr<PropertyAccessor>
       clipProps_;  // Accessor: use a pointer to defer construction
 
-  // The clip's properties. An empty Clip has none, and reading one is a bug in
-  // the plugin, so it throws rather than dereferencing null.
+  // The clip's properties. An empty Clip has none, so reading one throws an
+  // exception.
   PropertyAccessor& acc() const {
     if (!clipProps_)
       throw ClipNotFoundException(kOfxStatErrBadHandle,
@@ -37,9 +37,8 @@ class Clip {
     return *clipProps_;
   }
 
-  // Look up the clip by name with clipGetHandle. If the host returns kOfxStatOK
-  // without a clip or its property set, the clip was not found either, and the
-  // lookup must not report success.
+  // Look up the clip by name with clipGetHandle. If the host returns kOfxStatOK without a
+  // clip or its property set, treat that as a clip that wasn't found.
   void lookUp(OfxImageEffectHandle effect, std::string_view clipName) {
     const std::string name(clipName);
     OfxStatus status =
@@ -140,12 +139,12 @@ class Clip {
   bool connected() const { return propsets::ClipInstance(acc()).connected(); }
   CStringView pixelDepth() const { return propsets::ClipInstance(acc()).pixelDepth(); }
   CStringView components() const { return propsets::ClipInstance(acc()).components(); }
-  // The depth and components, as negotiated and as they were before the
-  // host mapped them, as enums. Compare these rather than the strings, because
-  // the plugin's next suite call may end a host's string. A clip with no input
-  // may have PixelComponents::None. Empty for a value that the enums don't
-  // cover, such as a host's own components, so two different values of that
-  // kind compare equal here; compare the strings to tell them apart.
+  // The depth and components as enums, after and before the host mapped them. Use these
+  // instead of the strings, because a string from the host may not be valid after the
+  // plugin's next suite call. A clip with no input may have PixelComponents::None. The
+  // result is empty for a value that isn't in the enum, such as a host's own components.
+  // Two different values of that kind therefore compare equal; compare the strings to
+  // tell them apart.
   std::optional<PixelDepth> depthEnum() const { return accessor().depthEnum(); }
   std::optional<PixelComponents> componentsEnum() const {
     return accessor().componentsEnum();

@@ -2,15 +2,15 @@
 # Doxygen input filter for the OFX headers.
 #
 # A property's @propdef block becomes "Type", "Dimension" and "Default"
-# bullets, so the API reference shows them; its other keys, and @actiondef
-# blocks, are left out. gen-props.py parses the same blocks for the generated
-# headers and the property reference.
+# bullets in the API reference. Its other keys, and @actiondef blocks, are
+# omitted. (gen-props.py parses the same blocks for the generated headers and the
+# property reference.)
 #
-# Markdown takes a line indented 4 spaces past the paragraph before it as code,
-# and doxygen rejects a list item indented less than the list it follows. So
-# these bullets, and the documentation's own of that kind, such as
-# "- Valid Values -", with their sub-items, go at the indent of the list before
-# them in the comment, or at the left margin if there is none.
+# The indent of a bullet matters. Markdown treats a line as code if it is indented
+# 4 spaces more than the paragraph before it, and doxygen rejects a list item that
+# is indented less than the list before it. So this gives these bullets, and those
+# in the comment such as "- Valid Values -", the indent of the list before them in
+# the comment, or no indent if there is no list.
 #
 # Each line becomes one line, so doxygen's line numbers still match the header.
 exec awk '

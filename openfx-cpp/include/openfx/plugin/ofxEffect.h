@@ -303,8 +303,8 @@ class FramesNeededOutArgs : public propsets::PropertySetAccessor<FramesNeededOut
 //   const RenderDevice device = renderDevice(in);
 //   if (device.api == RenderDevice::Api::Metal)
 //     encode((__bridge id<MTLCommandQueue>)device.queue, ...);
-// The enabling properties are optional, and a host that lacks one of them never
-// enables that API, so the properties are read softly.
+// The properties that enable each API are optional. If the host doesn't have
+// one, that API isn't enabled.
 struct RenderDevice {
   enum class Api { Cpu, Metal, Cuda, OpenCL, OpenGL };
   Api api = Api::Cpu;

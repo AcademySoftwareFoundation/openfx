@@ -4,8 +4,7 @@
 #pragma once
 
 // Plugin-side RAII wrapper over OfxProgressSuiteV1 and V2. Progress reporting
-// is optional, so a host with neither suite gives a Progress that does
-// nothing rather than an exception.
+// is optional, so if the host has neither suite, a Progress does nothing.
 
 #include <ofxCore.h>
 #include <ofxImageEffect.h>
@@ -76,13 +75,11 @@ class Progress {
     return *this;
   }
 
-  // Report how far along the task is, from 0 to 1, and return whether to go on.
-  // The host returns kOfxStatOK for "the task should continue" and
-  // kOfxStatReplyNo for "the task should abort", which is how the host passes
-  // on the user's cancel. Any other status is an error, such as
-  // kOfxStatErrBadHandle for a display the host does not know. Only kOfxStatOK
-  // and kOfxStatReplyYes mean go on, and lastStatus() tells a cancel apart from
-  // an error. With no display there is no one to ask, so the task goes on.
+  // Report how much of the task is done, from 0 to 1, and return whether to continue. The
+  // host returns kOfxStatOK (or kOfxStatReplyYes) to continue, and kOfxStatReplyNo if the
+  // user cancelled. Any other status is an error, such as kOfxStatErrBadHandle, and
+  // update() returns false. lastStatus() tells a cancel from an error. If there is no
+  // progress display, update() returns true.
   bool update(double fraction) {
     if (!started_)
       return true;

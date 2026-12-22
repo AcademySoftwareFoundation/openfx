@@ -3,10 +3,10 @@
 
 #pragma once
 
-// Per-pixel and per-row processing of a render window, over a destination
-// image and any number of source images, on the host's threads or with another
-// executor (see ofxMultiThread.h). This does what Support's ImageProcessor
-// does, without a class per kernel or a virtual call:
+// Per-pixel and per-row processing of a render window, over a destination image
+// and any number of source images, on the host's threads or with another
+// executor (see ofxMultiThread.h). This does the same job as Support's
+// ImageProcessor, but you don't need to write a class for each kernel:
 //
 //   const PixelView dst = dstImage.pixels(), src = srcImage.pixels();
 //   PixelProcessor(suites(), effect).forEachPixel<float, 4>(
@@ -16,12 +16,13 @@
 //       },
 //       dst, src);
 //
-// The kernel is a template parameter, so it is inlined into the loop over each
-// row. That loop has no branches, calls or bounds checks of its own: it steps
-// a pointer into each image by a constant number of channels, which lets the
-// compiler vectorize it. Capture the kernel's parameters by value ([=]). Each
-// thread runs a copy of the kernel, so a kernel can't be mutable, and should
-// be cheap to copy: capture a large table by reference.
+// The kernel is a template parameter, so the compiler can inline it into the loop over
+// each row. The loop advances a pointer into each image by a constant number of
+// channels, with no bounds checks, so the compiler can vectorize it.
+//
+// Capture the kernel's parameters by value ([=]). Each thread runs a copy of the
+// kernel, so the kernel can't be mutable. Capture a large table by reference, so that
+// copying the kernel is cheap.
 
 #include <ofxCore.h>
 #include <ofxImageEffect.h>
@@ -52,7 +53,7 @@ template <class PIX, int N>
 struct IsTypedPixelView<TypedPixelView<PIX, N>> : std::true_type {};
 
 // The x range of row y that a view covers, clipped to [x1, x2), or an empty
-// range if it covers none of it.
+// range if the view has no pixels there.
 template <class View>
 std::pair<int, int> coverage(const View& view, int y, int x1, int x2) {
   const OfxRectI& b = view.bounds();
@@ -63,10 +64,10 @@ std::pair<int, int> coverage(const View& view, int y, int x1, int x2) {
   return lo < hi ? std::pair<int, int>{lo, hi} : std::pair<int, int>{x1, x1};
 }
 
-// Calls run(x, y, n, d, s...) for each run of pixels [x, x + n) of row y within
-// [x1, x2) over which each source covers either every pixel or none. d and
-// each s address pixel x in their images, and an s is null where its source
-// covers none. The destination must cover the whole of [x1, x2).
+// Splits the part of row y within [x1, x2) into runs of pixels in which each source has
+// either every pixel or none, and calls run(x, y, n, d, s...) for each run [x, x + n).
+// d and each s point to pixel x in their images, and s is null if that source has no
+// pixels in the run. The destination must cover all of [x1, x2).
 template <class Run, class Dst, class... Srcs>
 void forEachRunOfRow(int y, int x1, int x2, const Run& run, const Dst& dst,
                      const Srcs&... srcs) {
@@ -108,10 +109,9 @@ void forEachRunOfRow(int y, int x1, int x2, const Run& run, const Dst& dst,
       call(edges[e], edges[e + 1] - edges[e]);
 }
 
-// An aligned copy of the part of an image within a window, for a host whose
-// row bytes leave rows misaligned for the image's channels, as an odd row
-// padding does. The kernel then reads and writes the copy, never a misaligned
-// channel.
+// An aligned copy of the part of an image within a window. It is used if a host's row
+// bytes leave rows misaligned for the image's channels, for example because of an odd
+// amount of padding.
 template <class View>
 class AlignedCopy {
  public:
@@ -165,10 +165,9 @@ P* step(P* p, std::ptrdiff_t i) {
     return nullptr;
 }
 
-// The loop over one run, compiled once for each Mask of the sources present.
-// It calls a copy of the kernel: the compiler can tell that the pixels it
-// writes are not the copy's captures, which it can't for the kernel itself, and
-// so it can keep the captures in registers and vectorize more of the loop.
+// The loop over one run, compiled once for each Mask of the sources present. It uses a
+// copy of the kernel, because the compiler then knows that writing pixels can't change
+// the kernel's captures. It can keep them in registers and vectorize more of the loop.
 template <unsigned Mask, int DN, int... SN, class Op, class D, std::size_t... I,
           class... S>
 void pixelLoop(const Op& op, int x, int y, std::ptrdiff_t n, D* d,
@@ -215,24 +214,24 @@ class BandRef {
 
 }  // namespace detail
 
-// Runs a kernel over the pixels of a render window, on rows split among
-// threads as multiThreadRows() splits them: a band per thread, or chunks that
-// the threads take in turn. The first image is the destination, which the
-// kernel writes, and the rest are sources, which it reads. The window is
-// clipped to the destination's bounds, so a pixel outside them is never
-// written. A source need not cover the window: where it has no pixel, its
-// pointer is null, as Support's getPixelAddress returns null. A missing image
-// (an empty view) has no pixels anywhere. Each row is split into runs over
-// which every source is either present or absent, and each run gets its own
-// loop, so a null pointer there is a constant and a test of it costs nothing.
-// If a host pads rows so that they are misaligned for the channels, the
-// processor works on aligned copies of the images within the window.
+// Runs a kernel over the pixels of a render window. The rows are split among threads as
+// in multiThreadRows(): one band per thread, or chunks. The first image is the
+// destination, which the kernel writes, and the rest are sources, which it reads.
 //
-// With an ImageEffect, a processor stops at the next row once the host asks
-// the effect to abort, and forEachPixel() and forEachRow() then return false.
+// - The window is clipped to the destination's bounds.
+// - If a source has no pixel at some position, its pointer there is null, as with
+//   Support's getPixelAddress. A missing image (an empty view) has no pixels at all.
+// - Each row is split into runs in which every source is either present or missing for
+//   the whole run. Each run has a separate loop, so testing a pointer for null adds no
+//   cost per pixel.
+// - If a host pads rows so that they are misaligned for the channels, the processor
+//   uses aligned copies of the images.
 //
-// The bands run on the host's threads unless setExecutor() gives another
-// executor, such as InlineExecutor or the plugin's own thread pool.
+// If you pass an ImageEffect, the processor checks for abort before each row. If the
+// host asks the effect to stop, forEachPixel() and forEachRow() return false.
+//
+// The bands run on the host's threads, unless you call setExecutor() to use
+// another executor, such as InlineExecutor or the plugin's own thread pool.
 class PixelProcessor {
  public:
   // Runs on the calling thread, with no abort checks.
@@ -244,21 +243,21 @@ class PixelProcessor {
   PixelProcessor(const SuiteContainer& suites, const ImageEffect& effect)
       : suites_(&suites), effectSuite_(effect.effectSuite()), effect_(effect.handle()) {}
 
-  // The most threads to use: 1 runs on the calling thread, which suits a small
-  // window or a trivial kernel, and 0, the default, means one per CPU.
+  // The maximum number of threads. 1 runs on the calling thread, which is best
+  // for a small window or a very simple kernel. 0, the default, means one per
+  // CPU.
   PixelProcessor& setMaxThreads(unsigned n) {
     split_.maxThreads = n;
     return *this;
   }
-  // About how many pixels each thread gets, at least (see rowBandCount()).
+  // The approximate minimum number of pixels for each thread (see rowBandCount()).
   PixelProcessor& setMinPixelsPerThread(unsigned n) {
     split_.minPixelsPerThread = n;
     return *this;
   }
-  // The rows each thread takes at a time, until none are left, for a kernel
-  // whose cost varies from row to row. 0, the default, gives each thread one
-  // contiguous band, which suits a kernel that costs the same on every row
-  // (see RowSplit).
+  // The number of rows that each thread takes at a time, for a kernel whose cost varies
+  // from row to row. 0, the default, gives each thread one contiguous band, for a kernel
+  // that costs about the same on every row (see RowSplit).
   PixelProcessor& setRowsPerChunk(unsigned n) {
     split_.rowsPerChunk = n;
     return *this;

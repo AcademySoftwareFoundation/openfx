@@ -71,10 +71,9 @@ inline MultiThreadMode multiThreadMode() { return detail::gMultiThreadMode; }
 
 namespace detail {
 
-// Every entry point is noexcept, and each entry point that does any work runs
-// that work through callAtCBoundary. An exception, such as a failed allocation
-// or a thread or mutex that the system refuses, then reaches the plugin as a
-// status instead of unwinding into the plugin. A null handle, or a null pointer
+// Every entry point is noexcept, and does its work through callAtCBoundary(). If
+// something throws an exception, such as an allocation or a thread or mutex that the
+// system can't create, the plugin gets a status. A null handle, or a null pointer
 // for a return value, gives kOfxStatErrBadHandle.
 
 // ---------------------------------------------------------------------------
@@ -113,12 +112,11 @@ inline unsigned int numCPUs() {
   return n;
 }
 
-// Runs thread function `index` of `n` as one of the suite's threads, as its
-// own entry call for the string lifetimes, and returns whether it returned
-// without throwing. A C++ plugin can throw through the C function pointer,
-// and an exception that escaped a thread would terminate the host. The
-// thread's own index and spawned flag are restored afterwards, since the
-// calling thread runs one of a pooled call's thread functions.
+// Runs thread function `index` of `n`, as an entry call of its own for the string
+// lifetimes. Returns false if it threw an exception. (A C++ plugin can throw through
+// the C function pointer, and an exception that escaped from a thread would end the
+// process.) Afterwards it restores the thread's index and spawned flag, since the
+// calling thread also runs one of the pool's thread functions.
 inline bool runThreadFunction(OfxThreadFunctionV1* func, unsigned int index,
                               unsigned int n, void* arg) noexcept {
   const unsigned int outerIndex = tThreadIndex;
@@ -142,10 +140,9 @@ inline bool runThreadFunction(OfxThreadFunctionV1* func, unsigned int index,
 inline OfxStatus spawnThreads(OfxThreadFunctionV1* func, unsigned int n, void* arg) {
   std::vector<std::thread> threads;
   threads.reserve(n);
-  // A thread that fails to start must not take down the threads already
-  // running, because destroying a joinable std::thread terminates the
-  // program. So the failure is held until those threads have been joined,
-  // and then becomes the status.
+  // If a thread fails to start, the threads that are already running must still be
+  // joined, because destroying a joinable std::thread ends the program. So keep the
+  // failure, and return it after they have been joined.
   OfxStatus status = kOfxStatOK;
   std::atomic<bool> threw{false};
   try {
@@ -163,23 +160,21 @@ inline OfxStatus spawnThreads(OfxThreadFunctionV1* func, unsigned int n, void* a
 }
 
 // MultiThreadMode::Pool: workers that persist from one call to the next.
-// - A call gives each of its thread functions 1 to n-1 to an idle worker of
-//   its own, and the calling thread runs thread function 0. Every thread
-//   function therefore has its own thread from the start, as with Spawn.
+// A call gives each of its thread functions 1 to n-1 to an idle worker, and runs
+// thread function 0 on the calling thread. Every thread function therefore has a
+// separate thread from the start, as with Spawn.
 // - When too few workers are idle, the call starts more. The pool grows to
 //   the most thread functions that have run at once, and keeps its workers
 //   until stopThreadPool().
-// - If a worker cannot be started, the call starts a thread of its own for
-//   that thread function. If that fails too, the call fails without running
-//   any thread function.
+// If a worker can't be started, the call starts a separate thread for that thread
+// function. If that fails too, the call fails without running any thread function.
 class ThreadPool {
  public:
-  // The pool's destructor stops and joins the workers when the program exits.
-  // On Windows the pool is never destroyed: these suites may be built into a
-  // DLL, whose static destructors run under the loader lock, where joining a
-  // thread deadlocks. Windows ends the idle workers when the process exits,
-  // and a host that unloads a DLL holding these suites calls
-  // stopThreadPool() first.
+  // The pool's destructor stops and joins the workers when the program exits. On
+  // Windows the pool is never destroyed, because these suites may be built into a DLL.
+  // A DLL's static destructors run under the loader lock, and joining a thread there
+  // would deadlock. Windows ends the idle workers when the process exits. A host that
+  // unloads such a DLL must call stopThreadPool() first.
   static ThreadPool& instance() {
 #ifdef _WIN32
     static ThreadPool& pool = *new ThreadPool;
@@ -194,9 +189,10 @@ class ThreadPool {
   ThreadPool& operator=(const ThreadPool&) = delete;
   ~ThreadPool() { stop(); }
 
-  // Runs func(i, n, arg) for each i in [0, n), n >= 1, each on its own thread,
-  // and returns once they have all returned: kOfxStatFailed if any threw, else
-  // kOfxStatOK. Throws without running any if it cannot get the threads.
+  // Runs func(i, n, arg) for each i in [0, n), n >= 1, each on a separate thread, and
+  // returns after they have all returned. The result is kOfxStatFailed if any of them
+  // threw, or else kOfxStatOK. If it can't get enough threads, it throws without
+  // running any of them.
   OfxStatus run(OfxThreadFunctionV1* func, unsigned int n, void* arg) {
     Call call{func, n, arg};
     std::vector<std::unique_ptr<Worker>> own;  // threads of this call alone
@@ -241,8 +237,8 @@ class ThreadPool {
     std::condition_variable finished;  // the last thread function returned
   };
 
-  // A thread that runs the thread functions it is given, one at a time. All
-  // but the thread are guarded by mutex_.
+  // A thread that runs the thread functions it is given, one at a time. mutex_
+  // guards everything here except the thread itself.
   struct Worker {
     std::thread thread;
     std::condition_variable wake;  // given a thread function, or stopping
@@ -251,10 +247,10 @@ class ThreadPool {
     bool stopping = false;  // exit instead of waiting for another
   };
 
-  // Gives thread functions 1 to n-1 of `call` to a thread each. They start
-  // only once all of them have a thread, since they may wait for each other.
-  // If one cannot get a thread, none of them run, and the exception is thrown
-  // once the threads in `own` have exited.
+  // Gives each of thread functions 1 to n-1 of `call` to a thread. None of them starts
+  // until they all have a thread, since they may wait for each other. If there aren't
+  // enough threads, none of them runs, and this throws an exception after the threads
+  // in `own` have exited.
   void assign(Call& call, std::vector<std::unique_ptr<Worker>>& own) {
     std::vector<Worker*> assigned;
     assigned.reserve(call.n - 1);
@@ -331,8 +327,8 @@ class ThreadPool {
     }
   }
 
-  // Under mutex_. The caller may return as soon as it next holds the mutex,
-  // so `call` is not touched after this.
+  // Call this with mutex_ locked. Don't use `call` afterwards: the caller may return as
+  // soon as it gets the mutex.
   static void finish(Call& call, bool ok) {
     call.threw = call.threw || !ok;
     if (--call.unfinished == 0)

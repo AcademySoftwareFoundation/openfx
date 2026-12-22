@@ -128,9 +128,8 @@ class PluginBinary {
     return out;
   }
 
-  // Plugin binaries are never unloaded. The OfxPlugin structs, and any static
-  // state in the binary, must outlive every use, and unloading gains nothing
-  // here.
+  // Plugin binaries are never unloaded, because the OfxPlugin structs and the binary's
+  // static data may still be in use.
   explicit PluginBinary(const std::filesystem::path& binary)
       : path_(binary), bundlePath_(detail::bundleOf(binary)) {
 #ifdef _WIN32

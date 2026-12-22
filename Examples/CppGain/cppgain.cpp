@@ -1,9 +1,8 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
-/** @file cppgain.cpp A gain/offset filter written entirely on the openfx-cpp
-    plugin bindings: no suite is called directly, only through the wrappers in
-    openfx/plugin/.
+/** @file cppgain.cpp A gain/offset filter written with the openfx-cpp plugin
+    bindings (openfx/plugin/). It makes no direct calls to the C suites.
 */
 
 #include <ofxColour.h>
@@ -60,11 +59,10 @@ struct Adjustment {
 
 // Applies the adjustment to the pixels of `window`, on the host's threads.
 // PIX is the component type, N the number of components, and `scale` the PIX
-// value that represents 1.0, so float images pass through unscaled and
-// unclamped. The offset lifts the colour channels only; alpha just gets its
-// gain. A pixel with no source pixel, outside the source's bounds or with no
-// source at all, reads as transparent black. Returns false if the host asked
-// the render to stop.
+// value that represents 1.0. Float images are not scaled or clamped. The offset
+// applies only to the colour channels, not to alpha. If there is no source, or the
+// pixel is outside its bounds, the source pixel is transparent black. Returns false
+// if the host asked the render to stop.
 template <typename PIX, int N>
 bool gainPixels(const PixelProcessor& processor, const OfxRectI& window,
                 const PixelView& dst, const PixelView& src, const Adjustment& adj,
@@ -136,12 +134,12 @@ OfxStatus gainOnMetal(void* queue, const Image& src, const Image& dst,
 // An overlay for the "centre" parameter: a crosshair in a box that the pen
 // drags around, drawn through the OFX 1.5 Draw suite.
 //
-// The overlay uses all of openfx/plugin/ofxInteract.h: the actions as virtuals,
-// the interact's own per-instance state, the slave-to-param link that makes the
-// host redraw when the parameter changes, and the effect behind the interact.
+// The overlay shows how to use openfx/plugin/ofxInteract.h: it overrides the actions,
+// keeps state for each instance, uses the slave-to-param property so that the host
+// redraws when the parameter changes, and gets the effect from the interact.
 //
-// What each overlay instance remembers between actions: whether the pen has
-// grabbed it. InteractPlugin makes and deletes one per instance.
+// The state of each overlay instance: whether the pen has grabbed it.
+// InteractPlugin creates and deletes one for each instance.
 struct CentreOverlayState {
   bool grabbed = false;
 };
@@ -315,9 +313,8 @@ class GainPlugin : public ImageEffectPlugin {
     return kOfxStatOK;
   }
 
-  // With a source, the host chooses the output components. With no source, a
-  // host may offer the output no components at all, as some hosts do, and then
-  // give the output images with no pixels.
+  // If the source is connected, the host chooses the output components. If not, a
+  // host may offer no components, and the output images would then have no pixels.
   OfxStatus getClipPreferences(ImageEffect& effect, ActionArgs& out) override {
     if (effect.clip(kOfxImageEffectSimpleSourceClipName).connected())
       return kOfxStatReplyDefault;

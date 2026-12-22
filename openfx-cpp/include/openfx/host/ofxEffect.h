@@ -578,9 +578,9 @@ class Clip {
   PropertySet props_;
 };
 
-// An image handle. The "Image" property set *is* the image, so the image is
-// recovered from the plugin's handle with a downcast instead of a side table.
-// A host derives from this class to attach the pixels.
+// An image. Its handle is its "Image" property set, so from() gets the Image
+// from the plugin's handle with a downcast. A host derives from this class to
+// add the pixels.
 class Image : public PropertySet {
  public:
   Image() : PropertySet("Image") {}
@@ -730,9 +730,9 @@ struct InstanceProject {
   bool interactive = false;
 };
 
-// The per-clip values a host decides when it instantiates an effect: the pixel
-// format it negotiates for the clip and the clip's temporal properties.
-// Everything else on a clip instance follows from these or from the descriptor.
+// The values that a host chooses for each clip when it creates an instance: the
+// pixel format and the clip's temporal properties. The clip instance's other
+// properties are derived from these or from the descriptor.
 struct ClipProperties {
   PixelComponents components = PixelComponents::RGBA;
   PixelDepth depth = PixelDepth::Float;
@@ -811,12 +811,11 @@ struct RenderArgs {
 
 // A live effect: the object that the plugin's actions run on.
 //
-// Construction and destruction follow a contract, because the hooks below are
-// virtual, and so are unavailable while a base class constructor or destructor
-// runs. A derived class calls createClips() at the end of its own constructor,
-// and destroyInstance() at the start of its own destructor. The base destructor
-// still destroys an instance that was created, for a host that has nothing to
-// tear down.
+// A derived class must call createClips() at the end of its constructor, and should
+// call destroyInstance() at the start of its destructor. Both call virtual functions
+// of the derived class, which can't be called from the base class's constructor or
+// destructor. If the derived class doesn't call destroyInstance(), the base
+// destructor does, but without the derived class's hooks.
 class EffectInstance : public EffectBase {
  public:
   EffectInstance(const EffectDescriptor& contextDescriptor,
@@ -830,28 +829,26 @@ class EffectInstance : public EffectBase {
 
   // --- The actions ---------------------------------------------------------
   //
-  // How each driver below handles the status that the plugin returns:
+  // How each function below handles the status that the plugin returns:
   //
-  // - A driver that returns a result (regionOfDefinition(),
+  // - These functions return a result: regionOfDefinition(),
   //   getRegionsOfInterest(), getFramesNeeded(), getTimeDomain(),
-  //   getOutputColourspace(), queryClipPreferences()) returns what the plugin
-  //   wrote on kOfxStatOK, and the specification's default on
-  //   kOfxStatReplyDefault. Where the specification gives a default (the
-  //   region of definition, each clip's region of interest and frames needed,
-  //   each clip preference), the driver first writes the default into the
-  //   out-args, so a value that the plugin leaves alone comes back as that
-  //   default. Returning kOfxStatOK without writing to the out-args breaks the
-  //   specification, which says the plugin should return kOfxStatReplyDefault
-  //   in that case. The driver warns and treats the status as
-  //   kOfxStatReplyDefault. getOutputColourspace() treats an empty result as no
-  //   colourspace. Any other status is an error the plugin reported, not a
-  //   request for the default, and the driver throws openfx::OfxException with
-  //   that status as its code().
-  // - isIdentity() returns the status in its Identity, since for IsIdentity
-  //   the status is itself the result.
-  // - create() throws openfx::OfxException unless the plugin succeeds, as
-  //   Plugin::load() and describe() do, since nothing can follow a failure.
-  // - Every other driver returns the status for the host to act on.
+  //   getOutputColourspace() and queryClipPreferences(). For kOfxStatOK they return
+  //   what the plugin wrote, and for kOfxStatReplyDefault the specification's
+  //   default. For any other status they throw openfx::OfxException, with the status
+  //   as its code().
+  //   If the specification gives a default (the region of definition, each clip's
+  //   region of interest and frames needed, each clip preference), the function
+  //   writes it to the out-args before the action, so a value that the plugin
+  //   doesn't set comes back as the default. A plugin that sets nothing should
+  //   return kOfxStatReplyDefault. If it returns kOfxStatOK instead, the function
+  //   logs a warning and uses the default. For getOutputColourspace(), an empty
+  //   result means no colourspace.
+  // - isIdentity() returns the status in its Identity, because the status is part of
+  //   the result.
+  // - create() throws openfx::OfxException if the action fails, as Plugin::load()
+  //   and describe() do, since the host can't use the instance.
+  // - The other functions return the status, and the host decides what to do.
 
   // kOfxActionCreateInstance.
   void create() {
@@ -859,31 +856,31 @@ class EffectInstance : public EffectBase {
                    plugin_.id() + ": create instance failed");
   }
 
-  // Sends any action to this instance. Every driver below sends its action
-  // through this function, between beforeAction() and afterAction(). A
-  // successful CreateInstance or DestroyInstance is recorded however it was
-  // sent, so the destructor destroys the instance only if the plugin still has
-  // it. plugin().call() goes straight to the plugin's main entry point and
-  // bypasses all of this.
+  // Sends any action to this instance. Every function below sends its action
+  // through this one, between beforeAction() and afterAction(). It also records
+  // a successful CreateInstance or DestroyInstance, so that the destructor
+  // destroys the instance only if the plugin still has it. plugin().call()
+  // calls the plugin's main entry point directly and does none of this.
   OfxStatus action(const char* name, PropertySet* inArgs, PropertySet* outArgs);
 
   // Sends BeginInstanceChanged, InstanceChanged and EndInstanceChanged for one
-  // parameter change, which is what a plugin that caches state expects. All
-  // three actions are sent whatever each one returns. The status is the first
-  // of the three that is not a success, or else InstanceChanged's status.
+  // parameter change. It always sends all three, even if one of them fails. It
+  // returns the first failure, or InstanceChanged's status if there is none.
   OfxStatus paramChanged(Param& param, const char* reason, OfxTime time,
                          OfxPointD renderScale);
 
-  // kOfxImageEffectActionGetClipPreferences, in two steps that a host may call
-  // separately. queryClipPreferences() offers defaultClipPreferences() and
-  // returns the plugin's reply without applying any of it. If the plugin
-  // replied with the default, it returns nothing, and the defaults stand. Only
-  // the output clip and the attached inputs have per-clip properties for the
-  // plugin to reply in. applyClipPreferences() writes a reply onto the clip
-  // instances and returns whether anything changed. Between the two steps, a
-  // host may refuse anything it can't do, such as a depth or a frame rate it
-  // doesn't support, by changing the reply. getClipPreferences() does both
-  // steps.
+  // kOfxImageEffectActionGetClipPreferences. getClipPreferences() does both of these
+  // steps, or a host can call them separately:
+  //
+  // - queryClipPreferences() offers defaultClipPreferences() and returns the plugin's
+  //   reply without applying it. If the plugin returned the default, the result is
+  //   empty. Only the output clip and the attached inputs have per-clip properties
+  //   for the plugin to set.
+  // - applyClipPreferences() writes a reply to the clip instances and returns whether
+  //   anything changed.
+  //
+  // Between the two, a host can change the reply if it asks for something the host
+  // can't do, such as a depth or a frame rate that it doesn't support.
   //
   // The specification has a host ask for clip preferences whenever a clip is
   // attached, but never before every non-optional clip is attached.
@@ -953,7 +950,7 @@ class EffectInstance : public EffectBase {
   std::optional<std::string> getOutputColourspace(
       const std::vector<std::string>& preferred);
 
-  // The actions that carry no arguments at all.
+  // Actions with no arguments.
   OfxStatus purgeCaches() { return action(kOfxActionPurgeCaches, nullptr, nullptr); }
   OfxStatus syncPrivateData() {
     return action(kOfxActionSyncPrivateData, nullptr, nullptr);
@@ -976,39 +973,37 @@ class EffectInstance : public EffectBase {
   // openfx::OfxException, kOfxStatErrMemory for std::bad_alloc, or
   // kOfxStatFailed for anything else. If abort() throws, the plugin gets 0.
 
-  // An image of this clip at this time, covering region if the plugin asked
-  // for a region. Null means the clip has no image to give (kOfxStatFailed).
+  // An image of this clip at this time, covering region if the plugin asked for
+  // a region. Null means that the clip has no image (kOfxStatFailed).
   virtual Image* fetchImage(Clip& clip, OfxTime time, const OfxRectD* region) = 0;
   virtual void releaseImage(Image& image) = 0;
-  // One clip's region of definition, or false if the clip has none
-  // (kOfxStatFailed). By default an input clip has none, and the output clip
-  // has the effect's region, which this function gets from the plugin with
-  // regionOfDefinition(). That call re-enters the plugin from inside the
-  // plugin's own suite call. So while a GetRegionOfDefinition for this instance
-  // is in progress, the plugin is asking for the region that it is working out
-  // itself, and the default returns false instead of asking again and
-  // recursing. A host that keeps the last region, or knows the regions of its
-  // inputs, overrides this.
+  // One clip's region of definition, or false if the clip has none (kOfxStatFailed).
+  // By default an input clip has none, and the output clip has the effect's region,
+  // which this function gets from the plugin with regionOfDefinition(). If the plugin
+  // calls this during GetRegionOfDefinition, it is asking for the region that it is
+  // calculating, so the default returns false instead of sending the action again.
+  // Override this if the host stores the last region, or knows the regions of its
+  // inputs.
   virtual bool clipRegionOfDefinition(Clip& clip, OfxTime time, OfxRectD& out) {
     if (!clip.isOutput() || regionOfDefinitionInFlight())
       return false;
     out = regionOfDefinition(time);
     return true;
   }
-  // Whether the host wants the render in progress abandoned.
+  // Whether the host wants to stop the current render.
   virtual bool abort() { return false; }
 
  protected:
-  // Creates the clip instances. Call this from the derived constructor, because
-  // makeClip() and clipProperties() are virtual, and reach the derived class
-  // only after the derived class's members exist.
+  // Creates the clip instances. Call this from the derived constructor, after
+  // the derived class's members exist, because it calls makeClip() and
+  // clipProperties().
   void createClips();
 
   // Sends kOfxActionDestroyInstance, once, if the plugin created the instance
   // and no DestroyInstance has succeeded since. Call this from the derived
   // destructor if the plugin may still use the host during DestroyInstance.
-  // Destructors run this function, so any exception from the action is logged
-  // and stops here.
+  // Since destructors call this function, it logs any exception from the action
+  // instead of throwing it.
   void destroyInstance() noexcept {
     if (!created_)
       return;
@@ -1034,16 +1029,18 @@ class EffectInstance : public EffectBase {
 
   // --- Hooks around every action ------------------------------------------
   //
-  // A driver fills in the arguments it knows about and discards the rest.
-  // These hooks see every action that action() sends, with the argument sets
-  // the driver built, or null where the action has none. beforeAction() may add
-  // or change a property, such as a property of the host's own, or a property
-  // from a newer specification than the driver's (for example
-  // kOfxImageEffectPropCudaStream on Render). afterAction() may read back any
-  // property the plugin wrote that the driver ignores. Either hook may throw to
-  // the driver's caller. If beforeAction() throws, the action is not sent. A
-  // DestroyInstance sent from the base destructor reaches only these base
-  // no-ops, because the derived class is gone by then.
+  // action() calls these before and after every action, with the action's argument
+  // sets, or null if the action has none.
+  //
+  // - beforeAction() can add or change a property, such as one of the host's own
+  //   properties, or one from a newer version of the specification (for example
+  //   kOfxImageEffectPropCudaStream on Render).
+  // - afterAction() can read any property that the plugin wrote, including those
+  //   that the functions above ignore.
+  //
+  // If either one throws, the exception goes to the caller. If beforeAction()
+  // throws, the action is not sent. If the base destructor sends DestroyInstance, it
+  // calls these base versions, because the derived class no longer exists.
   virtual void beforeAction(const char* /*action*/, PropertySet* /*inArgs*/,
                             PropertySet* /*outArgs*/) {}
   virtual void afterAction(const char* /*action*/, PropertySet* /*inArgs*/,
@@ -1198,7 +1195,7 @@ inline OfxStatus EffectInstance::paramChanged(Param& param, const char* reason,
   return status;
 }
 
-// Each clip as the host would have it, and the project's timing.
+// The host's choices for each clip, and the project's timing.
 inline ClipPreferences EffectInstance::defaultClipPreferences() const {
   ClipPreferences defaults;
   for (const auto& descClip : desc_.clips()) {
@@ -1214,7 +1211,7 @@ inline std::optional<ClipPreferences> EffectInstance::queryClipPreferences() {
   PropertySet& out = answer.outArgs;
   out = PropertySet::forAction(kOfxImageEffectActionGetClipPreferences, "outArgs");
   // What the host offers. The plugin replies by writing over these values, so a
-  // value that comes back unchanged is not a reply at all.
+  // value that hasn't changed isn't a reply.
   const auto offeredOutput = answer.clips.find(kOfxImageEffectOutputClipName);
   const std::string offeredPremultiplication =
       offeredOutput != answer.clips.end()
@@ -1323,8 +1320,8 @@ inline bool EffectInstance::applyClipPreferences(const ClipPreferences& preferen
                     ? *preferences.premultiplication
                     : premultiplicationFor(wanted.components));
   }
-  // The frame rate, fielding and continuous sampling the plugin returns are
-  // the output clip's too.
+  // The frame rate, fielding and continuous sampling the plugin returns are for
+  // the output clip too.
   if (Clip* output = clip(kOfxImageEffectOutputClipName)) {
     applyDouble(*output, kOfxImageEffectPropFrameRate, preferences.frameRate);
     applyString(*output, kOfxImageClipPropFieldOrder, preferences.fieldOrder);
@@ -1340,7 +1337,7 @@ inline OfxRectD EffectInstance::regionOfDefinition(OfxTime time, OfxPointD rende
   propsets::ImageEffectActionGetRegionOfDefinition_InArgs args(in.handle(),
                                                                PropertySet::hostSuite());
   args.setTime(time).setRenderScale(renderScale);
-  // The out-args start at the default, as the specification has them.
+  // The out-args start at the default, as the specification requires.
   const OfxRectD fallback = defaultRegionOfDefinition(time);
   PropertySet out =
       PropertySet::forAction(kOfxImageEffectActionGetRegionOfDefinition, "outArgs");
@@ -1356,11 +1353,12 @@ inline OfxRectD EffectInstance::regionOfDefinition(OfxTime time, OfxPointD rende
   return fallback;
 }
 
-// As the specification has it for each context: in the filter, paint and
-// retimer contexts the Source clip's; in the transition and general contexts
-// the union of the inputs that aren't optional and of Source; in the generator
-// context, or with no such input connected, the project window. An optional
-// input other than Source, such as a mask, never counts.
+// The specification gives the default for each context:
+// - filter, paint and retimer: the Source clip's region
+// - transition and general: the union of the regions of Source and of the inputs
+//   that aren't optional
+// - generator, or if none of those inputs is connected: the project window
+// An optional input other than Source, such as a mask, is never included.
 inline OfxRectD EffectInstance::defaultRegionOfDefinition(OfxTime time) {
   const std::string& context = desc_.context();
   const bool sourceOnly = context == kOfxImageEffectContextFilter ||
@@ -1519,7 +1517,7 @@ inline std::optional<std::string> EffectInstance::getOutputColourspace(
 
 namespace detail {
 
-// The GPU API the host enabled, which every render action carries.
+// Sets the GPU API that the host enabled, in a render action's in-args.
 template <typename InArgs>
 void setRenderDevice(InArgs& args, const RenderArgs& a) {
   args.setOpenGLEnabled(a.openGL);
@@ -1617,12 +1615,11 @@ struct MemoryBlock {
   std::vector<std::byte> data;
 };
 
-// The entry points of this suite and the parameter suite are noexcept, and
-// each entry point that does any work runs that work through callAtCBoundary.
-// An exception from the host's own EffectInstance hooks, the logger or an
-// allocation then reaches the plugin as a status, never as an unwind. A null
-// handle, or a null pointer for a returned value where the specification
-// doesn't make that pointer optional, gives kOfxStatErrBadHandle.
+// The entry points of this suite and the parameter suite are noexcept, and do
+// their work through callAtCBoundary(). If a hook in the host's EffectInstance, the
+// logger or an allocation throws an exception, the plugin gets a status. A null
+// handle gives kOfxStatErrBadHandle. So does a null pointer for a returned value,
+// unless the specification makes that pointer optional.
 
 inline OfxStatus getPropertySet(OfxImageEffectHandle effect,
                                 OfxPropertySetHandle* out) noexcept {
@@ -1731,8 +1728,8 @@ inline OfxStatus clipGetRegionOfDefinition(OfxImageClipHandle clip, OfxTime time
   });
 }
 
-// Returns yes or no rather than a status, so an exception counts as no,
-// meaning carry on.
+// This returns yes or no, not a status. If abort() throws, it returns 0, so the
+// render continues.
 inline int abortRequested(OfxImageEffectHandle effect) noexcept {
   try {
     auto* e = EffectBase::from(effect);
@@ -2114,17 +2111,19 @@ inline const OfxImageEffectSuiteV1* effectSuite() {
 
 // The parameter suite implemented on Param's value store, including keys.
 //
-// Every entry point treats the handles it is given as a ParamSet or a Param, so
-// this suite and EffectBase::paramSetHandle() must be replaced together. A host
-// with its own parameter system overrides paramSetHandle() on its instances, to
-// give a plugin the host's own parameter set, and registers its own
-// OfxParameterSuiteV1 under kOfxParameterSuite in place of this suite.
-// Describing still uses Param. Plugin::describeInContext() makes a plain
-// EffectDescriptor, so the plugin defines Params, and the host builds its own
-// parameters from the property sets of those Params. The host's suite passes
-// any handle that isn't its own on to the entry points here. An instance still
-// makes one Param for each definition. After that, nothing reads those Params
-// except EffectInstance::paramChanged(), which takes a Param for its name.
+// Every entry point assumes that its handle is a ParamSet or a Param, so if you
+// replace this suite, override EffectBase::paramSetHandle() too. To use your own
+// parameter system:
+//
+// - Override paramSetHandle() on your instances to return your own parameter set.
+// - Register your own OfxParameterSuiteV1 under kOfxParameterSuite. For any handle
+//   that isn't yours, call the entry points here.
+// - Create your parameters from the property sets of the Params that the plugin
+//   defines. Plugin::describeInContext() makes an EffectDescriptor, which always
+//   uses Param.
+//
+// An instance still creates a Param for each definition, but only
+// EffectInstance::paramChanged() uses it, for the parameter's name.
 inline const OfxParameterSuiteV1* paramSuite() {
   static const OfxParameterSuiteV1 suite = {
       detail::paramDefine,

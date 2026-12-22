@@ -16,14 +16,14 @@ namespace openfx {
 // places. With CStringView, that comparison is true.
 //
 // CStringView converts implicitly to const char* and to std::string_view, so it can
-// be passed unchanged to a C function or a string_view parameter, and std::string(s)
-// makes a copy. c_str() returns the plain pointer, for printf and other varargs
-// functions, which don't accept class types. A CStringView never holds null; a null
-// pointer from the host reads as "".
+// be passed unchanged to a C function or a string_view parameter, and
+// std::string(s) makes a copy. c_str() returns the plain pointer, for printf and
+// other varargs functions, which don't accept class types. A CStringView is never
+// null; if the host returns a null pointer, it is "".
 //
-// A CStringView owns nothing: the characters belong to whoever supplied the pointer.
-// The host may reuse a string's characters at the plugin's next suite call or when
-// the action ends, so copy the value into a std::string to keep it longer.
+// A CStringView doesn't copy the string. The host may reuse the string's memory at the
+// plugin's next suite call or when the action ends, so if you need the value for longer,
+// copy it into a std::string.
 class CStringView {
  public:
   constexpr CStringView() noexcept = default;

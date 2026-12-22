@@ -449,21 +449,16 @@ def get_string_defines(include_dir: str | Path) -> dict[str, str]:
 
 
 def get_enums(props_metadata: dict, value_to_cname: dict[str, str]) -> dict[str, dict]:
-    """Return the enums that the enum properties' `enum` keys give, by name, in
-    name order.
+    """Return the enums in the metadata, by name, in name order.
 
-    Each enum is a dict with `properties`, the string names of the properties
-    whose values it holds, and `values`, one dict for each of its values in
-    enumerator order: `name` (the C name of the value's #define, or None),
-    `value` and `enumerator`.
+    Each enum is a dict with:
+    - `properties`: the string names of the properties that use the enum
+    - `values`: a dict for each value, in enumerator order, with its `name` (the C
+      name of its #define, or None), `value` and `enumerator`
 
-    An enum's properties list the same values in the same order, unless one of
-    them gives `enumerators`: the enum's values in order, each a value, or
-    `value: Enumerator` to name its enumerator. Then each property's values
-    must be among them. An enumerator is otherwise named after its value's C
-    name, without the prefix that the C names of the enum's values share, up to
-    a capital letter: kOfxBitDepthByte gives Byte. Raises ValueError, saying
-    what to change, for an enum that these rules don't define.
+    Documentation/README.md ("Enum properties") has the rules for the `enum` and
+    `enumerators` keys and for the enumerators' names. Raises ValueError if the
+    metadata breaks one of them; the message says what to change.
     """
     by_enum: dict[str, list[str]] = {}
     for prop, md in props_metadata.items():
@@ -820,36 +815,28 @@ SUITE_TYPES = ("int", "double", "string", "pointer")
 def param_value_types(
     param_types: list[dict], props_by_set: dict, props_metadata: dict
 ) -> dict[str, str]:
-    """Return the value type of each parameter type's property set, by
-    set name, and give each property whose @propdef type is `valueType`
-    the actual types it takes, and each whose dimension is `valueStruct`
-    its dimension.
+    """Return the value type of each parameter type's property set, by set name.
 
-    A parameter type's @propset gives the param's value type in its
-    valueType entry: the type the parameter suite passes them as, or bool
-    for an int that holds 0 or 1. A property whose type depends on the
-    parameter's type, such as the default and the range, is listed as
-    `type: valueType` to signify that. Its metadata then gets typeFrom:
-    valueType, and its type becomes the list of the types it takes across
-    those sets, with bool as int.
+    Also updates props_metadata for the properties that depend on the parameter's
+    type. Documentation/README.md ("@propset") describes the `valueType` and
+    `valueStruct` keys.
 
-    A parameter with several values also gives the struct they form in a
-    valueStruct entry. A property with one value for each of the
-    parameter's values, such as the default and the dimension labels, is
-    listed as `dimension: valueStruct`. Its metadata then gets
-    dimensionFrom: valueStruct, and its dimension becomes 0, since it
-    differs from set to set. Its default is one value, for every
-    dimension, or one value for each member of the largest struct of the
-    sets that hold it; a set with a smaller struct takes the first values.
+    - `type: valueType` becomes the list of the types that the property has in the
+      sets that use it, with bool as int. typeFrom is set to valueType.
+    - `dimension: valueStruct` becomes 0, since the dimension differs from set to
+      set. dimensionFrom is set to valueStruct. The property's default is either one
+      value, for every dimension, or one value for each member of the largest struct;
+      a set with a smaller struct uses the first values.
 
-    Raises ValueError if a property gives more than one type, if a set
-    that isn't a parameter type's has a valueType or valueStruct or holds
-    a property of type valueType or dimension valueStruct, if a parameter
-    type's set holds a property of type valueType but has no valueType,
-    or has a valueType but no such property, if its valueStruct doesn't
-    hold values of its valueType, if no set holds a property of type
-    valueType or dimension valueStruct, or if such a property's default
-    has too few values for a set that holds it.
+    Raises ValueError if:
+    - a property has more than one type
+    - a set that isn't for a parameter type has a valueType or valueStruct, or a
+      property that depends on one
+    - a parameter type's set has a valueType but no property that depends on it, or
+      the reverse
+    - a valueStruct's members don't have the set's valueType
+    - no set has a property that depends on a valueType or valueStruct
+    - such a property's default has too few values for a set that uses it
     """
     if many := sorted(
         name

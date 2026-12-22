@@ -4,7 +4,8 @@
 #pragma once
 
 // Plugin-side interacts: a wrapper over OfxInteractHandle and the action
-// dispatcher for an overlay, mirroring ImageEffect and ImageEffectPlugin.
+// dispatcher for an overlay. They are similar to ImageEffect and
+// ImageEffectPlugin.
 //
 //   class Crosshair : public InteractPlugin<Crosshair> {
 //    protected:
@@ -15,20 +16,16 @@
 //   // in the effect's describe():
 //   effect.descriptor().setOverlayInteractV2(Crosshair::entryPoint(suites));
 //
-// Wiring: an overlay's actions arrive at a bare C entry point, and none of its
-// arguments (the action, the interact handle and the in and out arguments) can
-// carry the suites. The suites belong to the ImageEffectPlugin that owns the
-// overlay. That plugin has to mention the overlay in one place anyway, when it
-// registers the entry point on its effect descriptor, so it hands over the
-// suites there. entryPoint() copies the owner's suites onto instance(), the
-// single overlay object that the trampoline dispatches to, and returns the
-// trampoline.
+// The host calls an overlay's C entry point with only the action, the interact handle
+// and the in and out arguments, so the overlay has to get the suites from the
+// ImageEffectPlugin. entryPoint(suites) copies them to instance(), the single overlay
+// object that receives the actions, and returns the entry point to register on the
+// effect descriptor.
 //
-// Every overlay object keeps its own copy of the suites, set by setSuites(). A
-// plugin that registers mainEntry itself calls instance().setSuites(suites). A
-// plugin that creates its own overlay objects and calls their dispatch() gives
-// each object its suites first. An overlay with no suites logs the reason and
-// returns kOfxStatErrMissingHostFeature from every action that has a virtual.
+// If you register mainEntry yourself, call instance().setSuites(suites) first. If you
+// create overlay objects and call their dispatch() yourself, call setSuites() on each
+// one. If an overlay has no suites, it logs an error and returns
+// kOfxStatErrMissingHostFeature from every action that has a virtual function.
 
 #include <ofxCore.h>
 #include <ofxDrawSuite.h>
@@ -171,21 +168,20 @@ static_assert(std::is_same_v<KeyArgs, propsets::InteractActionKeyUp_InArgs> &&
                   std::is_same_v<KeyArgs, propsets::InteractActionKeyRepeat_InArgs>,
               "the key actions' arguments have the same properties");
 
-// The action dispatcher for one overlay, as ImageEffectPlugin is for an effect.
-// Each action has a virtual function that takes the Interact and the action's
-// arguments, and each defaults to "nothing to say about this". An action that
-// has no virtual of its own goes to otherAction() with its raw arguments.
+// The action dispatcher for one overlay, like ImageEffectPlugin for an effect. Each
+// action has a virtual function that takes the Interact and the action's arguments,
+// and returns kOfxStatReplyDefault unless it is overridden. Any other action goes to
+// otherAction() with its raw arguments.
 //
 // Derived is the overlay class itself (CRTP). The host is given only a plain
 // function pointer, so the overlay instance that the entry point dispatches to
 // must be reachable without an object pointer.
 //
-// State, if given, is what each interact instance keeps between actions. The
-// dispatcher makes one before createInstance(), from the Interact if State
-// has such a constructor, else by default, keeps it in the instance's
-// kOfxPropInstanceData, and deletes it after destroyInstance(), or after a
-// createInstance() that fails. state(interact) returns it. With State, the
-// overlay leaves kOfxPropInstanceData alone.
+// If you give a State, each interact instance has its own State object. The dispatcher
+// creates it before createInstance(), passing the Interact to its constructor if the
+// constructor takes one, and deletes it after destroyInstance(), or if
+// createInstance() fails. state(interact) returns it. Its address is stored in
+// kOfxPropInstanceData, so the overlay can't use that property for anything else.
 //
 // The dispatcher also keeps track of the live interact instances of each
 // effect instance, so that effect code can have them redrawn, for example when
@@ -233,8 +229,8 @@ class InteractPlugin {
   }
 
   // The state of an interact instance (see State above). Throws OfxException
-  // with kOfxStatErrBadHandle if the interact has none, as a descriptor has
-  // none.
+  // with kOfxStatErrBadHandle if the interact has none, for example if it is a
+  // descriptor.
   template <class S = State>
   static S& state(const Interact& interact) {
     static_assert(!std::is_void_v<S>, "give InteractPlugin a State to keep");

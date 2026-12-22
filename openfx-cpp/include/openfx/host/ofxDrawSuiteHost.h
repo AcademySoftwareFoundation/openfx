@@ -2,25 +2,19 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #pragma once
 
-// The host side of the OFX 1.5 draw suite: DrawContext, which is the object
-// behind OfxDrawContextHandle, and an OfxDrawSuiteV1 implemented on DrawContext.
+// The host side of the OFX 1.5 draw suite: an OfxDrawSuiteV1, and DrawContext, the
+// class that implements it. An OfxDrawContextHandle points to a DrawContext.
 //
-// DrawContext is the contract a host implements to support the suite. It is
-// not a drawing engine. DrawContext validates every call against the
-// specification (open only for the duration of one Draw action, null and count
-// checks on points, the stipple range), and tracks the colour, line width and
-// stipple state for the host to read back. It passes the host-specific work
-// to virtual functions, which a real host overrides with its own renderer and
-// theme. That work is putting a colour or a primitive on screen, and taking
-// getColour's colours from the host's palette. TestHost's RecordingDrawContext
-// (TestHost/src/DrawRecorder.h) is an example. TestHost has no display, so
-// RecordingDrawContext appends each call to a list that a test can inspect,
-// print or rasterise instead.
+// DrawContext checks every call against the specification, and keeps the current
+// colour, line width and stipple. It doesn't draw anything itself. To support the
+// suite, derive from it and implement its virtual functions, which draw each
+// primitive and return the colours of the host's palette. For an example, see
+// RecordingDrawContext in TestHost/src/DrawRecorder.h, which adds each call to a list
+// that a test can inspect, print or rasterise.
 //
-// The object behind OfxDrawContextHandle is a DrawContext. A DrawContext is open
-// only for the duration of one Draw action, because the specification has every
-// entry point fail outside kOfxInteractActionDraw. So the host opens the context
-// before the action and closes it afterwards, as host/ofxInteract.h does.
+// The specification says that every call fails outside kOfxInteractActionDraw. So the
+// host opens a DrawContext just before the action and closes it afterwards, as
+// host/ofxInteract.h does.
 
 #include <ofxCore.h>
 #include <ofxDrawSuite.h>
@@ -35,11 +29,10 @@ inline bool isStandardColour(int which) {
          which <= kOfxStandardColourOverlayText;
 }
 
-// The object behind OfxDrawContextHandle. This base class implements the rules
-// from the specification: it refuses calls while closed, validates arguments,
-// and keeps the current colour, line width and stipple state. It calls a pure
-// virtual function for each piece of work that is up to the host: how a colour
-// or a primitive actually reaches the screen, and what the standard palette is.
+// A draw context. This base class implements the specification's rules: calls fail
+// while it is closed, arguments are checked, and it keeps the current colour, line
+// width and stipple. A derived class implements the pure virtual functions, which
+// draw to the screen and return the colours of the standard palette.
 class DrawContext {
  public:
   DrawContext() = default;

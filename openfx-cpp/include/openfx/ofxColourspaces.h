@@ -47,9 +47,8 @@ inline bool colourspaceAllowedIn(std::string_view name, ColourManagementStyle st
   return info ? colourspaceStyle(*info) <= style : style == ColourManagementStyle::OCIO;
 }
 
-// The basic colourspace that stands for the given colourspace. A basic colourspace
-// stands for any colourspace with the same encoding and reference space, so this is
-// the colourspace to use when only the basic style is in use. Returns null for a
+// The basic colourspace with the same encoding and reference space as the given
+// colourspace, to use in its place when the style is basic. Returns null for a
 // colourspace with no encoding, and for any name that isn't in the native config.
 inline const char* basicColourspaceFor(std::string_view name) {
   const ColourspaceInfo* info = findColourspace(name);

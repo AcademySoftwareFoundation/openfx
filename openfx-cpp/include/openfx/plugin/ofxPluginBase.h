@@ -129,8 +129,8 @@ class ImageEffectPlugin {
   OfxStatus fetchSuites(const OfxHost* host) { return fetchSuites(host, suites_); }
 
  protected:
-  // Every action defaults to "I have nothing to say about this", which is the
-  // status a plugin must return for an action that it does not implement.
+  // Every action returns kOfxStatReplyDefault unless it is overridden. The specification
+  // requires that status for an action that a plugin does not implement.
   virtual OfxStatus load() { return kOfxStatReplyDefault; }
   virtual OfxStatus unload() { return kOfxStatReplyDefault; }
   virtual OfxStatus describe(ImageEffect&) { return kOfxStatReplyDefault; }
@@ -140,12 +140,11 @@ class ImageEffectPlugin {
   }
   virtual OfxStatus createInstance(ImageEffect&) { return kOfxStatReplyDefault; }
   virtual OfxStatus destroyInstance(ImageEffect&) { return kOfxStatReplyDefault; }
-  // By default, InstanceChanged goes to changedParam() or changedClip(), with
-  // the name copied, so a hook may make any suite call and still use the name.
-  // The name is copied before any other argument is read: under the strictest
-  // string lifetime, reading the type would end the name's string. A hook
-  // reads the other arguments from `in`: in.time(), in.changeReasonEnum() and
-  // in.renderScale().
+  // By default, InstanceChanged goes to changedParam() or changedClip(). The name they
+  // get is a copy, so they can make any suite call and still use it. (It is copied
+  // before any other argument is read, because under the strictest string lifetime,
+  // reading the type would end the name's string.) `in` has the other arguments:
+  // in.time(), in.changeReasonEnum() and in.renderScale().
   virtual OfxStatus instanceChanged(ImageEffect& effect, ActionArgs& in) {
     const auto args = in.as<propsets::ActionInstanceChanged_InArgs>();
     // Read softly, so that a host that leaves an argument out doesn't fail the
@@ -222,12 +221,11 @@ class ImageEffectPlugin {
   }
 
  private:
-  // One entry per action on an effect, each with a thunk that calls the action's
-  // virtual with the arguments that virtual takes. The name is matched before
-  // anything else is done with the handle, because the handle is an effect only
-  // for these actions. The handle of kOfxActionDialog is the plugin's own
-  // RequestDialog user data, and an action that goes to otherAction() may pass
-  // anything at all.
+  // Each action on an effect has an entry with a thunk, which calls the action's virtual
+  // function with its arguments. The dispatcher checks the action's name before it uses
+  // the handle, because the handle is an effect only for these actions. For
+  // kOfxActionDialog it is the plugin's own RequestDialog user data, and for an action
+  // that goes to otherAction() it can be anything.
   using ActionThunk = OfxStatus (*)(ImageEffectPlugin&, ImageEffect&, ActionArgs&,
                                     ActionArgs&);
 
@@ -388,11 +386,10 @@ class ImageEffectPlugin {
   SuiteContainer suites_;
 };
 
-// An ImageEffectPlugin whose instances each keep a State between actions. The
-// dispatcher makes one before createInstance(), from the ImageEffect if State
-// has such a constructor, else by default, keeps it in the instance's
-// kOfxPropInstanceData, and deletes it after destroyInstance(), or after a
-// createInstance() that fails. state(effect) returns it:
+// An ImageEffectPlugin that keeps a State object for each instance. The dispatcher
+// creates the object before createInstance(), passing the ImageEffect to its
+// constructor if the constructor takes one, and deletes it after destroyInstance(), or
+// if createInstance() fails. state(effect) returns it:
 //
 //   struct Cache { std::vector<float> table; };
 //   class MyPlugin : public ImageEffectPluginWithState<Cache> {
@@ -400,14 +397,16 @@ class ImageEffectPlugin {
 //       const std::vector<float>& table = state(effect).table;
 //       ...
 //
-// The plugin leaves kOfxPropInstanceData alone. A host may run actions on one
-// instance on several threads at once, render in particular, so a State that
-// changes after createInstance() needs its own locking.
+// The object's address is stored in kOfxPropInstanceData, so the plugin can't use that
+// property for anything else. A host may run several actions on one instance at the
+// same time, especially render, so use a lock for any state that changes after
+// createInstance().
 template <class State>
 class ImageEffectPluginWithState : public ImageEffectPlugin {
  public:
   // The state of an effect instance. Throws OfxException with
-  // kOfxStatErrBadHandle if the effect has none, as a descriptor has none.
+  // kOfxStatErrBadHandle if the effect has none, for example if it is a
+  // descriptor.
   static State& state(const ImageEffect& effect) {
     auto* const state = static_cast<State*>(effect.instance().soft().instanceData());
     if (!state)
@@ -433,11 +432,10 @@ class ImageEffectPluginWithState : public ImageEffectPlugin {
 // ImageEffectPlugin and define kIdentifier.
 //
 // The plugin is constructed on first use, inside one of the trampolines, so its
-// constructor may throw. The trampolines catch that exception as they catch
-// everything else. setHost has no status to return, so a failure in setHost is
-// logged and kept as a status: kOfxStatErrFatal, or an OfxException's code. The
-// main entry returns that status from every action until a later setHost
-// succeeds in constructing the plugin.
+// constructor can throw. The trampolines catch every exception. setHost can't return a
+// status, so if it fails, it logs the failure and keeps the status: kOfxStatErrFatal,
+// or an OfxException's code. The main entry then returns that status from every action,
+// until a later setHost succeeds.
 template <class PluginT>
 struct PluginEntry {
   static PluginT& plugin() {
