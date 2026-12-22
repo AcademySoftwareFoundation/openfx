@@ -4,18 +4,18 @@
 
 `ofxtesthost` loads OpenFX image effect plugins, describes them, sets their
 parameters, renders an image through one plugin or a chain of them, and can
-check pixels of the result. It is a small, modern C++ host built from the
-header-only host building blocks in [openfx-cpp](../openfx-cpp): its property
-store, plugin loading, effect model and suites. It does not use the legacy
-`HostSupport` library. The test host adds the parts that each host decides
-for itself: pixel buffers, the formats to negotiate, and the test tooling.
+check pixels of the result. It is a small C++ host built on the header-only
+host classes in [openfx-cpp](../openfx-cpp), which provide the property store,
+plugin loading, effect model and suites. It does not use the `HostSupport`
+library. The test host adds the pixel buffers, the choice of image formats,
+and the test tooling.
 
 It is a development tool, not a reference host. It renders on the CPU, or on
 request with Metal on macOS or with CUDA; it supports no fields and no other
 GPU APIs. Parameters can be animated: each `--param NAME@TIME=VALUE` sets a
-keyframe, and `--frames` renders a sequence. On request it renders in tiles
-and at a proxy render scale, and it can drive a plugin's overlay interact
-from a scripted pen and keyboard session.
+keyframe, and `--frames` renders a sequence. It can also render in tiles or at
+a proxy render scale, and test a plugin's overlay interact with scripted pen
+and keyboard events.
 
 ## Building
 
@@ -70,75 +70,80 @@ a mask (`--clip Mask=fill:0,0,0,0.5`, `--clip Matte=matte.pfm`,
 `--clip Aux=input`). The output file's extension selects PPM (8-bit) or PFM
 (float). `--expect X,Y,R,G,B,A[,TOL]` checks a pixel and sets the exit status
 from the result, which is how the host tests work.
-A string-choice value that is not one of the plugin's declared enums is
-replaced by the parameter's default, with a warning, as the parameter
-reference recommends for a project saved with a since-removed option.
 
-`--param NAME@TIME=VALUE` sets a keyframe rather than the value; repeat it for
-as many keys as the parameter needs. Between keys a numeric parameter
-interpolates linearly (an integer parameter rounds the result), and every
-other type holds the value of the key before the time. Before the first key
-and after the last, the value of that first or last key holds. A parameter
-type that does not animate -- a boolean, choice, string-choice, string,
-custom or bytes parameter, unless the plugin says otherwise -- takes a keyed
-`--param` as its plain value, and the host logs this under `--verbose`. A
-bytes parameter takes the text of VALUE as its data.
-`--press NAME` presses a push button at its place in the order of the
-`--param` settings. The host sends InstanceChanged for the button with the
-reason kOfxChangeUserEdited, as a user's click does.
-`--frames FIRST-LAST` (or `--frames N` for frames 0 to N-1) renders each frame
-in turn, with one BeginSequenceRender for the whole range before the frames
-and one EndSequenceRender after them, and tells the plugin that the render is
-sequential. In a chain, every plugin renders a frame before the next frame
-starts. If the `--out` file name contains a run of `#` or a `%04d` field, the
-host writes one file per frame; otherwise it writes only the last frame.
-`--expect T:X,Y,...` checks a pixel of frame T, and `--expect X,Y,...` checks
-the last frame rendered.
-`--verbose` traces every action and its status, image fetches and releases,
-and property-set anomalies such as a plugin writing a property with the wrong
-type or index.
+If a string-choice value is not one of the plugin's declared enums, the host uses
+the parameter's default and logs a warning. The parameter reference recommends
+this for a project that was saved with an option that no longer exists.
+
+`--param NAME@TIME=VALUE` sets a keyframe. Repeat it for as many keys as you
+need. Between keys, a numeric parameter interpolates linearly (an integer
+parameter rounds the result), and any other type keeps the value of the previous
+key. Before the first key and after the last, the parameter has that key's value.
+Some types don't animate unless the plugin says so: boolean, choice,
+string-choice, string, custom and bytes. For those, the host sets the plain value
+instead, and logs this under `--verbose`. For a bytes parameter, the text of
+VALUE is the data.
+
+`--press NAME` presses a push button. Buttons are pressed and parameters are set
+in the order of the options on the command line. The host sends InstanceChanged
+for the button with the reason kOfxChangeUserEdited, as it would for a user's
+click.
+
+`--frames FIRST-LAST` (or `--frames N` for frames 0 to N-1) renders each frame in
+turn. The host sends one BeginSequenceRender for the whole range before the first
+frame and one EndSequenceRender after the last, and tells the plugin that the
+render is sequential. In a chain, every plugin renders a frame before the next
+frame starts. If the `--out` file name contains a run of `#` or a `%04d` field,
+the host writes one file per frame; otherwise it writes only the last frame.
+`--expect T:X,Y,...` checks a pixel of frame T, and `--expect X,Y,...` checks the
+last frame rendered.
+
+`--verbose` logs every action and its status, image fetches and releases, and
+property errors, such as a plugin writing a property with the wrong type or index.
+
 `--threads spawn` makes the multithread suite start new threads for each
-`multiThread` call, thread function 0 included, and join them before it
+`multiThread` call, including one for thread function 0, and join them before it
 returns, as some hosts do. By default (`--threads pool`), the suite keeps its
-threads from one call to the next, and the calling thread runs thread
-function 0. Either way, every thread function runs at once on its own thread,
-so they may wait for each other. Since thread function 0 may run on the render
-thread, a plugin must not hold a lock during render that its thread functions
-need; `--threads spawn` helps catch that. A plugin should work either way.
+threads from one call to the next, and thread function 0 runs on the calling
+thread. In both modes the thread functions all run at the same time, so they can
+wait for each other. Because thread function 0 may run on the calling thread, a
+plugin must not hold a lock that its thread functions need while it calls
+`multiThread`; `--threads spawn` helps you find a plugin that does.
 
-`--without-suite NAME` leaves out every version of a suite, such as
-`OfxMemorySuite`, and `--fail-property NAME` makes the plugins' property
-suite fail every read of a property's values with `kOfxStatFailed`, while
-it still reports the property's dimension. Each may be repeated. Together
-they imitate a host with gaps, to check that a plugin copes with one; TestProps
-logs each gap and carries on.
+Two options imitate a host that doesn't support everything, so that you can test
+how a plugin handles it. You can repeat both. TestProps logs what is missing and
+continues.
+
+- `--without-suite NAME` leaves out every version of a suite, such as
+  `OfxMemorySuite`.
+- `--fail-property NAME` makes every read of that property's values fail with
+  `kOfxStatFailed`. The plugin can still get the property's dimension.
 
 If a plugin crashes, the host reports the plugin and the action it was
 handling, with a backtrace (on macOS and Linux; on Windows the process just
-ends). Image buffers carry guard bytes, so a plugin that writes outside an
-image is reported after the render rather than corrupting the heap silently.
+ends). Image buffers are surrounded by guard bytes, so the host can report a
+plugin that writes outside an image.
 
 ## Colour management
 
 `--colour-management none|basic|core` (default `none`) chooses the OFX 1.5
 colour management style the host advertises. The full and OCIO styles are not
 supported: OCIO would add a dependency on the OCIO library, and full needs a
-real colour pipeline. A plugin that asks for either style is given the
-highest style the host does offer, as the specification directs.
+real colour pipeline. If a plugin asks for either one, the host uses the
+highest style it supports, as the specification says.
 
 `--colourspace NAME` sets the colourspace that the host reports for its input
 images (by default `ofx_scene_linear` under basic, and `ACEScg` under core).
 The name must be one that the chosen style offers. The host doesn't convert
-any pixels. The colourspace is only a label on the images the host already
-has, so that a plugin's negotiation can be driven and checked without a
-colour pipeline behind it.
+any pixels. It only labels its images with the colourspace, which is enough to
+test how a plugin negotiates.
 
-`--colourspace-on-connect` holds each input clip's `kOfxImageClipPropColourspace`
-with no value until its input is connected, and the output clip's until the
-plugin chooses it, as a host may that doesn't know a clip's colourspace when it
-creates the instance. Reading the property at index 0 then fails with
-`kOfxStatErrBadIndex`, so a plugin that reads it in `kOfxActionCreateInstance`
-must allow for that.
+With `--colourspace-on-connect`, each input clip's `kOfxImageClipPropColourspace`
+has no value until the input is connected, and the output clip's has no value
+until the plugin chooses its colourspace. A host may do this if it doesn't know
+the colourspaces when it creates the instance. Until then, reading index 0 of the
+property fails with `kOfxStatErrBadIndex`, so a plugin that reads it in
+`kOfxActionCreateInstance` must handle that error.
 
 ```sh
 ofxtesthost build/pcons/release/plugins/example-ColourSpace.ofx.bundle \
@@ -147,30 +152,32 @@ ofxtesthost build/pcons/release/plugins/example-ColourSpace.ofx.bundle \
     --param output_colourspace=ACEScg --verbose
 ```
 
-Under `--verbose` the host traces the whole negotiation: the style it settled
-on with the plugin, the config and display colourspace it put on the instance,
-the colourspaces the plugin asked for on each input, and the output colourspace
-the plugin chose. The host warns if the output colourspace is not one that the
-negotiated style offers. `DESIGN.md` describes the rules the host follows.
+With `--verbose`, the host logs the negotiation: the style, the instance's
+config and display colourspace, the colourspaces the plugin asked for on each
+input, and the output colourspace the plugin chose. The host warns if the
+negotiated style doesn't include that output colourspace. `DESIGN.md`
+describes the rules the host follows.
 
 ## Metal
 
-`--gpu metal` (macOS) offers Metal render, as OFX 1.5 defines it. A plugin
-that sets `kOfxImageEffectPropMetalRenderSupported` to `"true"`, on its
-descriptor or its instance, is rendered with `kOfxImageEffectPropMetalEnabled`
-set and the host's `id<MTLCommandQueue>` in
-`kOfxImageEffectPropMetalCommandQueue`, in the Render action and in the
-sequence actions around it. Each image that the plugin fetches during the
-render has an `id<MTLBuffer>` for its data. The buffer holds a copy of the
-image's rows, from its first pixel to its last, laid out as on the CPU (with
-the same bounds and row bytes, so `--row-padding` and tiles apply). The plugin
-may return before its work is done, as the specification allows. The host
-waits for the queue to finish before reading the output back, so `--expect`,
-`--out` and `--check-tiles` work as they do on the CPU. A plugin that returns
-`kOfxStatGPURenderFailed` or `kOfxStatGPUOutOfMemory` from a Metal render is
-asked to render the frame again on the CPU, as the specification directs. A
-plugin without Metal support renders on the CPU as usual, and `--verbose`
-logs each render that uses Metal.
+`--gpu metal` (macOS) enables Metal render, as OFX 1.5 defines it. The host uses
+it for a plugin that sets `kOfxImageEffectPropMetalRenderSupported` to `"true"` on
+its descriptor or its instance:
+
+- In the Render action and the sequence actions around it,
+  `kOfxImageEffectPropMetalEnabled` is set, and
+  `kOfxImageEffectPropMetalCommandQueue` is the host's `id<MTLCommandQueue>`.
+- The data of each image that the plugin fetches is an `id<MTLBuffer>` with a copy
+  of the image's rows. The bounds and row bytes are the same as on the CPU, so
+  `--row-padding` and tiles work as usual.
+- The plugin may return before its work is done, as the specification allows. The
+  host waits for the queue to finish before it reads the output, so `--expect`,
+  `--out` and `--check-tiles` work as they do on the CPU.
+- If the plugin returns `kOfxStatGPURenderFailed` or `kOfxStatGPUOutOfMemory`, the
+  host asks it to render the frame again on the CPU, as the specification says.
+
+A plugin without Metal support renders on the CPU. `--verbose` logs each render
+that uses Metal.
 
 ```sh
 ofxtesthost build/pcons/release/plugins/example-GPUGain-support.ofx.bundle \
@@ -182,20 +189,21 @@ outside its image, so check for out-of-bounds writes on the plugin's CPU path.
 
 ## CUDA
 
-`--gpu cuda` offers CUDA render in the same way, where the host was built
-with the CUDA toolkit's headers and the machine has an NVIDIA driver. The
-host needs only the driver to run. The host loads the driver when CUDA is
-requested, and works without the driver otherwise. A plugin that sets
-`kOfxImageEffectPropCudaRenderSupported` to `"true"` or `"needed"` is
-rendered with `kOfxImageEffectPropCudaEnabled` set, and its images' data are
-device pointers to copies of their rows, laid out as for Metal. If the plugin
-also sets `kOfxImageEffectPropCudaStreamSupported` to `"true"` or `"needed"`,
-the plugin gets the host's stream in `kOfxImageEffectPropCudaStream`;
-otherwise the plugin renders on a stream of its own choosing. The host's
-memory and stream are in the device's primary context, which is the context
-the CUDA runtime uses, as in a typical host built on the runtime API. Before
-reading the output back, the host waits for all the work in that context to
-finish, and it retries a failed render on the CPU as for Metal.
+`--gpu cuda` enables CUDA render in the same way. The host must be built with the
+CUDA toolkit's headers, and the machine needs an NVIDIA driver. The host loads the
+driver only if you ask for CUDA.
+
+- A plugin that sets `kOfxImageEffectPropCudaRenderSupported` to `"true"` or
+  `"needed"` is rendered with `kOfxImageEffectPropCudaEnabled` set. The data of
+  each image is a device pointer to a copy of its rows, with the same layout as on
+  the CPU.
+- If the plugin also sets `kOfxImageEffectPropCudaStreamSupported` to `"true"` or
+  `"needed"`, it gets the host's stream in `kOfxImageEffectPropCudaStream`.
+  Otherwise the plugin chooses the stream.
+- The host's memory and stream are in the device's primary context, which is the
+  one the CUDA runtime API uses.
+- The host waits for all the work in that context to finish before it reads the
+  output. It retries a failed render on the CPU, as for Metal.
 
 The host renders on the device with the highest compute capability, or on the
 device that `--cuda-device` selects by ordinal or by part of its name, and
@@ -209,43 +217,45 @@ ofxtesthost build/pcons/release/plugins/example-GPUGain-support.ofx.bundle \
 
 ## Tiles and render scale
 
-`--tiles N` renders each frame as N x N Render actions, and `--tile WxH`
-renders it in tiles of a fixed size, all inside a single BeginSequenceRender /
-EndSequenceRender pair. The output clip's image for each tile is a view into
-the frame buffer. The image's bounds are the tile's render window, its row
-bytes are the frame's, and its data pointer is offset to the tile's origin. A
-plugin that works outside the bounds it was given is therefore working on
-pixels outside its tile. `kOfxImagePropRegionOfDefinition` stays the whole
-frame. Input images honour the region that `clipGetImage` asks for in the
-same way. Their bounds are the requested region, converted from canonical to
-pixel coordinates and clipped to the image the clip has, and their region of
-definition is again the whole image. A plugin that does not declare
-`kOfxImageEffectPropSupportsTiles` gets the whole frame, and the host logs an
-info line saying so.
+`--tiles N` renders each frame as N x N Render actions, and `--tile WxH` renders
+it in tiles of a fixed size. All the tiles are between one BeginSequenceRender and
+one EndSequenceRender.
 
-`--check-tiles` renders the frame a second time without tiles. If the two
-renders differ, the host reports the first pixel that differs and fails the
-run, because an assembled tiled render must equal an untiled one. The host
-always returns the frame assembled from the tiles, so a plugin cannot pass the
-check by reading the rest of the buffer.
+The output clip's image for each tile is a view into the frame buffer. Its bounds
+are the tile's render window, its row bytes are the frame's, and its data pointer
+is the address of the tile's first pixel. `kOfxImagePropRegionOfDefinition` is
+still the whole frame. If a plugin works outside the image's bounds, it changes
+pixels that belong to another tile.
+
+Input images work the same way, using the region that the plugin passes to
+`clipGetImage`. Their bounds are that region, converted from canonical to pixel
+coordinates and clipped to the clip's image, and their region of definition is the
+whole image.
+
+If a plugin does not declare `kOfxImageEffectPropSupportsTiles`, the host renders
+the whole frame at once and logs an info message.
+
+`--check-tiles` renders the frame a second time without tiles. The two renders
+should be the same. If they differ, the host reports the first pixel that differs
+and fails the run.
 
 `--render-scale S` (or `SX,SY`) renders at a proxy scale below 1, which
 requires `kOfxImageEffectPropSupportsMultiResolution`. The project, the region
 of definition and spatial parameters stay in canonical coordinates. The render
 window and every image bound are in pixel coordinates, mapped from canonical
 by the scale and the pixel aspect ratio (`X' = X * SX / PAR`, `Y' = Y * SY`).
-Input images are resampled to the scale by nearest neighbour, and both
-`kOfxImageEffectPropRenderScale` and `kOfxImagePropRenderScale` carry the
-scale. In a chain, each plugin renders at the scale, and the next plugin gets
-that output as it is. So the Rectangle example at `--render-scale 0.5` draws its canonical
-corners at half the pixel coordinates.
+For example, at `--render-scale 0.5` the Rectangle example draws its corners
+at half the pixel coordinates. Input images are resampled to the scale by
+nearest neighbour, and both `kOfxImageEffectPropRenderScale` and
+`kOfxImagePropRenderScale` are set to the scale. In a chain, every plugin
+renders at the scale, so the images between plugins aren't resampled.
 
 ## Overlay interacts
 
 `--interact` describes and creates the plugin's overlay interact on the
 instance, and `--pen`, `--key`, `--focus` and `--draw` script a session with
 the interact, in the order they appear on the command line. Each of them
-implies `--interact`, so the shortest useful run is:
+implies `--interact`. For example:
 
 ```sh
 ofxtesthost build/pcons/release/plugins/example-DrawSuite.ofx.bundle \
@@ -257,15 +267,15 @@ The session runs after the parameters are set and before the frame is
 rendered, so a pen drag that moves a parameter is visible in the render and
 can be checked with `--expect-param NAME=VALUE`.
 
-Pen positions are in canonical coordinates, and the host derives the matching
-viewport positions from them. By default the overlay is drawn in a view of the
-whole project, so `kOfxInteractPropPixelScale` is 1 unless `--viewport WxH`
-gives a different size. With a smaller viewport, a screen pixel covers more of
-the image, and a plugin that sizes its handles in screen pixels draws them
-bigger.
-`--key down|up|repeat SYM` takes a `kOfxKey_*` name with or without the
-prefix (`Escape`, `Left`, `space`), a single printable character, or a raw
-keysym number.
+Pen positions are in canonical coordinates, and the host calculates the viewport
+positions from them. By default the view shows the whole project at one screen
+pixel per image pixel, so `kOfxInteractPropPixelScale` is 1. `--viewport WxH` sets
+a different size. In a smaller viewport, a screen pixel covers more of the image,
+so a plugin that sizes its handles in screen pixels draws them bigger.
+
+`--key down|up|repeat SYM` sends a key action. SYM is a `kOfxKey_*` name with or
+without the prefix (`Escape`, `Left`, `space`), a single printable character, or a
+raw keysym number.
 
 The host has no display, so the draw suite records the plugin's calls instead
 of drawing. `--draw` prints one line per call: the colour, line width,
@@ -273,48 +283,61 @@ stipple, each primitive with its points, and each text with its position.
 `--expect-draws N` (or `>N`, `>=N`) sets the exit status from the number of
 calls. `--draw-out FILE.ppm` rasterises the lines, rectangles, polygons and
 ellipses over the viewport and writes the result. Text is recorded but not
-drawn, since the font would be the host's choice.
+drawn, since the font is the host's choice.
 
-If the plugin slaved its interact to a parameter
-(`kOfxInteractPropSlaveToParam`), a `--param` that changes that parameter
-redraws the overlay, and the host logs the redraw. A plugin that asks for a
-redraw through the interact suite gets the redraw once the session has run.
+If the plugin slaved its interact to a parameter (`kOfxInteractPropSlaveToParam`)
+and `--param` changes that parameter, the host redraws the overlay and logs the
+redraw. If a plugin asks for a redraw through the interact suite, the host redraws
+the overlay at the end of the session.
 
-Only OFX 1.5 Draw-suite overlays
-(`kOfxImageEffectPluginPropOverlayInteractV2`) are driven. A V1 overlay draws
-with OpenGL, and this host has no OpenGL context, so the host logs that
-and leaves the V1 overlay alone. Several of the Support plugins have a V1
-overlay.
+The host supports only overlays that use the OFX 1.5 Draw suite
+(`kOfxImageEffectPluginPropOverlayInteractV2`). A V1 overlay draws with OpenGL,
+and this host has no OpenGL context, so it logs a message and doesn't create the
+overlay. Several of the Support plugins have a V1 overlay.
 
 ## Fuzzing
 
-The spec leaves several host choices open, and plugins tend to assume one
-answer, so the test host makes those choices options: `--depth`,
-`--components`, `--origin` (the input's bounds and the project offset),
-`--row-padding` (row stride larger than the pixels), `--renders`
-(re-rendering an instance), `--tiles`, `--render-scale`, `--time`,
-`--colour-management`, and `--output-components none`. The last of these
-offers the output no components in GetClipPreferences when the host connects
-no input, as some hosts do when there is no input to follow. A plugin that
-leaves the output with no components is in error, since such a host gives it
-images with no pixels. The host connects no input to a generator, nor to an
-effect whose main input is optional (such as a general effect's Source) when
-`--no-input` leaves that input unconnected. The host asks for the clip
-preferences once every input that isn't optional is attached, as the spec
-requires. With `--attach-in-steps`, the host attaches the optional inputs one
-at a time and asks again after each, as a host does while a user wires up the
-effect.
-`--randomize SEED` picks all of those, plus the image size, parameter values
-within each parameter's declared range (and occasionally at its hard limits
-or out of range), keyframes on the parameters that animate, a short frame
-range, optional clip connections and the context. Before rendering, it prints
-the equivalent explicit command line as `repro:`. A plugin with a Draw-suite
-overlay also gets a short pen drag, with the overlay drawn before and after
-the drag, and with positions that may fall outside the frame.
+The specification leaves several choices to the host, and a plugin may work with
+only some of them. The test host has an option for each:
 
-`fuzz.py` runs `--randomize` over many seeds, one process per run so that a
-crash is just another finding, and reports each distinct failure with the
-shortest command line that still reproduces the failure:
+| Option | Choice |
+|---|---|
+| `--depth`, `--components` | the pixel format |
+| `--origin` | the input's bounds and the project offset |
+| `--row-padding` | extra bytes at the end of each row |
+| `--renders` | how many times to render an instance |
+| `--tiles`, `--render-scale`, `--time` | how, and at what time, to render |
+| `--colour-management` | the colour management style |
+| `--output-components none` | offer no components for the output in GetClipPreferences if no input is connected |
+| `--attach-in-steps` | connect the optional inputs one at a time |
+
+With `--output-components none`, the plugin must set the output's components
+itself. Some hosts work this way, since they have no input to take the components
+from. If the plugin doesn't set them, that is an error, because its images would
+have no pixels. The host doesn't connect an input to a generator. With
+`--no-input`, it also doesn't connect one to an effect whose main input is
+optional, such as a general effect's Source.
+
+The host asks for the clip preferences after it has connected every input that
+isn't optional, as the specification requires. With `--attach-in-steps`, it asks
+again after it connects each optional input, as a host does while a user connects
+the effect.
+
+`--randomize SEED` chooses all of those at random, and also:
+
+- the image size and the context
+- parameter values within each parameter's declared range, and occasionally at its
+  hard limits or out of range
+- keyframes for the parameters that animate, and a short frame range
+- which optional clips are connected
+- for a plugin with a Draw-suite overlay, a short pen drag that may go outside the
+  frame, with the overlay drawn before and after it
+
+Before rendering, it prints the equivalent explicit command line as `repro:`.
+
+`fuzz.py` runs the host with `--randomize` for many seeds, in a separate process
+each time so that it can continue after a crash. It reports each distinct failure
+with the shortest command line it can find that reproduces it:
 
 ```sh
 uv run TestHost/fuzz.py build/pcons/release/ofxtesthost build/pcons/release/plugins --runs 100
@@ -323,8 +346,9 @@ uv run TestHost/fuzz.py build/pcons/release/ofxtesthost my.ofx.bundle --plugin c
 
 Findings are ranked crash (a signal during an action), error (a failed
 action), warning (an unreleased image, an out-of-bounds write, a property
-written with the wrong type or index, non-finite output) and timeout. A
-plugin that fails without any randomisation is reported once and not fuzzed.
+written with the wrong type or index, non-finite output) and timeout. If a
+plugin fails without any random settings, `fuzz.py` reports that once and
+doesn't test the plugin further.
 
 A plugin built with AddressSanitizer needs the sanitizer runtime loaded
 into the host process before the plugin, which on macOS means launching the
@@ -335,10 +359,10 @@ wrapper directly: `fuzz.py ... --env DYLD_INSERT_LIBRARIES=/path/to/libclang_rt.
 
 ## String lifetimes
 
-OpenFX issue #273 proposes tighter rules for how long a string returned by
-the host to a plugin stays valid. The rule is not settled yet, so the test
-host and the TestProps plugin can each enforce any of the proposed rules.
-Host and plugin vendors can then see how their code fares under each rule:
+OpenFX issue #273 proposes stricter rules for how long a string that a host
+returns to a plugin stays valid. The rule hasn't been decided yet, so the test
+host and the TestProps plugin can each apply any of the proposed ones. You can use
+them to see whether your plugin or host works under each rule:
 
 | Rule | A string the host returns stays valid until |
 |---|---|
@@ -346,21 +370,20 @@ Host and plugin vendors can then see how their code fares under each rule:
 | `same-value` | as `entry-call`, or the plugin reads the same value again on the same thread (the same property and index, or the same parameter at any time) |
 | `next-call` | the plugin's next suite call on the same thread that returns a string, or the end of the entry call |
 
-On a thread with no entry call in progress, such as a thread the plugin
-started itself, a string lasts until the next suite call on that thread that
-returns a string. Under every rule, a string read from the host's own
-property set (the set that `setHost` gives the plugin) stays valid until the
-plugin is unloaded. A string read from an image's property set expires when
-the plugin releases the image. The data of a bytes parameter's value counts
-as a string.
+On a thread with no entry call in progress, such as a thread that the plugin
+started, a string stays valid until the next suite call on that thread that
+returns a string. Under every rule, a string read from the host's own property
+set (the set that `setHost` gives the plugin) stays valid until the plugin is
+unloaded. A string read from an image's property set expires when the plugin
+releases the image. The data of a bytes parameter's value counts as a string.
 
-**Testing a plugin.** The host returns each string as a copy in its own
-memory pages, and makes those pages inaccessible when the rule says the
-string has expired. A plugin that reads an expired string faults at that
-read, and the host reports the plugin, the action and a backtrace (on macOS
-and Linux; on Windows the process just ends). If a plugin passes an expired
-string back to a set call, the host refuses the call with a warning.
-The rule is `same-value` unless `--string-lifetime RULE` gives another rule.
+**Testing a plugin.** The host returns each string as a copy in its own memory
+pages, and makes those pages inaccessible when the rule says the string has
+expired. If the plugin reads an expired string, it crashes immediately, and
+the host reports the plugin, the action and a backtrace (on macOS and Linux;
+on Windows the process just ends). If a plugin passes an expired string back
+to a set call, the call fails and the host logs a warning. The rule is
+`same-value` unless `--string-lifetime RULE` gives another rule.
 `--string-lifetime storage` instead returns pointers into the host's own
 storage, which stay valid until the value changes.
 
@@ -368,17 +391,19 @@ storage, which stay valid until the value changes.
 ofxtesthost --string-lifetime next-call my.ofx.bundle
 ```
 
-**Testing a host.** The TestProps plugin (`example-TestProps`) checks the host
-instead. With `string-audit = "RULE"` in the `[plugin]` section of the
-configuration file (below), the plugin keeps a copy of every string the host
-returns. When the rule lets a string expire, the plugin checks that the
-host's copy still reads the same. Each mismatch is logged as an error, and a
-summary is logged when the plugin is unloaded. Each string that the plugin
-passes to the host is a temporary copy whose pages are made inaccessible as
-soon as the call returns. A host that kept the pointer instead of copying the
-string will then fault when it reads the string. To run TestProps in your own
-host, point `OPENFX_TEST_CONFIG` at a file like this before starting the
-host:
+**Testing a host.** You can use the TestProps plugin (`example-TestProps`) to test
+a host. Set `string-audit = "RULE"` in the `[plugin]` section of the configuration
+file (below).
+
+- The plugin keeps a copy of every string that the host returns. When the rule
+  lets a string expire, the plugin checks that the host's string is still the same.
+  It logs each mismatch as an error, and logs a summary when it is unloaded.
+- Each string that the plugin passes to the host is a temporary copy, which becomes
+  inaccessible as soon as the call returns. If the host kept the pointer instead of
+  copying the string, it will crash when it reads the string.
+
+To run TestProps in your own host, set `OPENFX_TEST_CONFIG` to the path of a file
+like this before you start the host:
 
 ```toml
 [plugin]
@@ -387,22 +412,21 @@ string-audit = "same-value"
 string-audit-fail = true  # also fail each action in which a string expired early
 ```
 
-The check compares bytes, so a host that frees a string early but leaves the
-memory unchanged will pass the check. To catch that case too, build TestProps
-with AddressSanitizer (`uvx pcons -B build/pcons/sanitize SANITIZE=1
-BUILD_PLUGINS=1`) and load the sanitizer runtime into the host as described
-for fuzzing above. AddressSanitizer then reports a read of the freed string
-as a use after free.
+The plugin compares the text of the strings, so it can't detect a host that
+frees a string early if the memory hasn't changed. To detect that too, build
+TestProps with AddressSanitizer
+(`uvx pcons -B build/pcons/sanitize SANITIZE=1 BUILD_PLUGINS=1`) and load the
+sanitizer runtime into the host as described for fuzzing above.
+AddressSanitizer then reports a read of the freed string as a use after free.
 
 ## Configuration file
 
-`--config FILE` reads settings from FILE, a TOML file of `[sections]` of
-`key = value` lines. The host reads `[host]` and the test plugins read
-`[plugin]`. Without `--config`, the host reads the file given by the
-`OPENFX_TEST_CONFIG` environment variable, if that variable is set.
-`--config` also sets that variable for the plugins the host loads, so one
-file configures both the host and the plugins. Options on the command line
-override the file, and an unknown key produces a warning.
+`--config FILE` reads settings from a TOML file, with `key = value` lines in
+`[sections]`. The host reads `[host]` and the test plugins read `[plugin]`.
+Without `--config`, the host reads the file given by the `OPENFX_TEST_CONFIG`
+environment variable, if it is set. `--config` also sets that variable for the
+plugins, so one file configures both the host and the plugins. Options on the
+command line override the file, and an unknown key gives a warning.
 
 | Section | Key | Value |
 |---|---|---|
@@ -415,8 +439,7 @@ override the file, and an unknown key produces a warning.
 | `[plugin]` | `string-audit` | `entry-call`, `same-value` or `next-call` |
 | `[plugin]` | `string-audit-fail` | `true` to fail each action in which a string expired early |
 
-`TestHost/config/string-audit.toml` is the configuration the host tests use
-to audit the host's own strings.
+The host's own tests use `TestHost/config/string-audit.toml`.
 
 ## What the host does with a plugin
 
@@ -435,52 +458,28 @@ to audit the host's own strings.
    GetTimeDomain and logs the result.
 5. Renders: GetRegionOfDefinition, GetRegionsOfInterest, GetFramesNeeded,
    IsIdentity, BeginSequenceRender, one Render per tile, EndSequenceRender,
-   PurgeCaches. The render window is the region of definition clipped
-   to the project, so an infinite region works. The pixel depth is the first
-   of float, byte and short that the plugin supports. Each clip gets the first
+   PurgeCaches. The render window is the region of definition clipped to the
+   project, so an infinite region works. The pixel depth is the first of
+   float, byte and short that the plugin supports. Each clip gets the first
    component type listed for that clip, unless `--components` gives another
    type that the clip supports. Input images are converted to match. The host
-   reports a plugin that then fetches a clip at a frame or over a region that
-   the plugin did not request.
+   warns if the plugin fetches a clip at a frame that it did not request, or a
+   clip for which it requested an empty region.
 6. In a chain, the output image becomes the next plugin's source.
-7. With `--frames`, BeginSequenceRender and EndSequenceRender bracket the
-   whole range instead, the timeline's current time follows the frame being
-   rendered, and the render actions carry the sequential render status, since
-   the frames are rendered in order from first to last. The log shows whether
-   a plugin declares that it needs sequential rendering or that it is frame
-   varying.
+7. With `--frames`, sends BeginSequenceRender before the first frame and
+   EndSequenceRender after the last, and sets the timeline's current time to each
+   frame as it is rendered. The render actions' arguments say that the render is
+   sequential. The log shows whether a plugin declares that it needs sequential
+   rendering or that it is frame varying.
 8. Destroys the interact, calls SyncPrivateData, destroys the instance and
    unloads the plugin.
 
-The host provides the property, image effect, parameter, memory, multithread
-(real threads, pooled or new for each call), message (v1 and v2), progress (v1 and v2), timeline, interact
-and draw suites, less any that `--without-suite` leaves out, and advertises
+The host provides the property, image effect, parameter, memory, multithread,
+message (V1 and V2), progress (V1 and V2), timeline, interact and draw suites,
+except any that you leave out with `--without-suite`. It sets
 `kOfxImageEffectPropSupportsOverlays`.
 
 ## Design notes
 
-Every property set the plugin sees is built from the generated metadata in
-`openfx-cpp/include/openfx/ofxPropsBySet.h`. The host looks up the property
-set by name (`EffectDescriptor`, `ClipInstance`, `Image`, the parameter sets,
-an action's `inArgs`...) and pre-defines every property with the type and
-dimension that the specification gives it, except an optional property with
-no default, which stays unset until it is written. Host-written values are
-then set through the generated `openfx::host::propsets` accessor classes, so
-a mistake in a property's name or type in the host code is a compile error. An
-instance's property set falls back to the descriptor's property set for
-properties that the instance does not define, so a value set in Describe is
-visible on the instance.
-
-Handles are pointers to the host's own objects (`PropertySet`, `Clip`,
-`Param`, `ParamSet`, `EffectDescriptor`, `EffectInstance`, `Image`), cast to
-and from the opaque OFX handle types. Those classes come from openfx-cpp
-(`openfx::host`). The test host derives from `Clip`, `Image` and
-`EffectInstance` to attach its pixel buffers and its own policy.
-
-If a plugin writes a property that neither the property set nor the metadata
-declares, the host refuses the write with `kOfxStatErrUnknown`, as the
-specification says, and logs a warning. A property that the metadata declares
-but the set does not list is created with the metadata's type. A write of the
-wrong type, or past the property's dimension, is also refused with a warning.
-Warnings like these are how the test host found the metadata errors that have
-been fixed so far.
+See [DESIGN.md](DESIGN.md) for how the host is built and the reasons for its main
+design decisions.
