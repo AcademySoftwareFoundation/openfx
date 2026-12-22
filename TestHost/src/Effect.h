@@ -160,10 +160,9 @@ struct Project {
   // colourspace means the host's default for the style.
   openfx::ColourManagementStyle colourManagement = openfx::ColourManagementStyle::None;
   std::string colourspace;
-  // Whether the host holds each input clip's colourspace with no value until the
-  // clip's input is connected, and the output's until the plugin chooses it, as
-  // a host may that doesn't know a clip's colourspace when it creates the
-  // instance.
+  // If true, an input clip's colourspace has no value until the input is connected,
+  // and the output clip's has none until the plugin chooses it. A host may do this
+  // if it doesn't know the colourspaces when it creates the instance.
   bool colourspaceOnConnect = false;
 };
 
@@ -282,12 +281,11 @@ class EffectInstance : public openfx::host::EffectInstance {
   void negotiateOutputColourspace();
   std::vector<std::string> preferredColourspaces() const;
 
-  // Before the render, the plugin declared what it needs from each input. A
-  // host that supplies only what was asked for would return nothing for a fetch
-  // outside those needs, so this host warns about such a fetch instead.
+  // Warns if the plugin fetches an image that it didn't ask for before the render.
+  // Another host might not have that image.
   void checkDeclaredNeeds(const Clip& clip, OfxTime time) const;
-  // The host declares no support for multiple clip depths, so the host warns
-  // when a plugin's clip preferences put clips at different depths.
+  // Warns if a plugin's clip preferences give clips different depths, since the host
+  // doesn't support multiple clip depths.
   void checkClipDepths(const openfx::host::ClipPreferences& answer) const;
   // The host has no half-float images, and gives a clip no components only
   // when it offers none, so it refuses a reply that asks for either.

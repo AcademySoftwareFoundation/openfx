@@ -477,10 +477,10 @@ EffectInstance::EffectInstance(const EffectDescriptor& contextDescriptor,
 }
 
 EffectInstance::~EffectInstance() {
-  try {  // a sequence abandoned by an error still ends, for the plugin's sake
+  try {  // if an error stopped a sequence, end it, as the plugin expects
     endSequence();
-    // A last chance for the plugin to flush its private state. A destructor
-    // cannot stop anything, so a failure is only reported.
+    // Let the plugin save its private state. A destructor can't fail, so only
+    // report an error.
     if (const OfxStatus s = syncPrivateData(); !openfx::host::actionSucceeded(s))
       openfx::Logger::error("SyncPrivateData failed: {}", ofxStatusToString(s));
   } catch (...) {
@@ -616,8 +616,8 @@ void EffectInstance::beforeAction(const char* action, PropertySet*,
 
 void EffectInstance::updateClipPreferences() {
   auto answer = queryClipPreferences();
-  // An output left with no components, which a host may offer when there is no
-  // input to follow, gets images with no pixels to render into.
+  // A host may offer no components for the output if there is no input to take them
+  // from. If the plugin doesn't set any, the output images have no pixels.
   if (!project_.outputComponents.empty() && !connectsInputs()) {
     const std::string left =
         answer ? answer->outArgs.getString(
@@ -638,8 +638,8 @@ void EffectInstance::updateClipPreferences() {
   negotiateOutputColourspace();
 }
 
-// A host may refuse a format it can't supply by changing the reply. This one
-// keeps what it offered instead.
+// If the plugin asks for a format that this host can't supply, keep the format that
+// the host offered.
 void EffectInstance::refuseUnsupportedFormats(
     openfx::host::ClipPreferences& answer) const {
   const auto offered = defaultClipPreferences();
@@ -660,10 +660,9 @@ void EffectInstance::refuseUnsupportedFormats(
   }
 }
 
-// A host that does not support multiple clip depths keeps every clip of an
-// effect at one depth, and the plugin may not remap them. This host applies
-// the plugin's answer regardless, as it always has, and warns about what the
-// plugin did.
+// If a host does not support multiple clip depths, all of an effect's clips must
+// have the same depth, and the plugin may not change that. This host warns if the
+// plugin does, but still uses the plugin's reply.
 void EffectInstance::checkClipDepths(const openfx::host::ClipPreferences& answer) const {
   if (host().props().getInt(kOfxImageEffectPropSupportsMultipleClipDepths))
     return;
@@ -685,9 +684,8 @@ void EffectInstance::checkClipDepths(const openfx::host::ClipPreferences& answer
 // ---------------------------------------------------------------------------
 
 void EffectInstance::setUpColourManagement() {
-  // Every instance must carry the style that the host settled on, even when the
-  // style is None, because that is how a plugin learns there is no colour
-  // management here.
+  // Set the negotiated style on every instance, even if it is None, because that
+  // tells the plugin that there is no colour management.
   openfx::host::propsets::EffectInstance inst(props().handle(), PropertySet::hostSuite());
   inst.setColourManagementStyle(openfx::colourManagementStyleName(colourStyle_));
   if (colourStyle_ == ColourManagementStyle::None)
@@ -696,10 +694,9 @@ void EffectInstance::setUpColourManagement() {
   inputColourspace_ = project_.colourspace.empty()
                           ? defaultWorkingColourspace(colourStyle_)
                           : project_.colourspace;
-  // --colourspace is checked against the style that the host advertises, but
-  // the plugin may have pinned the negotiation to a lower style. In that case
-  // the host gives the generic colourspace that stands for its own colourspace,
-  // which is what Basic means.
+  // --colourspace is valid for the style that the host advertises, but the plugin
+  // may support only a lower one. In that case, use the equivalent basic
+  // colourspace.
   if (!openfx::colourspaceAllowedIn(inputColourspace_, colourStyle_)) {
     const char* generic = openfx::basicColourspaceFor(inputColourspace_);
     openfx::Logger::debug(
@@ -868,9 +865,8 @@ std::vector<OfxRectI> EffectInstance::tilesOf(const OfxRectI& window) {
     return {window};
   }
   int w = window.x2 - window.x1, h = window.y2 - window.y1;
-  // A tile count splits the window as evenly as possible. A tile size fits as
-  // many whole tiles as it can and leaves a short tile at the top and right,
-  // which is the interesting case.
+  // A tile count splits the window as evenly as possible. A tile size uses as many
+  // whole tiles as fit, with a smaller tile at the top and right.
   auto edges = [](int from, int extent, int count, int size) {
     std::vector<int> e{from};
     if (size > 0)
@@ -959,8 +955,8 @@ void EffectInstance::compareWithWholeFrame(openfx::host::RenderArgs args,
   pixels(*output).buffer = output_;
 }
 
-// The render arguments for one frame. Inside a sequence they carry the whole
-// range, its step, and the promise that the host renders the range in order.
+// The render arguments for one frame. In a sequence they include the whole range and
+// its step, and say that the host renders the frames in order.
 openfx::host::RenderArgs EffectInstance::sequenceArgs(double time) const {
   openfx::host::RenderArgs args;
   args.time = time;

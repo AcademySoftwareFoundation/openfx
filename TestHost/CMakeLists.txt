@@ -160,9 +160,8 @@ ofx_host_test(press-not-a-button $<TARGET_FILE:example-Tester-support>
 set_tests_properties(host.press-not-a-button PROPERTIES WILL_FAIL TRUE)
 ofx_host_test(props-compliance $<TARGET_FILE:example-TestProps>
   --param scale=2 --fill 0.5,0.5,0.5,1)
-# A host with gaps: TestProps reports each missing suite and each property the
-# host fails to read, and carries on. Without the image effect suite it can
-# check nothing, so Load fails.
+# A host that lacks some suites or properties. TestProps logs what is missing and
+# continues. Without the image effect suite it can't check anything, so Load fails.
 ofx_host_test(props-without-optional-suites $<TARGET_FILE:example-TestProps>
   --without-suite OfxMemorySuite --without-suite OfxMultiThreadSuite
   --without-suite OfxMessageSuite --param scale=2 --fill 0.5,0.5,0.5,1)

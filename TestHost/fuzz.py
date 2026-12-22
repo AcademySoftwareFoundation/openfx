@@ -6,10 +6,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Fuzz OpenFX plugins with ofxtesthost.
 
-Runs the host in --randomize mode over a range of seeds, with one process per
-run so that a plugin crash is just another finding. It classifies what went
-wrong in each run, shrinks each distinct failure to the smallest command line
-that still reproduces the failure, and prints a report.
+Runs the host with --randomize for a range of seeds, in a separate process each
+time so that it can continue after a plugin crashes. It classifies each failure,
+finds the shortest command line that reproduces each distinct one, and prints a
+report.
 
 Usage:
     uv run TestHost/fuzz.py HOST PLUGIN-PATH [--runs N] [--seed S] [--plugin ID]...

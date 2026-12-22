@@ -853,9 +853,9 @@ if BUILD_PLUGINS:
         "--fill",
         "0.5,0.5,0.5,1",
     )
-    # A host with gaps: TestProps reports each missing suite and each property
-    # the host fails to read, and carries on. Without the image effect suite it
-    # can check nothing, so Load fails.
+    # A host that lacks some suites or properties. TestProps logs what is missing
+    # and continues. Without the image effect suite it can't check anything, so
+    # Load fails.
     host_test(
         "props-without-optional-suites",
         bundle("example-TestProps"),

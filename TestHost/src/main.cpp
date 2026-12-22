@@ -59,10 +59,10 @@ Selecting and configuring effects (repeat to render a chain, in order):
   --param NAME=VALUE    set a parameter on the most recent --plugin; VALUE is comma-separated
                         for multi-value params, true/false for booleans
   --param NAME@TIME=VALUE
-                        set a keyframe at TIME instead (repeatable; ignored, with a note,
-                        by a parameter type that does not animate)
-  --press NAME          press push button NAME, in order among the --param settings: the
-                        host sends InstanceChanged for it, as a user's click does
+                        set a keyframe at TIME (repeatable; for a parameter type that does
+                        not animate, this sets the value and logs a message)
+  --press NAME          press push button NAME, in order with the --param settings; the
+                        host sends InstanceChanged for it, as for a user's click
   --clip NAME=SOURCE    attach an image to clip NAME of the most recent --plugin. SOURCE is an
                         image file, fill:R,G,B,A, ramp, or input (the effect's main input image)
 
@@ -76,33 +76,29 @@ Host choices the spec leaves open (default: what each plugin lists first):
   --colour-management STYLE
                         colour management to advertise: none (default), basic or core.
                         Full and OCIO are not supported; a plugin that asks for one gets
-                        the highest style this host offers, as the spec directs
-  --host-name NAME      the name the host gives itself (kOfxPropName), as a host
-                        being imitated does, e.g. DaVinciResolve (default
-                        org.openeffects.testhost)
+                        the highest style this host offers
+  --host-name NAME      the host's name (kOfxPropName), e.g. org.example.host, to test a
+                        plugin that checks it (default: org.openeffects.testhost)
   --output-components none
-                        for an effect whose inputs the host won't connect (a generator,
-                        or --no-input), offer OfxImageComponentNone for the output in
-                        GetClipPreferences, as some hosts do; a plugin that keeps it is
-                        an error, since such a host renders it images with no pixels
-  --no-input            leave the first effect's main input unconnected; it must be
-                        optional, as a general effect's Source may be
-  --attach-in-steps     attach each effect's optional inputs one at a time, asking for
-                        the clip preferences again after each, as a host does while a
-                        user wires the effect; by default every input is attached
-                        before the one request
+                        offer OfxImageComponentNone for the output in GetClipPreferences
+                        if no input is connected (a generator, or --no-input), as some
+                        hosts do. It is an error if the plugin doesn't change it, because
+                        its output images would have no pixels
+  --no-input            don't connect the first effect's main input, which must be
+                        optional, such as a general effect's Source
+  --attach-in-steps     connect each effect's optional inputs one at a time, and ask for
+                        the clip preferences after each one, as a host does while a user
+                        connects the effect; by default, the host connects every input
+                        and then asks once
   --colourspace NAME    the colourspace the host supplies its input images in
                         (default: ofx_scene_linear for basic, ACEScg for core)
   --colourspace-on-connect
-                        hold each input clip's colourspace with no value until its
-                        input is connected, and the output's until the plugin chooses
-                        it, as a host may
-  --gpu metal           offer Metal render (macOS): a plugin that supports it gets its
-                        images as Metal buffers and the host's command queue; the
-                        host reads the output back when the queue has finished
-  --gpu cuda            offer CUDA render: a plugin that supports it gets its images as
-                        device memory, and the host's stream if it takes one; the host
-                        reads the output back when the device has finished
+                        don't give an input clip's colourspace a value until its input is
+                        connected, or the output's until the plugin chooses it
+  --gpu metal           use Metal (macOS) for a plugin that supports it: its images are
+                        Metal buffers, and it gets the host's command queue
+  --gpu cuda            use CUDA for a plugin that supports it: its images are device
+                        memory, and it gets the host's stream if it supports one
   --cuda-device N|NAME  the CUDA device to render with, by ordinal or part of its name
                         (default: the highest compute capability)
   --tiles N             render each frame as N x N tiles, one Render action each
@@ -120,7 +116,7 @@ Overlay interacts (the plugin must declare one; any of these implies --interact)
   --viewport WxH        the view the overlay is drawn in (default: the project size)
   --pen down|move|up X,Y
                         send a pen event at the canonical position X,Y (repeatable, in
-                        the order given; the viewport position is derived)
+                        the order given)
   --key down|up|repeat SYM
                         send a key event; SYM is a kOfxKey_* name (with or without the
                         prefix), a single character, or a number
@@ -141,7 +137,8 @@ Output and checks:
                         of # or a %04d field in FILE takes the frame number and every frame
                         is written; without one, only the last frame is
   --expect-param NAME=VALUE
-                        require parameter NAME to hold VALUE after the interaction
+                        require parameter NAME to have the value VALUE after the
+                        interaction
   --expect [T:]X,Y,R,G,B,A[,TOL]
                         require the output pixel at (X,Y) to match, within TOL (default
                         0.004), at frame T if given, else in the last frame rendered
@@ -161,10 +158,9 @@ Strictness and configuration:
   --string-lifetime RULE
                         how long a string the host returns to a plugin stays valid, under
                         one of the rules proposed in OpenFX issue #273: same-value
-                        (default), entry-call or next-call. A string's memory is made
-                        inaccessible when it expires, so a plugin that reads it later
-                        faults there. storage returns the host's own strings, valid
-                        until the value changes
+                        (default), entry-call or next-call. A plugin that reads a string
+                        after it expires crashes. storage returns the host's own strings,
+                        valid until the value changes
   --threads pool|spawn  how the multithread suite runs a plugin's thread functions: on
                         threads kept from one call to the next and the calling thread
                         (pool, the default), or on new threads for each call (spawn)
@@ -172,10 +168,10 @@ Strictness and configuration:
                         OPENFX_TEST_CONFIG gives); options given here override them.
                         Also sets OPENFX_TEST_CONFIG, for the test plugins to read
 
-Imitating a host with gaps (repeatable):
+Imitating a host that lacks something (repeatable):
   --without-suite NAME  leave out every version of suite NAME, e.g. OfxMemorySuite
   --fail-property NAME  make the plugins' property suite fail every read of property
-                        NAME's values with kOfxStatFailed, though it still reports
+                        NAME's values with kOfxStatFailed; the plugin can still get
                         the property's dimension
 )";
 
@@ -788,7 +784,7 @@ int checkParamExpects(const std::vector<ParamExpect>& expects, EffectInstance& i
 }
 
 // ---------------------------------------------------------------------------
-// Randomisation: host choices and parameter values a plugin should survive.
+// Randomisation: host choices and parameter values that a plugin should support.
 // ---------------------------------------------------------------------------
 
 class Randomizer {
@@ -1383,7 +1379,7 @@ int run(Options o) {
 }
 
 #ifndef _WIN32
-// A plugin crash takes the host down; at least say which plugin and action.
+// If a plugin crashes, print the plugin and the action before the host exits.
 void crashHandler(int sig) {
   const char* action = Plugin::currentAction;
   const char* plugin = Plugin::currentPlugin;

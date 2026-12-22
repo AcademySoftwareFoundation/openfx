@@ -22,9 +22,9 @@
 
 namespace testhost {
 
-// One recorded call on a draw context. A state call (colour, line width,
-// stipple) is recorded in its own right, and every geometry call also carries
-// the state in force when it was made, so each command is complete on its own.
+// One recorded call on a draw context. Setting the colour, line width or stipple is
+// recorded as a command. Each drawing command also includes the colour, line width
+// and stipple at the time of the call.
 struct DrawCommand {
   enum class Kind { Colour, LineWidth, LineStipple, Primitive, Text };
 

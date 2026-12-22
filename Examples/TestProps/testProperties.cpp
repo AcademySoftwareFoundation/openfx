@@ -12,11 +12,11 @@
     and, from the first render, the clips' properties, the images' regions in
     canonical coordinates and pixels, and which way their rows run in memory.
 
-    TestProps logs each problem it finds and carries on, so one log shows
-    everything a host does: a missing suite or a property the host fails to
-    read is logged, and the checks go on. An action fails only where
-    TestProps cannot go on (a null handle, or a host without the property or
-    image effect suite), or where string-audit-fail asks for that.
+    TestProps logs each problem that it finds, such as a missing suite or a
+    property that it can't read, and continues, so that one log shows all of a
+    host's problems. An action fails only if TestProps can't continue (a null
+    handle, or a host without the property or image effect suite), or because of
+    string-audit-fail.
 
     Uses openfx::Logger for logging. The [plugin] section of the test
     configuration file (TestHost/include/ofxtest/Config.h), which the
@@ -30,8 +30,7 @@
       string-audit-fail = true
           also fail each action during which a string expired early
       test-param-animation = false
-          skip the keyframe test, for a host whose parameter suite can't cope
-          with it
+          skip the keyframe test, which crashes some hosts
 */
 #include "myhost/myhostPropsMetadata.h"  // openfx-cpp/examples/host-specific-props: ensure the example compiles
 #include "ofxColour.h"
@@ -418,10 +417,8 @@ int testPropertySetCompliance(PropertyAccessor& accessor, const char* setName,
 }
 
 // ========================================================================
-// Host support: features on which hosts differ, which a plugin has to check
-// for rather than assume. Each finding is one log line starting "host
-// support:", so a log from any host answers these questions without anyone
-// reading this code.
+// Host support: features that differ between hosts, so a plugin must check for them.
+// Each result is one log line starting with "host support:".
 // ========================================================================
 
 // A Double2D parameter of each type that can hold a position or a size, each
@@ -871,10 +868,9 @@ static bool gTestParamAnimation = true;  // test-param-animation in the configur
 // test runs from InstanceChanged, which is legal: paramSetValueAtTime may be
 // called from that action.
 //
-// The host interpolates as it likes, so the derivative and the integral are
-// checked against the host's own curve, sampled with paramGetValueAtTime,
-// rather than against a straight line. Each problem is logged and the test
-// carries on.
+// Hosts can interpolate in different ways, so this checks the derivative and the
+// integral against samples of the host's curve from paramGetValueAtTime. It logs
+// each problem and continues.
 static void testParamAnimation(OfxImageEffectHandle effect) {
   int problems = 0;
   auto ok = [&](const char* call, OfxStatus s) {
@@ -1370,8 +1366,7 @@ static OfxStatus actionDescribe(OfxImageEffectHandle effect) {
   Logger::info("Testing property set accessor classes...");
   plugin::propsets::EffectDescriptor effectDesc(accessor);
 
-  // Simplified setters via property set class (same as above, but more convenient)
-  // Also chainable for fluent interface!
+  // Each setter returns the accessor, so the calls can be chained.
   effectDesc.setLabel("C++ Property Tester")
       .setGrouping("OFX Example (C++)")
       .setSupportsMultipleClipDepths(false)
