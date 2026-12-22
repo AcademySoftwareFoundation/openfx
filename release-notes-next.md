@@ -71,7 +71,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed about 60 broken cross-references in the Reference docs, including the "Properties on ..." links, which now go to the generated Property Sets reference, and the links to the multi-type parameter properties such as `kOfxParamPropDefault`. `Documentation/build.sh` no longer hides undefined-label warnings.
 - Documented that GPU images are bottom-up like CPU images: row 0 is the bottom row and positive Y points upwards (issue #295).
 - Fixed the swapped OpenCL Buffers/Images labels in the `kOfxImageEffectPropOpenCLEnabled` doc (issue #295).
-- Documented that a host may hold `kOfxImageClipPropColourspace` with no value until it knows the clip's colourspace, such as until the clip's input is connected, so that a plugin reading it in `kOfxActionCreateInstance` should allow for `kOfxStatErrBadIndex`.
+- Documented that a host may leave `kOfxImageClipPropColourspace` without a value until it knows the clip's colourspace, for example until the clip's input is connected. A plugin that reads it in `kOfxActionCreateInstance` should handle `kOfxStatErrBadIndex`.
 
 ## Deprecations
 
