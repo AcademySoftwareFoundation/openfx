@@ -86,8 +86,8 @@ builds `ofxtesthost`, a small command-line host for exercising plugins (see
 `CppGain` and `TestProps`, which are written with the bindings. The test host
 and those two plugins build at C++20. Below C++20 the bindings need
 `tcb-span`, which the conanfile requires under its `with_tcb_span` option
-(default: True). See
-[openfx-cpp/include/openfx/README.md](openfx-cpp/include/openfx/README.md).
+(default: True). See the C++ bindings chapter of the programming guide
+([source](Documentation/sources/Guide/ofxCppBindings.rst)).
 
 # Testing
 
