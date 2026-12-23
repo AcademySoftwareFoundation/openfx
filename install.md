@@ -74,9 +74,14 @@ Here are some useful parameters you can pass to `cmake` with `-D<parameter>=<val
 - `OFX_SUPPORTS_OPENCLRENDER`: enable/disable OpenGL render support (default: OFF)
 - `OFX_SUPPORTS_CUDARENDER`: enable/disable OpenGL render support (default: OFF)
 - `OFX_BUILD_OPENFX_CPP_CHECK`: compile-check the `openfx-cpp` C++ bindings,
-  every header at C++17 and C++20 (default: ON)
+  every header at C++17 and C++20 (default: ON, or OFF if OpenFX is a
+  subdirectory of another project)
 - `OFX_BUILD_OPENFX_CPP_TESTS`: build the `openfx-cpp` unit tests and the
-  `ofxtesthost` test host, and register their tests with CTest (default: ON)
+  `ofxtesthost` test host, and register their tests with CTest (default: ON,
+  or OFF if OpenFX is a subdirectory of another project)
+- `OFX_PLUGIN_BUILD_DIR`: where the build puts the plugin bundles (default:
+  `plugins` in the build directory). With a multi-config generator, it must
+  contain `$<CONFIG>`.
 
 CMake provides the C++ bindings as the `OpenFX::openfx-cpp` interface target,
 for use from this source tree. CMake doesn't install the bindings; to use them

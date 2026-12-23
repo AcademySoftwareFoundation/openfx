@@ -1657,11 +1657,12 @@ The unit tests are built twice, at C++20 and at C++17 (with tcb-span), and
 each source file is a separate test at each standard: ``openfx-cpp.NAME`` and
 ``openfx-cpp.cxx17.NAME``. The ``host.*`` tests run the test host against the
 example and Support plugin bundles in ``build/Release/plugins``.
-``OFX_BUILD_OPENFX_CPP_TESTS`` (on by default) builds the unit tests and the
+``OFX_BUILD_OPENFX_CPP_TESTS`` builds the unit tests and the
 host; the host tests also need ``BUILD_EXAMPLE_PLUGINS``, which the script
-turns on. ``OFX_BUILD_OPENFX_CPP_CHECK`` (on by default) adds an
+turns on. ``OFX_BUILD_OPENFX_CPP_CHECK`` adds an
 ``openfx-cpp-check`` target that compiles every header at C++17 and C++20,
-along with the minimal plugin above.
+along with the minimal plugin above. Both options are on by default, unless
+OpenFX is a subdirectory of another CMake project.
 
 pcons builds and runs the same tests, and adds clang-tidy and sanitizer
 builds:
