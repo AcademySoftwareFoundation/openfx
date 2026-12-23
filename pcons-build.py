@@ -92,7 +92,9 @@ elif platform.is_windows:
     ARCH_DIR = "Win64"
     DEFAULT_INSTALLDIR = "C:/Program Files/Common Files/OFX/Plugins/OpenFX Examples"
 else:
-    ARCH_DIR = "Linux-x86-64"
+    ARCH_DIR = {"arm64": "Linux-aarch64", "i686": "Linux-x86"}.get(
+        platform.arch, "Linux-x86-64"
+    )
     DEFAULT_INSTALLDIR = "/usr/OFX/Plugins/OpenFX Examples"
 
 # ---------------------------------------------------------------------------

@@ -52,7 +52,7 @@ inline std::vector<std::string> archDirs() {
 #  elif defined(__i386__)
   return {"Linux-x86"};
 #  elif defined(__aarch64__)
-  return {"Linux-aarch64"};  // Linux-${uname -m}
+  return {"Linux-aarch64"};
 #  else
   return {};
 #  endif
