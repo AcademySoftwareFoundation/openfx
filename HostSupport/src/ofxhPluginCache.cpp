@@ -43,7 +43,9 @@ static const char *getArchStr()
 #endif
   }
   else {
-#if defined(__linux__)
+#if defined(__linux__) && defined(__aarch64__)
+    return  "Linux-aarch64";
+#elif defined(__linux__)
     return  "Linux-x86-64";
 #else
     return  "FreeBSD-x86-64";

@@ -66,6 +66,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - HostSupport: choice parameters now define `kOfxParamPropChoiceOrder`. A plugin that set it got `kOfxStatErrUnknown`. A host that shows options in that order reads it from the parameter's properties. It is empty if the plugin set no order, and isn't checked against the number of options.
 - HostSupport: a host can now say that it supports OpenCL Images, and pass a plugin their handles. The host descriptor defines `kOfxImageEffectPropOpenCLSupported`, "false" until the host sets it, and an `Image` defines `kOfxImageEffectPropOpenCLImage`, NULL until the host sets it to the image's `cl_mem`. Neither existed, so setting them did nothing.
 - HostSupport: the CUDA, CUDA stream, Metal, OpenCL and CPU render properties are now defined whether or not it is built with `OFX_SUPPORTS_OPENGLRENDER`, which controls only OpenGL. The host descriptor's CUDA, CUDA stream, Metal and OpenCL Buffers flags are declared read-only, as its OpenGL flag is.
+- HostSupport: builds on 64-bit Arm Linux, where `ofxhBinary.h` stopped the build because it didn't recognize the architecture, and looks for plugins there in a bundle's `Linux-aarch64` folder.
 
 ## Documentation Improvements
 
