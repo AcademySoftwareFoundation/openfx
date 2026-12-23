@@ -782,6 +782,8 @@ namespace OFX {
   void ChoiceParamDescriptor::resetOptions(void)
   {
     _paramProps.propReset(kOfxParamPropChoiceOption);
+    // Host may not support this prop (added in 1.5); continue without it.
+    _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -828,6 +830,8 @@ namespace OFX {
   {
       _paramProps.propReset(kOfxParamPropChoiceEnum);
       _paramProps.propReset(kOfxParamPropChoiceOption);
+      // Host may not support this prop (added in 1.5); continue without it.
+      _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -2514,6 +2518,8 @@ namespace OFX {
   void ChoiceParam::resetOptions(void)
   {
     _paramProps.propReset(kOfxParamPropChoiceOption);
+    // Host may not support this prop (added in 1.5); continue without it.
+    _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -2595,6 +2601,8 @@ namespace OFX {
   {
       _paramProps.propReset(kOfxParamPropChoiceEnum);
       _paramProps.propReset(kOfxParamPropChoiceOption);
+      // Host may not support this prop (added in 1.5); continue without it.
+      _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////

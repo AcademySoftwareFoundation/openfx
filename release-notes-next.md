@@ -69,6 +69,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - MultiBundle example: both overlays popped the OpenGL matrix stack once more than they pushed it, leaving their translation in place and removing an entry from the host's stack; each pass of the draw now has its own push and pop.
 - Dot example (MultiBundle): a colour component outside 0 to 1 no longer overflows 8- and 16-bit output; integer results are clamped before conversion, as in the other Support examples.
 - Fixed `ChoiceParam::appendOption` in the Support library writing every option's order to index 0 of `kOfxParamPropChoiceOrder`, and ignoring negative orders. An option's order now goes to the same index as the option, and any order except `INT_MIN` is written; `INT_MIN`, the new default argument, means no order, as it does in `ChoiceParamDescriptor::appendOption`.
+- Fixed `resetOptions` in the Support library, on choice and string-choice parameters and their descriptors, leaving the old values of `kOfxParamPropChoiceOrder` in place, so they applied to the options added next. It now resets the order with the options, and carries on if the host does not have that property. `PropertySet::propReset` takes an optional `throwOnFailure` argument for this.
 
 ## Documentation Improvements
 
