@@ -288,27 +288,36 @@ def plugin_library(target: str, source_dir: Path, *, env, link=(), sources=None)
 
 tests_dir = root / "openfx-cpp" / "tests"
 
-# The plugin that test_symbol_isolation.cpp loads. Like the test programs, it
-# has default symbol visibility, and it exports only the OFX entry points, so
-# the test checks that the export list alone keeps the bindings' symbols apart.
-takes_over_log = plugin_library(
-    "openfx-cpp-test-takes-over-log",
-    tests_dir / "plugins",
-    env=env,
-)
-takes_over_log_path = (
-    project.build_dir / "openfx-cpp-test-takes-over-log.ofx"
-).resolve()
+# The plugins that the unit tests load, by the macro that gives a test the
+# plugin's path. Like the test programs, they have default symbol visibility, and
+# they export only the OFX entry points, so test_symbol_isolation.cpp checks that
+# the export list alone keeps the bindings' symbols apart.
+test_plugins = {
+    macro: plugin_library(
+        target,
+        tests_dir / "plugins",
+        env=env,
+        sources=[tests_dir / "plugins" / source],
+    )
+    for macro, target, source in (
+        (
+            "OPENFX_TEST_TAKES_OVER_LOG",
+            "openfx-cpp-test-takes-over-log",
+            "takes_over_log.cpp",
+        ),
+        ("OPENFX_TEST_SET_HOST", "openfx-cpp-test-set-host", "set_host.cpp"),
+    )
+}
 
 
 def unit_tests_env(base):
-    """The environment of a unit test program: the tests' headers, and the path
-    of the plugin above."""
+    """The environment of a unit test program: the tests' headers, and the paths
+    of the plugins above."""
     e = base.clone()
     e.cxx.includes.append(tests_dir)
-    e.cxx.defines.append(
-        f'OPENFX_TEST_TAKES_OVER_LOG="{takes_over_log_path.as_posix()}"'
-    )
+    for macro, plugin in test_plugins.items():
+        path = (project.build_dir / f"{plugin.name}.ofx").resolve()
+        e.cxx.defines.append(f'{macro}="{path.as_posix()}"')
     return e
 
 
@@ -316,7 +325,7 @@ tests_env = unit_tests_env(host_env)
 cpptests = project.Program(
     "openfx-cpp-tests", tests_env, sources=sorted(tests_dir.glob("*.cpp"))
 )
-cpptests.depends(takes_over_log, on_change=False)
+cpptests.depends(*test_plugins.values(), on_change=False)
 for source in sorted(tests_dir.glob("test_*.cpp")):
     project.Test(
         f"openfx-cpp.{source.stem.removeprefix('test_')}",
@@ -332,7 +341,7 @@ tests17_env.cxx.set_standard("c++17")
 cpptests17 = project.Program(
     "openfx-cpp-tests-cxx17", tests17_env, sources=sorted(tests_dir.glob("*.cpp"))
 )
-cpptests17.depends(takes_over_log, on_change=False)
+cpptests17.depends(*test_plugins.values(), on_change=False)
 cpptests17.link(project.find_package("tcb-span"))
 for source in sorted(tests_dir.glob("test_*.cpp")):
     project.Test(

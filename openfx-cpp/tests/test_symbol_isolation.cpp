@@ -12,6 +12,7 @@
 
 #include <ofxCore.h>
 #include <ofxImageEffect.h>
+#include <openfx/host/ofxHost.h>
 #include <openfx/host/ofxPluginBinary.h>
 #include <openfx/ofxLog.h>
 
@@ -23,7 +24,9 @@
 TEST_CASE(a_plugin_that_takes_over_its_log_leaves_the_hosts_log_alone) {
   const std::string context = openfx::Logger::getContext();
   const tests::LogCapture log(openfx::Logger::Level::Info);
-  const auto binaries = openfx::host::PluginBinary::load(OPENFX_TEST_TAKES_OVER_LOG);
+  const openfx::host::Host host;
+  const auto binaries =
+      openfx::host::PluginBinary::load(OPENFX_TEST_TAKES_OVER_LOG, host.ofx());
   CHECK(binaries.size() == 1);
   CHECK(binaries.at(0)->plugins().size() == 1);
   const OfxPlugin* plugin = binaries.at(0)->plugins().at(0);

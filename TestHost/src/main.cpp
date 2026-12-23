@@ -1098,10 +1098,27 @@ std::string reproLine(const Options& o, const std::vector<EffectSpec>& specs) {
 }
 
 int run(Options o) {
+  std::optional<Randomizer> random;
+  if (o.randomize) {
+    random.emplace(*o.randomize);
+    random->image(o);
+  }
+
+  // The host's own properties and suites must be set before any plugin receives
+  // the OfxHost struct, which can happen as soon as its binary is loaded.
+  setColourManagementStyle(o.colourManagement);
+  if (!o.hostName.empty())
+    setHostName(o.hostName);
+  for (const auto& name : o.leftOutSuites) leaveOutSuite(name);
+  for (const auto& name : o.failingProperties) failPropertyReads(name);
+  setMetalRender(o.metal);
+  setCudaRender(o.cuda);
+
   // Load every plugin binary and index the image effects by identifier.
   std::vector<std::unique_ptr<openfx::host::PluginBinary>> bundles;
   for (const auto& p : o.paths)
-    for (auto& b : openfx::host::PluginBinary::load(p)) bundles.push_back(std::move(b));
+    for (auto& b : openfx::host::PluginBinary::load(p, host().ofx()))
+      bundles.push_back(std::move(b));
   // A plugin may still hold its descriptor handles when it unloads, so the
   // descriptors are declared before the plugins. On an early exit, each
   // plugin's destructor then sends Unload while its descriptors still exist.
@@ -1125,27 +1142,12 @@ int run(Options o) {
     return 0;
   }
 
-  std::optional<Randomizer> random;
-  if (o.randomize) {
-    random.emplace(*o.randomize);
-    random->image(o);
-  }
-
   std::vector<EffectSpec> specs = o.effects;
   if (specs.empty())
     specs.push_back({});
   if (specs[0].id.empty())
     specs[0].id = plugins.front()->id();
 
-  // The style is a property of the host itself, so it must be set before any
-  // plugin receives the OfxHost struct.
-  setColourManagementStyle(o.colourManagement);
-  if (!o.hostName.empty())
-    setHostName(o.hostName);
-  for (const auto& name : o.leftOutSuites) leaveOutSuite(name);
-  for (const auto& name : o.failingProperties) failPropertyReads(name);
-  setMetalRender(o.metal);
-  setCudaRender(o.cuda);
   // The frames to render: the whole sequence, or the single --time frame.
   const OfxRangeD range = o.frames.value_or(OfxRangeD{o.time, o.time});
   const double frameStep = 1.0;

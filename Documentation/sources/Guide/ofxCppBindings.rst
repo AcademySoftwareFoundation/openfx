@@ -833,10 +833,12 @@ A host that uses all the blocks provides five things:
    ``PropertySet::suite()``, ``effectSuite()``, ``paramSuite()``,
    ``interactSuite()`` and ``drawSuite()`` for overlays, and
    ``addDefaultSuites(suites())`` for memory, multithread, message, progress
-   and timeline. Pass ``host.ofx()`` to the plugin's ``setHost``.
-2. **Plugin loading.** ``PluginBinary::load(path)`` loads a ``.ofx.bundle``
-   directory, a bare ``.ofx`` binary or a directory of bundles, and lists the
-   plugins in each. ``standardPluginPaths()`` returns the standard search
+   and timeline. Do all of this before loading any plugins.
+2. **Plugin loading.** ``PluginBinary::load(path, host.ofx())`` loads a
+   ``.ofx.bundle`` directory, a bare ``.ofx`` binary or a directory of bundles,
+   and lists the plugins in each. If a binary has an ``OfxSetHost``, it is
+   called first with the host. If it returns ``kOfxStatFailed``, the binary is
+   not for this host and is left out. ``standardPluginPaths()`` returns the standard search
    paths. Wrap a plugin in ``openfx::host::Plugin`` to drive it through
    ``setHost``, Load, Describe and DescribeInContext.
 3. **An** ``EffectInstance`` **subclass.** Implement three pure virtuals:
@@ -1078,7 +1080,7 @@ must provide to replace it:
        property suite can read, and its ``fetchSuite`` must return the host's
        suites.
    * - ``PluginBinary`` (``ofxPluginBinary.h``)
-     - Nothing.
+     - An ``OfxHost*``, for ``OfxSetHost``.
      - An ``OfxPlugin*`` from its own loader or a linked-in plugin, passed to
        ``Plugin(OfxPlugin*, bundlePath)``.
    * - ``Plugin`` (``ofxPlugin.h``)

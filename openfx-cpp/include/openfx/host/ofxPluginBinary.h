@@ -11,8 +11,10 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "openfx/host/ofxStringLifetime.h"
 #include "openfx/ofxLog.h"
 
 #ifdef _WIN32
@@ -93,6 +95,52 @@ inline std::filesystem::path bundleOf(const std::filesystem::path& binary) {
   return binary;
 }
 
+// A loaded library, which is closed again unless keep() is called.
+class Library {
+ public:
+  explicit Library(const std::filesystem::path& path) {
+#ifdef _WIN32
+    handle_ = LoadLibraryW(path.wstring().c_str());
+    if (!handle_)
+      throw std::runtime_error("cannot load " + path.string());
+#else
+    handle_ = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+    if (!handle_)
+      throw std::runtime_error("cannot load " + path.string() + ": " + dlerror());
+#endif
+  }
+  ~Library() {
+    if (!handle_)
+      return;
+#ifdef _WIN32
+    FreeLibrary(handle_);
+#else
+    dlclose(handle_);
+#endif
+  }
+  Library(const Library&) = delete;
+  Library& operator=(const Library&) = delete;
+
+  // The function that the library exports by this name, or null.
+  template <typename Function>
+  Function* find(const char* name) const {
+#ifdef _WIN32
+    return reinterpret_cast<Function*>(GetProcAddress(handle_, name));
+#else
+    return reinterpret_cast<Function*>(dlsym(handle_, name));
+#endif
+  }
+
+  void keep() { handle_ = nullptr; }
+
+ private:
+#ifdef _WIN32
+  HMODULE handle_ = nullptr;
+#else
+  void* handle_ = nullptr;
+#endif
+};
+
 }  // namespace detail
 
 // One plugin binary (.ofx) and the OfxPlugin structs it exports.
@@ -100,13 +148,19 @@ class PluginBinary {
  public:
   // Accepts a .ofx.bundle directory, a bare .ofx binary, or a directory
   // containing bundles, and loads each of those bundles. Bundles in a
-  // directory that fail to load are skipped with a warning.
+  // directory that fail to load are skipped with a warning. Binaries that are
+  // not for this host are left out. The constructor describes the host argument.
   static std::vector<std::unique_ptr<PluginBinary>> load(
-      const std::filesystem::path& path) {
+      const std::filesystem::path& path, const OfxHost* host) {
     namespace fs = std::filesystem;
     std::vector<std::unique_ptr<PluginBinary>> out;
+    const auto add = [&](const fs::path& binary) {
+      auto loaded = std::make_unique<PluginBinary>(binary, host);
+      if (!loaded->declined())
+        out.push_back(std::move(loaded));
+    };
     if (detail::isBundleDir(path)) {
-      out.push_back(std::make_unique<PluginBinary>(detail::binaryInBundle(path)));
+      add(detail::binaryInBundle(path));
     } else if (fs::is_directory(path)) {
       std::vector<fs::path> bundles;
       for (const auto& entry : fs::directory_iterator(path))
@@ -115,45 +169,51 @@ class PluginBinary {
       std::sort(bundles.begin(), bundles.end());
       for (const auto& b : bundles) {
         try {
-          out.push_back(std::make_unique<PluginBinary>(detail::binaryInBundle(b)));
+          add(detail::binaryInBundle(b));
         } catch (const std::exception& e) {
           openfx::Logger::warn("skipping {}: {}", b.string(), e.what());
         }
       }
     } else if (fs::exists(path)) {
-      out.push_back(std::make_unique<PluginBinary>(path));
+      add(path);
     } else {
       throw std::runtime_error("no such plugin path: " + path.string());
     }
     return out;
   }
 
-  // Plugin binaries are never unloaded, because the OfxPlugin structs and the binary's
-  // static data may still be in use.
-  explicit PluginBinary(const std::filesystem::path& binary)
+  // Loads one binary, and makes the calls that the specification requires, in order:
+  // OfxSetHost, if the binary has it, then OfxGetNumberOfPlugins and OfxGetPlugin.
+  // The host must be ready for the plugin to use, with its properties and suites set.
+  // It must stay valid until setHost gives the plugin a host.
+  //
+  // If the binary is not for this host (OfxSetHost returns kOfxStatFailed), declined()
+  // is true and there are no plugins.
+  //
+  // A binary with plugins is never unloaded, because the OfxPlugin structs and the
+  // binary's static data may still be in use.
+  PluginBinary(const std::filesystem::path& binary, const OfxHost* host)
       : path_(binary), bundlePath_(detail::bundleOf(binary)) {
-#ifdef _WIN32
-    HMODULE mod = LoadLibraryW(binary.wstring().c_str());
-    if (!mod)
-      throw std::runtime_error("cannot load " + binary.string());
-    auto* getNumber =
-        reinterpret_cast<int (*)()>(GetProcAddress(mod, "OfxGetNumberOfPlugins"));
-    auto* getPlugin =
-        reinterpret_cast<OfxPlugin* (*)(int)>(GetProcAddress(mod, "OfxGetPlugin"));
-#else
-    void* dl = dlopen(binary.c_str(), RTLD_NOW | RTLD_LOCAL);
-    if (!dl)
-      throw std::runtime_error(std::string("cannot load ") + binary.string() + ": " +
-                               dlerror());
-    auto* getNumber = reinterpret_cast<int (*)()>(dlsym(dl, "OfxGetNumberOfPlugins"));
-    auto* getPlugin = reinterpret_cast<OfxPlugin* (*)(int)>(dlsym(dl, "OfxGetPlugin"));
-#endif
+    detail::Library library(binary);
+    const auto setHost = library.find<decltype(OfxSetHost)>("OfxSetHost");
+    const auto getNumber =
+        library.find<decltype(OfxGetNumberOfPlugins)>("OfxGetNumberOfPlugins");
+    const auto getPlugin = library.find<decltype(OfxGetPlugin)>("OfxGetPlugin");
     if (!getNumber || !getPlugin)
       throw std::runtime_error(binary.string() + " does not export the OFX entry points");
+    if (setHost) {
+      Strings::EntryCall call;
+      declined_ = setHost(host) == kOfxStatFailed;
+    }
+    if (declined_) {
+      openfx::Logger::debug("{} is not for this host", binary.string());
+      return;
+    }
     int n = getNumber();
     for (int i = 0; i < n; ++i)
       if (OfxPlugin* p = getPlugin(i))
         plugins_.push_back(p);
+    library.keep();
     openfx::Logger::debug("loaded {} ({} plugin{})", binary.string(), n,
                           n == 1 ? "" : "s");
   }
@@ -166,11 +226,14 @@ class PluginBinary {
   // bundle. This is the path that kOfxPluginPropFilePath gives a plugin.
   const std::filesystem::path& bundlePath() const { return bundlePath_; }
   const std::vector<OfxPlugin*>& plugins() const { return plugins_; }
+  // Whether the binary is not for this host.
+  bool declined() const { return declined_; }
 
  private:
   std::filesystem::path path_;
   std::filesystem::path bundlePath_;
   std::vector<OfxPlugin*> plugins_;
+  bool declined_ = false;
 };
 
 // The plugin search path a host should use by default: OFX_PLUGIN_PATH,

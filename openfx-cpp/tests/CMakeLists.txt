@@ -22,6 +22,12 @@ target_link_libraries(openfx-cpp-test-takes-over-log PRIVATE OpenFX::openfx-cpp)
 openfx_export_entry_points(openfx-cpp-test-takes-over-log)
 set_target_properties(openfx-cpp-test-takes-over-log PROPERTIES FOLDER openfx-cpp)
 
+# The plugin that test_plugin_binary.cpp loads.
+add_library(openfx-cpp-test-set-host MODULE plugins/set_host.cpp)
+target_link_libraries(openfx-cpp-test-set-host PRIVATE OpenFX::openfx-cpp)
+openfx_export_entry_points(openfx-cpp-test-set-host)
+set_target_properties(openfx-cpp-test-set-host PROPERTIES FOLDER openfx-cpp)
+
 # Build TARGET at STANDARD, with a test PREFIX.NAME for each test_NAME.cpp.
 function(ofx_cpp_add_tests TARGET STANDARD PREFIX)
   add_executable(${TARGET} ${OFX_CPP_TEST_SOURCES})
@@ -30,8 +36,9 @@ function(ofx_cpp_add_tests TARGET STANDARD PREFIX)
   target_compile_definitions(
     ${TARGET}
     PRIVATE
-      OPENFX_TEST_TAKES_OVER_LOG="$<TARGET_FILE:openfx-cpp-test-takes-over-log>")
-  add_dependencies(${TARGET} openfx-cpp-test-takes-over-log)
+      OPENFX_TEST_TAKES_OVER_LOG="$<TARGET_FILE:openfx-cpp-test-takes-over-log>"
+      OPENFX_TEST_SET_HOST="$<TARGET_FILE:openfx-cpp-test-set-host>")
+  add_dependencies(${TARGET} openfx-cpp-test-takes-over-log openfx-cpp-test-set-host)
   set_target_properties(
     ${TARGET} PROPERTIES CXX_STANDARD ${STANDARD} CXX_STANDARD_REQUIRED ON
                          CXX_EXTENSIONS OFF FOLDER openfx-cpp)
