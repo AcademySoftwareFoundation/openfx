@@ -176,8 +176,23 @@ public :
   virtual void changedClip(const OFX::InstanceChangedArgs &args, const std::string &clipName);
   virtual bool getRegionOfDefinition(const OFX::RegionOfDefinitionArguments &args, OfxRectD &rod);
   virtual void getRegionsOfInterest(const OFX::RegionsOfInterestArguments &args, OFX::RegionOfInterestSetter &rois);
+  void getScales(double time, double &r, double &g, double &b, double &a);
   void setupAndProcess(ImageScalerBase &, const OFX::RenderArguments &args);
 };
+
+// get the gamma of each component at the given time, for render and isIdentity
+void GammaPlugin::getScales(double time, double &r, double &g, double &b, double &a)
+{
+  r = g = b = scale_->getValueAtTime(time);
+  a = 1;
+  if(componentScalesEnabled_->getValueAtTime(time))
+  {
+    r += rScale_->getValueAtTime(time);
+    g += gScale_->getValueAtTime(time);
+    b += bScale_->getValueAtTime(time);
+    a = aScale_->getValueAtTime(time);
+  }
+}
 
 void GammaPlugin::setupAndProcess(ImageScalerBase &processor, const OFX::RenderArguments &args)
 {
@@ -199,14 +214,8 @@ void GammaPlugin::setupAndProcess(ImageScalerBase &processor, const OFX::RenderA
     processor.doMasking(true);
     processor.setMaskImg(mask.get());
   }
-  double r, g, b, a = aScale_->getValueAtTime(args.time);
-  r = g = b = scale_->getValueAtTime(args.time);
-  if(componentScalesEnabled_->getValueAtTime(args.time)) 
-  {
-    r += rScale_->getValueAtTime(args.time);  
-    g += gScale_->getValueAtTime(args.time);
-    b += bScale_->getValueAtTime(args.time);
-  }
+  double r, g, b, a;
+  getScales(args.time, r, g, b, a);
   processor.setDstImg(dst.get());
   processor.setSrcImg(src.get());
   processor.setRenderWindow(args.renderWindow);
@@ -287,18 +296,11 @@ void GammaPlugin::render(const OFX::RenderArguments &args)
 
 bool GammaPlugin:: isIdentity(const OFX::IsIdentityArguments &args, OFX::Clip * &identityClip, double &identityTime)
 {
-  double scale = scale_->getValueAtTime(args.time);
-  double rScale = 1, gScale = 1, bScale = 1, aScale = 1;
-  if(componentScalesEnabled_->getValueAtTime(args.time)) {
-    rScale = rScale_->getValueAtTime(args.time);
-    gScale = gScale_->getValueAtTime(args.time);
-    bScale = bScale_->getValueAtTime(args.time);
-    aScale = aScale_->getValueAtTime(args.time);
-  }
-  rScale += scale; 
-  gScale += scale; 
-  bScale += scale;
-  if(rScale == 1 && gScale == 1 && bScale == 1 && aScale == 1) {
+  double r, g, b, a;
+  getScales(args.time, r, g, b, a);
+  // an alpha image uses only the alpha gamma
+  bool isRGBA = dstClip_->getPixelComponents() == OFX::ePixelComponentRGBA;
+  if(a == 1 && (!isRGBA || (r == 1 && g == 1 && b == 1))) {
     identityClip = srcClip_;
     identityTime = args.time;
     return true;
