@@ -224,10 +224,10 @@ hint shown while Shift is held) should request a redraw
 
 Negotiation and compatibility: a host that doesn't support this property
 doesn't set it, so it is missing from the inArgs and propGetInt returns
-::kOfxStatErrUnknown. A plug-in must check that status in each action and, if
-the property is missing, fall back to tracking the modifier key symbols from the
-key actions it gets, and reset the tracked state on
-::kOfxInteractActionLoseFocus, as plug-ins did before this property existed.
+::kOfxStatErrUnknown. A plug-in that uses this property must check that status
+in each action and, if the property is missing, fall back to tracking the
+modifier key symbols from the key actions it gets, and reset the tracked state
+on ::kOfxInteractActionLoseFocus, as plug-ins did before this property existed.
 (Accessors that return a default value when a property is missing, such as the
 generated openfx-cpp ones, return 0, which can't be told from "no modifier":
 use the status of propGetInt for that.) Plug-ins that ignore this property are

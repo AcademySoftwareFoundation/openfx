@@ -278,9 +278,9 @@ namespace OFX {
         /// getKeyModifiers() makes plug-ins fall back to tracking, instead of silently reporting
         /// "no modifier".
         ///
-        /// A host application that sets kOfxInteractHostPropSupportsKeyModifiers to 1 should override
-        /// both functions in all its interacts. Not overriding them is safe: the plug-ins of that
-        /// interact then get no property and fall back to tracking the modifier keys.
+        /// A host application that sets kOfxInteractHostPropSupportsKeyModifiers to 1 must override
+        /// both functions in all its interacts to conform to the spec. An interact that doesn't
+        /// override them passes no property, so its plug-ins fall back to tracking the modifier keys.
         virtual bool supportsKeyModifiers() const { return false; }
 
         /// The state of the keyboard modifiers, a bitmask of kOfxKeyModifierShift,

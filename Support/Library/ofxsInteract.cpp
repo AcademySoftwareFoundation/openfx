@@ -93,7 +93,7 @@ namespace OFX {
       { kOfxKeyModifierAlt,     { kOfxKey_Alt_L,     kOfxKey_Alt_R } },
       { kOfxKeyModifierMeta,    { kOfxKey_Meta_L,    kOfxKey_Meta_R } },
     };
-    const int gNModifierKeys = (int)(sizeof(gModifierKeys) / sizeof(gModifierKeys[0]));
+    const int gNModifierKeys = static_cast<int>(sizeof(gModifierKeys) / sizeof(gModifierKeys[0]));
 
     /** @brief fetch kOfxInteractPropKeyModifiers from the inArgs, without logging an error if the host didn't set it */
     bool fetchKeyModifiers(const PropertySet &props, int *modifiers)
