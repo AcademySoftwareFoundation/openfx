@@ -11,9 +11,7 @@
 #include "ofxhPropertySuite.h"
 #include "ofxhClip.h"
 #include "ofxhImageEffect.h"
-#ifdef OFX_SUPPORTS_OPENGLRENDER
 #include "ofxGPURender.h"
-#endif
 
 namespace OFX {
 
@@ -566,6 +564,7 @@ namespace OFX {
 
       static const Property::PropSpec imageStuffs[] = {
         { kOfxImagePropData, Property::ePointer, 1, true, NULL },
+        { kOfxImageEffectPropOpenCLImage, Property::ePointer, 1, true, NULL }, // OFX 1.5
         Property::propSpecEnd
       };
 
