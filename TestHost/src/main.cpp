@@ -51,7 +51,8 @@ namespace {
 
 const char* kUsage = R"(usage: ofxtesthost [options] <plugin-path>...
 
-  <plugin-path>   a .ofx.bundle directory, a bare .ofx binary, or a directory of bundles
+  <plugin-path>   a .ofx.bundle directory, a bare .ofx binary, or a directory
+                  to search for bundles, with its subdirectories
 
 Selecting and configuring effects (repeat to render a chain, in order):
   --plugin ID           plugin identifier (default: the first image effect found)

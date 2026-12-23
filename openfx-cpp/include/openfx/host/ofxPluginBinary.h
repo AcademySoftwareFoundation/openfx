@@ -6,11 +6,12 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <utility>
 #include <vector>
 
@@ -64,8 +65,7 @@ inline std::vector<std::string> archDirs() {
 }
 
 inline std::filesystem::path binaryInBundle(const std::filesystem::path& bundle) {
-  std::string base = bundle.filename().string();
-  base = base.substr(0, base.size() - std::strlen(".bundle"));  // Foo.ofx
+  const std::filesystem::path base = bundle.stem();  // Foo.ofx
   for (const auto& arch : archDirs()) {
     std::filesystem::path candidate = bundle / "Contents" / arch / base;
     if (std::filesystem::exists(candidate))
@@ -76,14 +76,32 @@ inline std::filesystem::path binaryInBundle(const std::filesystem::path& bundle)
 }
 
 inline bool hasBundleSuffix(const std::filesystem::path& p) {
-  static const std::string kSuffix = ".ofx.bundle";
-  std::string name = p.filename().string();
-  return name.size() >= kSuffix.size() &&
-         name.compare(name.size() - kSuffix.size(), kSuffix.size(), kSuffix) == 0;
+  return p.extension() == ".bundle" && p.stem().extension() == ".ofx";
 }
 
 inline bool isBundleDir(const std::filesystem::path& p) {
   return std::filesystem::is_directory(p) && hasBundleSuffix(p);
+}
+
+// Adds the bundles in a directory and its subdirectories to bundles. As the
+// packaging specification requires, this skips every name that starts with '@'. It
+// follows symbolic links, and visited keeps a link to a parent directory from making
+// it loop. A directory that can't be read counts as empty.
+inline void findBundles(const std::filesystem::path& dir,
+                        std::set<std::filesystem::path>& visited,
+                        std::vector<std::filesystem::path>& bundles) {
+  std::error_code ignored;
+  if (!visited.insert(std::filesystem::canonical(dir, ignored)).second)
+    return;
+  for (const auto& entry : std::filesystem::directory_iterator(dir, ignored)) {
+    const std::filesystem::path& path = entry.path();
+    if (path.filename().native().front() == '@' || !entry.is_directory(ignored))
+      continue;
+    if (hasBundleSuffix(path))
+      bundles.push_back(path);
+    else
+      findBundles(path, visited, bundles);
+  }
 }
 
 // The bundle that contains a binary (Foo.ofx.bundle/Contents/<arch>/Foo.ofx),
@@ -147,7 +165,8 @@ class Library {
 class PluginBinary {
  public:
   // Accepts a .ofx.bundle directory, a bare .ofx binary, or a directory
-  // containing bundles, and loads each of those bundles. Bundles in a
+  // containing bundles, and loads each of those bundles. Subdirectories are
+  // searched too, except those whose names start with '@'. Bundles in a
   // directory that fail to load are skipped with a warning. Binaries that are
   // not for this host are left out. The constructor describes the host argument.
   static std::vector<std::unique_ptr<PluginBinary>> load(
@@ -162,10 +181,9 @@ class PluginBinary {
     if (detail::isBundleDir(path)) {
       add(detail::binaryInBundle(path));
     } else if (fs::is_directory(path)) {
+      std::set<fs::path> visited;
       std::vector<fs::path> bundles;
-      for (const auto& entry : fs::directory_iterator(path))
-        if (detail::isBundleDir(entry.path()))
-          bundles.push_back(entry.path());
+      detail::findBundles(path, visited, bundles);
       std::sort(bundles.begin(), bundles.end());
       for (const auto& b : bundles) {
         try {

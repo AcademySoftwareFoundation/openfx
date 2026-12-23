@@ -8,10 +8,13 @@
 #include <ofxCore.h>
 #include <openfx/host/ofxPluginBinary.h>
 
+#include <algorithm>
 #include <cstring>
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <system_error>
+#include <vector>
 
 #include "harness.h"
 #include "log_capture.h"
@@ -113,6 +116,36 @@ TEST_CASE(a_binary_that_is_not_for_this_host_is_skipped_silently) {
   const host::PluginBinary binary(file, &stub.ofx);
   CHECK(binary.declined());
   CHECK(binary.plugins().empty());
+}
+
+// The search covers subdirectories and links to directories, but not a bundle or a
+// directory whose name starts with '@'.
+TEST_CASE(loading_a_directory_searches_its_subdirectories) {
+  const tests::TempDir dir;
+  const auto addBundle = [&](const fs::path& parent, const std::string& name) {
+    copyPlugin(dir.path() / parent / (name + ".bundle") / "Contents" /
+               host::detail::archDirs().at(0) / name);
+  };
+  addBundle("plugins", "Top.ofx");
+  addBundle("plugins", "@Off.ofx");
+  addBundle("plugins/vendor/product", "Nested.ofx");
+  addBundle("plugins/@old", "Old.ofx");
+  addBundle("elsewhere", "Linked.ofx");
+  std::vector<std::string> expected = {"Nested.ofx.bundle", "Top.ofx.bundle"};
+  // Creating a link needs a privilege on Windows.
+  std::error_code error;
+  fs::create_directory_symlink(dir / "elsewhere", dir / "plugins" / "link", error);
+  if (!error) {
+    expected.insert(expected.begin(), "Linked.ofx.bundle");
+    fs::create_directory_symlink(dir / "plugins", dir / "plugins" / "vendor" / "loop");
+  }
+
+  StubHost stub;
+  std::vector<std::string> found;
+  for (const auto& binary : host::PluginBinary::load(dir / "plugins", &stub.ofx))
+    found.push_back(binary->bundlePath().filename().string());
+  std::sort(found.begin(), found.end());
+  CHECK(found == expected);
 }
 
 TEST_CASE(loading_a_path_that_does_not_exist_fails) {

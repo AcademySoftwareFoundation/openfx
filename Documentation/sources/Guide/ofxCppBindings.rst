@@ -835,12 +835,13 @@ A host that uses all the blocks provides five things:
    ``addDefaultSuites(suites())`` for memory, multithread, message, progress
    and timeline. Do all of this before loading any plugins.
 2. **Plugin loading.** ``PluginBinary::load(path, host.ofx())`` loads a
-   ``.ofx.bundle`` directory, a bare ``.ofx`` binary or a directory of bundles,
-   and lists the plugins in each. If a binary has an ``OfxSetHost``, it is
-   called first with the host. If it returns ``kOfxStatFailed``, the binary is
-   not for this host and is left out. ``standardPluginPaths()`` returns the standard search
-   paths. Wrap a plugin in ``openfx::host::Plugin`` to drive it through
-   ``setHost``, Load, Describe and DescribeInContext.
+   ``.ofx.bundle`` directory, a bare ``.ofx`` binary, or all the bundles in a
+   directory and its subdirectories, and lists the plugins in each. If a binary
+   has an ``OfxSetHost``, ``load()`` calls it first, with the host. If it returns
+   ``kOfxStatFailed``, the binary is not for this host and is left out.
+   ``standardPluginPaths()`` returns the standard search paths. Wrap a plugin in
+   ``openfx::host::Plugin`` to drive it through ``setHost``, Load, Describe and
+   DescribeInContext.
 3. **An** ``EffectInstance`` **subclass.** Implement three pure virtuals:
    ``clipProperties()``, which returns the format and timing the host chooses
    for a clip; ``fetchImage()``, which returns a clip's image at a time and
