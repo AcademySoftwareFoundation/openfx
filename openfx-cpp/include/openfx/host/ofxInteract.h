@@ -26,6 +26,7 @@
 #include <ofxKeySyms.h>
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -190,7 +191,10 @@ class InteractInstance : public InteractBase {
     background_ = c;
     writeView();
   }
-  void setSuggestedColour(const OfxRGBColourD& c) {
+  // The colour the host suggests for drawing overlays. It starts as std::nullopt, for
+  // a host that doesn't suggest one. A plugin that reads the property then gets
+  // kOfxStatReplyDefault.
+  void setSuggestedColour(const std::optional<OfxRGBColourD>& c) {
     suggested_ = c;
     writeView();
   }
@@ -201,7 +205,7 @@ class InteractInstance : public InteractBase {
   OfxPointI viewportSize() const { return viewportSize_; }
   OfxPointD pixelScale() const { return pixelScale_; }
   const OfxRGBColourD& backgroundColour() const { return background_; }
-  const OfxRGBColourD& suggestedColour() const { return suggested_; }
+  const std::optional<OfxRGBColourD>& suggestedColour() const { return suggested_; }
   OfxTime time() const { return time_; }
 
   // The parameters that the plugin slaved this interact to. A change to any of
@@ -363,10 +367,11 @@ class InteractInstance : public InteractBase {
   void writeView() {
     props_.set(kOfxInteractPropViewportSize, 0, viewportSize_.x);
     props_.set(kOfxInteractPropViewportSize, 1, viewportSize_.y);
-    accessor()
-        .setPixelScale(pixelScale_)
-        .setBackgroundColour(background_)
-        .setSuggestedColour(suggested_);
+    accessor().setPixelScale(pixelScale_).setBackgroundColour(background_);
+    if (suggested_)
+      accessor().setSuggestedColour(*suggested_);
+    else
+      props_.refuseReads(kOfxInteractPropSuggestedColour, kOfxStatReplyDefault);
   }
 
   InteractDescriptor& desc_;
@@ -374,7 +379,7 @@ class InteractInstance : public InteractBase {
   OfxPointI viewportSize_{0, 0};
   OfxPointD pixelScale_{1, 1};
   OfxRGBColourD background_{0, 0, 0};
-  OfxRGBColourD suggested_{1, 1, 1};
+  std::optional<OfxRGBColourD> suggested_;
   OfxTime time_ = 0;
   OfxPointD renderScale_{1, 1};
   bool created_ = false;

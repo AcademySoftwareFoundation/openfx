@@ -581,7 +581,9 @@ action that has its own virtual function.
 ``kOfxInteractPropSlaveToParam``, and ``slaveToParams({...})`` appends
 several. The host redraws the overlay when any of those parameters changes.
 ``Interact::effect()`` returns the overlay's effect, which gives access to the
-effect's parameters and clips.
+effect's parameters and clips. ``Interact::suggestedColour()`` returns the colour
+the host suggests for drawing the overlay, or ``std::nullopt`` if it doesn't
+suggest one.
 
 If an overlay needs to keep state between actions, give the state's type as a
 second template argument: ``InteractPlugin<Crosshair, State>``. This works like
@@ -1218,7 +1220,8 @@ Exceptions and the C boundary
 
 When a C call fails, the wrappers throw ``openfx::OfxException``, whose
 ``code()`` is the status, or one of its subclasses:
-``PropertyNotFoundException`` for a missing property (``kOfxStatErrUnknown``),
+``PropertyNotFoundException`` for a missing property (``kOfxStatErrUnknown``, or
+``kOfxStatReplyDefault`` for a property that the host has no value for),
 ``ClipNotFoundException``, ``ImageNotFoundException``, and
 ``SuiteNotFoundException`` for a missing suite
 (``kOfxStatErrMissingHostFeature``).

@@ -355,8 +355,6 @@ inline constexpr std::array OfxImageEffectPropTemporalClipAccess =
   {"0"};
 inline constexpr std::array OfxImageEffectPropThumbnailRender =
   {"false"};
-inline constexpr std::array OfxInteractPropSuggestedColour =
-  {"1.0"};
 inline constexpr std::array OfxParamPropAnimates =
   {"1"};
 inline constexpr std::array OfxParamPropCacheInvalidation =
@@ -880,8 +878,7 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
 { "OfxInteractPropSlaveToParam",
   openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSlaveToParam_types, 1), 0, openfx::span<const char* const>()},
 { "OfxInteractPropSuggestedColour",
-  openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSuggestedColour_types, 1), 3, openfx::span<const char* const>(),
-  openfx::span<const char* const>(prop_default_values::OfxInteractPropSuggestedColour.data(), prop_default_values::OfxInteractPropSuggestedColour.size())},
+  openfx::span<const PropType>(prop_type_arrays::OfxInteractPropSuggestedColour_types, 1), 3, openfx::span<const char* const>()},
 { "OfxInteractPropViewport",
   openfx::span<const PropType>(prop_type_arrays::OfxInteractPropViewport_types, 1), 2, openfx::span<const char* const>()},
 { "OfxOpenGLPropPixelDepth",

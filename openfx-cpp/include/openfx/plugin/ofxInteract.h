@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <initializer_list>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -115,6 +116,14 @@ class Interact {
   // The effect as an ImageEffect, for access to its parameters and clips.
   ImageEffect effect() const {
     return ImageEffect(effectHandle(), effectSuite_, propSuite_, paramSuite_);
+  }
+
+  // The colour the host suggests for drawing the overlay
+  // (kOfxInteractPropSuggestedColour), or std::nullopt if it doesn't suggest one.
+  std::optional<OfxRGBColourD> suggestedColour() const {
+    if (!props_.find<PropId::OfxInteractPropSuggestedColour>())
+      return std::nullopt;
+    return accessor().suggestedColour();
   }
 
   // Ask the host to redraw this interact whenever a parameter of the effect

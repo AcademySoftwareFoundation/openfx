@@ -3789,7 +3789,7 @@ public:
         return props_.getAll<PropId::OfxInteractPropSlaveToParam>();
     }
 
-    // kOfxInteractPropSuggestedColour
+    // kOfxInteractPropSuggestedColour (optional)
     OfxRGBColourD suggestedColour() const {
         return props_.getStruct<PropId::OfxInteractPropSuggestedColour, OfxRGBColourD>();
     }

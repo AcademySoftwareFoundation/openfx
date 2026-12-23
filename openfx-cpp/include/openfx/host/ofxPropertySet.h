@@ -22,6 +22,7 @@
 #include "openfx/ofxLog.h"
 #include "openfx/ofxPropsBySet.h"
 #include "openfx/ofxPropsMetadata.h"
+#include "openfx/ofxStatusStrings.h"
 
 namespace openfx::host {
 
@@ -50,6 +51,7 @@ class PropertySet {
     std::variant<std::vector<int>, std::vector<double>, std::vector<std::string>,
                  std::vector<void*>>
         values;
+    OfxStatus readStatus = kOfxStatOK;  // see refuseReads()
   };
   using Properties = std::map<std::string, Property, std::less<>>;
 
@@ -121,6 +123,21 @@ class PropertySet {
   void define(std::string_view name, Type type, int dimension) {
     create(name, type, dimension);
   }
+  // Makes every read of the property's values return status, until a value is set.
+  // This is for a property that the specification gives a status of its own when the
+  // host has no value, such as kOfxStatReplyDefault for
+  // kOfxInteractPropSuggestedColour.
+  void refuseReads(std::string_view name, OfxStatus status) {
+    auto it = localCopy(name);
+    if (it == props_.end()) {
+      const auto* def = find_prop_def(name);
+      if (!def)
+        throw std::runtime_error("unknown property " + std::string(name));
+      create(name, storageType(def->supportedTypes[0]), def->dimension);
+      it = props_.find(name);
+    }
+    it->second.readStatus = status;
+  }
   bool has(std::string_view name) const { return find(name) != nullptr; }
   const Property* find(std::string_view name) const {  // searches parents too
     if (auto it = props_.find(name); it != props_.end())
@@ -156,6 +173,7 @@ class PropertySet {
       if (index >= static_cast<int>(vec.size()))
         vec.resize(index + 1);
       vec[index] = std::move(converted);
+      p.readStatus = kOfxStatOK;
       ++writes_;
       return kOfxStatOK;
     };
@@ -190,6 +208,8 @@ class PropertySet {
       return kOfxStatErrUnknown;
     if (index < 0)
       return kOfxStatErrBadIndex;
+    if (p->readStatus != kOfxStatOK)
+      return p->readStatus;
     auto load = [&](const auto& vec) -> OfxStatus {
       if (index >= static_cast<int>(vec.size()))
         return kOfxStatErrBadIndex;
@@ -275,6 +295,10 @@ class PropertySet {
     std::ostringstream os;
     for (const auto& [name, p] : props_) {
       os << indent << name << " = ";
+      if (p.readStatus != kOfxStatOK) {
+        os << ofxStatusToString(p.readStatus) << "\n";
+        continue;
+      }
       std::visit(
           [&](const auto& vec) {
             for (size_t i = 0; i < vec.size(); ++i) {

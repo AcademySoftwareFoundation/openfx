@@ -829,7 +829,6 @@ Double Properties
 - **Dimension**: 3
 - **Struct**: rgb (``OfxRGBColourD``)
 - **Used in Property Sets**: :ref:`InteractInstance <propset_InteractInstance>` (host)
-- **Default**: ``1.0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropSuggestedColour`.
 
 .. _prop_OfxParamPropIncrement:

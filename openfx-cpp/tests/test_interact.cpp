@@ -231,6 +231,33 @@ TEST_CASE(an_interact_knows_its_effect_its_data_and_its_parameters) {
   CHECK(recorder.instanceData == &recorder.state);
 }
 
+// An overlay can tell a host with no suggested colour from one that suggests black.
+TEST_CASE(an_overlay_reads_the_colour_the_host_suggests_if_there_is_one) {
+  WithOverlay<Recorder> overlay;
+  const plugin::Interact interact(overlay.interact.handle(),
+                                  overlaySuites(overlay.effect));
+  const OfxPropertySuiteV1* suite = host::PropertySet::suite();
+  double rgb[3] = {-1, -1, -1};
+  CHECK(suite->propGetDouble(overlay.interact.props().handle(),
+                             kOfxInteractPropSuggestedColour, 0,
+                             rgb) == kOfxStatReplyDefault);
+  CHECK(suite->propGetDoubleN(overlay.interact.props().handle(),
+                              kOfxInteractPropSuggestedColour, 3,
+                              rgb) == kOfxStatReplyDefault);
+  CHECK(rgb[0] == -1);
+  CHECK(!interact.suggestedColour());
+  CHECK(thrownStatus([&] { interact.accessor().suggestedColour(); }) ==
+        kOfxStatReplyDefault);
+  CHECK(interact.accessor().soft().suggestedColour().r == 0);
+
+  overlay.interact.setSuggestedColour(OfxRGBColourD{0, 0, 0});
+  CHECK(interact.suggestedColour().has_value());
+  overlay.interact.setSuggestedColour(OfxRGBColourD{0.25, 0.5, 0.75});
+  CHECK(interact.suggestedColour()->b == 0.75);
+  overlay.interact.setSuggestedColour(std::nullopt);
+  CHECK(!interact.suggestedColour());
+}
+
 TEST_CASE(an_overlays_requests_reach_its_host) {
   WithOverlay<Recorder> overlay;
   CHECK(overlay.interact.create() == kOfxStatOK);

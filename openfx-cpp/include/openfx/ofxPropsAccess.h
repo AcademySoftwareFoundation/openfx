@@ -187,6 +187,9 @@ struct EnumValue {
 // optional, and OfxException with the suite's status for any other failure. The message
 // gives the property and the status. The accessor doesn't log the failure.
 //
+// kOfxStatReplyDefault also counts as a missing property. The specification has a host
+// return it for kOfxInteractPropSuggestedColour if the host doesn't suggest a colour.
+//
 // If a property may be missing, or may have no values because the host doesn't know
 // them yet, use soft(). It returns a copy of the accessor that doesn't throw in those
 // two cases. Writing or resetting a missing property does nothing. Reading a property
@@ -708,19 +711,20 @@ class PropertyAccessor {
   }
 
   // True if a suite call succeeded, and false if the set doesn't have the property
-  // and forgiveMissing is true. Otherwise it throws PropertyNotFoundException for
+  // (kOfxStatErrUnknown or kOfxStatReplyDefault) and forgiveMissing is true. Otherwise it throws PropertyNotFoundException for
   // a missing property, and OfxException for any other failure. The message gives
   // the property and the status, and for a string write, the value too.
   static bool check(OfxStatus status, const char* name, bool forgiveMissing,
                     const char* value = nullptr) {
     if (status == kOfxStatOK)
       return true;
-    if (status == kOfxStatErrUnknown && forgiveMissing)
+    const bool missing = status == kOfxStatErrUnknown || status == kOfxStatReplyDefault;
+    if (missing && forgiveMissing)
       return false;
     std::string what = name ? name : "(null)";
     if (value)
       what.append("=").append(value);
-    if (status == kOfxStatErrUnknown)
+    if (missing)
       throw PropertyNotFoundException(status, what);
     throw OfxException(status, what);
   }

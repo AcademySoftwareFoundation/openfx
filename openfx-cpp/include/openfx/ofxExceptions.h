@@ -47,7 +47,8 @@ class OfxException : public std::runtime_error {
 
 /**
  * @brief Thrown when a property set doesn't have the requested property
- * (kOfxStatErrUnknown from the property suite)
+ * (kOfxStatErrUnknown from the property suite, or kOfxStatReplyDefault for a
+ * property that the host has no value for)
  */
 class PropertyNotFoundException : public OfxException {
  public:

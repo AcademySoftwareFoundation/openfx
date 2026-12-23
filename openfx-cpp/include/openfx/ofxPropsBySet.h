@@ -264,7 +264,7 @@ inline constexpr Prop InteractInstance[] = {
   { "OfxInteractPropHasAlpha", prop_defs[PropId::OfxInteractPropHasAlpha], 1, true, false, false },
   { "OfxInteractPropBitDepth", prop_defs[PropId::OfxInteractPropBitDepth], 1, true, false, false },
   { "OfxInteractPropSlaveToParam", prop_defs[PropId::OfxInteractPropSlaveToParam], 0, false, true, false },
-  { "OfxInteractPropSuggestedColour", prop_defs[PropId::OfxInteractPropSuggestedColour], 3, true, false, false } };
+  { "OfxInteractPropSuggestedColour", prop_defs[PropId::OfxInteractPropSuggestedColour], 3, true, false, true } };
 inline constexpr Prop OpenGLTexture[] = {
   { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxImageEffectPropOpenGLTextureIndex", prop_defs[PropId::OfxImageEffectPropOpenGLTextureIndex], 1, true, false, false },
