@@ -71,6 +71,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed `ChoiceParam::appendOption` in the Support library writing every option's order to index 0 of `kOfxParamPropChoiceOrder`, and ignoring negative orders. An option's order now goes to the same index as the option, and any order except `INT_MIN` is written; `INT_MIN`, the new default argument, means no order, as it does in `ChoiceParamDescriptor::appendOption`.
 - Fixed `resetOptions` in the Support library, on choice and string-choice parameters and their descriptors, leaving the old values of `kOfxParamPropChoiceOrder` in place, so they applied to the options added next. It now resets the order with the options, and carries on if the host does not have that property. `PropertySet::propReset` takes an optional `throwOnFailure` argument for this.
 - The Support library's `ImageEffect` can now change the CUDA render, CUDA stream, Metal render and OpenCL Buffers render flags on an instance, as the spec allows, with `setSupportsCudaRender`, `setSupportsCudaStream`, `setSupportsMetalRender` and `setSupportsOpenCLBuffersRender`. Before, only `ImageEffectDescriptor` had them.
+- Fixed the Gamma example (MultiBundle) saturating 8- and 16-bit images: it applied the gamma to the integer pixel values, so any gamma above 1 turned almost every pixel white and any below 1 almost black. It now scales them to the range 0 to 1 first, and rounds the result.
 
 ## Documentation Improvements
 

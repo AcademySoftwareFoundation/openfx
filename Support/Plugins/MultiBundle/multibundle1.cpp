@@ -121,12 +121,13 @@ public :
           for(int c = 0; c < nComponents; c++) 
           {
             // apply the gamma to the magnitude and keep the sign, since pow of a negative value is NaN for a fractional exponent
-            double s = srcPix[c];
-            float v = (float)(copysign(pow(fabs(s), (double)scales[c]), s)) * maskScale + (1.0f - maskScale) * srcPix[c];
+            // gamma is defined on 0 to 1, so scale integer pixels to that range and back
+            double s = srcPix[c] / double(max);
+            float v = (float)(copysign(pow(fabs(s), (double)scales[c]), s) * max) * maskScale + (1.0f - maskScale) * srcPix[c];
             if(max == 1)
               dstPix[c] = PIX(v);
-            else
-              dstPix[c] = PIX(Clamp(v, 0, max));
+            else // round, so that a gamma of 1 gives back the same value
+              dstPix[c] = PIX(Clamp(v + 0.5f, 0, max));
           }
         }
         else 
