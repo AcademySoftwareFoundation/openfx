@@ -193,7 +193,12 @@ namespace OFX {
       time_t _fileModificationTime;   ///< used as a time stamp to check modification times, used for caching
       off_t _fileSize;                ///< file size last time we check, used for caching
       bool _binaryChanged;            ///< whether the timestamp/filesize in this cache is different from that in the actual binary
-      
+      bool _declinedHost;             ///< whether OfxSetHost returned kOfxStatFailed when the binary was last loaded
+
+      /// take a reference to the binary. If this loads it, call its OfxSetHost, if it has one,
+      /// which must come before any call to its other functions.
+      void ref(OFX::Host::Host *host);
+
     public :
 
       /// create one from the cache.  this will invoke the Binary() constructor which
@@ -205,6 +210,7 @@ namespace OFX {
         , _fileModificationTime(mtime)
         , _fileSize(size)
         , _binaryChanged(false)
+        , _declinedHost(false)
       {
         if (isInvalid()) {
           return;
@@ -222,6 +228,7 @@ namespace OFX {
         , _filePath(file)
         , _bundlePath(bundlePath)
         , _binaryChanged(false)
+        , _declinedHost(false)
       {
         loadPluginInfo(cache);
       }
@@ -250,6 +257,11 @@ namespace OFX {
         return _binaryChanged;
       }
 
+      /// did the binary say, when it was last loaded, that it isn't for this host?
+      bool hasDeclinedHost() const {
+        return _declinedHost;
+      }
+
       bool isLoaded() const {
         return _binary.isLoaded();
       }
@@ -275,6 +287,7 @@ namespace OFX {
     };
 
     /// wrapper class for Plugin/PluginBinary.  use in a RAIA fashion to make sure the binary gets unloaded when needed and not before.
+    /// getOfxPlugin() returns NULL if the binary couldn't be loaded, or isn't for this host.
     class PluginHandle {
       PluginBinary *_b;
       OfxPlugin *_op;
@@ -384,7 +397,9 @@ namespace OFX {
       void setPluginHostPath(const std::string &hostId);
 
       /// set the version string to write to the cache, 
-      /// and also that we expect on cachess read in
+      /// and also that we expect on cachess read in.
+      /// It should identify the host and its version, as a plug-in may describe itself differently
+      /// to another host, and a binary may decline it (see OfxSetHost).
       void setCacheVersion(const std::string &cacheVersion) {
         _cacheVersion = cacheVersion;
       }
@@ -417,6 +432,10 @@ namespace OFX {
       
       /// find the API cache handler for the given api/apiverson
       APICache::PluginAPICacheI* findApiHandler(const std::string &api, int apiver);
+
+      /// the host to give a binary before asking it which APIs its plug-ins use:
+      /// that of the first registered API cache handler which has one, else NULL
+      OFX::Host::Host *getHost() const;
 
       /// obtain a list of plugins to walk through
       const std::list<Plugin *> &getPlugins() const {

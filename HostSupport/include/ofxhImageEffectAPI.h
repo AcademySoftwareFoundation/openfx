@@ -161,7 +161,7 @@ namespace OFX {
         /// pick the highest found version.
         ImageEffectPlugin *getPluginByLabel(const std::string &label, int vermaj=-1, int vermin=-1);
 
-        OFX::Host::ImageEffect::Host *getHost() {
+        virtual OFX::Host::ImageEffect::Host *getHost() {
           return _host;
         }
 

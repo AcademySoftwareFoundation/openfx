@@ -86,6 +86,15 @@ OFX::Host::PluginCache* OFX::Host::PluginCache::gPluginCachePtr = 0;
 using namespace OFX::Host;
 
 
+void PluginBinary::ref(OFX::Host::Host *host) {
+  bool wasLoaded = _binary.isLoaded();
+  _binary.ref();
+  if (!wasLoaded) {
+    OfxStatus (*setHost)(const OfxHost *) = (OfxStatus(*)(const OfxHost *)) _binary.findSymbol("OfxSetHost");
+    _declinedHost = host && setHost && setHost(host->getHandle()) == kOfxStatFailed;
+  }
+}
+
 /// try to open the plugin bundle object and query it for plugins
 void PluginBinary::loadPluginInfo(PluginCache *cache) {      
   if (isInvalid()) {
@@ -99,7 +108,11 @@ void PluginBinary::loadPluginInfo(PluginCache *cache) {
   // eventually be unloaded in the destructor (see below).
   // This avoid lots of useless calls to dlopen()/dlclose().
   if (!_binary.isLoaded()) {
-    _binary.ref();
+    ref(cache->getHost());
+    if (_declinedHost) {
+      _binary.unref();
+      return;
+    }
   }
 
   int (*getNo)(void) = (int(*)()) _binary.findSymbol("OfxGetNumberOfPlugins");
@@ -142,8 +155,11 @@ PluginBinary::~PluginBinary() {
 PluginHandle::PluginHandle(Plugin *p, OFX::Host::Host *host)
 {
   _b = p->getBinary();
-  _b->_binary.ref();
+  _b->ref(host);
   _op = 0;
+  if (_b->_declinedHost) {
+    return;
+  }
   OfxPlugin* (*getPlug)(int) = (OfxPlugin*(*)(int)) _b->_binary.findSymbol("OfxGetPlugin");
   if (getPlug) {
     _op = getPlug(p->getIndex());
@@ -331,8 +347,6 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
 #ifdef CACHE_DEBUG
           printf("found non-cached binary %s\n", binpath.c_str());
 #endif
-          _dirty = true;
-          
           // the binary was not in the cache
           
           PluginBinary *pb = 0;
@@ -352,6 +366,9 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
           _binaries.push_back(pb);
           _knownBinFiles.insert(binpath);
           foundBinFiles.insert(binpath);
+          if (!pb->hasDeclinedHost()) {
+            _dirty = true;
+          }
 
           for (int j=0;j<pb->getNPlugins();j++) {
             Plugin *plug = &pb->getPlugin(j);
@@ -651,6 +668,10 @@ void PluginCache::writePluginCache(std::ostream &os) const {
   os << "<cache version=\"" << _cacheVersion << "\">\n";
   for (std::list<PluginBinary *>::const_iterator i=_binaries.begin();i!=_binaries.end();i++) {
     PluginBinary *b = *i;
+    if (b->hasDeclinedHost()) {
+      // leave it out, so that the next scan asks it again
+      continue;
+    }
     os << "<bundle>\n";
     os << "  <binary " 
        << XML::attribute("bundle_path", b->getBundlePath()) 
@@ -683,6 +704,15 @@ void PluginCache::writePluginCache(std::ostream &os) const {
   os << "</cache>\n";
 }
 
+
+OFX::Host::Host *PluginCache::getHost() const {
+  for (const PluginCacheSupportedApi &api : _apiHandlers) {
+    if (OFX::Host::Host *host = api.handler->getHost()) {
+      return host;
+    }
+  }
+  return 0;
+}
 
 APICache::PluginAPICacheI *PluginCache::findApiHandler(const std::string &api, int version) {
   std::list<PluginCacheSupportedApi>::iterator i = _apiHandlers.begin();
