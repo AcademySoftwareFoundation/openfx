@@ -2498,9 +2498,9 @@ namespace OFX {
         _paramProps.propSetString(kOfxParamPropHint, hint);
       }
     }
-    if (order >= 0) {
+    if (order != INT_MIN) {
       // Host may not support this prop (added in 1.5); continue without it.
-      _paramProps.propSetInt(kOfxParamPropChoiceOrder, order, false);
+      _paramProps.propSetInt(kOfxParamPropChoiceOrder, order, nCurrentValues, false);
     }
   }
 

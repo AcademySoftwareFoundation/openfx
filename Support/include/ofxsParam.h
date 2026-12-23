@@ -1503,7 +1503,7 @@ namespace OFX {
         int getNOptions(void);
 
         /** @brief append an option, default is to have not there */
-        void appendOption(const std::string &v, const std::string& label = "", const int order = -1);
+        void appendOption(const std::string &v, const std::string& label = "", const int order = INT_MIN);
     
         /** @brief set an option */
         void setOption(int item, const std::string &str);

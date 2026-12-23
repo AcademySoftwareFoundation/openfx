@@ -68,6 +68,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - GPUGain example: the Metal, OpenCL and CUDA kernels now honour each image's row bytes and bounds and the render window, and a missing source image renders transparent black instead of crashing.
 - MultiBundle example: both overlays popped the OpenGL matrix stack once more than they pushed it, leaving their translation in place and removing an entry from the host's stack; each pass of the draw now has its own push and pop.
 - Dot example (MultiBundle): a colour component outside 0 to 1 no longer overflows 8- and 16-bit output; integer results are clamped before conversion, as in the other Support examples.
+- Fixed `ChoiceParam::appendOption` in the Support library writing every option's order to index 0 of `kOfxParamPropChoiceOrder`, and ignoring negative orders. An option's order now goes to the same index as the option, and any order except `INT_MIN` is written; `INT_MIN`, the new default argument, means no order, as it does in `ChoiceParamDescriptor::appendOption`.
 
 ## Documentation Improvements
 
