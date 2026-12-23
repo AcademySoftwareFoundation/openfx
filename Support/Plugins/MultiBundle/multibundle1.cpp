@@ -526,7 +526,8 @@ void GammaExamplePluginFactory::describeInContext(OFX::ImageEffectDescriptor &de
   param = defineScaleParam(desc, "scaleB", "blue", "Gamma corrects the blue component of the image", componentScalesGroup, 0.0);
   page->addChild(*param);
 
-  param = defineScaleParam(desc, "scaleA", "alpha", "Gamma corrects the alpha component of the image", componentScalesGroup, 0.0);
+  // the others are added to the overall gamma, but this is the whole gamma for alpha
+  param = defineScaleParam(desc, "scaleA", "alpha", "Gamma corrects the alpha component of the image", componentScalesGroup, 1.0);
   page->addChild(*param);
 
 }
