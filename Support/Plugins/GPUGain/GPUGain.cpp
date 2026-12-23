@@ -43,6 +43,8 @@ private:
 
 GainExample::GainExample(OFX::ImageEffect& p_Instance)
     : OFX::ImageProcessor(p_Instance)
+    , _srcImg(nullptr)
+    , _scales{1.0f, 1.0f, 1.0f, 1.0f}
 {
 }
 
