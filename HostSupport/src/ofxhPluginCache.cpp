@@ -306,7 +306,9 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
       std::string name = findData.cFileName;
       bool isdir = (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 #endif
-      if (name.find(".ofx.bundle") != std::string::npos) {
+      if (name[0] == '@') {
+        // the packaging specification says to ignore such bundles and directories
+      } else if (name.find(".ofx.bundle") != std::string::npos) {
         std::string barename = name.substr(0, name.length() - strlen(".bundle"));
         std::string bundlename = dir + DIRSEP + name;
         std::string binpath = dir + DIRSEP + name + DIRSEP "Contents" DIRSEP + ARCHSTR + DIRSEP + barename;
@@ -368,7 +370,7 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
         // insert final path (universal or not) in the list of found files
         foundBinFiles.insert(binpath);
       } else {
-        if (isdir && (recurse && name[0] != '@' && name != "." && name != "..")) {
+        if (isdir && recurse && name != "." && name != "..") {
           scanDirectory(foundBinFiles, dir + DIRSEP + name, recurse);
         }
       }
