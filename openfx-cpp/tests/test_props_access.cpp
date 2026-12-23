@@ -940,8 +940,10 @@ TEST_CASE(a_plugin_may_set_its_render_support_on_an_instance) {
   Props props("EffectInstance");
   openfx::plugin::propsets::EffectInstance(props.accessor)
       .setSupportsTiles(false)
-      .setOpenGLRenderSupported("false");
+      .setOpenGLRenderSupported("false")
+      .setCudaStreamSupported("true");
   const openfx::host::propsets::EffectInstance instance(props.accessor);
+  CHECK(instance.cudaStreamSupported() == "true");
   CHECK(!instance.supportsTiles());
   CHECK(instance.openGLRenderSupported() == "false");
 }

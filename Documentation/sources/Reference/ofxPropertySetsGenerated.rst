@@ -164,6 +164,7 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxImageEffectPropColourManagementStyle <prop_OfxImageEffectPropColourManagementStyle>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropColourManagementStyle`)
 - :ref:`OfxImageEffectPropContext <prop_OfxImageEffectPropContext>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropContext`)
 - :ref:`OfxImageEffectPropCudaRenderSupported <prop_OfxImageEffectPropCudaRenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropCudaRenderSupported`)
+- :ref:`OfxImageEffectPropCudaStreamSupported <prop_OfxImageEffectPropCudaStreamSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropCudaStreamSupported`)
 - :ref:`OfxImageEffectPropDisplayColourspace <prop_OfxImageEffectPropDisplayColourspace>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropDisplayColourspace`)
 - :ref:`OfxImageEffectPropFrameRate <prop_OfxImageEffectPropFrameRate>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropFrameRate`)
 - :ref:`OfxImageEffectPropMetalRenderSupported <prop_OfxImageEffectPropMetalRenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropMetalRenderSupported`)

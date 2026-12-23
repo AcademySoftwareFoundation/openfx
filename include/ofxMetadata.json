@@ -3196,6 +3196,11 @@
           "hostOptional": true
         },
         {
+          "name": "kOfxImageEffectPropCudaStreamSupported",
+          "write": "all",
+          "hostOptional": true
+        },
+        {
           "name": "kOfxImageEffectPropMetalRenderSupported",
           "write": "all",
           "hostOptional": true

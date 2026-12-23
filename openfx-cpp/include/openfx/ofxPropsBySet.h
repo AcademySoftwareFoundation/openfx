@@ -184,6 +184,7 @@ inline constexpr Prop EffectInstance[] = {
   { "OfxImageEffectPropOpenGLRenderSupported", prop_defs[PropId::OfxImageEffectPropOpenGLRenderSupported], 1, true, true, false },
   { "OfxImageEffectPropCPURenderSupported", prop_defs[PropId::OfxImageEffectPropCPURenderSupported], 1, true, false, true },
   { "OfxImageEffectPropCudaRenderSupported", prop_defs[PropId::OfxImageEffectPropCudaRenderSupported], 1, true, true, true },
+  { "OfxImageEffectPropCudaStreamSupported", prop_defs[PropId::OfxImageEffectPropCudaStreamSupported], 1, true, true, true },
   { "OfxImageEffectPropMetalRenderSupported", prop_defs[PropId::OfxImageEffectPropMetalRenderSupported], 1, true, true, true },
   { "OfxImageEffectPropOpenCLRenderSupported", prop_defs[PropId::OfxImageEffectPropOpenCLRenderSupported], 1, true, true, true },
   { "OfxImageEffectPropFrameRate", prop_defs[PropId::OfxImageEffectPropFrameRate], 1, true, false, false },

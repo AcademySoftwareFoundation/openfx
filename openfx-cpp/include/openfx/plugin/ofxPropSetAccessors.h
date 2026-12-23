@@ -1322,6 +1322,23 @@ public:
         return *this;
     }
 
+    // kOfxImageEffectPropCudaStreamSupported (optional)
+    CStringView cudaStreamSupported() const {
+        return props_.get<PropId::OfxImageEffectPropCudaStreamSupported>();
+    }
+
+    EffectInstance& setCudaStreamSupported(StringArg value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setCudaStreamSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropMetalRenderSupported (optional)
     CStringView metalRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropMetalRenderSupported>();
