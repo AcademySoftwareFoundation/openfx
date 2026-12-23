@@ -11,6 +11,9 @@
 #include <openfx/host/ofxPropertySet.h>
 #include <openfx/ofxPropsAccess.h>
 
+#include <cfloat>
+#include <climits>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -275,6 +278,26 @@ TEST_CASE(propertyset_coerces_between_int_and_double) {
   double asDouble = 0;
   CHECK(set.get(kOfxParamPropDigits, 0, &asDouble) == kOfxStatOK);
   CHECK(asDouble == 2.0);
+}
+
+TEST_CASE(propertyset_refuses_a_double_that_an_int_cannot_hold) {
+  using Limits = std::numeric_limits<double>;
+  PropertySet set("ParamDouble");
+  set.set(kOfxParamPropDigits, 0, 5);
+  for (double value : {Limits::quiet_NaN(), Limits::infinity(), -Limits::infinity(),
+                       DBL_MAX, -DBL_MAX, INT_MAX + 1.0, INT_MIN - 1.0}) {
+    CHECK(set.set(kOfxParamPropDigits, 0, value) == kOfxStatErrValue);
+    CHECK(set.getInt(kOfxParamPropDigits) == 5);  // unchanged
+    CHECK(set.set(kOfxParamPropIncrement, 0, value) == kOfxStatOK);
+    int asInt = 7;
+    CHECK(set.get(kOfxParamPropIncrement, 0, &asInt) == kOfxStatErrValue);
+    CHECK(asInt == 7);
+  }
+  // The ends of the range fit, including a fraction that is dropped.
+  CHECK(set.set(kOfxParamPropDigits, 0, INT_MAX + 0.5) == kOfxStatOK);
+  CHECK(set.getInt(kOfxParamPropDigits) == INT_MAX);
+  CHECK(set.set(kOfxParamPropDigits, 0, INT_MIN - 0.5) == kOfxStatOK);
+  CHECK(set.getInt(kOfxParamPropDigits) == INT_MIN);
 }
 
 TEST_CASE(propertyset_resets_a_property_to_its_declared_default) {

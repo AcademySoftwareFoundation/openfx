@@ -957,7 +957,9 @@ The suites in ``openfx::host`` return these statuses for bad calls:
   (or its parent) nor in the metadata. A set created from the metadata
   doesn't have an optional property without a default until someone writes
   it. A value of the wrong type returns ``kOfxStatErrValue``, and an index
-  out of range ``kOfxStatErrBadIndex``.
+  out of range ``kOfxStatErrBadIndex``. A plugin may read or write an int
+  property as a double and the reverse, but a double that an int can't hold
+  returns ``kOfxStatErrValue``.
   These rules don't apply to host code: ``PropertySet::define()`` and
   ``set()`` create any property they are given. To let a plugin write one of
   the host's own properties, ``define()`` the property first.

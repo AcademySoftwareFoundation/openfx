@@ -6,6 +6,7 @@
 #include <ofxProperty.h>
 
 #include <algorithm>
+#include <climits>
 #include <cstddef>
 #include <map>
 #include <sstream>
@@ -159,8 +160,14 @@ class PropertySet {
       return kOfxStatOK;
     };
     if constexpr (std::is_same_v<T, int> || std::is_same_v<T, double>) {
-      if (p.type == Type::Int)
-        return store(std::get<std::vector<int>>(p.values), static_cast<int>(value));
+      if (p.type == Type::Int) {
+        int converted = 0;
+        if (!toNumber(value, &converted)) {
+          Logger::warn("property {}: {} doesn't fit in an int", name, value);
+          return kOfxStatErrValue;
+        }
+        return store(std::get<std::vector<int>>(p.values), converted);
+      }
       if (p.type == Type::Double)
         return store(std::get<std::vector<double>>(p.values), static_cast<double>(value));
     } else if constexpr (std::is_same_v<T, const char*>) {
@@ -186,10 +193,14 @@ class PropertySet {
     auto load = [&](const auto& vec) -> OfxStatus {
       if (index >= static_cast<int>(vec.size()))
         return kOfxStatErrBadIndex;
-      if constexpr (std::is_same_v<T, char*>)
+      if constexpr (std::is_same_v<T, char*>) {
         *out = const_cast<char*>(vec[index].c_str());
-      else
-        *out = static_cast<T>(vec[index]);
+      } else if constexpr (std::is_same_v<T, void*>) {
+        *out = vec[index];
+      } else if (!toNumber(vec[index], out)) {
+        Logger::warn("property {}: {} doesn't fit in an int", name, vec[index]);
+        return kOfxStatErrValue;
+      }
       return kOfxStatOK;
     };
     if constexpr (std::is_same_v<T, int> || std::is_same_v<T, double>) {
@@ -307,6 +318,18 @@ class PropertySet {
   static bool preDefined(const Prop& prop) {
     return prop.def.supportedTypes.size() == 1 &&
            !(prop.host_optional && prop.def.defaults.empty());
+  }
+
+  // Converts between the two numeric types, dropping a double's fraction. Returns
+  // false for a double that an int can't hold: a NaN, an infinity, or a value out of
+  // range.
+  template <typename From, typename To>
+  static bool toNumber(From from, To* to) {
+    if constexpr (std::is_same_v<From, double> && std::is_same_v<To, int>)
+      if (!(from > INT_MIN - 1.0 && from < INT_MAX + 1.0))
+        return false;
+    *to = static_cast<To>(from);
+    return true;
   }
 
   static Type storageType(openfx::PropType t) {
