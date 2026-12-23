@@ -1333,6 +1333,30 @@ namespace OFX {
     return _effectProps.propGetInt(kOfxImageEffectPropSupportsTiles) != 0;
   }
 
+  /** @brief Does the plugin support OpenCL Buffers Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsOpenCLBuffersRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropOpenCLRenderSupported, (v ? "true" : "false"), false); // added in OFX 1.5
+  }
+
+  /** @brief Does the plugin support CUDA Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsCudaRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropCudaRenderSupported, (v ? "true" : "false"), false); // added in OFX 1.5
+  }
+
+  /** @brief Does the plugin support CUDA Stream ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsCudaStream(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropCudaStreamSupported, (v ? "true" : "false"), false); // added in OFX 1.5
+  }
+
+  /** @brief Does the plugin support Metal Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsMetalRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropMetalRenderSupported, (v ? "true" : "false"), false); // added in OFX 1.5
+  }
+
 
 #ifdef OFX_SUPPORTS_OPENGLRENDER
   /** @brief Does the plugin support OpenGL accelerated rendering (but is also capable of CPU rendering) ? Can only be called from changedParam or changedClip. */

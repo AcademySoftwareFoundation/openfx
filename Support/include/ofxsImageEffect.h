@@ -1051,6 +1051,18 @@ namespace OFX {
     /** @brief Have we informed the host we support image tiling ? */
     bool getSupportsTiles(void) const;
 
+    /** @brief Does the plugin support OpenCL Buffers Render ? Can only be called from changedParam or changedClip. */
+    void setSupportsOpenCLBuffersRender(bool v);
+
+    /** @brief Does the plugin support CUDA Render ? Can only be called from changedParam or changedClip. */
+    void setSupportsCudaRender(bool v);
+
+    /** @brief Does the plugin support CUDA Stream ? Can only be called from changedParam or changedClip. */
+    void setSupportsCudaStream(bool v);
+
+    /** @brief Does the plugin support Metal Render ? Can only be called from changedParam or changedClip. */
+    void setSupportsMetalRender(bool v);
+
 #ifdef OFX_SUPPORTS_OPENGLRENDER
     /** @brief Does the plugin support OpenGL accelerated rendering (but is also capable of CPU rendering) ? Can only be called from changedParam or changedClip. */
     void setSupportsOpenGLRender(bool v);
