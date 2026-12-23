@@ -45,7 +45,7 @@ public:
         return *this;
     }
 
-    ActionBeginInstanceChanged_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ActionBeginInstanceChanged_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -100,7 +100,7 @@ public:
         return *this;
     }
 
-    ActionInstanceChanged_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ActionInstanceChanged_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -213,12 +213,12 @@ public:
         return *this;
     }
 
-    ClipInstance& setColourspace(const char* value, bool error_if_missing = true) {
+    ClipInstance& setColourspace(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropColourspace>(value, 0, error_if_missing);
         return *this;
     }
 
-    ClipInstance& setPreferredColourspaces(const char* value, int index = 0, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(const char* value, int index = 0, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropPreferredColourspaces>(value, index, error_if_missing);
         return *this;
     }
@@ -227,13 +227,13 @@ public:
     // SFINAE: only enabled for container types (not scalars)
     template<typename Container,
              typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    ClipInstance& setPreferredColourspaces(const Container& values, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(const Container& values, bool error_if_missing = false) {
         props_.setAll<PropId::OfxImageClipPropPreferredColourspaces>(values, error_if_missing);
         return *this;
     }
 
     // Set all values from an initializer list (e.g., {1, 2, 3})
-    ClipInstance& setPreferredColourspaces(std::initializer_list<const char*> values, bool error_if_missing = true) {
+    ClipInstance& setPreferredColourspaces(std::initializer_list<const char*> values, bool error_if_missing = false) {
         props_.setAll<PropId::OfxImageClipPropPreferredColourspaces>(values, error_if_missing);
         return *this;
     }
@@ -335,7 +335,7 @@ public:
         return *this;
     }
 
-    ClipInstance& setDisplayTimeOffset(double value, bool error_if_missing = true) {
+    ClipInstance& setDisplayTimeOffset(double value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageClipPropDisplayTimeOffset>(value, 0, error_if_missing);
         return *this;
     }
@@ -506,6 +506,10 @@ public:
         return props_.get<PropId::OfxImageEffectPropCPURenderSupported>(0, error_if_missing);
     }
 
+    int imageEffectInstancePropSequentialRender(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxImageEffectInstancePropSequentialRender>(0, error_if_missing);
+    }
+
     EffectDescriptor& setFilePath(const char* value, bool error_if_missing = true) {
         props_.set<PropId::OfxPluginPropFilePath>(value, 0, error_if_missing);
         return *this;
@@ -546,6 +550,10 @@ public:
     EffectInstance& setContext(const char* value, bool error_if_missing = true) {
         props_.set<PropId::OfxImageEffectPropContext>(value, 0, error_if_missing);
         return *this;
+    }
+
+    void* instanceData(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropInstanceData>(0, error_if_missing);
     }
 
     EffectInstance& setInstanceData(void* value, bool error_if_missing = true) {
@@ -596,7 +604,7 @@ public:
         return *this;
     }
 
-    EffectInstance& setImageEffectInstancePropSequentialRender(bool value, bool error_if_missing = true) {
+    EffectInstance& setImageEffectInstancePropSequentialRender(int value, bool error_if_missing = true) {
         props_.set<PropId::OfxImageEffectInstancePropSequentialRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -626,37 +634,37 @@ public:
         return *this;
     }
 
-    EffectInstance& setOCIOConfig(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIOConfig(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIOConfig>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setOCIODisplay(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIODisplay(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIODisplay>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setOCIOView(const char* value, bool error_if_missing = true) {
+    EffectInstance& setOCIOView(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOCIOView>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setColourManagementConfig(const char* value, bool error_if_missing = true) {
+    EffectInstance& setColourManagementConfig(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropColourManagementConfig>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setColourManagementStyle(const char* value, bool error_if_missing = true) {
+    EffectInstance& setColourManagementStyle(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropColourManagementStyle>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setDisplayColourspace(const char* value, bool error_if_missing = true) {
+    EffectInstance& setDisplayColourspace(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropDisplayColourspace>(value, 0, error_if_missing);
         return *this;
     }
 
-    EffectInstance& setPluginHandle(void* value, bool error_if_missing = true) {
+    EffectInstance& setPluginHandle(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropPluginHandle>(value, 0, error_if_missing);
         return *this;
     }
@@ -795,97 +803,97 @@ public:
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setCudaStream(void* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaStream(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStream>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalTextureEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLImage>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureIndex>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureTarget>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setNoSpatialAwareness(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setNoSpatialAwareness(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropNoSpatialAwareness>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionBeginSequenceRender_InArgs& setBehaviourWhenUnlicensed(const char* value, bool error_if_missing = true) {
+    ImageEffectActionBeginSequenceRender_InArgs& setBehaviourWhenUnlicensed(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>(value, 0, error_if_missing);
         return *this;
     }
@@ -951,82 +959,82 @@ public:
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setCudaStream(void* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setCudaStream(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStream>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalTextureEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLImage>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureIndex>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionEndSequenceRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = true) {
+    ImageEffectActionEndSequenceRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureTarget>(value, 0, error_if_missing);
         return *this;
     }
@@ -1070,7 +1078,7 @@ public:
         return *this;
     }
 
-    ImageEffectActionGetFramesNeeded_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionGetFramesNeeded_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -1136,7 +1144,7 @@ public:
         return *this;
     }
 
-    ImageEffectActionGetRegionOfDefinition_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionGetRegionOfDefinition_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -1186,7 +1194,7 @@ public:
         return *this;
     }
 
-    ImageEffectActionGetRegionsOfInterest_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionGetRegionsOfInterest_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -1241,7 +1249,7 @@ public:
         return *this;
     }
 
-    ImageEffectActionIsIdentity_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionIsIdentity_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -1310,102 +1318,102 @@ public:
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setRenderQualityDraft(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setRenderQualityDraft(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropRenderQualityDraft>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setCudaEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setCudaRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setCudaStream(void* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setCudaStream(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStream>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setCudaStreamSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropCudaStreamSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setMetalCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setMetalEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setMetalRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setMetalTextureEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropMetalTextureEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenCLCommandQueue(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLCommandQueue>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenCLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenCLImage(void* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLImage>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenCLRenderSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLRenderSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenCLSupported(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenCLSupported>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenGLEnabled(bool value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLEnabled>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenGLTextureIndex(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureIndex>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setOpenGLTextureTarget(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropOpenGLTextureTarget>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setNoSpatialAwareness(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setNoSpatialAwareness(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropNoSpatialAwareness>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setThumbnailRender(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setThumbnailRender(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropThumbnailRender>(value, 0, error_if_missing);
         return *this;
     }
 
-    ImageEffectActionRender_InArgs& setBehaviourWhenUnlicensed(const char* value, bool error_if_missing = true) {
+    ImageEffectActionRender_InArgs& setBehaviourWhenUnlicensed(const char* value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectPropBehaviourWhenUnlicensed>(value, 0, error_if_missing);
         return *this;
     }
@@ -1643,7 +1651,7 @@ public:
         return *this;
     }
 
-    ImageEffectHost& setImageEffectInstancePropSequentialRender(bool value, bool error_if_missing = false) {
+    ImageEffectHost& setImageEffectInstancePropSequentialRender(int value, bool error_if_missing = false) {
         props_.set<PropId::OfxImageEffectInstancePropSequentialRender>(value, 0, error_if_missing);
         return *this;
     }
@@ -2267,6 +2275,10 @@ public:
         return *this;
     }
 
+    void* instanceData(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropInstanceData>(0, error_if_missing);
+    }
+
     InteractInstance& setInstanceData(void* value, bool error_if_missing = true) {
         props_.set<PropId::OfxPropInstanceData>(value, 0, error_if_missing);
         return *this;
@@ -2304,24 +2316,8 @@ public:
         return *this;
     }
 
-    InteractInstance& setInteractPropSlaveToParam(const char* value, int index = 0, bool error_if_missing = true) {
-        props_.set<PropId::OfxInteractPropSlaveToParam>(value, index, error_if_missing);
-        return *this;
-    }
-
-    // Set all values from a container (vector, array, span, etc.)
-    // SFINAE: only enabled for container types (not scalars)
-    template<typename Container,
-             typename = std::enable_if_t<!std::is_arithmetic_v<Container> && !std::is_pointer_v<Container>>>
-    InteractInstance& setInteractPropSlaveToParam(const Container& values, bool error_if_missing = true) {
-        props_.setAll<PropId::OfxInteractPropSlaveToParam>(values, error_if_missing);
-        return *this;
-    }
-
-    // Set all values from an initializer list (e.g., {1, 2, 3})
-    InteractInstance& setInteractPropSlaveToParam(std::initializer_list<const char*> values, bool error_if_missing = true) {
-        props_.setAll<PropId::OfxInteractPropSlaveToParam>(values, error_if_missing);
-        return *this;
+    const char* interactPropSlaveToParam(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxInteractPropSlaveToParam>(index, error_if_missing);
     }
 
     InteractInstance& setInteractPropSuggestedColour(const std::array<double, 3>& values, bool error_if_missing = true) {
@@ -2442,8 +2438,8 @@ public:
 
 };
 
-// Property set accessor for: ParamsByte
-class ParamsByte : public PropertySetAccessor {
+// Property set accessor for: ParamsBoolean
+class ParamsBoolean : public PropertySetAccessor {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
@@ -2515,8 +2511,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsBoolean& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -2538,12 +2535,12 @@ public:
         return props_.get<PropId::OfxParamPropAnimates>(0, error_if_missing);
     }
 
-    ParamsByte& setIsAnimating(bool value, bool error_if_missing = true) {
+    ParamsBoolean& setIsAnimating(bool value, bool error_if_missing = true) {
         props_.set<PropId::OfxParamPropIsAnimating>(value, 0, error_if_missing);
         return *this;
     }
 
-    ParamsByte& setIsAutoKeying(bool value, bool error_if_missing = true) {
+    ParamsBoolean& setIsAutoKeying(bool value, bool error_if_missing = true) {
         props_.set<PropId::OfxParamPropIsAutoKeying>(value, 0, error_if_missing);
         return *this;
     }
@@ -2568,48 +2565,133 @@ public:
         return props_.get<PropId::OfxParamPropCanUndo>(0, error_if_missing);
     }
 
-    // Multi-type property (supports: int, double)
+};
+
+// Property set accessor for: ParamsBytes
+class ParamsBytes : public PropertySetAccessor {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    const char* type(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropType>(0, error_if_missing);
+    }
+
+    const char* name(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropName>(0, error_if_missing);
+    }
+
+    const char* label(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLabel>(0, error_if_missing);
+    }
+
+    const char* shortLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropShortLabel>(0, error_if_missing);
+    }
+
+    const char* longLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLongLabel>(0, error_if_missing);
+    }
+
+    bool secret(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropSecret>(0, error_if_missing);
+    }
+
+    const char* hint(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropHint>(0, error_if_missing);
+    }
+
+    const char* scriptName(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropScriptName>(0, error_if_missing);
+    }
+
+    const char* parent(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropParent>(0, error_if_missing);
+    }
+
+    bool enabled(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropEnabled>(0, error_if_missing);
+    }
+
+    void* dataPtr(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDataPtr>(0, error_if_missing);
+    }
+
+    std::array<const char*, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    void* interactV1(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractV1>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    double interactSizeAspect(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamsBytes& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
+    }
+
+    bool useHostOverlayHandle(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>(0, error_if_missing);
+    }
+
+    // Multi-type property (supports: int, double, string, pointer)
     template<typename T>
-    T min(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMin, T>(index, error_if_missing);
+    T default(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index, error_if_missing);
     }
 
     template<typename T>
-    std::vector<T> minAll() const {
-        return props_.getAll<PropId::OfxParamPropMin, T>();
+    std::vector<T> defaultAll() const {
+        return props_.getAll<PropId::OfxParamPropDefault, T>();
     }
 
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T max(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMax, T>(index, error_if_missing);
+    bool animates(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropAnimates>(0, error_if_missing);
     }
 
-    template<typename T>
-    std::vector<T> maxAll() const {
-        return props_.getAll<PropId::OfxParamPropMax, T>();
+    ParamsBytes& setIsAnimating(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value, 0, error_if_missing);
+        return *this;
     }
 
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMin(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, T>(index, error_if_missing);
+    ParamsBytes& setIsAutoKeying(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value, 0, error_if_missing);
+        return *this;
     }
 
-    template<typename T>
-    std::vector<T> displayMinAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMin, T>();
+    bool persistant(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropPersistant>(0, error_if_missing);
     }
 
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMax(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, T>(index, error_if_missing);
+    bool evaluateOnChange(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>(0, error_if_missing);
     }
 
-    template<typename T>
-    std::vector<T> displayMaxAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMax, T>();
+    bool pluginMayWrite(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>(0, error_if_missing);
+    }
+
+    const char* cacheInvalidation(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>(0, error_if_missing);
+    }
+
+    bool canUndo(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropCanUndo>(0, error_if_missing);
     }
 
 };
@@ -2695,8 +2777,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsChoice& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -2827,8 +2910,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsCustom& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -2893,6 +2977,10 @@ public:
 
     const char* doubleType(bool error_if_missing = true) const {
         return props_.get<PropId::OfxParamPropDoubleType>(0, error_if_missing);
+    }
+
+    const char* defaultCoordinateSystem(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>(0, error_if_missing);
     }
 
     const char* type(bool error_if_missing = true) const {
@@ -2963,8 +3051,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsDouble1D& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -3079,6 +3168,14 @@ public:
         return props_.get<PropId::OfxParamPropDoubleType>(0, error_if_missing);
     }
 
+    const char* defaultCoordinateSystem(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>(0, error_if_missing);
+    }
+
+    const char* dimensionLabel(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDimensionLabel>(index, error_if_missing);
+    }
+
     const char* type(bool error_if_missing = true) const {
         return props_.get<PropId::OfxPropType>(0, error_if_missing);
     }
@@ -3147,8 +3244,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsDouble2D3D& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -3313,6 +3411,179 @@ public:
 
 };
 
+// Property set accessor for: ParamsInt1D
+class ParamsInt1D : public PropertySetAccessor {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    const char* type(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropType>(0, error_if_missing);
+    }
+
+    const char* name(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropName>(0, error_if_missing);
+    }
+
+    const char* label(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLabel>(0, error_if_missing);
+    }
+
+    const char* shortLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropShortLabel>(0, error_if_missing);
+    }
+
+    const char* longLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLongLabel>(0, error_if_missing);
+    }
+
+    bool secret(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropSecret>(0, error_if_missing);
+    }
+
+    const char* hint(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropHint>(0, error_if_missing);
+    }
+
+    const char* scriptName(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropScriptName>(0, error_if_missing);
+    }
+
+    const char* parent(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropParent>(0, error_if_missing);
+    }
+
+    bool enabled(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropEnabled>(0, error_if_missing);
+    }
+
+    void* dataPtr(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDataPtr>(0, error_if_missing);
+    }
+
+    std::array<const char*, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    void* interactV1(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractV1>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    double interactSizeAspect(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamsInt1D& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
+    }
+
+    bool useHostOverlayHandle(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>(0, error_if_missing);
+    }
+
+    // Multi-type property (supports: int, double, string, pointer)
+    template<typename T>
+    T default(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDefault, T>(index, error_if_missing);
+    }
+
+    template<typename T>
+    std::vector<T> defaultAll() const {
+        return props_.getAll<PropId::OfxParamPropDefault, T>();
+    }
+
+    bool animates(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropAnimates>(0, error_if_missing);
+    }
+
+    ParamsInt1D& setIsAnimating(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropIsAnimating>(value, 0, error_if_missing);
+        return *this;
+    }
+
+    ParamsInt1D& setIsAutoKeying(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropIsAutoKeying>(value, 0, error_if_missing);
+        return *this;
+    }
+
+    bool persistant(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropPersistant>(0, error_if_missing);
+    }
+
+    bool evaluateOnChange(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropEvaluateOnChange>(0, error_if_missing);
+    }
+
+    bool pluginMayWrite(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropPluginMayWrite>(0, error_if_missing);
+    }
+
+    const char* cacheInvalidation(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropCacheInvalidation>(0, error_if_missing);
+    }
+
+    bool canUndo(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropCanUndo>(0, error_if_missing);
+    }
+
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T min(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropMin, T>(index, error_if_missing);
+    }
+
+    template<typename T>
+    std::vector<T> minAll() const {
+        return props_.getAll<PropId::OfxParamPropMin, T>();
+    }
+
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T max(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropMax, T>(index, error_if_missing);
+    }
+
+    template<typename T>
+    std::vector<T> maxAll() const {
+        return props_.getAll<PropId::OfxParamPropMax, T>();
+    }
+
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMin(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDisplayMin, T>(index, error_if_missing);
+    }
+
+    template<typename T>
+    std::vector<T> displayMinAll() const {
+        return props_.getAll<PropId::OfxParamPropDisplayMin, T>();
+    }
+
+    // Multi-type property (supports: int, double)
+    template<typename T>
+    T displayMax(int index = 0, bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDisplayMax, T>(index, error_if_missing);
+    }
+
+    template<typename T>
+    std::vector<T> displayMaxAll() const {
+        return props_.getAll<PropId::OfxParamPropDisplayMax, T>();
+    }
+
+};
+
 // Property set accessor for: ParamsInt2D3D
 class ParamsInt2D3D : public PropertySetAccessor {
 public:
@@ -3390,8 +3661,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsInt2D3D& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -3485,190 +3757,6 @@ public:
     template<typename T>
     std::vector<T> displayMaxAll() const {
         return props_.getAll<PropId::OfxParamPropDisplayMax, T>();
-    }
-
-};
-
-// Property set accessor for: ParamsNormalizedSpatial
-class ParamsNormalizedSpatial : public PropertySetAccessor {
-public:
-    using PropertySetAccessor::PropertySetAccessor;
-
-    const char* defaultCoordinateSystem(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDefaultCoordinateSystem>(0, error_if_missing);
-    }
-
-    const char* type(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxPropType>(0, error_if_missing);
-    }
-
-    const char* name(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxPropName>(0, error_if_missing);
-    }
-
-    const char* label(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxPropLabel>(0, error_if_missing);
-    }
-
-    const char* shortLabel(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxPropShortLabel>(0, error_if_missing);
-    }
-
-    const char* longLabel(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxPropLongLabel>(0, error_if_missing);
-    }
-
-    bool secret(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropSecret>(0, error_if_missing);
-    }
-
-    const char* hint(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHint>(0, error_if_missing);
-    }
-
-    const char* scriptName(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropScriptName>(0, error_if_missing);
-    }
-
-    const char* parent(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropParent>(0, error_if_missing);
-    }
-
-    bool enabled(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropEnabled>(0, error_if_missing);
-    }
-
-    void* dataPtr(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDataPtr>(0, error_if_missing);
-    }
-
-    std::array<const char*, 2> icon() const {
-        return props_.getAll<PropId::OfxPropIcon>();
-    }
-
-    void* interactV1(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropInteractV1>(0, error_if_missing);
-    }
-
-    std::array<double, 2> interactSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractSize>();
-    }
-
-    double interactSizeAspect(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropInteractSizeAspect>(0, error_if_missing);
-    }
-
-    std::array<double, 2> interactMinimumSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
-    }
-
-    std::array<int, 2> interactPreferedSize() const {
-        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
-    }
-
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
-    }
-
-    bool useHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>(0, error_if_missing);
-    }
-
-    // Multi-type property (supports: int, double, string, pointer)
-    template<typename T>
-    T default(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDefault, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> defaultAll() const {
-        return props_.getAll<PropId::OfxParamPropDefault, T>();
-    }
-
-    bool animates(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropAnimates>(0, error_if_missing);
-    }
-
-    ParamsNormalizedSpatial& setIsAnimating(bool value, bool error_if_missing = true) {
-        props_.set<PropId::OfxParamPropIsAnimating>(value, 0, error_if_missing);
-        return *this;
-    }
-
-    ParamsNormalizedSpatial& setIsAutoKeying(bool value, bool error_if_missing = true) {
-        props_.set<PropId::OfxParamPropIsAutoKeying>(value, 0, error_if_missing);
-        return *this;
-    }
-
-    bool persistant(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropPersistant>(0, error_if_missing);
-    }
-
-    bool evaluateOnChange(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropEvaluateOnChange>(0, error_if_missing);
-    }
-
-    bool pluginMayWrite(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropPluginMayWrite>(0, error_if_missing);
-    }
-
-    const char* cacheInvalidation(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropCacheInvalidation>(0, error_if_missing);
-    }
-
-    bool canUndo(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropCanUndo>(0, error_if_missing);
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T min(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMin, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> minAll() const {
-        return props_.getAll<PropId::OfxParamPropMin, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T max(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMax, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> maxAll() const {
-        return props_.getAll<PropId::OfxParamPropMax, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMin(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> displayMinAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMin, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMax(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> displayMaxAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMax, T>();
-    }
-
-    double increment(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropIncrement>(0, error_if_missing);
-    }
-
-    int digits(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDigits>(0, error_if_missing);
     }
 
 };
@@ -3853,8 +3941,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsParametric& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -3870,6 +3959,90 @@ public:
     template<typename T>
     std::vector<T> defaultAll() const {
         return props_.getAll<PropId::OfxParamPropDefault, T>();
+    }
+
+};
+
+// Property set accessor for: ParamsPushButton
+class ParamsPushButton : public PropertySetAccessor {
+public:
+    using PropertySetAccessor::PropertySetAccessor;
+
+    const char* type(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropType>(0, error_if_missing);
+    }
+
+    const char* name(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropName>(0, error_if_missing);
+    }
+
+    const char* label(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLabel>(0, error_if_missing);
+    }
+
+    const char* shortLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropShortLabel>(0, error_if_missing);
+    }
+
+    const char* longLabel(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxPropLongLabel>(0, error_if_missing);
+    }
+
+    bool secret(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropSecret>(0, error_if_missing);
+    }
+
+    const char* hint(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropHint>(0, error_if_missing);
+    }
+
+    const char* scriptName(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropScriptName>(0, error_if_missing);
+    }
+
+    const char* parent(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropParent>(0, error_if_missing);
+    }
+
+    bool enabled(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropEnabled>(0, error_if_missing);
+    }
+
+    void* dataPtr(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropDataPtr>(0, error_if_missing);
+    }
+
+    std::array<const char*, 2> icon() const {
+        return props_.getAll<PropId::OfxPropIcon>();
+    }
+
+    void* interactV1(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractV1>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractSize>();
+    }
+
+    double interactSizeAspect(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropInteractSizeAspect>(0, error_if_missing);
+    }
+
+    std::array<double, 2> interactMinimumSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractMinimumSize>();
+    }
+
+    std::array<int, 2> interactPreferedSize() const {
+        return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
+    }
+
+    ParamsPushButton& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
+    }
+
+    bool useHostOverlayHandle(bool error_if_missing = true) const {
+        return props_.get<PropId::OfxParamPropUseHostOverlayHandle>(0, error_if_missing);
     }
 
 };
@@ -3951,8 +4124,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsRGB& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -4127,8 +4301,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsRGBA& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -4307,8 +4482,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsStrChoice& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -4443,8 +4619,9 @@ public:
         return props_.getAll<PropId::OfxParamPropInteractPreferedSize>();
     }
 
-    bool hasHostOverlayHandle(bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropHasHostOverlayHandle>(0, error_if_missing);
+    ParamsString& setHasHostOverlayHandle(bool value, bool error_if_missing = true) {
+        props_.set<PropId::OfxParamPropHasHostOverlayHandle>(value, 0, error_if_missing);
+        return *this;
     }
 
     bool useHostOverlayHandle(bool error_if_missing = true) const {
@@ -4494,50 +4671,6 @@ public:
 
     bool canUndo(bool error_if_missing = true) const {
         return props_.get<PropId::OfxParamPropCanUndo>(0, error_if_missing);
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T min(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMin, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> minAll() const {
-        return props_.getAll<PropId::OfxParamPropMin, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T max(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropMax, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> maxAll() const {
-        return props_.getAll<PropId::OfxParamPropMax, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMin(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMin, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> displayMinAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMin, T>();
-    }
-
-    // Multi-type property (supports: int, double)
-    template<typename T>
-    T displayMax(int index = 0, bool error_if_missing = true) const {
-        return props_.get<PropId::OfxParamPropDisplayMax, T>(index, error_if_missing);
-    }
-
-    template<typename T>
-    std::vector<T> displayMaxAll() const {
-        return props_.getAll<PropId::OfxParamPropDisplayMax, T>();
     }
 
 };

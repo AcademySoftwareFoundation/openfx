@@ -169,7 +169,9 @@ jobs:
             release_prefix: linux-ubuntu
             ostype: linux
             aswfdockerbuild: false
-            os: ubuntu-latest
+            # Pin to 24.04; NVIDIA's apt repository has no CUDA 12.6 for the
+            # Ubuntu 26.04 that ubuntu-latest now gives.
+            os: ubuntu-24.04
             has_cmake_presets: true
             buildtype: Release
             conan_version: 2.30.0
@@ -474,6 +476,7 @@ jobs:
         #     openfx/*.h
         #      Support/*.h
         #      HostSupport/*.h
+        #      contrib/colour/*.h
         #   so e.g `#include <openfx/Support/foo.h>` works with `-I.../OpenFX/include`
         run: |
           mkdir -p Install/OpenFX/include/openfx
@@ -494,6 +497,10 @@ jobs:
               --exclude='DocSrc' \
             -cf - . \
            | tar -xf - -C Install/OpenFX/include/openfx/HostSupport/
+
+          # Header-only contrib library (header only; not the tests or build files)
+          mkdir -p Install/OpenFX/include/openfx/contrib/colour
+          cp contrib/colour/*.h Install/OpenFX/include/openfx/contrib/colour/
 
           mkdir -p Install/OpenFX/lib
           find build -name 'lib*' -type f -exec cp {} Install/OpenFX/lib/ \;

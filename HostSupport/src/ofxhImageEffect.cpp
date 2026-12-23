@@ -6,6 +6,7 @@
 // ofx
 #include "ofxCore.h"
 #include "ofxImageEffect.h"
+#include "ofxColour.h"
 
 // ofx host
 #include "ofxhBinary.h"
@@ -48,10 +49,13 @@ namespace OFX {
         { kOfxPropPluginDescription,            Property::eString,     1, false, "" },
         { kOfxImageEffectPropSupportedContexts, Property::eString,     0, false, "" },
         { kOfxImageEffectPluginPropGrouping,    Property::eString,     1, false, "" },
+        { kOfxImageEffectPluginPropObsolete,    Property::eInt,        1, false, "0" },
+        { kOfxPluginPropParamPageOrder,         Property::eString,     0, false, "" },
         { kOfxImageEffectPluginPropSingleInstance, Property::eInt,     1, false, "0" },
         { kOfxImageEffectPluginRenderThreadSafety, Property::eString,  1, false, kOfxImageEffectRenderInstanceSafe },
         { kOfxImageEffectPluginPropHostFrameThreading, Property::eInt, 1, false, "1" },
         { kOfxImageEffectPluginPropOverlayInteractV1, Property::ePointer, 1, false, NULL },
+        { kOfxImageEffectPluginPropOverlayInteractV2, Property::ePointer, 1, false, NULL },
         { kOfxImageEffectPropSupportsMultiResolution, Property::eInt,  1, false, "1" } ,
         { kOfxImageEffectPropSupportsTiles,     Property::eInt,        1, false, "1" }, 
         { kOfxImageEffectPropTemporalClipAccess, Property::eInt,       1, false, "0" },
@@ -61,6 +65,9 @@ namespace OFX {
         { kOfxImageEffectPropSupportsMultipleClipPARs,   Property::eInt, 1, false, "0" },
         { kOfxImageEffectPropClipPreferencesSlaveParam, Property::eString, 0, false, "" },
         { kOfxImageEffectInstancePropSequentialRender, Property::eInt, 1, false, "0" },
+        { kOfxImageEffectPropNoSpatialAwareness, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropColourManagementStyle, Property::eString, 1, false, kOfxImageEffectColourManagementNone },
+        { kOfxImageEffectPropColourManagementAvailableConfigs, Property::eString, 0, false, "" },
         { kOfxPluginPropFilePath, Property::eString, 1, true, ""},
 #ifdef OFX_SUPPORTS_OPENGLRENDER
         { kOfxImageEffectPropOpenGLRenderSupported, Property::eString, 1, false, "false"}, // OFX 1.3
@@ -68,6 +75,10 @@ namespace OFX {
 	{ kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
 	{ kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
 	{ kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropOpenCLSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, false, "true" },
+        { kOfxOpenGLPropPixelDepth, Property::eString, 0, false, "" },
 #endif
 
         Property::propSpecEnd

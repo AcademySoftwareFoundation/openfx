@@ -50,7 +50,7 @@ set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -DDEBUG")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -DDEBUG")
 
 # Flags
-if(!MSVC)
+if(NOT MSVC)
   set(CMAKE_CXX_FLAGS
       "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wno-deprecated -Wno-deprecated-declarations"
   )
@@ -81,8 +81,10 @@ if(OFX_SUPPORTS_OPENGLRENDER)
 endif()
 
 # Build
+enable_testing()
 add_subdirectory(HostSupport)
 add_subdirectory(Support)
+add_subdirectory(contrib/colour)
 if(BUILD_EXAMPLE_PLUGINS)
   add_subdirectory(Examples)
 endif()

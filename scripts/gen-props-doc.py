@@ -14,7 +14,7 @@ import argparse
 import logging
 from pathlib import Path
 from collections import defaultdict
-from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers, action_prop_name, action_prop_is_optional
+from ofx_prop_utils import get_properties_from_headers, get_propsets_from_headers, get_actions_from_headers, parse_prop_entry
 
 # Set up basic configuration for logging
 logging.basicConfig(
@@ -61,8 +61,6 @@ def props_for_set(pset, props_by_set, name_only=True):
     This implements the options override scheme, parsing the prop name etc.
     If not name_only, yields a dict of name and other options.
     """
-    import re
-    
     if not props_by_set[pset].get('props'):
         return
         
@@ -71,31 +69,11 @@ def props_for_set(pset, props_by_set, name_only=True):
     propset_options.pop('props', None)
     
     for p in props_by_set[pset]['props']:
-        # Parse p, of form NAME | key=value,key=value
-        if '|' in p:
-            parts = p.split('|', 1)
-            name = parts[0].strip()
-            key_values_str = parts[1].strip()
-            
-            if name_only:
-                yield name
-            else:
-                # Parse key/value pairs, apply defaults, and include name
-                options = {}
-                if key_values_str:
-                    key_values = key_values_str.split(',')
-                    for kv in key_values:
-                        if '=' in kv:
-                            k, v = kv.split('=', 1)
-                            options[k.strip()] = v.strip()
-                            
-                yield {**propset_options, **options, **{"name": name}}
+        name, options = parse_prop_entry(p)
+        if name_only:
+            yield name
         else:
-            # Simple property name with no options
-            if name_only:
-                yield p
-            else:
-                yield {**propset_options, **{"name": p}}
+            yield {**propset_options, **options, "name": name}
 
 def rst_heading(title, char):
     """An RST section heading with an underline as long as the title."""
@@ -230,7 +208,8 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
     
     action_section.append("\n" + rst_heading("Actions Property Sets", "-") + "\n")
     action_section.append("Actions in OFX have input and output property sets that are used to pass data between the host and plugin.\n")
-    action_section.append("For each action, the required input properties (passed from host to plugin) and output properties ")
+    action_section.append("For each action, the input properties (passed from host to plugin; ")
+    action_section.append("those that the host may omit are marked optional) and output properties ")
     action_section.append("(set by the plugin for the host to read) are documented.\n\n")
     
     # Add a quick reference table of contents for all actions
@@ -251,8 +230,9 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
             action_section.append(f"**Input Arguments**\n\n")
             
             for entry in action_data[action_name]['inArgs']:
-                prop = action_prop_name(entry)
-                optional_str = " (optional: the host may not set it)" if action_prop_is_optional(entry) else ""
+                prop, options = parse_prop_entry(entry)
+                optional = options.get("host_optional") == "true"
+                optional_str = " (optional)" if optional else ""
                 metadata = props_metadata.get(prop)
                 if not metadata:
                     action_section.append(f"- ``{prop}`` - (No metadata available)\n")
@@ -285,7 +265,7 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
             action_section.append(f"**Output Arguments**\n\n")
             
             for entry in action_data[action_name]['outArgs']:
-                prop = action_prop_name(entry)
+                prop = parse_prop_entry(entry)[0]
                 metadata = props_metadata.get(prop)
                 if not metadata:
                     action_section.append(f"- ``{prop}`` - (No metadata available)\n")

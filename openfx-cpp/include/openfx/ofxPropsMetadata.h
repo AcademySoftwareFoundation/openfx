@@ -250,19 +250,19 @@ constexpr std::array OfxImageEffectPropComponents =
 constexpr std::array OfxImageEffectPropContext =
   {"OfxImageEffectContextGenerator","OfxImageEffectContextFilter","OfxImageEffectContextTransition","OfxImageEffectContextPaint","OfxImageEffectContextGeneral","OfxImageEffectContextRetimer"};
 constexpr std::array OfxImageEffectPropCudaRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropCudaStreamSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropFieldToRender =
   {"OfxFieldNone","OfxFieldBoth","OfxFieldLower","OfxFieldUpper"};
 constexpr std::array OfxImageEffectPropMetalRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropMetalTextureSupported =
   {"false","true"};
 constexpr std::array OfxImageEffectPropNoSpatialAwareness =
   {"false","true"};
 constexpr std::array OfxImageEffectPropOpenCLRenderSupported =
-  {"false","true","needed"};
+  {"false","true"};
 constexpr std::array OfxImageEffectPropOpenCLSupported =
   {"false","true"};
 constexpr std::array OfxImageEffectPropOpenGLRenderSupported =
@@ -314,7 +314,7 @@ static constexpr PropType OfxImageEffectFrameVarying_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectHostPropIsBackground_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectHostPropNativeOrigin_types[] = {PropType::Enum};
 static constexpr PropType OfxImageEffectInstancePropEffectDuration_types[] = {PropType::Double};
-static constexpr PropType OfxImageEffectInstancePropSequentialRender_types[] = {PropType::Bool};
+static constexpr PropType OfxImageEffectInstancePropSequentialRender_types[] = {PropType::Int};
 static constexpr PropType OfxImageEffectPluginPropFieldRenderTwiceAlways_types[] = {PropType::Bool};
 static constexpr PropType OfxImageEffectPluginPropGrouping_types[] = {PropType::String};
 static constexpr PropType OfxImageEffectPluginPropHostFrameThreading_types[] = {PropType::Bool};
@@ -934,7 +934,7 @@ DEFINE_PROP_TRAITS(OfxImageEffectFrameVarying, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectHostPropIsBackground, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectHostPropNativeOrigin, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectInstancePropEffectDuration, double, false);
-DEFINE_PROP_TRAITS(OfxImageEffectInstancePropSequentialRender, bool, false);
+DEFINE_PROP_TRAITS(OfxImageEffectInstancePropSequentialRender, int, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropFieldRenderTwiceAlways, bool, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropGrouping, const char *, false);
 DEFINE_PROP_TRAITS(OfxImageEffectPluginPropHostFrameThreading, bool, false);

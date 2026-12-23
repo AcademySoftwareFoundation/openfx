@@ -23,6 +23,7 @@ Format examples:
         props:
           - OfxPropType
           - OfxPluginPropFilePath | write=host
+          - OfxPropVersion | optional
     */
 
     /** @propsetdef ParamsCommon
@@ -34,14 +35,49 @@ Format examples:
         @actiondef
         inArgs:
           - OfxPropType
+          - OfxImageEffectPropThumbnailRender | optional
         outArgs:
     */
     #define kOfxActionInstanceChanged "OfxActionInstanceChanged"
+
+An entry in a set or in an action's arguments is a property name, optionally
+followed by `|` and comma-separated options: `write=host`, `write=plugin` or
+`write=all` overrides the set's write side, and `optional` (short for
+`host_optional=true`) marks a property the set may lack, which the generated
+accessors then read and write without treating its absence as an error.
 """
 
 import re
 import yaml
 from pathlib import Path
+
+
+# The options a set or action-argument entry may give, and their values.
+PROP_ENTRY_OPTIONS = {
+    "write": ("host", "plugin", "all"),
+    "host_optional": ("true", "false"),
+}
+
+
+def parse_prop_entry(entry: str) -> tuple[str, dict[str, str]]:
+    """Split a set or action-argument entry into its property name and options.
+
+    Raises ValueError for an option, or a value of one, it does not recognise.
+    """
+    name, _, options_text = entry.partition("|")
+    options = {}
+    for item in options_text.split(","):
+        key, has_value, value = (part.strip() for part in item.partition("="))
+        if not key:
+            continue
+        if key == "optional" and not has_value:
+            key, value = "host_optional", "true"
+        elif value not in PROP_ENTRY_OPTIONS.get(key, ()):
+            raise ValueError(
+                f"unknown option '{item.strip()}' in property entry '{entry}'"
+            )
+        options[key] = value
+    return name.strip(), options
 
 
 def extract_inline_metadata(header_path: str | Path) -> dict:
@@ -345,33 +381,6 @@ def get_propsets_from_headers(include_dir: str | Path) -> dict:
 # ---------------------------------------------------------------------------
 # Action extraction (@actiondef)
 # ---------------------------------------------------------------------------
-
-def action_prop_name(entry: str) -> str:
-    """Return the property name of an @actiondef inArgs/outArgs entry.
-
-    Entries may carry options like property set entries, e.g.
-    "OfxInteractPropKeyModifiers | host_optional=true" (or "| optional").
-    """
-    return entry.split("|", 1)[0].strip()
-
-
-def action_prop_is_optional(entry: str) -> bool:
-    """True if an @actiondef entry is marked "| optional" or "| host_optional=true"."""
-    if "|" not in entry:
-        return False
-    options = entry.split("|", 1)[1].strip()
-    return options == "optional" or re.search(r"\bhost_optional\s*=\s*true\b", options) is not None
-
-
-def action_prop_names(props_by_action: dict) -> dict:
-    """Copy of props_by_action with the options stripped from every entry."""
-    return {
-        action: {
-            subset: [action_prop_name(p) for p in (props or [])] if props else props
-            for subset, props in args.items()
-        }
-        for action, args in props_by_action.items()
-    }
 
 def extract_actions(header_path: str | Path) -> dict:
     """Extract @actiondef blocks from a C header file.

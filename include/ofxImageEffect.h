@@ -150,7 +150,7 @@ These are the list of actions passed to an image effect plugin's main function. 
     inArgs:
       - OfxPropTime
       - OfxImageEffectPropRenderScale
-      - OfxImageEffectPropThumbnailRender
+      - OfxImageEffectPropThumbnailRender | optional
     outArgs:
       - OfxImageEffectPropRegionOfDefinition
 */
@@ -197,7 +197,7 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxPropTime
       - OfxImageEffectPropRenderScale
       - OfxImageEffectPropRegionOfInterest
-      - OfxImageEffectPropThumbnailRender
+      - OfxImageEffectPropThumbnailRender | optional
     outArgs:
     # - OfxImageClipPropRoI_ # with clip name
 */
@@ -306,7 +306,7 @@ These are the list of actions passed to an image effect plugin's main function. 
     @actiondef
     inArgs:
       - OfxPropTime
-      - OfxImageEffectPropThumbnailRender
+      - OfxImageEffectPropThumbnailRender | optional
     outArgs:
     # - OfxImageEffectPropFrameRange_ # with clip name
 */
@@ -440,7 +440,7 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropFieldToRender
       - OfxImageEffectPropRenderWindow
       - OfxImageEffectPropRenderScale
-      - OfxImageEffectPropThumbnailRender
+      - OfxImageEffectPropThumbnailRender | optional
     outArgs:
       - OfxPropName
       - OfxPropTime
@@ -497,26 +497,26 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropRenderScale
       - OfxImageEffectPropSequentialRenderStatus
       - OfxImageEffectPropInteractiveRenderStatus
-      - OfxImageEffectPropRenderQualityDraft
-      - OfxImageEffectPropCudaEnabled
-      - OfxImageEffectPropCudaRenderSupported
-      - OfxImageEffectPropCudaStream
-      - OfxImageEffectPropCudaStreamSupported
-      - OfxImageEffectPropMetalCommandQueue
-      - OfxImageEffectPropMetalEnabled
-      - OfxImageEffectPropMetalRenderSupported
-      - OfxImageEffectPropMetalTextureEnabled
-      - OfxImageEffectPropOpenCLCommandQueue
-      - OfxImageEffectPropOpenCLEnabled
-      - OfxImageEffectPropOpenCLImage
-      - OfxImageEffectPropOpenCLRenderSupported
-      - OfxImageEffectPropOpenCLSupported
-      - OfxImageEffectPropOpenGLEnabled
-      - OfxImageEffectPropOpenGLTextureIndex
-      - OfxImageEffectPropOpenGLTextureTarget
-      - OfxImageEffectPropNoSpatialAwareness
-      - OfxImageEffectPropThumbnailRender
-      - OfxImageEffectPropBehaviourWhenUnlicensed
+      - OfxImageEffectPropRenderQualityDraft | optional
+      - OfxImageEffectPropCudaEnabled | optional
+      - OfxImageEffectPropCudaRenderSupported | optional
+      - OfxImageEffectPropCudaStream | optional
+      - OfxImageEffectPropCudaStreamSupported | optional
+      - OfxImageEffectPropMetalCommandQueue | optional
+      - OfxImageEffectPropMetalEnabled | optional
+      - OfxImageEffectPropMetalRenderSupported | optional
+      - OfxImageEffectPropMetalTextureEnabled | optional
+      - OfxImageEffectPropOpenCLCommandQueue | optional
+      - OfxImageEffectPropOpenCLEnabled | optional
+      - OfxImageEffectPropOpenCLImage | optional
+      - OfxImageEffectPropOpenCLRenderSupported | optional
+      - OfxImageEffectPropOpenCLSupported | optional
+      - OfxImageEffectPropOpenGLEnabled | optional
+      - OfxImageEffectPropOpenGLTextureIndex | optional
+      - OfxImageEffectPropOpenGLTextureTarget | optional
+      - OfxImageEffectPropNoSpatialAwareness | optional
+      - OfxImageEffectPropThumbnailRender | optional
+      - OfxImageEffectPropBehaviourWhenUnlicensed | optional
     outArgs:
 */
 #define kOfxImageEffectActionRender                "OfxImageEffectActionRender"
@@ -568,25 +568,25 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropRenderScale
       - OfxImageEffectPropSequentialRenderStatus
       - OfxImageEffectPropInteractiveRenderStatus
-      - OfxImageEffectPropCudaEnabled
-      - OfxImageEffectPropCudaRenderSupported
-      - OfxImageEffectPropCudaStream
-      - OfxImageEffectPropCudaStreamSupported
-      - OfxImageEffectPropMetalCommandQueue
-      - OfxImageEffectPropMetalEnabled
-      - OfxImageEffectPropMetalRenderSupported
-      - OfxImageEffectPropMetalTextureEnabled
-      - OfxImageEffectPropOpenCLCommandQueue
-      - OfxImageEffectPropOpenCLEnabled
-      - OfxImageEffectPropOpenCLImage
-      - OfxImageEffectPropOpenCLRenderSupported
-      - OfxImageEffectPropOpenCLSupported
-      - OfxImageEffectPropOpenGLEnabled
-      - OfxImageEffectPropOpenGLTextureIndex
-      - OfxImageEffectPropOpenGLTextureTarget
-      - OfxImageEffectPropNoSpatialAwareness
-      - OfxImageEffectPropThumbnailRender
-      - OfxImageEffectPropBehaviourWhenUnlicensed
+      - OfxImageEffectPropCudaEnabled | optional
+      - OfxImageEffectPropCudaRenderSupported | optional
+      - OfxImageEffectPropCudaStream | optional
+      - OfxImageEffectPropCudaStreamSupported | optional
+      - OfxImageEffectPropMetalCommandQueue | optional
+      - OfxImageEffectPropMetalEnabled | optional
+      - OfxImageEffectPropMetalRenderSupported | optional
+      - OfxImageEffectPropMetalTextureEnabled | optional
+      - OfxImageEffectPropOpenCLCommandQueue | optional
+      - OfxImageEffectPropOpenCLEnabled | optional
+      - OfxImageEffectPropOpenCLImage | optional
+      - OfxImageEffectPropOpenCLRenderSupported | optional
+      - OfxImageEffectPropOpenCLSupported | optional
+      - OfxImageEffectPropOpenGLEnabled | optional
+      - OfxImageEffectPropOpenGLTextureIndex | optional
+      - OfxImageEffectPropOpenGLTextureTarget | optional
+      - OfxImageEffectPropNoSpatialAwareness | optional
+      - OfxImageEffectPropThumbnailRender | optional
+      - OfxImageEffectPropBehaviourWhenUnlicensed | optional
     outArgs:
 */
 #define kOfxImageEffectActionBeginSequenceRender   "OfxImageEffectActionBeginSequenceRender"
@@ -635,22 +635,22 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropRenderScale
       - OfxImageEffectPropSequentialRenderStatus
       - OfxImageEffectPropInteractiveRenderStatus
-      - OfxImageEffectPropCudaEnabled
-      - OfxImageEffectPropCudaRenderSupported
-      - OfxImageEffectPropCudaStream
-      - OfxImageEffectPropCudaStreamSupported
-      - OfxImageEffectPropMetalCommandQueue
-      - OfxImageEffectPropMetalEnabled
-      - OfxImageEffectPropMetalRenderSupported
-      - OfxImageEffectPropMetalTextureEnabled
-      - OfxImageEffectPropOpenCLCommandQueue
-      - OfxImageEffectPropOpenCLEnabled
-      - OfxImageEffectPropOpenCLImage
-      - OfxImageEffectPropOpenCLRenderSupported
-      - OfxImageEffectPropOpenCLSupported
-      - OfxImageEffectPropOpenGLEnabled
-      - OfxImageEffectPropOpenGLTextureIndex
-      - OfxImageEffectPropOpenGLTextureTarget
+      - OfxImageEffectPropCudaEnabled | optional
+      - OfxImageEffectPropCudaRenderSupported | optional
+      - OfxImageEffectPropCudaStream | optional
+      - OfxImageEffectPropCudaStreamSupported | optional
+      - OfxImageEffectPropMetalCommandQueue | optional
+      - OfxImageEffectPropMetalEnabled | optional
+      - OfxImageEffectPropMetalRenderSupported | optional
+      - OfxImageEffectPropMetalTextureEnabled | optional
+      - OfxImageEffectPropOpenCLCommandQueue | optional
+      - OfxImageEffectPropOpenCLEnabled | optional
+      - OfxImageEffectPropOpenCLImage | optional
+      - OfxImageEffectPropOpenCLRenderSupported | optional
+      - OfxImageEffectPropOpenCLSupported | optional
+      - OfxImageEffectPropOpenGLEnabled | optional
+      - OfxImageEffectPropOpenGLTextureIndex | optional
+      - OfxImageEffectPropOpenGLTextureTarget | optional
     outArgs:
 */
 #define kOfxImageEffectActionEndSequenceRender      "OfxImageEffectActionEndSequenceRender"
@@ -889,7 +889,7 @@ In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag
      - 1 - for a plugin, indicates that it needs to be sequentially rendered to be correct, for a host, indicates that it can always support sequential rendering of plugins that are sequentially rendered,
      - 2 - for a plugin, indicates that it is best to render sequentially, but will still produce correct results if not, for a host, indicates that it can sometimes render sequentially, and will have set ::kOfxImageEffectPropSequentialRenderStatus on the relevant actions
    @propdef
-   type: bool
+   type: int
    dimension: 1
 */
 #define kOfxImageEffectInstancePropSequentialRender "OfxImageEffectInstancePropSequentialRender"
@@ -1546,6 +1546,16 @@ This property contains one of:
   - an id<MTLTexture>, if the Render action arguments includes kOfxImageEffectPropMetalTextureEnabled=1
   - a cl_mem, if the Render action arguments includes kOfxImageEffectPropOpenCLEnabled=1
 
+Whatever the memory, images are stored bottom-up: row 0, the row at the
+pointer (CPU or CUDA memory) or at the start of the buffer (Metal or OpenCL
+buffer), is the bottom row of the image, at y1 of ::kOfxImagePropBounds, and
+positive Y points upwards. Row n starts at row 0 plus n *
+::kOfxImagePropRowBytes bytes (before row 0 in memory when row bytes are
+negative, which only CPU images may be). OpenCL Images
+(::kOfxImageEffectPropOpenCLImage) and Metal textures
+(::kOfxImageEffectPropMetalTextureEnabled) have the same orientation: their
+origin is the bottom left pixel, with y increasing upwards.
+
 See \ref kOfxImageEffectPropCudaEnabled, \ref kOfxImageEffectPropMetalEnabled, \ref kOfxImageEffectPropMetalTextureEnabled and \ref kOfxImageEffectPropOpenCLEnabled
     
     @propdef
@@ -1909,6 +1919,8 @@ typedef struct OfxImageEffectSuiteV1 {
 
 If clipGetImage is called twice with the same parameters, then two separate image handles will be returned, each of which must be release. The underlying implementation could share image data pointers and use reference counting to maintain them.
 
+Outside the render actions, for example in ::kOfxActionInstanceChanged, the image data is in CPU memory, also for a plug-in that sets ::kOfxImageEffectPropCPURenderSupported to "false": see ::kOfxImagePropData.
+
 \pre
  - clip was returned by clipGetHandle
 
@@ -2163,6 +2175,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropClipPreferencesSlaveParam
       - OfxImageEffectPropOpenGLRenderSupported
       - OfxImageEffectPropCPURenderSupported | host_optional=true
+      - OfxImageEffectInstancePropSequentialRender
       - OfxPluginPropFilePath | write=host
       - OfxOpenGLPropPixelDepth | host_optional=true
       - OfxImageEffectPluginPropOverlayInteractV2
@@ -2176,7 +2189,7 @@ They range from 1000 until 1999
     props:
       - OfxPropType
       - OfxImageEffectPropContext
-      - OfxPropInstanceData
+      - OfxPropInstanceData | write=all
       - OfxImageEffectPropProjectSize
       - OfxImageEffectPropProjectOffset
       - OfxImageEffectPropProjectExtent
@@ -2188,13 +2201,13 @@ They range from 1000 until 1999
       - OfxImageEffectPropCPURenderSupported | host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
-      - OfxImageEffectPropOCIOConfig
-      - OfxImageEffectPropOCIODisplay
-      - OfxImageEffectPropOCIOView
-      - OfxImageEffectPropColourManagementConfig
-      - OfxImageEffectPropColourManagementStyle
-      - OfxImageEffectPropDisplayColourspace
-      - OfxImageEffectPropPluginHandle
+      - OfxImageEffectPropOCIOConfig | host_optional=true
+      - OfxImageEffectPropOCIODisplay | host_optional=true
+      - OfxImageEffectPropOCIOView | host_optional=true
+      - OfxImageEffectPropColourManagementConfig | host_optional=true
+      - OfxImageEffectPropColourManagementStyle | host_optional=true
+      - OfxImageEffectPropDisplayColourspace | host_optional=true
+      - OfxImageEffectPropPluginHandle | host_optional=true
 */
 
 /** @propset ClipDescriptor
@@ -2223,8 +2236,8 @@ They range from 1000 until 1999
       - OfxPropLongLabel
       - OfxImageEffectPropSupportedComponents
       - OfxImageEffectPropTemporalClipAccess
-      - OfxImageClipPropColourspace
-      - OfxImageClipPropPreferredColourspaces
+      - OfxImageClipPropColourspace | host_optional=true
+      - OfxImageClipPropPreferredColourspaces | host_optional=true
       - OfxImageClipPropOptional
       - OfxImageClipPropFieldExtraction
       - OfxImageClipPropIsMask
@@ -2242,7 +2255,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropUnmappedFrameRange
       - OfxImageEffectPropUnmappedFrameRate
       - OfxImageClipPropContinuousSamples
-      - kOfxImageClipPropDisplayTimeOffset
+      - kOfxImageClipPropDisplayTimeOffset | host_optional=true
 */
 
 /** @propset Image
