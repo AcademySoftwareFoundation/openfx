@@ -73,6 +73,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - The Support library's `ImageEffect` can now change the CUDA render, CUDA stream, Metal render and OpenCL Buffers render flags on an instance, as the spec allows, with `setSupportsCudaRender`, `setSupportsCudaStream`, `setSupportsMetalRender` and `setSupportsOpenCLBuffersRender`. Before, only `ImageEffectDescriptor` had them.
 - Fixed the Gamma example (MultiBundle) saturating 8- and 16-bit images: it applied the gamma to the integer pixel values, so any gamma above 1 turned almost every pixel white and any below 1 almost black. It now scales them to the range 0 to 1 first, and rounds the result.
 - Fixed the Support Basic and Gamma (MultiBundle) examples working out `kOfxImageEffectActionIsIdentity` from different scales than the ones they render with. With the component scales turned off, Gamma claimed identity at an overall gamma of 0 but not at 1, and in both examples render still applied the alpha scale while identity ignored it. Both now use the same values, and the alpha scale has no effect when the component scales are off. For an alpha image, identity depends only on the alpha scale, as render does.
+- Fixed the Support Noise example converting a negative number to an unsigned seed at times before -1000, which is undefined, and could give every such frame the same noise. Other frames look the same as before.
 
 ## Documentation Improvements
 
