@@ -126,6 +126,13 @@ Hosts should set this property to the colourspace of the input clip. Typically
 it will be set to the working colourspace of the host but could be any valid 
 colourspace.
 
+A host may leave this property without a value until it knows the clip's
+colourspace, for example until the clip's input is connected. Until then,
+reading index 0 fails with ::kOfxStatErrBadIndex. A plugin that reads it
+before the host's first ::kOfxImageEffectActionGetClipPreferences, for example
+in ::kOfxActionCreateInstance, should handle that error. A host that doesn't
+define this property at all fails every read of it with ::kOfxStatErrUnknown.
+
 Both host and plug-in should use the value of 
 kOfxImageClipPropPreferredColourspace where reasonable.
 
