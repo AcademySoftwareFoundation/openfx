@@ -1548,7 +1548,7 @@
       "default": [
         1
       ],
-      "doc": "Flags whether a parameter can animate.\n\nA plug-in uses this property to indicate if a parameter is able to animate."
+      "doc": "Flags whether a parameter can animate.\n\nA plug-in uses this property to indicate if a parameter is able to animate.\n\nString, custom, boolean, choice and string-choice parameters do not animate by\ndefault, so the default for them is 0, even on a host that can animate them."
     },
     "kOfxParamPropCacheInvalidation": {
       "value": "OfxParamPropCacheInvalidation",

@@ -259,6 +259,9 @@ This string will be set to the type that the parameter was create with.
 /** @brief Flags whether a parameter can animate.
 
 A plug-in uses this property to indicate if a parameter is able to animate.
+
+String, custom, boolean, choice and string-choice parameters do not animate by
+default, so the default for them is 0, even on a host that can animate them.
     @propdef
     type: bool
     dimension: 1
