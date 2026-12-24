@@ -243,15 +243,19 @@ namespace OFX {
     ParamInteract(OfxInteractHandle handle, ImageEffect* effect,
                   const std::string& paramName);
     virtual ~ParamInteract() {}
+    /** @brief These are properties of the parameter, so they are all 0 if this interact was
+        constructed without its parameter's name. The first three are the size hints; the
+        last is the size the host gives the interact. */
     double getInteractSizeAspect() const;
     OfxPointI getInteractMinimumSize() const;
     OfxPointI getInteractPreferredSize() const;
-    /** @brief the size the host gives the parameter's interact, or (0,0) if this
-        interact was constructed without its parameter's name */
     OfxPointI getInteractSize() const;
   protected:
     ImageEffect* _effect;
     std::string _paramName;
+  private:
+    /** @brief the properties of the interact's parameter, or null without its name */
+    const PropertySet* getParamProps() const;
   };
 
   namespace Private

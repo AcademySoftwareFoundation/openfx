@@ -390,15 +390,46 @@ namespace OFX {
                                const std::string& paramName)
       : Interact(handle), _effect(effect), _paramName(paramName) {}
 
-  OfxPointI ParamInteract::getInteractSize() const
+  const PropertySet* ParamInteract::getParamProps() const
+  {
+    return _paramName.empty() ? 0 : &_effect->getParam(_paramName)->getPropertySet();
+  }
+
+  /** @brief a size held as two doubles, or (0,0) without a property set */
+  static OfxPointI getSizeFromDoubles(const PropertySet* props, const char* name)
   {
     OfxPointI ret = {0, 0};
-    if (!_paramName.empty()) {
-      const PropertySet& props = _effect->getParam(_paramName)->getPropertySet();
-      ret.x = (int)props.propGetDouble(kOfxParamPropInteractSize, 0);
-      ret.y = (int)props.propGetDouble(kOfxParamPropInteractSize, 1);
+    if (props) {
+      ret.x = (int)props->propGetDouble(name, 0);
+      ret.y = (int)props->propGetDouble(name, 1);
     }
     return ret;
+  }
+
+  double ParamInteract::getInteractSizeAspect() const
+  {
+    const PropertySet* props = getParamProps();
+    return props ? props->propGetDouble(kOfxParamPropInteractSizeAspect) : 0;
+  }
+
+  OfxPointI ParamInteract::getInteractMinimumSize() const
+  {
+    return getSizeFromDoubles(getParamProps(), kOfxParamPropInteractMinimumSize);
+  }
+
+  OfxPointI ParamInteract::getInteractPreferredSize() const
+  {
+    OfxPointI ret = {0, 0};
+    if (const PropertySet* props = getParamProps()) {
+      ret.x = props->propGetInt(kOfxParamPropInteractPreferedSize, 0);
+      ret.y = props->propGetInt(kOfxParamPropInteractPreferedSize, 1);
+    }
+    return ret;
+  }
+
+  OfxPointI ParamInteract::getInteractSize() const
+  {
+    return getSizeFromDoubles(getParamProps(), kOfxParamPropInteractSize);
   }
 
   namespace Private {
