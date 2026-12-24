@@ -158,6 +158,8 @@ PluginHandle::PluginHandle(Plugin *p, OFX::Host::Host *host)
   _b->ref(host);
   _op = 0;
   if (_b->_declinedHost) {
+    // the cache was read from a file that lists the binary's plug-ins
+    PluginCache::getPluginCache()->setDirty();
     return;
   }
   OfxPlugin* (*getPlug)(int) = (OfxPlugin*(*)(int)) _b->_binary.findSymbol("OfxGetPlugin");
@@ -347,6 +349,8 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
 #ifdef CACHE_DEBUG
           printf("found non-cached binary %s\n", binpath.c_str());
 #endif
+          _dirty = true;
+          
           // the binary was not in the cache
           
           PluginBinary *pb = 0;
@@ -366,9 +370,6 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
           _binaries.push_back(pb);
           _knownBinFiles.insert(binpath);
           foundBinFiles.insert(binpath);
-          if (!pb->hasDeclinedHost()) {
-            _dirty = true;
-          }
 
           for (int j=0;j<pb->getNPlugins();j++) {
             Plugin *plug = &pb->getPlugin(j);
@@ -668,10 +669,8 @@ void PluginCache::writePluginCache(std::ostream &os) const {
   os << "<cache version=\"" << _cacheVersion << "\">\n";
   for (std::list<PluginBinary *>::const_iterator i=_binaries.begin();i!=_binaries.end();i++) {
     PluginBinary *b = *i;
-    if (b->hasDeclinedHost()) {
-      // leave it out, so that the next scan asks it again
-      continue;
-    }
+    // write a binary that declined the host without plug-ins, even if they were read from the cache
+    const int nPlugins = b->hasDeclinedHost() ? 0 : b->getNPlugins();
     os << "<bundle>\n";
     os << "  <binary " 
        << XML::attribute("bundle_path", b->getBundlePath()) 
@@ -679,7 +678,7 @@ void PluginCache::writePluginCache(std::ostream &os) const {
        << XML::attribute("mtime", int(b->getFileModificationTime()))
        << XML::attribute("size", int(b->getFileSize())) << "/>\n";
     
-    for (int j=0;j<b->getNPlugins();j++) {
+    for (int j=0;j<nPlugins;j++) {
       Plugin *p = &b->getPlugin(j);
       
       

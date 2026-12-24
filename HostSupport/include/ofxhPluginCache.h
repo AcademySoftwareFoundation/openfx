@@ -371,9 +371,15 @@ namespace OFX {
         return _pluginPath;
       }
 
-      /// was the cache outdated?
+      /// was the cache outdated? This may also become true after the scan, when a cached binary
+      /// that is loaded for the first time declines the host.
       bool dirty() const {
         return _dirty;
+      }
+
+      /// mark the cache as outdated, so that the host writes it again
+      void setDirty() {
+        _dirty = true;
       }
 
       /// add a file to the plugin path
@@ -399,7 +405,8 @@ namespace OFX {
       /// set the version string to write to the cache, 
       /// and also that we expect on cachess read in.
       /// It should identify the host and its version, as a plug-in may describe itself differently
-      /// to another host, and a binary may decline it (see OfxSetHost).
+      /// to another host, and a binary may decline it (see OfxSetHost). The cache
+      /// remembers both until this version or the binary changes.
       void setCacheVersion(const std::string &cacheVersion) {
         _cacheVersion = cacheVersion;
       }
