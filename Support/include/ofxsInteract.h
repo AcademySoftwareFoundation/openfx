@@ -209,18 +209,26 @@ namespace OFX {
 
   typedef InteractDescriptor EffectOverlayDescriptor;
 
+  /** @brief describes a parameter's interact
+
+      describe() is called twice: by setInteractDescriptor, when the plugin defines the
+      parameter, and in the interact's own describe action. The size setters have an
+      effect only in the first call. The interact doesn't exist then, so _props is null;
+      a describe() that uses _props must check it. */
   class ParamInteractDescriptor : public InteractDescriptor
   {
   public:
     ParamInteractDescriptor() : InteractDescriptor(), _paramProps(0) {}
     virtual ~ParamInteractDescriptor() {}
     /** @brief the size hints are properties of the parameter; call these in describe(),
-        which setInteractDescriptor calls with the parameter's descriptor */
+        which setInteractDescriptor calls with the parameter's descriptor. The minimum
+        size is written as doubles, its type in the spec. */
     void setInteractSizeAspect(double asp);
     void setInteractMinimumSize(int x, int y);
     void setInteractPreferredSize(int x, int y);
     virtual void setParamName(const std::string& pName) { _paramName = pName; }
-    /** @brief calls describe() to set the size hints on the parameter's descriptor */
+    /** @brief calls describe(), with _props null, to set the size hints on the parameter's
+        descriptor */
     void describeParam(OFX::PropertySet& paramProps);
   protected:
     std::string _paramName;

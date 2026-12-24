@@ -253,6 +253,8 @@ namespace OFX {
         /// @brief Set whether the param should appear on any undo stack
         void setCanUndo(bool v);
 
+        /** @brief give the param a custom interact. This takes ownership of desc and calls its
+            describe(), see ParamInteractDescriptor. */
         void setInteractDescriptor(ParamInteractDescriptor* desc);
     };
 
@@ -713,6 +715,8 @@ namespace OFX {
         
         void setIdentity();
         
+        /** @brief give the param a custom background interact. This takes ownership of desc and
+            calls its describe(), see ParamInteractDescriptor. */
         void setInteractDescriptor( ParamInteractDescriptor* desc );
         
     };
