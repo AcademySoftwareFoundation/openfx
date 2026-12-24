@@ -333,7 +333,9 @@ namespace OFX {
         { kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, true, "true" }, // OFX 1.5.1
         Property::propSpecEnd
       };
 
@@ -360,8 +362,9 @@ namespace OFX {
         _properties.setStringProperty(kOfxImageEffectPropContext,context);
         _properties.setIntProperty(kOfxPropIsInteractive,interactive);
 
-        // Properties a plugin sets in describe and may override per instance
-        // start from the descriptor's value, not the instance-set default.
+        // Properties a plugin sets in describe start from the descriptor's
+        // value, not the instance-set default. It may override most of them
+        // per instance.
         static const char *const inheritedIntProps[] = {
           kOfxImageEffectInstancePropSequentialRender,
           kOfxImageEffectPropSupportsTiles,
@@ -375,7 +378,9 @@ namespace OFX {
           kOfxImageEffectPropCudaRenderSupported,
           kOfxImageEffectPropCudaStreamSupported,
           kOfxImageEffectPropMetalRenderSupported,
+          kOfxImageEffectPropMetalTextureSupported,
           kOfxImageEffectPropOpenCLRenderSupported,
+          kOfxImageEffectPropCPURenderSupported,
         };
         for (const char *name : inheritedStringProps)
           _properties.setStringProperty(name, other.getProps().getStringProperty(name));
@@ -2735,8 +2740,10 @@ namespace OFX {
         { kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, true, "false" },
         { kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, true, "false" },
         { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, true, "false" },
         { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, true, "false" },
         { kOfxImageEffectPropOpenCLSupported, Property::eString, 1, true, "false" }, // OFX 1.5
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, true, "true" }, // OFX 1.5.1
         { kOfxImageEffectPropRenderQualityDraft, Property::eInt, 1, true, "0" }, // OFX 1.4
         { kOfxImageEffectHostPropNativeOrigin, Property::eString, 0, true, kOfxHostNativeOriginBottomLeft }, // OFX 1.4
         Property::propSpecEnd
