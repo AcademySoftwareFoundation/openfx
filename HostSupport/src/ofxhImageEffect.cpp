@@ -335,7 +335,7 @@ namespace OFX {
         { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
-        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, true, "true" }, // OFX 1.5.1
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, false, "true" }, // OFX 1.5.1
         Property::propSpecEnd
       };
 
@@ -362,9 +362,8 @@ namespace OFX {
         _properties.setStringProperty(kOfxImageEffectPropContext,context);
         _properties.setIntProperty(kOfxPropIsInteractive,interactive);
 
-        // Properties a plugin sets in describe start from the descriptor's
-        // value, not the instance-set default. It may override most of them
-        // per instance.
+        // Properties a plugin sets in describe and may override per instance
+        // start from the descriptor's value, not the instance-set default.
         static const char *const inheritedIntProps[] = {
           kOfxImageEffectInstancePropSequentialRender,
           kOfxImageEffectPropSupportsTiles,
