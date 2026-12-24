@@ -7,6 +7,11 @@ add_library(OfxSupport STATIC
 	${OFX_SUPPORT_LIBRARY_FILES})
 
 target_compile_features(OfxSupport PUBLIC cxx_std_17)
+# OFX_SUPPORTS_OPENGLRENDER changes the layout of Support's classes, so
+# the code that uses this library must be compiled with it too.
+if(OFX_SUPPORTS_OPENGLRENDER)
+	target_compile_definitions(OfxSupport PUBLIC OFX_SUPPORTS_OPENGLRENDER)
+endif()
 set_target_properties(OfxSupport PROPERTIES LINKER_LANGUAGE CXX)
 if(NOT MSVC)
 	set_target_properties(OfxSupport PROPERTIES COMPILE_FLAGS "-fPIC")
