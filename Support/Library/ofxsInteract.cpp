@@ -364,22 +364,22 @@ namespace OFX {
   void ParamInteractDescriptor::setInteractSizeAspect(double asp)
   {
     if (_paramProps)
-      _paramProps->propSetDouble(kOfxParamPropInteractSizeAspect, asp);
+      _paramProps->propSetDouble(kOfxParamPropInteractSizeAspect, asp, false);
   }
 
   void ParamInteractDescriptor::setInteractMinimumSize(int x, int y)
   {
     if (_paramProps) {
-      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0);
-      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1);
+      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
+      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
     }
   }
 
   void ParamInteractDescriptor::setInteractPreferredSize(int x, int y)
   {
     if (_paramProps) {
-      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, x, 0);
-      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, y, 1);
+      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
+      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
     }
   }
 
