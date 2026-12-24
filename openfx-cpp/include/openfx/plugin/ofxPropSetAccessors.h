@@ -1305,6 +1305,18 @@ public:
         return props_.get<PropId::OfxImageEffectPropCPURenderSupported>();
     }
 
+    EffectInstance& setCpuRenderSupported(StringArg value) {
+        props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setCpuRenderSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropCPURenderSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropCudaRenderSupported (optional)
     CStringView cudaRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropCudaRenderSupported>();

@@ -1077,7 +1077,7 @@ Enumeration Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCPURenderSupported`
 - **Type**: enum
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Valid Values**:
   - ``false``
   - ``true``

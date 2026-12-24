@@ -2272,7 +2272,7 @@ They range from 1000 until 1999
       - OfxImageEffectInstancePropSequentialRender | optional
       - OfxImageEffectPropSupportsTiles | write=all
       - OfxImageEffectPropOpenGLRenderSupported | write=all
-      - OfxImageEffectPropCPURenderSupported | optional
+      - OfxImageEffectPropCPURenderSupported | write=all, host_optional=true
       - OfxImageEffectPropCudaRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropCudaStreamSupported | write=all, host_optional=true
       - OfxImageEffectPropMetalRenderSupported | write=all, host_optional=true

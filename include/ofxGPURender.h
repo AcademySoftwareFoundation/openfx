@@ -212,6 +212,8 @@ when performing OpenGL texture operations.
    ::kOfxImageEffectPropMetalTextureEnabled and
    ::kOfxImageEffectPropOpenCLEnabled all 0 or missing).
 
+An instance inherits the value set on the plug-in descriptor until the plug-in sets this property on the instance; a host must not substitute its own default at the instance level.
+
     @propdef
     type: enum
     dimension: 1

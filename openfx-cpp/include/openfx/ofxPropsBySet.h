@@ -182,7 +182,7 @@ inline constexpr Prop EffectInstance[] = {
   { "OfxImageEffectInstancePropSequentialRender", prop_defs[PropId::OfxImageEffectInstancePropSequentialRender], 1, true, false, true },
   { "OfxImageEffectPropSupportsTiles", prop_defs[PropId::OfxImageEffectPropSupportsTiles], 1, true, true, false },
   { "OfxImageEffectPropOpenGLRenderSupported", prop_defs[PropId::OfxImageEffectPropOpenGLRenderSupported], 1, true, true, false },
-  { "OfxImageEffectPropCPURenderSupported", prop_defs[PropId::OfxImageEffectPropCPURenderSupported], 1, true, false, true },
+  { "OfxImageEffectPropCPURenderSupported", prop_defs[PropId::OfxImageEffectPropCPURenderSupported], 1, true, true, true },
   { "OfxImageEffectPropCudaRenderSupported", prop_defs[PropId::OfxImageEffectPropCudaRenderSupported], 1, true, true, true },
   { "OfxImageEffectPropCudaStreamSupported", prop_defs[PropId::OfxImageEffectPropCudaStreamSupported], 1, true, true, true },
   { "OfxImageEffectPropMetalRenderSupported", prop_defs[PropId::OfxImageEffectPropMetalRenderSupported], 1, true, true, true },
