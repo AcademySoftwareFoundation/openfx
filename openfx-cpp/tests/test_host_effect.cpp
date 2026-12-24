@@ -365,6 +365,31 @@ TEST_CASE(an_instance_keeps_the_plugins_sequential_render_request) {
   CHECK(instance.sequentialRenderRequest() == 2);
 }
 
+TEST_CASE(a_retimers_default_region_is_from_the_frames_around_its_source_time) {
+  // A host whose input at time t covers t to t + 10 in x.
+  struct MovingInput : tests::Instance {
+    using tests::Instance::Instance;
+    bool clipRegionOfDefinition(host::Clip& clip, OfxTime time, OfxRectD& out) override {
+      if (clip.isOutput())
+        return tests::Instance::clipRegionOfDefinition(clip, time, out);
+      out = {time, 0, time + 10, 4};
+      return true;
+    }
+  };
+  tests::Effect effect(kOfxImageEffectContextRetimer);
+  plugin::ImageEffect wrapper(effect.handle(), effect.suites);
+  defineFilterClips(wrapper);
+  plugin::ParamSet(effect.handle(), effect.suites)
+      .define<plugin::DoubleParam>(kOfxImageEffectRetimerParamName)
+      .setDefaultValue(8.5);
+  MovingInput instance(*effect.contextDescriptor);
+  instance.create();
+
+  const OfxRectD rod = instance.regionOfDefinition(3);
+  CHECK(rod.x1 == 8.0);
+  CHECK(rod.x2 == 19.0);
+}
+
 TEST_CASE(an_instance_answers_the_actions_the_plugin_declines) {
   tests::Effect effect;
   plugin::ImageEffect wrapper(effect.handle(), effect.suites);

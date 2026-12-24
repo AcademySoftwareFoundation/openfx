@@ -1352,7 +1352,9 @@ inline OfxRectD EffectInstance::regionOfDefinition(OfxTime time, OfxPointD rende
 }
 
 // The specification gives the default for each context:
-// - filter, paint and retimer: the Source clip's region
+// - filter and paint: the Source clip's region
+// - retimer: the union of the Source clip's regions at the frames on either side
+//   of the SourceTime parameter's value
 // - transition and general: the union of the regions of Source and of the inputs
 //   that aren't optional
 // - generator, or if none of those inputs is connected: the project window
@@ -1369,16 +1371,26 @@ inline OfxRectD EffectInstance::defaultRegionOfDefinition(OfxTime time) {
       return true;
     return !sourceOnly && c.props().getInt(kOfxImageClipPropOptional, 0, 0) == 0;
   };
+  std::vector<OfxTime> times{time};
+  if (context == kOfxImageEffectContextRetimer)
+    if (const Param* sourceTime = params_.find(kOfxImageEffectRetimerParamName)) {
+      const OfxTime before = std::floor(sourceTime->value(time).doubles[0]);
+      times = {before, before + 1};
+    }
   OfxRectD rod{0, 0, 0, 0};
   bool any = false;
   for (const auto& c : clips_) {
-    OfxRectD b{0, 0, 0, 0};
-    if (!counts(*c) || !clipRegionOfDefinition(*c, time, b))
+    if (!counts(*c))
       continue;
-    rod = any ? OfxRectD{std::min(rod.x1, b.x1), std::min(rod.y1, b.y1),
-                         std::max(rod.x2, b.x2), std::max(rod.y2, b.y2)}
-              : b;
-    any = true;
+    for (const OfxTime t : times) {
+      OfxRectD b{0, 0, 0, 0};
+      if (!clipRegionOfDefinition(*c, t, b))
+        continue;
+      rod = any ? OfxRectD{std::min(rod.x1, b.x1), std::min(rod.y1, b.y1),
+                           std::max(rod.x2, b.x2), std::max(rod.y2, b.y2)}
+                : b;
+      any = true;
+    }
   }
   if (any)
     return rod;
