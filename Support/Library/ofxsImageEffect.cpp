@@ -2002,9 +2002,6 @@ namespace OFX {
           gInteractSuite  = (OfxInteractSuiteV1 *)    fetchSuite(kOfxInteractSuite, 1);
       }
 
-      // initialise the validation code
-      OFX::Validation::initialise();
-
       // validate the host
       OFX::Validation::validateHostProperties(gHost);
 

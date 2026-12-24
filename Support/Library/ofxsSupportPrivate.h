@@ -154,9 +154,6 @@ namespace OFX {
       /** @brief the descriptions of each property */
       std::vector<PropertyDescription *> _descriptions;
 
-      /** @brief The descriptions of each property */
-      std::vector<PropertyDescription *> _deleteThese;
-
     public :
       /** @brief constructor. 
 
@@ -164,12 +161,6 @@ namespace OFX {
       These are to come from static arrays and need not be deleted
       */
       PropertySetDescription(const char *setName, ...);// [PropertyDescription *v, int nSetToThese]
-
-      /** @brief destructor */
-      virtual ~PropertySetDescription();
-
-      /** @brief add another property in */
-      void addProperty(PropertyDescription *desc, bool deleteOnDestruction = true);
 
       /** @brief See if all properties exist and have the correct dimensions */
       void validate(PropertySet &propSet, bool checkDefaults = true, bool logOrdinaryMessages = false); 
@@ -219,9 +210,6 @@ namespace OFX {
       validateParameterProperties(ParamTypeEnum paramType, 
       OFX::PropertySet paramProps,
       bool checkDefaults);
-
-    /** @brief initialises the validation code, call this in on load */
-    void initialise(void);
   }
 
 }

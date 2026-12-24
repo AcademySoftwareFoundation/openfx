@@ -221,25 +221,6 @@ namespace OFX {
       va_end(argp);
     }
 
-    /** @brief destructor */
-    PropertySetDescription::~PropertySetDescription()
-    {
-      int nToDelete  = (int)_deleteThese.size();
-      for(int i = 0; i < nToDelete; i++) {
-        delete _deleteThese[i];
-      }
-    }
-
-    /** @brief Add more properties into the property vector */
-    void
-      PropertySetDescription::addProperty(PropertyDescription *desc,
-      bool deleteOnDestruction)
-    {
-      _descriptions.push_back(desc);
-      if(deleteOnDestruction)
-        _deleteThese.push_back(desc);
-    }
-
     /** @brief Validate all the properties in the set */
     void
       PropertySetDescription::validate(PropertySet &propSet, 
@@ -749,6 +730,7 @@ namespace OFX {
     static PropertyDescription gStringParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eString, 1, eDescFinished),
+      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropStringMode,           OFX::eString, 1, eDescDefault, kOfxParamStringIsSingleLine, eDescFinished),
       PropertyDescription(kOfxParamPropStringFilePathExists, OFX::eInt,    1, eDescDefault, 1, eDescFinished),
     };
@@ -757,6 +739,7 @@ namespace OFX {
     static PropertyDescription gCustomParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,                OFX::eString,  1, eDescFinished),
+      PropertyDescription(kOfxParamPropAnimates,               OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropCustomInterpCallbackV1, OFX::ePointer, 1, eDescDefault, NULLPTR, eDescFinished),
     };
 
@@ -786,6 +769,7 @@ namespace OFX {
     static PropertyDescription gBooleanParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eInt, 1, eDescFinished),
+      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt, 1, eDescDefault, 0, eDescFinished),
     };
 
 
@@ -793,6 +777,7 @@ namespace OFX {
     static PropertyDescription gChoiceParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eInt,     1, eDescFinished),
+      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceOption,         OFX::eString, -1, eDescFinished),
     };
 
@@ -800,6 +785,7 @@ namespace OFX {
     static PropertyDescription gStrChoiceParamProps[ ] =
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eString,  1, eDescFinished),
+      PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,     1, eDescDefault, 0, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceEnum,           OFX::eString, -1, eDescFinished),
       PropertyDescription(kOfxParamPropChoiceOption,         OFX::eString, -1, eDescFinished),
     };
@@ -1253,54 +1239,6 @@ namespace OFX {
       case eDummyParam:
       //default:
             break;
-      }
-#endif
-    }
-
-    ////////////////////////////////////////////////////////////////////////////////
-    //
-
-    /** @brief Initialises validation stuff that needs to be done once we know how the host behaves, called during the onload action */
-    void
-      initialise(void)
-    {
-#ifndef kOfxsDisableValidation
-      static bool beenInitialised = false;
-      if(!beenInitialised && getImageEffectHostDescription()) {
-        beenInitialised = true;
-
-        // create new property descriptions depending on certain host states
-        PropertyDescription *desc;
-
-        // do custom params animate ?
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsCustomAnimation),
-          eDescFinished);
-        gCustomParamPropSet.addProperty(desc, true);
-
-        // do strings animate ?
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsStringAnimation),
-          eDescFinished);
-        gStringParamPropSet.addProperty(desc, true);
-
-        // do choice params animate      
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsChoiceAnimation),
-          eDescFinished);
-        gChoiceParamPropSet.addProperty(desc, true);
-
-        // do string choice params animate
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsStrChoiceAnimation),
-          eDescFinished);
-        gStrChoiceParamPropSet.addProperty(desc, true);
-
-        // do boolean params animate
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsBooleanAnimation),
-          eDescFinished);
-        gBooleanParamPropSet.addProperty(desc, true);
       }
 #endif
     }
