@@ -126,6 +126,11 @@ class openfx(ConanFile):
 		self.cpp_info.components["Support"].libs = [i for i in libs if "OfxSupport" in i]
 		self.cpp_info.components["Support"].includedirs = ["include/Support", "include/Support/Plugins"]
 		self.cpp_info.components["Support"].requires = ["Api"]
+		# The libraries are built with OFX_SUPPORTS_OPENGLRENDER (the CMake
+		# default), which changes the layout of their classes: their users
+		# must be compiled with it too.
+		for component in ("HostSupport", "Support"):
+			self.cpp_info.components[component].defines = ["OFX_SUPPORTS_OPENGLRENDER"]
 		if self.options.build_examples:
 			# The packaged example plugins use these; consumers of the
 			# libraries alone (build_examples=False) need only expat.

@@ -15,6 +15,11 @@ if(NOT MSVC)
 endif()
 
 target_compile_features(OfxHost PUBLIC cxx_std_17)
+# OFX_SUPPORTS_OPENGLRENDER changes the layout of HostSupport's classes, so
+# the code that uses this library must be compiled with it too.
+if(OFX_SUPPORTS_OPENGLRENDER)
+	target_compile_definitions(OfxHost PUBLIC OFX_SUPPORTS_OPENGLRENDER)
+endif()
 # Conan's expat package defines expat::expat; CMake's FindEXPAT, which finds
 # an expat installed on the system, defines EXPAT::EXPAT.
 if(TARGET expat::expat)
