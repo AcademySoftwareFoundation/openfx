@@ -354,33 +354,21 @@ namespace OFX {
   }
 
 
-  void ParamInteractDescriptor::describeParam(OFX::PropertySet& paramProps)
-  {
-    _paramProps = &paramProps;
-    describe();
-    _paramProps = 0;
-  }
-
   void ParamInteractDescriptor::setInteractSizeAspect(double asp)
   {
-    if (_paramProps)
-      _paramProps->propSetDouble(kOfxParamPropInteractSizeAspect, asp, false);
+    _props->propSetDouble(kOfxParamPropInteractSizeAspect, asp, false);
   }
 
   void ParamInteractDescriptor::setInteractMinimumSize(int x, int y)
   {
-    if (_paramProps) {
-      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
-      _paramProps->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
-    }
+    _props->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
+    _props->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
   }
 
   void ParamInteractDescriptor::setInteractPreferredSize(int x, int y)
   {
-    if (_paramProps) {
-      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
-      _paramProps->propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
-    }
+    _props->propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
+    _props->propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
   }
 
   ParamInteract::ParamInteract(OfxInteractHandle handle, ImageEffect* effect):Interact(handle), _effect(effect)

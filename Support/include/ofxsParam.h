@@ -209,6 +209,12 @@ namespace OFX {
         bool getHostHasNativeOverlayHandle() const;
         
         void setUseHostNativeOverlayHandle(bool use);
+
+        /** @brief set the size hints for the param's custom interact, see setInteractDescriptor.
+            A host may ignore them. */
+        void setInteractSizeAspect(double aspect);
+        void setInteractMinimumSize(double x, double y);
+        void setInteractPreferredSize(int x, int y);
     };
 
     ////////////////////////////////////////////////////////////////////////////////
@@ -253,8 +259,7 @@ namespace OFX {
         /// @brief Set whether the param should appear on any undo stack
         void setCanUndo(bool v);
 
-        /** @brief give the param a custom interact. This takes ownership of desc and calls its
-            describe(), see ParamInteractDescriptor. */
+        /** @brief give the param a custom interact. This takes ownership of desc. */
         void setInteractDescriptor(ParamInteractDescriptor* desc);
     };
 
@@ -715,8 +720,7 @@ namespace OFX {
         
         void setIdentity();
         
-        /** @brief give the param a custom background interact. This takes ownership of desc and
-            calls its describe(), see ParamInteractDescriptor. */
+        /** @brief give the param a custom background interact. This takes ownership of desc. */
         void setInteractDescriptor( ParamInteractDescriptor* desc );
         
     };

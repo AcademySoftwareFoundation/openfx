@@ -154,6 +154,23 @@ namespace OFX {
     _paramProps.propSetInt(kOfxParamPropEnabled, v);
   }
 
+  void ParamDescriptor::setInteractSizeAspect(double aspect)
+  {
+    _paramProps.propSetDouble(kOfxParamPropInteractSizeAspect, aspect, false);
+  }
+
+  void ParamDescriptor::setInteractMinimumSize(double x, double y)
+  {
+    _paramProps.propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
+    _paramProps.propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
+  }
+
+  void ParamDescriptor::setInteractPreferredSize(int x, int y)
+  {
+    _paramProps.propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
+    _paramProps.propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
+  }
+
   /** @brief set the group param that is the parent of this one, default is to be ungrouped at the root level */
   void 
     ParamDescriptor::setParent(const GroupParamDescriptor &v)
@@ -243,7 +260,6 @@ namespace OFX {
     _interact.reset(desc);
     _paramProps.propSetPointer(kOfxParamPropInteractV1, (void*)desc->getMainEntry());
     desc->setParamName(getName());
-    desc->describeParam(_paramProps);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -1005,7 +1021,6 @@ namespace OFX {
     _interact.reset(desc);
     _paramProps.propSetPointer(kOfxParamPropParametricInteractBackground, (void*)desc->getMainEntry());
     desc->setParamName(getName());
-    desc->describeParam(_paramProps);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
