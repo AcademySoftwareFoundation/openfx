@@ -1,5 +1,12 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
+# The directory of this file, for add_ofx_plugin(). Inside a function,
+# CMAKE_CURRENT_LIST_DIR is the directory of the file that calls the function,
+# so record it here. (A cache variable, so that the function also finds it when
+# called from a directory that didn't include this file.)
+set(_OFX_CMAKE_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}" CACHE INTERNAL
+    "Directory of OpenFX.cmake")
+
 if(NOT PLUGIN_INSTALLDIR)
   if(APPLE)
     set(PLUGIN_INSTALLDIR "/Library/OFX/Plugins/OpenFX Examples")
@@ -48,12 +55,11 @@ function(add_ofx_plugin TARGET)
 
   # Locate the Info.plist template. In the OpenFX source tree it lives in
   # Examples/; in an installed/Conan package it sits next to this module
-  # (lib/cmake/). CMAKE_CURRENT_LIST_DIR is the directory of this module file,
-  # so this resolves correctly regardless of the consumer's CMAKE_SOURCE_DIR.
+  # (lib/cmake/). Both are found from the directory of this module file, so
+  # this resolves correctly regardless of the consumer's source directories.
   set(_ofx_info_plist "")
-  foreach(_dir "${CMAKE_CURRENT_LIST_DIR}"
-               "${CMAKE_CURRENT_LIST_DIR}/../Examples"
-               "${CMAKE_SOURCE_DIR}/Examples")
+  foreach(_dir "${_OFX_CMAKE_MODULE_DIR}"
+               "${_OFX_CMAKE_MODULE_DIR}/../Examples")
     if(EXISTS "${_dir}/Info.plist.in")
       set(_ofx_info_plist "${_dir}/Info.plist.in")
       break()
