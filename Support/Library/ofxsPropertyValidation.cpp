@@ -9,7 +9,6 @@ This file contains headers for classes that are used to validate property sets a
 
 #include "ofxsSupportPrivate.h"
 #include <stdarg.h>
-#include <cfloat>
 #ifdef OFX_SUPPORTS_OPENGLRENDER
 #include "ofxGPURender.h"
 #endif
@@ -330,9 +329,6 @@ namespace OFX {
       // string props with defaults that can be checked against
       PropertyDescription(kOfxPropType,                                OFX::eString,  1, eDescDefault, kOfxTypeImageEffectInstance, eDescFinished),
 
-      // int props with defaults that can be checked against
-      PropertyDescription(kOfxImageEffectInstancePropSequentialRender, OFX::eInt,     1, eDescDefault, 0, eDescFinished),
-
       // Pointer props with defaults that can be checked against
       PropertyDescription(kOfxPropInstanceData,                        OFX::ePointer, 1, eDescDefault, (void *)(0), eDescFinished),
       PropertyDescription(kOfxImageEffectPropPluginHandle,             OFX::ePointer, 1, eDescFinished),
@@ -342,6 +338,7 @@ namespace OFX {
 
       // int props with not defaults that can be checked against
       PropertyDescription(kOfxPropIsInteractive,                       OFX::eInt,     1, eDescFinished),
+      PropertyDescription(kOfxImageEffectInstancePropSequentialRender, OFX::eInt,     1, eDescFinished),
 
       // double props that can't be checked against for defaults
       PropertyDescription(kOfxImageEffectPropProjectSize,              OFX::eDouble,  2, eDescFinished),
@@ -748,10 +745,10 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 3, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescDefault, -DBL_MAX, -DBL_MAX, -DBL_MAX, eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescDefault, DBL_MAX, DBL_MAX, DBL_MAX, eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 3, eDescDefault, 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 3, eDescDefault, 1., 1., 1., eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 3, eDescFinished),
     };
 
     /** @brief properties for an RGBA colour param */
@@ -759,10 +756,10 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 4, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescDefault, -DBL_MAX, -DBL_MAX, -DBL_MAX, -DBL_MAX, eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescDefault, DBL_MAX, DBL_MAX, DBL_MAX, DBL_MAX, eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 4, eDescDefault, 0., 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 4, eDescDefault, 1., 1., 1., 1., eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 4, eDescFinished),
     };
 
     /** @brief properties for a boolean param */
