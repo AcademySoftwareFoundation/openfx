@@ -123,6 +123,9 @@ class openfx(ConanFile):
 		self.cpp_info.components["HostSupport"].libs = [i for i in libs if "OfxHost" in i]
 		self.cpp_info.components["HostSupport"].includedirs = ["include/HostSupport"]
 		self.cpp_info.components["HostSupport"].requires = ["Api", "expat::expat"]
+		if self.settings.os == "Linux":
+			# dlopen(), in libdl on glibc before 2.34
+			self.cpp_info.components["HostSupport"].system_libs = ["dl"]
 		self.cpp_info.components["Support"].libs = [i for i in libs if "OfxSupport" in i]
 		self.cpp_info.components["Support"].includedirs = ["include/Support", "include/Support/Plugins"]
 		self.cpp_info.components["Support"].requires = ["Api"]

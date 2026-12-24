@@ -27,6 +27,9 @@ if(TARGET expat::expat)
 else()
 	target_link_libraries(OfxHost PUBLIC EXPAT::EXPAT)
 endif()
+# ofxhBinary.cpp loads the plug-ins with dlopen(), which is in libdl on
+# glibc before 2.34 (CMAKE_DL_LIBS is empty where no library is needed).
+target_link_libraries(OfxHost PUBLIC ${CMAKE_DL_LIBS})
 
 target_include_directories(OfxHost PUBLIC
 	${OFX_HEADER_DIR}
