@@ -194,10 +194,15 @@ namespace OFX {
       off_t _fileSize;                ///< file size last time we check, used for caching
       bool _binaryChanged;            ///< whether the timestamp/filesize in this cache is different from that in the actual binary
       bool _declinedHost;             ///< whether OfxSetHost returned kOfxStatFailed when the binary was last loaded
+      bool _cacheOutdated;            ///< whether the cache listed a plugin that the binary doesn't have for this host
 
       /// take a reference to the binary. If this loads it, call its OfxSetHost, if it has one,
       /// which must come before any call to its other functions.
       void ref(OFX::Host::Host *host);
+
+      /// get a plugin from the loaded binary, or NULL if the binary doesn't have it for this
+      /// host: OfxSetHost may change which plugins there are, and so their indices
+      OfxPlugin *findPlugin(const Plugin &p);
 
     public :
 
@@ -211,6 +216,7 @@ namespace OFX {
         , _fileSize(size)
         , _binaryChanged(false)
         , _declinedHost(false)
+        , _cacheOutdated(false)
       {
         if (isInvalid()) {
           return;
@@ -229,6 +235,7 @@ namespace OFX {
         , _bundlePath(bundlePath)
         , _binaryChanged(false)
         , _declinedHost(false)
+        , _cacheOutdated(false)
       {
         loadPluginInfo(cache);
       }
@@ -257,9 +264,9 @@ namespace OFX {
         return _binaryChanged;
       }
 
-      /// did the binary say, when it was last loaded, that it isn't for this host?
-      bool hasDeclinedHost() const {
-        return _declinedHost;
+      /// did the cache list a plugin that the binary turned out not to have for this host?
+      bool isCacheOutdated() const {
+        return _cacheOutdated;
       }
 
       bool isLoaded() const {

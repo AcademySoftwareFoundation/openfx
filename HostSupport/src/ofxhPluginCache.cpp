@@ -138,6 +138,19 @@ void PluginBinary::loadPluginInfo(PluginCache *cache) {
   }
 }
 
+OfxPlugin *PluginBinary::findPlugin(const Plugin &p) {
+  int (*getNo)(void) = (int(*)()) _binary.findSymbol("OfxGetNumberOfPlugins");
+  OfxPlugin* (*getPlug)(int) = (OfxPlugin*(*)(int)) _binary.findSymbol("OfxGetPlugin");
+  if (_declinedHost || !getNo || !getPlug || p.getIndex() >= getNo()) {
+    return 0;
+  }
+  OfxPlugin *op = getPlug(p.getIndex());
+  const bool same = op && p.getRawIdentifier() == op->pluginIdentifier
+    && p.getVersionMajor() == int(op->pluginVersionMajor)
+    && p.getVersionMinor() == int(op->pluginVersionMinor);
+  return same ? op : 0;
+}
+
 PluginBinary::~PluginBinary() {
   std::vector<Plugin*>::iterator i = _plugins.begin();
   while (i != _plugins.end()) {
@@ -156,18 +169,13 @@ PluginHandle::PluginHandle(Plugin *p, OFX::Host::Host *host)
 {
   _b = p->getBinary();
   _b->ref(host);
-  _op = 0;
-  if (_b->_declinedHost) {
-    // the cache was read from a file that lists the binary's plug-ins
+  _op = _b->findPlugin(*p);
+  if (_op) {
+    _op->setHost(host->getHandle());
+  } else {
+    // the cache was read from a file that lists a plug-in the binary doesn't have for this host
+    _b->_cacheOutdated = true;
     PluginCache::getPluginCache()->setDirty();
-    return;
-  }
-  OfxPlugin* (*getPlug)(int) = (OfxPlugin*(*)(int)) _b->_binary.findSymbol("OfxGetPlugin");
-  if (getPlug) {
-    _op = getPlug(p->getIndex());
-    if (_op) {         
-      _op->setHost(host->getHandle());
-    }
   }
 }
 
@@ -669,8 +677,10 @@ void PluginCache::writePluginCache(std::ostream &os) const {
   os << "<cache version=\"" << _cacheVersion << "\">\n";
   for (std::list<PluginBinary *>::const_iterator i=_binaries.begin();i!=_binaries.end();i++) {
     PluginBinary *b = *i;
-    // write a binary that declined the host without plug-ins, even if they were read from the cache
-    const int nPlugins = b->hasDeclinedHost() ? 0 : b->getNPlugins();
+    if (b->isCacheOutdated()) {
+      // leave it out, so that the next scan loads it and asks it for its plug-ins
+      continue;
+    }
     os << "<bundle>\n";
     os << "  <binary " 
        << XML::attribute("bundle_path", b->getBundlePath()) 
@@ -678,7 +688,7 @@ void PluginCache::writePluginCache(std::ostream &os) const {
        << XML::attribute("mtime", int(b->getFileModificationTime()))
        << XML::attribute("size", int(b->getFileSize())) << "/>\n";
     
-    for (int j=0;j<nPlugins;j++) {
+    for (int j=0;j<b->getNPlugins();j++) {
       Plugin *p = &b->getPlugin(j);
       
       
