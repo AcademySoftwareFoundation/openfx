@@ -15,7 +15,13 @@ if(NOT MSVC)
 endif()
 
 target_compile_features(OfxHost PUBLIC cxx_std_17)
-target_link_libraries(OfxHost PUBLIC expat::expat)
+# Conan's expat package defines expat::expat; CMake's FindEXPAT, which finds
+# an expat installed on the system, defines EXPAT::EXPAT.
+if(TARGET expat::expat)
+	target_link_libraries(OfxHost PUBLIC expat::expat)
+else()
+	target_link_libraries(OfxHost PUBLIC EXPAT::EXPAT)
+endif()
 
 target_include_directories(OfxHost PUBLIC
 	${OFX_HEADER_DIR}
