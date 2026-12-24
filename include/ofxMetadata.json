@@ -3206,6 +3206,11 @@
           "hostOptional": true
         },
         {
+          "name": "kOfxImageEffectPropMetalTextureSupported",
+          "write": "all",
+          "hostOptional": true
+        },
+        {
           "name": "kOfxImageEffectPropOpenCLRenderSupported",
           "write": "all",
           "hostOptional": true

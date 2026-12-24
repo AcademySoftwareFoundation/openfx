@@ -1356,6 +1356,23 @@ public:
         return *this;
     }
 
+    // kOfxImageEffectPropMetalTextureSupported (optional)
+    CStringView metalTextureSupported() const {
+        return props_.get<PropId::OfxImageEffectPropMetalTextureSupported>();
+    }
+
+    EffectInstance& setMetalTextureSupported(StringArg value) {
+        props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value.c_str());
+        return *this;
+    }
+
+    // The same from a bool, as "true" or "false"
+    template <class Bool, std::enable_if_t<std::is_same_v<Bool, bool>, int> = 0>
+    EffectInstance& setMetalTextureSupported(Bool value) {
+        props_.set<PropId::OfxImageEffectPropMetalTextureSupported>(value ? "true" : "false");
+        return *this;
+    }
+
     // kOfxImageEffectPropOpenCLRenderSupported (optional)
     CStringView openCLRenderSupported() const {
         return props_.get<PropId::OfxImageEffectPropOpenCLRenderSupported>();

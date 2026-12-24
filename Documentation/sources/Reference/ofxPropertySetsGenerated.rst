@@ -168,6 +168,7 @@ These property sets represent collections of properties associated with various 
 - :ref:`OfxImageEffectPropDisplayColourspace <prop_OfxImageEffectPropDisplayColourspace>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropDisplayColourspace`)
 - :ref:`OfxImageEffectPropFrameRate <prop_OfxImageEffectPropFrameRate>` - Type: double, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropFrameRate`)
 - :ref:`OfxImageEffectPropMetalRenderSupported <prop_OfxImageEffectPropMetalRenderSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropMetalRenderSupported`)
+- :ref:`OfxImageEffectPropMetalTextureSupported <prop_OfxImageEffectPropMetalTextureSupported>` - Type: enum, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropMetalTextureSupported`)
 - :ref:`OfxImageEffectPropOCIOConfig <prop_OfxImageEffectPropOCIOConfig>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOCIOConfig`)
 - :ref:`OfxImageEffectPropOCIODisplay <prop_OfxImageEffectPropOCIODisplay>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOCIODisplay`)
 - :ref:`OfxImageEffectPropOCIOView <prop_OfxImageEffectPropOCIOView>` - Type: string, Dimension: 1 (doc: :c:macro:`kOfxImageEffectPropOCIOView`)

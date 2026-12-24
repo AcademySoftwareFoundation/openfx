@@ -2276,6 +2276,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropCudaRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropCudaStreamSupported | write=all, host_optional=true
       - OfxImageEffectPropMetalRenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropMetalTextureSupported | write=all, host_optional=true
       - OfxImageEffectPropOpenCLRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
