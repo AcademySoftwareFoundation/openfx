@@ -130,9 +130,9 @@ These are the list of actions passed to an image effect plugin's main function. 
  clip at the given time,
  -  transition context - defaults to the union of the RoDs of the
  'SourceFrom' and 'SourceTo' input clips at the given time,
- -  general context - defaults to the union of the RoDs of all the non
- optional input clips and the 'Source' input clip (if it exists and it
- is connected) at the given time, if none exist, then it is the
+ -  general context - defaults to the union of the RoDs of all the connected
+ non optional input clips and the 'Source' input clip (if it exists and it
+ is connected) at the given time; if none is connected, then it is the
  project window
  -  retimer context - defaults to the union of the RoD of the 'Source'
  input clip at the frame directly preceding the value of the
@@ -212,8 +212,9 @@ These are the list of actions passed to an image effect plugin's main function. 
 
  The default is:
 
- -  the union of all the frame ranges of the non optional input clips,
- -  infinite if there are no non optional input clips.
+ -  the union of all the frame ranges of the connected non optional input
+ clips,
+ -  infinite if no non optional input clip is connected.
 
  @param  handle handle to the instance, cast to an \ref OfxImageEffectHandle
  @param  inArgs is redundant and is null
