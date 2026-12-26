@@ -349,6 +349,22 @@ TEST_CASE(an_instance_copies_the_descriptors_clips_and_parameters) {
   CHECK(instance.props().getDouble(kOfxImageEffectPropProjectSize, 0) == 32.0);
 }
 
+TEST_CASE(an_instance_keeps_the_plugins_sequential_render_request) {
+  tests::Effect effect;
+  plugin::ImageEffect wrapper(effect.handle(), effect.suites);
+  defineFilterClips(wrapper);
+  effect.contextDescriptor->props().set(kOfxImageEffectInstancePropSequentialRender, 0, 1);
+  tests::Instance instance(*effect.contextDescriptor);
+  instance.create();
+  CHECK(instance.sequentialRenderRequest() == 1);
+
+  // The plugin may change it on the instance.
+  plugin::propsets::EffectInstance props(instance.props().handle(),
+                                         host::PropertySet::hostSuite());
+  props.setSequentialRender(2);
+  CHECK(instance.sequentialRenderRequest() == 2);
+}
+
 TEST_CASE(an_instance_answers_the_actions_the_plugin_declines) {
   tests::Effect effect;
   plugin::ImageEffect wrapper(effect.handle(), effect.suites);

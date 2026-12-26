@@ -967,7 +967,7 @@ public:
         return props_.get<PropId::OfxImageEffectPropCPURenderSupported>();
     }
 
-    // kOfxImageEffectInstancePropSequentialRender
+    // kOfxImageEffectInstancePropSequentialRender (optional)
     int sequentialRender() const {
         return props_.get<PropId::OfxImageEffectInstancePropSequentialRender>();
     }

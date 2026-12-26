@@ -726,7 +726,6 @@ struct InstanceProject {
   double pixelAspectRatio = 1.0;
   double frameRate = 25.0;
   double duration = 1.0;
-  bool sequentialRender = false;
   bool interactive = false;
 };
 
@@ -897,12 +896,12 @@ class EffectInstance : public EffectBase {
   // nothing changes.
   bool frameVarying() const { return frameVarying_; }
 
-  // What the plugin asked for in Describe (kOfxImageEffectInstancePropSequentialRender):
-  // 0 if it doesn't care, 1 if it must be rendered in frame order to be
-  // correct, or 2 if it prefers to be. The host writes its own value onto the
-  // instance, so the plugin's request is read from the descriptor.
+  // What the plugin asked for (kOfxImageEffectInstancePropSequentialRender): 0
+  // if it doesn't care, 1 if it must be rendered in frame order to be correct,
+  // or 2 if it prefers to be. An instance has the value set in Describe until
+  // the plugin sets another on the instance.
   int sequentialRenderRequest() const {
-    return desc_.props().getInt(kOfxImageEffectInstancePropSequentialRender, 0, 0);
+    return props_.getInt(kOfxImageEffectInstancePropSequentialRender, 0, 0);
   }
 
   // The effect's region of definition: what the plugin returns, or else the
@@ -1113,7 +1112,6 @@ inline EffectInstance::EffectInstance(const EffectDescriptor& contextDescriptor,
       .setProjectExtent(project.extent)
       .setProjectPixelAspectRatio(project.pixelAspectRatio)
       .setEffectDuration(project.duration)
-      .setSequentialRender(project.sequentialRender)
       .setFrameRate(project.frameRate)
       .setIsInteractive(project.interactive);
 

@@ -889,6 +889,10 @@ However if a host caches output, any frame frame generated in random temporal or
 
 In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag to indicate its sequential render status.
 
+A host sets this property on the host descriptor to say what it supports. A plugin that needs or prefers sequential rendering sets it on the effect instance, for example in ::kOfxActionCreateInstance. It should also set the same value on the effect descriptor in ::kOfxActionDescribe, for historical reasons: this was a descriptor property before it moved to the instance, and some hosts still read it only from the descriptor. In such a host, an effect cannot request sequential rendering dynamically, based on its parameter values or other context. Even a host that reads the instance's value may not notice a change made after ::kOfxActionCreateInstance.
+
+A host should provide this property on the host descriptor, the effect descriptor and the effect instance, but some hosts do not. A plugin should treat a missing value on the host descriptor as 0, and should not fail if it cannot set the property.
+
    - Valid Values -
      - 0 - for a plugin, indicates that a plugin does not need to be sequentially rendered to be correct, for a host, indicates that it cannot ever guarantee sequential rendering,
      - 1 - for a plugin, indicates that it needs to be sequentially rendered to be correct, for a host, indicates that it can always support sequential rendering of plugins that are sequentially rendered,
@@ -2249,7 +2253,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropMetalRenderSupported | host_optional=true
       - OfxImageEffectPropOpenCLRenderSupported | host_optional=true
       - OfxImageEffectPropCPURenderSupported | host_optional=true
-      - OfxImageEffectInstancePropSequentialRender
+      - OfxImageEffectInstancePropSequentialRender | host_optional=true
       - OfxPluginPropFilePath | write=host
       - OfxOpenGLPropPixelDepth | host_optional=true
       - OfxImageEffectPluginPropOverlayInteractV2
@@ -2269,7 +2273,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropProjectExtent
       - OfxImageEffectPropPixelAspectRatio
       - OfxImageEffectInstancePropEffectDuration
-      - OfxImageEffectInstancePropSequentialRender | optional
+      - OfxImageEffectInstancePropSequentialRender | write=all, host_optional=true
       - OfxImageEffectPropSupportsTiles | write=all
       - OfxImageEffectPropOpenGLRenderSupported | write=all
       - OfxImageEffectPropCPURenderSupported | write=all, host_optional=true

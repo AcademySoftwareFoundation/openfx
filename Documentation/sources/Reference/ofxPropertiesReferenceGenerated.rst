@@ -1542,7 +1542,7 @@ Integer Properties
 - **C #define**: :c:macro:`kOfxImageEffectInstancePropSequentialRender`
 - **Type**: int
 - **Dimension**: 1
-- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (host), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
+- **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin), :ref:`EffectInstance <propset_EffectInstance>` (all), :ref:`ImageEffectHost <propset_ImageEffectHost>` (host)
 - **Default**: ``0``
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectInstancePropSequentialRender`.
 

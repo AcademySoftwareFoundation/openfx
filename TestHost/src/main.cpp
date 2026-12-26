@@ -1165,7 +1165,6 @@ int run(Options o) {
   project.colourspaceOnConnect = o.colourspaceOnConnect;
   project.firstFrame = range.min;
   project.frames = frameCount;
-  project.sequential = o.frames.has_value();
   openfx::host::Timeline& timeline = openfx::host::timeline();
   timeline.first = range.min;
   timeline.last = range.max;

@@ -1049,7 +1049,7 @@ public:
         return *this;
     }
 
-    // kOfxImageEffectInstancePropSequentialRender
+    // kOfxImageEffectInstancePropSequentialRender (optional)
     int sequentialRender() const {
         return props_.get<PropId::OfxImageEffectInstancePropSequentialRender>();
     }
@@ -1256,6 +1256,11 @@ public:
     // kOfxImageEffectInstancePropSequentialRender (optional)
     int sequentialRender() const {
         return props_.get<PropId::OfxImageEffectInstancePropSequentialRender>();
+    }
+
+    EffectInstance& setSequentialRender(int value) {
+        props_.set<PropId::OfxImageEffectInstancePropSequentialRender>(value);
+        return *this;
     }
 
     // kOfxImageEffectPropSupportsTiles

@@ -137,9 +137,6 @@ struct Project {
   double frameRate = 24.0;
   double firstFrame = 0;
   int frames = 1;
-  // Whether this run renders a sequence in frame order, which is what the
-  // instance tells a plugin through kOfxImageEffectInstancePropSequentialRender.
-  bool sequential = false;
   // Bottom-left of the project sub-window (kOfxImageEffectPropProjectOffset).
   int originX = 0;
   int originY = 0;

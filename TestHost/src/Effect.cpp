@@ -89,7 +89,6 @@ openfx::host::InstanceProject instanceProject(const Project& p) {
   ip.extent = {std::max(w, ox + w), std::max(h, oy + h)};
   ip.frameRate = p.frameRate;
   ip.duration = p.frames;
-  ip.sequentialRender = p.sequential;
   return ip;
 }
 
