@@ -1117,7 +1117,7 @@ namespace OFX {
 
     /** @brief The get RoD action. 
 
-    If the effect wants change the rod from the default value (which is the union of RoD's of all input clips)
+    If the effect wants change the rod from the default value (which depends on the context, see kOfxImageEffectActionGetRegionOfDefinition)
     it should set the \em rod argument and return true.
 
     This is all in canonical coordinates.
@@ -1166,7 +1166,7 @@ namespace OFX {
 
     /** @brief what is the time domain of this effect, valid only in the general context
 
-    return true is range was set, otherwise the default (the union of the time domain of all input clips) is used
+    return true is range was set, otherwise the default (the union of the frame ranges of the connected non optional input clips) is used
     */
     virtual bool getTimeDomain(OfxRangeD &range);
 

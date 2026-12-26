@@ -221,6 +221,33 @@ namespace OFX {
         return false;
       }
 
+      /// Give each option that has no order the default, its index, so that a plug-in may set
+      /// the order of only some options. Call this when the options or the order change, with the
+      /// name and single arguments of NotifyHook::notify.
+      static void completeChoiceOrder(Property::Set &props, const std::string &name, bool single)
+      {
+        const size_t nOptions = props.getDimension(kOfxParamPropChoiceOption);
+        const size_t nOrders = props.getDimension(kOfxParamPropChoiceOrder);
+        std::vector<int> order(nOrders);
+        props.getIntPropertyN(kOfxParamPropChoiceOrder, order.data(), (int)nOrders);
+
+        // a reset, or a new list of options, leaves no order for options that no longer exist
+        if (name == kOfxParamPropChoiceOption && !single && nOrders > nOptions) {
+          order.resize(nOptions);
+        }
+        while (order.size() < nOptions) {
+          order.push_back((int)order.size());
+        }
+        if (order.size() != nOrders) {
+          props.setIntPropertyN(kOfxParamPropChoiceOrder, order.data(), (int)order.size());
+        }
+      }
+
+      void Descriptor::notify(const std::string &name, bool single, int /*num*/)
+      {
+        completeChoiceOrder(_properties, name, single);
+      }
+
       /// make a parameter, with the given type and name
       Descriptor::Descriptor(const std::string &type, 
                              const std::string &name) : Base(name, type)
@@ -264,6 +291,7 @@ namespace OFX {
 
         static const Property::PropSpec allChoice[] = {
           { kOfxParamPropChoiceOption,    Property::eString,    0,    false,    "" },
+          { kOfxParamPropChoiceOrder,     Property::eInt,       0,    false,    "" }, // see completeChoiceOrder
           Property::propSpecEnd
         };
 
@@ -310,6 +338,8 @@ namespace OFX {
 
         if (type == kOfxParamTypeChoice) {
           _properties.addProperties(allChoice);
+          _properties.addNotifyHook(kOfxParamPropChoiceOption, this);
+          _properties.addNotifyHook(kOfxParamPropChoiceOrder, this);
         }
 
         if (type == kOfxParamTypeCustom) {
@@ -729,6 +759,7 @@ namespace OFX {
         : Instance(descriptor,instance)
       {
         _properties.addNotifyHook(kOfxParamPropChoiceOption, this);
+        _properties.addNotifyHook(kOfxParamPropChoiceOrder, this);
       }
 
       // callback which should set option as appropriate
@@ -786,6 +817,9 @@ namespace OFX {
       void ChoiceInstance::notify(const std::string &name, bool single, int num)
       {
         Instance::notify(name, single, num);
+        if (name == kOfxParamPropChoiceOption || name == kOfxParamPropChoiceOrder) {
+          completeChoiceOrder(_properties, name, single);
+        }
         if (name == kOfxParamPropChoiceOption) {
           setOption(num);
         }
