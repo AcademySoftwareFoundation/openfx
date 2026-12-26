@@ -76,21 +76,21 @@ TEST_CASE(metadata_indexes_the_definitions_by_property_id) {
 TEST_CASE(metadata_lists_the_properties_of_a_property_set) {
   const auto clip = openfx::prop_sets.find("ClipDescriptor");
   CHECK(clip != openfx::prop_sets.end());
-  bool foundName = false;
+  bool foundLabel = false;
   for (const openfx::Prop& prop : clip->second)
-    if (std::string_view(prop.name) == kOfxPropName) {
-      foundName = true;
+    if (std::string_view(prop.name) == kOfxPropLabel) {
+      foundLabel = true;
       CHECK(prop.plugin_write);
       CHECK(!prop.host_write);
-      CHECK(&prop.def == &openfx::prop_defs[PropId::OfxPropName]);
+      CHECK(&prop.def == &openfx::prop_defs[PropId::OfxPropLabel]);
     }
-  CHECK(foundName);
+  CHECK(foundLabel);
 
   // The same property is the host's to write on a clip instance.
   const auto instance = openfx::prop_sets.find("ClipInstance");
   CHECK(instance != openfx::prop_sets.end());
   for (const openfx::Prop& prop : instance->second)
-    if (std::string_view(prop.name) == kOfxPropName) {
+    if (std::string_view(prop.name) == kOfxPropLabel) {
       CHECK(prop.host_write);
       CHECK(!prop.plugin_write);
     }

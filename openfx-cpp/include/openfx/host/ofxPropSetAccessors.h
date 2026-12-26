@@ -224,9 +224,19 @@ public:
         return props_.get<PropId::OfxPropType>();
     }
 
+    ClipDescriptor& setType(StringArg value) {
+        props_.set<PropId::OfxPropType>(value.c_str());
+        return *this;
+    }
+
     // kOfxPropName
     CStringView name() const {
         return props_.get<PropId::OfxPropName>();
+    }
+
+    ClipDescriptor& setName(StringArg value) {
+        props_.set<PropId::OfxPropName>(value.c_str());
+        return *this;
     }
 
     // kOfxPropLabel
@@ -765,6 +775,11 @@ public:
     // kOfxPropType
     CStringView type() const {
         return props_.get<PropId::OfxPropType>();
+    }
+
+    EffectDescriptor& setType(StringArg value) {
+        props_.set<PropId::OfxPropType>(value.c_str());
+        return *this;
     }
 
     // kOfxPropLabel

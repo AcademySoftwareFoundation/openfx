@@ -2807,11 +2807,11 @@
       "props": [
         {
           "name": "kOfxPropType",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxPropName",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxPropLabel",
@@ -2974,7 +2974,7 @@
       "props": [
         {
           "name": "kOfxPropType",
-          "write": "plugin"
+          "write": "host"
         },
         {
           "name": "kOfxPropLabel",

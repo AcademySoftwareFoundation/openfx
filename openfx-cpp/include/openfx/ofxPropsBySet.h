@@ -93,8 +93,8 @@ struct SortedTable {
 // The properties of each property set
 namespace set_props {
 inline constexpr Prop ClipDescriptor[] = {
-  { "OfxPropType", prop_defs[PropId::OfxPropType], 1, false, true, false },
-  { "OfxPropName", prop_defs[PropId::OfxPropName], 1, false, true, false },
+  { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
+  { "OfxPropName", prop_defs[PropId::OfxPropName], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },
   { "OfxPropShortLabel", prop_defs[PropId::OfxPropShortLabel], 1, false, true, false },
   { "OfxPropLongLabel", prop_defs[PropId::OfxPropLongLabel], 1, false, true, false },
@@ -133,7 +133,7 @@ inline constexpr Prop ClipInstance[] = {
   { "OfxImageClipPropContinuousSamples", prop_defs[PropId::OfxImageClipPropContinuousSamples], 1, true, false, false },
   { "kOfxImageClipPropDisplayTimeOffset", prop_defs[PropId::OfxImageClipPropDisplayTimeOffset], 1, true, false, true } };
 inline constexpr Prop EffectDescriptor[] = {
-  { "OfxPropType", prop_defs[PropId::OfxPropType], 1, false, true, false },
+  { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },
   { "OfxPropShortLabel", prop_defs[PropId::OfxPropShortLabel], 1, false, true, false },
   { "OfxPropLongLabel", prop_defs[PropId::OfxPropLongLabel], 1, false, true, false },

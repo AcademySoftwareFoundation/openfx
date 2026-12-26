@@ -2219,7 +2219,7 @@ They range from 1000 until 1999
 /** @propset EffectDescriptor
     write: plugin
     props:
-      - OfxPropType
+      - OfxPropType | write=host
       - OfxPropLabel
       - OfxPropShortLabel
       - OfxPropLongLabel
@@ -2292,8 +2292,8 @@ They range from 1000 until 1999
 /** @propset ClipDescriptor
     write: plugin
     props:
-      - OfxPropType
-      - OfxPropName
+      - OfxPropType | write=host
+      - OfxPropName | write=host
       - OfxPropLabel
       - OfxPropShortLabel
       - OfxPropLongLabel
