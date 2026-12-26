@@ -1105,8 +1105,14 @@ namespace OFX {
           if(clip) {
             Param::DoubleInstance *param = dynamic_cast<Param::DoubleInstance *>(getParam(kOfxImageEffectRetimerParamName));
             if(param) {
-              rod = clip->getRegionOfDefinition(floor(time));
-              rod = Union(rod, clip->getRegionOfDefinition(floor(time) + 1));
+              // the frames on either side of SourceTime
+              double sourceTime;
+              OfxStatus stat = param->get(time, sourceTime);
+              if(stat != kOfxStatOK)
+                throw Property::Exception(stat);
+              double before = floor(sourceTime);
+              rod = clip->getRegionOfDefinition(before);
+              rod = Union(rod, clip->getRegionOfDefinition(before + 1));
             } else {
                 throw Property::Exception(kOfxStatFailed);
             }
