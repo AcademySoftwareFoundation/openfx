@@ -214,8 +214,14 @@ namespace OFX {
   public:
     ParamInteractDescriptor():InteractDescriptor(){}
     virtual ~ParamInteractDescriptor() {}
+    /** @brief The size hints are properties of the parameter, so set them with the setters of
+        the same names on its ParamDescriptor. These set them on the interact, where a host
+        doesn't look for them. */
+    [[deprecated("use ParamDescriptor::setInteractSizeAspect")]]
     void setInteractSizeAspect(double asp);
+    [[deprecated("use ParamDescriptor::setInteractMinimumSize")]]
     void setInteractMinimumSize(int x, int y);
+    [[deprecated("use ParamDescriptor::setInteractPreferredSize")]]
     void setInteractPreferredSize(int x, int y);
     virtual void setParamName(const std::string& pName) { _paramName = pName; }
   protected:
@@ -226,13 +232,22 @@ namespace OFX {
   {
   public:
     ParamInteract(OfxInteractHandle handle, ImageEffect* effect);
+    ParamInteract(OfxInteractHandle handle, ImageEffect* effect,
+                  const std::string& paramName);
     virtual ~ParamInteract() {}
+    /** @brief These are properties of the parameter, so they are all 0 if this interact was
+        constructed without its parameter's name. The first three are the size hints; the
+        last is the size the host gives the interact. */
     double getInteractSizeAspect() const;
     OfxPointI getInteractMinimumSize() const;
     OfxPointI getInteractPreferredSize() const;
     OfxPointI getInteractSize() const;
   protected:
     ImageEffect* _effect;
+    std::string _paramName;
+  private:
+    /** @brief the properties of the interact's parameter, or null without its name */
+    const PropertySet* getParamProps() const;
   };
 
   namespace Private

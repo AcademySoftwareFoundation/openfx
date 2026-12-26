@@ -68,12 +68,13 @@ namespace OFX {
   }
 
   /** @brief, resets the property to it's default value */
-  void PropertySet::propReset(const char* property)
+  void PropertySet::propReset(const char* property, bool throwOnFailure)
   {
     assert(_propHandle != 0);
     OfxStatus stat = gPropSuite->propReset(_propHandle, property);
     Log::error(stat != kOfxStatOK, "Failed on resetting property %s to its defaults, host returned status %s.", property, mapStatusToString(stat));
-    throwPropertyException(stat, property); 
+    if(throwOnFailure)
+      throwPropertyException(stat, property);
 
     if(_gPropLogging > 0) Log::print("Reset property %s.",  property);
   }

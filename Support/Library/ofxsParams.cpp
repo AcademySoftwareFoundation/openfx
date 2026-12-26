@@ -154,6 +154,23 @@ namespace OFX {
     _paramProps.propSetInt(kOfxParamPropEnabled, v);
   }
 
+  void ParamDescriptor::setInteractSizeAspect(double aspect)
+  {
+    _paramProps.propSetDouble(kOfxParamPropInteractSizeAspect, aspect, false);
+  }
+
+  void ParamDescriptor::setInteractMinimumSize(double x, double y)
+  {
+    _paramProps.propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
+    _paramProps.propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
+  }
+
+  void ParamDescriptor::setInteractPreferredSize(int x, int y)
+  {
+    _paramProps.propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
+    _paramProps.propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
+  }
+
   /** @brief set the group param that is the parent of this one, default is to be ungrouped at the root level */
   void 
     ParamDescriptor::setParent(const GroupParamDescriptor &v)
@@ -781,6 +798,8 @@ namespace OFX {
   void ChoiceParamDescriptor::resetOptions(void)
   {
     _paramProps.propReset(kOfxParamPropChoiceOption);
+    // Host may not support this prop (added in 1.5); continue without it.
+    _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -827,6 +846,8 @@ namespace OFX {
   {
       _paramProps.propReset(kOfxParamPropChoiceEnum);
       _paramProps.propReset(kOfxParamPropChoiceOption);
+      // Host may not support this prop (added in 1.5); continue without it.
+      _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -2496,9 +2517,9 @@ namespace OFX {
         _paramProps.propSetString(kOfxParamPropHint, hint);
       }
     }
-    if (order >= 0) {
+    if (order != INT_MIN) {
       // Host may not support this prop (added in 1.5); continue without it.
-      _paramProps.propSetInt(kOfxParamPropChoiceOrder, order, false);
+      _paramProps.propSetInt(kOfxParamPropChoiceOrder, order, nCurrentValues, false);
     }
   }
 
@@ -2512,6 +2533,8 @@ namespace OFX {
   void ChoiceParam::resetOptions(void)
   {
     _paramProps.propReset(kOfxParamPropChoiceOption);
+    // Host may not support this prop (added in 1.5); continue without it.
+    _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////
@@ -2593,6 +2616,8 @@ namespace OFX {
   {
       _paramProps.propReset(kOfxParamPropChoiceEnum);
       _paramProps.propReset(kOfxParamPropChoiceOption);
+      // Host may not support this prop (added in 1.5); continue without it.
+      _paramProps.propReset(kOfxParamPropChoiceOrder, false);
   }
 
   ////////////////////////////////////////////////////////////////////////////////

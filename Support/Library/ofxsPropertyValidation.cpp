@@ -220,25 +220,6 @@ namespace OFX {
       va_end(argp);
     }
 
-    /** @brief destructor */
-    PropertySetDescription::~PropertySetDescription()
-    {
-      int nToDelete  = (int)_deleteThese.size();
-      for(int i = 0; i < nToDelete; i++) {
-        delete _deleteThese[i];
-      }
-    }
-
-    /** @brief Add more properties into the property vector */
-    void
-      PropertySetDescription::addProperty(PropertyDescription *desc,
-      bool deleteOnDestruction)
-    {
-      _descriptions.push_back(desc);
-      if(deleteOnDestruction)
-        _deleteThese.push_back(desc);
-    }
-
     /** @brief Validate all the properties in the set */
     void
       PropertySetDescription::validate(PropertySet &propSet, 
@@ -316,11 +297,11 @@ namespace OFX {
 
       // string props with defaults that can be checked against
       PropertyDescription(kOfxPropType,                             OFX::eString, 1, eDescDefault, kOfxTypeImageEffect, eDescFinished),
-      PropertyDescription(kOfxImageEffectPluginRenderThreadSafety,  OFX::eString, 1, eDescDefault, kOfxImageEffectRenderFullySafe, eDescFinished),
+      PropertyDescription(kOfxImageEffectPluginRenderThreadSafety,  OFX::eString, 1, eDescDefault, kOfxImageEffectRenderInstanceSafe, eDescFinished),
 
       // int props with defaults that can be checked against
       PropertyDescription(kOfxImageEffectPluginPropSingleInstance,         OFX::eInt, 1, eDescDefault, 0, eDescFinished),
-      PropertyDescription(kOfxImageEffectPluginPropHostFrameThreading,     OFX::eInt, 1, eDescDefault, 0, eDescFinished),
+      PropertyDescription(kOfxImageEffectPluginPropHostFrameThreading,     OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropSupportsMultiResolution,      OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropSupportsTiles,                OFX::eInt, 1, eDescDefault, 1, eDescFinished),
       PropertyDescription(kOfxImageEffectPropTemporalClipAccess,           OFX::eInt, 1, eDescDefault, 0, eDescFinished),
@@ -348,9 +329,6 @@ namespace OFX {
       // string props with defaults that can be checked against
       PropertyDescription(kOfxPropType,                                OFX::eString,  1, eDescDefault, kOfxTypeImageEffectInstance, eDescFinished),
 
-      // int props with defaults that can be checked against
-      PropertyDescription(kOfxImageEffectInstancePropSequentialRender, OFX::eInt,     1, eDescDefault, 0, eDescFinished),
-
       // Pointer props with defaults that can be checked against
       PropertyDescription(kOfxPropInstanceData,                        OFX::ePointer, 1, eDescDefault, (void *)(0), eDescFinished),
       PropertyDescription(kOfxImageEffectPropPluginHandle,             OFX::ePointer, 1, eDescFinished),
@@ -360,6 +338,7 @@ namespace OFX {
 
       // int props with not defaults that can be checked against
       PropertyDescription(kOfxPropIsInteractive,                       OFX::eInt,     1, eDescFinished),
+      PropertyDescription(kOfxImageEffectInstancePropSequentialRender, OFX::eInt,     1, eDescFinished),
 
       // double props that can't be checked against for defaults
       PropertyDescription(kOfxImageEffectPropProjectSize,              OFX::eDouble,  2, eDescFinished),
@@ -726,7 +705,7 @@ namespace OFX {
       PropertyDescription(kOfxParamPropInteractV1,           OFX::ePointer,1, eDescDefault, (void *)(0), eDescFinished),
       PropertyDescription(kOfxParamPropInteractSize,         OFX::eDouble, 2, eDescFinished),
       PropertyDescription(kOfxParamPropInteractSizeAspect,   OFX::eDouble, 1, eDescDefault, 1.0, eDescFinished),
-      PropertyDescription(kOfxParamPropInteractMinimumSize,  OFX::eDouble, 2, eDescDefault, 10, 10, eDescFinished),
+      PropertyDescription(kOfxParamPropInteractMinimumSize,  OFX::eDouble, 2, eDescDefault, 10., 10., eDescFinished),
       PropertyDescription(kOfxParamPropInteractPreferedSize, OFX::eInt,    2, eDescDefault, 10, 10, eDescFinished),
     };
 
@@ -766,11 +745,10 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 3, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescDefault, 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescDefault, 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 3, eDescDefault, 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 3, eDescDefault, 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDimensionLabel,       OFX::eString, 3, eDescDefault, "r", "g", "b", eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 3, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 3, eDescFinished),
     };
 
     /** @brief properties for an RGBA colour param */
@@ -778,11 +756,10 @@ namespace OFX {
     {
       PropertyDescription(kOfxParamPropDefault,              OFX::eDouble, 4, eDescFinished),
       PropertyDescription(kOfxParamPropAnimates,             OFX::eInt,    1, eDescDefault, 1, eDescFinished),
-      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescDefault, 0., 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescDefault, 1., 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 4, eDescDefault, 0., 0., 0., 0., eDescFinished),
-      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 4, eDescDefault, 1., 1., 1., 1., eDescFinished),
-      PropertyDescription(kOfxParamPropDimensionLabel,       OFX::eString, 4, eDescDefault, "r", "g", "b", "a", eDescFinished),
+      PropertyDescription(kOfxParamPropMin,                  OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropMax,                  OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMin,           OFX::eDouble, 4, eDescFinished),
+      PropertyDescription(kOfxParamPropDisplayMax,           OFX::eDouble, 4, eDescFinished),
     };
 
     /** @brief properties for a boolean param */
@@ -972,8 +949,8 @@ namespace OFX {
       mPropDescriptionArg(gRGBColourParamProps),
       NULLPTR);
 
-    /** @brief Property set for RGB colour params */
-    static PropertySetDescription gRGBAParamPropSet("RGB Colour parameter",
+    /** @brief Property set for RGBA colour params */
+    static PropertySetDescription gRGBAParamPropSet("RGBA Colour parameter",
       mPropDescriptionArg(gBasicParamProps),
       mPropDescriptionArg(gInteractOverideParamProps),
       mPropDescriptionArg(gValueHolderParamProps),
@@ -1259,54 +1236,6 @@ namespace OFX {
       case eDummyParam:
       //default:
             break;
-      }
-#endif
-    }
-
-    ////////////////////////////////////////////////////////////////////////////////
-    //
-
-    /** @brief Initialises validation stuff that needs to be done once we know how the host behaves, called during the onload action */
-    void
-      initialise(void)
-    {
-#ifndef kOfxsDisableValidation
-      static bool beenInitialised = false;
-      if(!beenInitialised && getImageEffectHostDescription()) {
-        beenInitialised = true;
-
-        // create new property descriptions depending on certain host states
-        PropertyDescription *desc;
-
-        // do custom params animate ?
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsCustomAnimation),
-          eDescFinished);
-        gCustomParamPropSet.addProperty(desc, true);
-
-        // do strings animate ?
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsStringAnimation),
-          eDescFinished);
-        gStringParamPropSet.addProperty(desc, true);
-
-        // do choice params animate      
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsChoiceAnimation),
-          eDescFinished);
-        gChoiceParamPropSet.addProperty(desc, true);
-
-        // do string choice params animate
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsStrChoiceAnimation),
-          eDescFinished);
-        gStrChoiceParamPropSet.addProperty(desc, true);
-
-        // do boolean params animate
-        desc = new PropertyDescription(kOfxParamPropAnimates, OFX::eInt, 1,
-          eDescDefault, int(getImageEffectHostDescription()->supportsBooleanAnimation),
-          eDescFinished);
-        gBooleanParamPropSet.addProperty(desc, true);
       }
 #endif
     }
