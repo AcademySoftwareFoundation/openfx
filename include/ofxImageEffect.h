@@ -889,7 +889,7 @@ However if a host caches output, any frame frame generated in random temporal or
 
 In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag to indicate its sequential render status.
 
-A host sets this property on the host descriptor to say what it supports. A plugin that needs or prefers sequential rendering sets it on the effect instance, for example in ::kOfxActionCreateInstance. It should also set the same value on the effect descriptor in ::kOfxActionDescribe, for historical reasons: this was a descriptor property before it moved to the instance, and some hosts still read it only from the descriptor. In such a host, an effect cannot request sequential rendering dynamically, based on its parameter values or other context. Even a host that reads the instance's value may not notice a change made after ::kOfxActionCreateInstance.
+A host sets this property on the host descriptor to say what it supports. A plugin that needs or prefers sequential rendering sets it on the effect instance, for example in ::kOfxActionCreateInstance. It should also set the same value on the effect descriptor in ::kOfxActionDescribe, since some hosts read it only from there. In such a host, an effect cannot request sequential rendering dynamically, based on its parameter values or other context. Even a host that reads the instance's value may not notice a change made after ::kOfxActionCreateInstance.
 
 A host should provide this property on the host descriptor, the effect descriptor and the effect instance, but some hosts do not. A plugin should treat a missing value on the host descriptor as 0, and should not fail if it cannot set the property.
 

@@ -176,12 +176,11 @@ For hosts, this property takes three values...
 
 The host sets its value on the host descriptor. A plugin sets its value on
 the effect instance, for example in the create instance action. It should
-also set the same value on the effect descriptor in the describe action, for
-historical reasons: this was a descriptor property before it moved to the
-instance, and some hosts still read it only from the descriptor. In such a
-host, an effect cannot request sequential rendering dynamically, based on its
-parameter values or other context. Even a host that reads the instance's
-value may not notice a change made after the create instance action.
+also set the same value on the effect descriptor in the describe action,
+since some hosts read it only from there. In such a host, an effect cannot
+request sequential rendering dynamically, based on its parameter values or
+other context. Even a host that reads the instance's value may not notice a
+change made after the create instance action.
 
 A host should provide this property on the host descriptor, the effect
 descriptor and the effect instance, but some hosts do not. A plugin should
