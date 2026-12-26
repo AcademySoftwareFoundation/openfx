@@ -120,7 +120,10 @@ void PluginBinary::loadPluginInfo(PluginCache *cache) {
       OfxPlugin *plug = (*getPlug)(i);
       
       APICache::PluginAPICacheI *api = cache->findApiHandler(plug->pluginApi, plug->apiVersion);
-      assert(api);
+      if (!api) {
+        // not a plug-in this host can use, so skip it
+        continue;
+      }
       
       _plugins.push_back(api->newPlugin(this, i, plug));
     }

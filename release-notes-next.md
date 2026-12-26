@@ -69,6 +69,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - HostSupport: the CUDA, CUDA stream, Metal, OpenCL and CPU render properties are now defined whether or not it is built with `OFX_SUPPORTS_OPENGLRENDER`, which controls only OpenGL. The host descriptor's CUDA, CUDA stream, Metal and OpenCL Buffers flags are declared read-only, as its OpenGL flag is. The host descriptor and effect instances now also define `kOfxImageEffectPropMetalTextureSupported` and `kOfxImageEffectPropCPURenderSupported`: before, a host couldn't say it supports Metal textures, and a plugin that set the flag on an instance got `kOfxStatErrUnknown`. A plugin cache written before this update may not have the values a plugin set, so a host should change the version it passes to `setCacheVersion` when it takes the update.
 - HostSupport: builds on 64-bit Arm Linux, where `ofxhBinary.h` stopped the build because it didn't recognize the architecture, and looks for plugins there in a bundle's `Linux-aarch64` folder.
 - HostSupport: a bundle whose file name starts with `@` is now ignored, as the packaging specification requires. Only other directories with such names were.
+- HostSupport: a plugin whose API, or version of it, the host doesn't support is now skipped, as the spec requires, and the other plugins in its binary are still found. Before, scanning such a binary failed an assertion, or crashed in a release build.
 
 ## Documentation Improvements
 
