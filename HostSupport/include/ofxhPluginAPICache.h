@@ -14,6 +14,7 @@
 namespace OFX
 {
   namespace Host {
+    class Host;
     class Plugin;
     class PluginBinary;
     class PluginCache;
@@ -45,6 +46,9 @@ namespace OFX
         }
         
         virtual ~PluginAPICacheI() {}
+
+        /// the host that this API's plug-ins are given, NULL if there is none
+        virtual OFX::Host::Host *getHost() { return 0; }
         
         virtual void loadFromPlugin(Plugin *) const = 0;
 
