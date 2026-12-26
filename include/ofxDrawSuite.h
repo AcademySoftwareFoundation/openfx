@@ -30,6 +30,7 @@ typedef struct OfxDrawContext *OfxDrawContextHandle;
  @propdef
  type: pointer
  dimension: 1
+ introduced: "1.5"
  */
 #define kOfxInteractPropDrawContext "OfxInteractPropDrawContext"
 

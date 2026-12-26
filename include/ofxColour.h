@@ -54,12 +54,14 @@ effect instance.
    @propdef
    type: enum
    dimension: 1
+   default: OfxImageEffectColourManagementNone
    values:
      - OfxImageEffectColourManagementNone
      - OfxImageEffectColourManagementBasic
      - OfxImageEffectColourManagementCore
      - OfxImageEffectColourManagementFull
      - OfxImageEffectColourManagementOCIO
+   enum: ColourManagementStyle
    introduced: "1.5"
 */
 #define kOfxImageEffectPropColourManagementStyle "OfxImageEffectPropColourManagementStyle"

@@ -190,6 +190,7 @@ Currently custom interacts for parameters can only be drawn using OpenGL.
 APIs will be added later to support using the new Draw Suite.
     
     - Valid Values -  must point to a OfxPluginEntryPoint
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
@@ -203,6 +204,7 @@ This is set by a host to indicate the current size of a custom interface if the 
   @propdef
   type: double
   dimension: 2
+  struct: point
 */
 #define kOfxParamPropInteractSize "OfxParamPropInteractSize"
 
@@ -214,6 +216,7 @@ If set to anything other than 0.0, the custom interface for this parameter will 
     @propdef
     type: double
     dimension: 1
+    default: 1.0
 */
 #define kOfxParamPropInteractSizeAspect "OfxParamPropInteractSizeAspect"
 
@@ -225,6 +228,8 @@ Any custom interface will not be less than this size.
     @propdef
     type: double
     dimension: 2
+    struct: point
+    default: [10.0, 10.0]
 */
 #define kOfxParamPropInteractMinimumSize "OfxParamPropInteractMinimumSize"
 
@@ -236,6 +241,8 @@ Any custom interface will not be less than this size.
     @propdef
     type: int
     dimension: 2
+    struct: point
+    default: [10, 10]
 */
 #define kOfxParamPropInteractPreferedSize "OfxParamPropInteractPreferedSize"
 
@@ -252,9 +259,13 @@ This string will be set to the type that the parameter was create with.
 /** @brief Flags whether a parameter can animate.
 
 A plug-in uses this property to indicate if a parameter is able to animate.
+
+String, custom, boolean, choice and string-choice parameters do not animate by
+default, so the default for them is 0, even on a host that can animate them.
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropAnimates "OfxParamPropAnimates"
 
@@ -262,6 +273,7 @@ A plug-in uses this property to indicate if a parameter is able to animate.
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropCanUndo "OfxParamPropCanUndo"
 
@@ -288,6 +300,7 @@ operation on the instance.
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxPropParamSetNeedsSyncing "OfxPropParamSetNeedsSyncing"
  
@@ -310,6 +323,7 @@ This is used to tell the host whether the plug-in is going to attempt to set the
     @propdef
     type: bool
     dimension: 1
+    default: 0
     deprecated: "1.4"
 */
 
@@ -321,6 +335,7 @@ This is used to tell the host whether the value of the parameter is important an
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropPersistant "OfxParamPropPersistant"
 
@@ -330,6 +345,7 @@ This is used to indicate if the value of a parameter has any affect on an effect
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropEvaluateOnChange "OfxParamPropEvaluateOnChange"
 
@@ -341,6 +357,7 @@ Secret params are typically used to hide important state detail that would other
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxParamPropSecret "OfxParamPropSecret"
 
@@ -349,6 +366,7 @@ Secret params are typically used to hide important state detail that would other
 Many hosts have a scripting language that they use to set values of parameters and more. If so, this is the name of a parameter in such scripts.
     
     - Valid Values - ASCII string unique to all parameters in the plug-in.
+    - Default - the unique name the parameter was created with
     @propdef
     type: string
     dimension: 1
@@ -370,10 +388,12 @@ rendered output. Think of the what happens when you add a new key frame.
    @propdef
    type: enum
    dimension: 1
+   default: OfxParamInvalidateValueChange
    values:
      - OfxParamInvalidateValueChange
      - OfxParamInvalidateValueChangeToEnd
      - OfxParamInvalidateAll
+   enum: CacheInvalidation
 */
 #define kOfxParamPropCacheInvalidation "OfxParamPropCacheInvalidation"
 
@@ -391,6 +411,7 @@ rendered output. Think of the what happens when you add a new key frame.
    @propdef
    type: string
    dimension: 1
+   default: ""
 */
 #define kOfxParamPropHint "OfxParamPropHint"
 
@@ -415,9 +436,10 @@ The exact type and dimension is dependent on the type of the parameter. These ar
   - ::kOfxParamTypePage - does not have this property
   - ::kOfxParamTypePushButton - does not have this property
    
+   - Default - 0 as the parameter's type, or "" for string and custom parameters
    @propdef
-   type: [int, double, string, pointer]
-   dimension: N
+   type: valueType
+   dimension: valueStruct
  */
 #define kOfxParamPropDefault "OfxParamPropDefault"
 
@@ -489,11 +511,13 @@ to ::kOfxParamColourManagementNone, so existing plug-ins are unaffected.
     @propdef
     type: enum
     dimension: 1
-    introduced: "1.5.1"
+    default: OfxParamColourManagementNone
+    introduced: "1.6"
     values:
       - OfxParamColourManagementNone
       - OfxParamColourManagementManaged
       - OfxParamColourManagementSRGB
+    enum: ParamColourManagement
 */
 #define kOfxParamPropColourManagement "OfxParamPropColourManagement"
 
@@ -533,6 +557,7 @@ as to the interface of the parameter.
    @propdef
    type: enum
    dimension: 1
+   default: OfxParamDoubleTypePlain
    values:
      - OfxParamDoubleTypePlain
      - OfxParamDoubleTypeAngle
@@ -545,6 +570,7 @@ as to the interface of the parameter.
      - OfxParamDoubleTypeYAbsolute
      - OfxParamDoubleTypeXY
      - OfxParamDoubleTypeXYAbsolute
+   enum: DoubleType
 */
 #define kOfxParamPropDoubleType "OfxParamPropDoubleType"
 
@@ -592,9 +618,11 @@ This allows a spatial param to specify what its default is, so by saying normali
    @propdef
    type: enum
    dimension: 1
+   default: OfxParamCoordinatesCanonical
    values:
      - OfxParamCoordinatesCanonical
      - OfxParamCoordinatesNormalised
+   enum: CoordinateSystem
 */
 #define kOfxParamPropDefaultCoordinateSystem "OfxParamPropDefaultCoordinateSystem"
 
@@ -619,7 +647,7 @@ If set to 1, then a plugin is flaging to the host that the host should use a nat
     @propdef
     type: bool
     dimension: 1
-    cname: kOfxParamPropUseHostOverlayHandle
+    default: 0
 */
 #define kOfxParamPropUseHostOverlayHandle "kOfxParamPropUseHostOverlayHandle"
 
@@ -654,6 +682,7 @@ any marker should be made visible on the host's time line.
     @propdef
     type: bool
     dimension: 1
+    default: 0
 */
 #define kOfxParamPropShowTimeMarker "OfxParamPropShowTimeMarker"
 
@@ -662,6 +691,7 @@ any marker should be made visible on the host's time line.
 This property sets the preferred order of parameter pages on a host. If this is never set, the preferred order is the order the parameters were declared in.
     
     - Valid Values - the names of any page param in the plugin
+    - Default - no values
     @propdef
     type: string
     dimension: N
@@ -675,6 +705,7 @@ This is a property on parameters of type ::kOfxParamTypePage, and tells the page
 Note parameters can appear in more than one page.
     
     - Valid Values - the names of any parameter that is not a group or page, as well as ::kOfxParamPageSkipRow and ::kOfxParamPageSkipColumn
+    - Default - no values
     @propdef
     type: string
     dimension: N
@@ -688,9 +719,11 @@ Hosts that have hierarchical layouts of their params use this to recursively gro
 By default parameters are added in order of declaration to the 'root' hierarchy. This property is used to reparent params to a predefined param of type ::kOfxParamTypeGroup.
     
     - Valid Values - the name of a parameter with type of ::kOfxParamTypeGroup
+    - Default - "", which means the root of the hierarchy
     @propdef
     type: string
     dimension: 1
+    default: ""
 */
 #define kOfxParamPropParent "OfxParamPropParent"
 
@@ -700,6 +733,7 @@ This is a property on parameters of type ::kOfxParamTypeGroup, and tells the gro
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxParamPropGroupOpen "OfxParamPropGroupOpen"
 
@@ -709,7 +743,8 @@ When set to 0 a user should not be able to modify the value of the parameter. No
     @propdef
     type: bool
     dimension: 1
-    optional: true
+    default: 1
+    hostOptional: true
 */
 #define kOfxParamPropEnabled "OfxParamPropEnabled"
 
@@ -717,6 +752,7 @@ When set to 0 a user should not be able to modify the value of the parameter. No
 
 This data pointer is unique to each parameter instance, so two instances of the same parameter do not share the same data pointer. Use it to hang any needed private data structures.
     
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
@@ -728,6 +764,7 @@ This data pointer is unique to each parameter instance, so two instances of the 
 This property contains the set of options that will be presented to a user
 from a choice parameter. See @ref ParametersChoice for more details.
     
+    - Default - no values, so no options
     @propdef
     type: string
     dimension: N
@@ -767,9 +804,11 @@ value occurs twice in the list; plugins should not do that.
 
 \since Version 1.5
     
+    - Default - the zero-based order of the options, with as many values as ::kOfxParamPropChoiceOption
     @propdef
     type: int
     dimension: N
+    introduced: "1.5"
 */
 #define kOfxParamPropChoiceOrder "OfxParamPropChoiceOrder"
 
@@ -783,10 +822,11 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
 
 \since Version 1.5
     
+    - Default - no values, so no options
     @propdef
     type: string
     dimension: 0
-    added: "1.5"
+    introduced: "1.5"
 */
 #define kOfxParamPropChoiceEnum "OfxParamPropChoiceEnum"
 
@@ -814,9 +854,10 @@ from a StrChoice parameter. See @ref ParametersChoice for more details.
 
 Setting this will also reset ::kOfxParamPropDisplayMin.
     
+    - Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropMin "OfxParamPropMin"
 
@@ -824,9 +865,10 @@ Setting this will also reset ::kOfxParamPropDisplayMin.
 
 Setting this will also reset ::kOfxParamPropDisplayMax.
     
+    - Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropMax "OfxParamPropMax"
 
@@ -834,9 +876,10 @@ Setting this will also reset ::kOfxParamPropDisplayMax.
 
 If a user interface represents a parameter with a slider or similar, this should be the minimum bound on that slider.
     
+    - Default - the smallest possible value of the parameter's type (for example INT_MIN for an integer, -DBL_MAX for a double parameter)
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropDisplayMin "OfxParamPropDisplayMin"
 
@@ -844,9 +887,10 @@ If a user interface represents a parameter with a slider or similar, this should
 
 If a user interface represents a parameter with a slider or similar, this should be the maximum bound on that slider.
     
+    - Default - the largest possible value of the parameter's type (for example INT_MAX for an integer, DBL_MAX for a double parameter)
     @propdef
-    type: [int, double]
-    dimension: N
+    type: valueType
+    dimension: valueStruct
 */
 #define kOfxParamPropDisplayMax "OfxParamPropDisplayMax"
 
@@ -858,6 +902,7 @@ This value is always in canonical coordinates for double parameters that are nor
     @propdef
     type: double
     dimension: 1
+    default: 1.0
 */
 #define kOfxParamPropIncrement "OfxParamPropIncrement"
 
@@ -869,6 +914,7 @@ This applies to double params of any dimension.
     @propdef
     type: int
     dimension: 1
+    default: 2
 */
 #define kOfxParamPropDigits "OfxParamPropDigits"
 
@@ -879,7 +925,8 @@ Use this on 2D and 3D double and integer parameters to change the label on an in
     - Valid Values - any
     @propdef
     type: string
-    dimension: 0
+    dimension: valueStruct
+    default: ["x", "y", "z"]
 */
 #define kOfxParamPropDimensionLabel "OfxParamPropDimensionLabel"
 
@@ -897,10 +944,10 @@ This is set by the host simply to indicate the state of the property.
 It is an error not to set this property in a custom parameter during a plugin's define call if the custom parameter declares itself to be an animating parameter.
     
     - Valid Values - must point to a ::OfxCustomParamInterpFuncV1
+    - Default - NULL
     @propdef
     type: pointer
     dimension: 1
-    cname: kOfxParamPropCustomInterpCallbackV1
  */
 #define kOfxParamPropCustomInterpCallbackV1 "OfxParamPropCustomCallbackV1"
 
@@ -916,6 +963,7 @@ It is an error not to set this property in a custom parameter during a plugin's 
     @propdef
     type: enum
     dimension: 1
+    default: OfxParamStringIsSingleLine
     values:
       - OfxParamStringIsSingleLine
       - OfxParamStringIsMultiLine
@@ -923,6 +971,7 @@ It is an error not to set this property in a custom parameter during a plugin's 
       - OfxParamStringIsDirectoryPath
       - OfxParamStringIsLabel
       - OfxParamStringIsRichTextFormat
+    enum: StringMode
 */
 #define kOfxParamPropStringMode "OfxParamPropStringMode"
 
@@ -932,6 +981,7 @@ If set to 0, it implies the user can specify a new file name, not just a pre-exi
     @propdef
     type: bool
     dimension: 1
+    default: 1
  */
 #define kOfxParamPropStringFilePathExists    "OfxParamPropStringFilePathExists"
 
@@ -975,6 +1025,7 @@ The two values indicate the absolute times the surrounding keyframes occur at. T
    @propdef
    type: double
    dimension: 2
+   struct: range
  */
 #define kOfxParamPropInterpolationTime "OfxParamPropInterpolationTime"
 
@@ -1424,13 +1475,13 @@ changes a keyframe.  The keyframe indices will not change within a single action
       - OfxPluginPropParamPageOrder
 */
 
-/** @propsetdef ParamsCommon
-    - OfxPropType
-    - OfxPropName
+/** @propsetdef ParamCommon
+    - OfxPropType | write=host
+    - OfxPropName | write=host
     - OfxPropLabel
     - OfxPropShortLabel
     - OfxPropLongLabel
-    - OfxParamPropType
+    - OfxParamPropType | write=host
     - OfxParamPropSecret
     - OfxParamPropHint
     - OfxParamPropScriptName
@@ -1440,9 +1491,9 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxPropIcon
 */
 
-/** @propsetdef ParamsAllButGroupPage
+/** @propsetdef ParamAllButGroupPage
     - OfxParamPropInteractV1
-    - OfxParamPropInteractSize
+    - OfxParamPropInteractSize | write=host
     - OfxParamPropInteractSizeAspect
     - OfxParamPropInteractMinimumSize
     - OfxParamPropInteractPreferedSize
@@ -1450,8 +1501,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - kOfxParamPropUseHostOverlayHandle
 */
 
-/** @propsetdef ParamsValue
-    - OfxParamPropDefault
+/** @propsetdef ParamValueHandling
     - OfxParamPropAnimates
     - OfxParamPropIsAnimating | write=host
     - OfxParamPropIsAutoKeying | write=host
@@ -1462,177 +1512,215 @@ changes a keyframe.  The keyframe indices will not change within a single action
     - OfxParamPropCanUndo
 */
 
-/** @propsetdef ParamsNumeric
+/** @propsetdef ParamValue
+    - OfxParamPropDefault
+    - ParamValueHandling_REF
+*/
+
+/** @propsetdef ParamNumeric
     - OfxParamPropMin
     - OfxParamPropMax
     - OfxParamPropDisplayMin
     - OfxParamPropDisplayMax
 */
 
-/** @propsetdef ParamsDouble
+/** @propsetdef ParamDoubleDisplay
     - OfxParamPropIncrement
     - OfxParamPropDigits
 */
 
-/** @propset ParamsGroup
+/** @propsetdef ParamDouble2D3D
+    - OfxParamPropDoubleType
+    - OfxParamPropDefaultCoordinateSystem
+    - OfxParamPropDimensionLabel
+    - ParamCommon_REF
+    - ParamAllButGroupPage_REF
+    - ParamValue_REF
+    - ParamNumeric_REF
+    - ParamDoubleDisplay_REF
+*/
+
+/** @propsetdef ParamInteger2D3D
+    - OfxParamPropDimensionLabel
+    - ParamCommon_REF
+    - ParamAllButGroupPage_REF
+    - ParamValue_REF
+    - ParamNumeric_REF
+*/
+
+/** @propset ParamGroup
     write: plugin
     props:
       - OfxParamPropGroupOpen
-      - ParamsCommon_REF
+      - ParamCommon_REF
 */
 
-/** @propset ParamsDouble1D
+/** @propset ParamDouble
     write: plugin
+    valueType: double
     props:
       - OfxParamPropShowTimeMarker
       - OfxParamPropDoubleType
       - OfxParamPropDefaultCoordinateSystem
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
-      - ParamsDouble_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
+      - ParamDoubleDisplay_REF
 */
 
-/** @propset ParamsDouble2D3D
+/** @propset ParamDouble2D
     write: plugin
+    valueType: double
+    valueStruct: point
     props:
-      - OfxParamPropDoubleType
-      - OfxParamPropDefaultCoordinateSystem
-      - OfxParamPropDimensionLabel
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
-      - ParamsDouble_REF
+      - ParamDouble2D3D_REF
 */
 
-/** @propset ParamsInt1D
+/** @propset ParamDouble3D
     write: plugin
+    valueType: double
+    valueStruct: point3D
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamDouble2D3D_REF
 */
 
-/** @propset ParamsInt2D3D
+/** @propset ParamInteger
     write: plugin
+    valueType: int
     props:
-      - OfxParamPropDimensionLabel
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
 */
 
-/** @propset ParamsBoolean
+/** @propset ParamInteger2D
     write: plugin
+    valueType: int
+    valueStruct: point
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamInteger2D3D_REF
 */
 
-/** @propset ParamsString
+/** @propset ParamInteger3D
     write: plugin
+    valueType: int
+    valueStruct: point3D
+    props:
+      - ParamInteger2D3D_REF
+*/
+
+/** @propset ParamBoolean
+    write: plugin
+    valueType: bool
+    props:
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+*/
+
+/** @propset ParamString
+    write: plugin
+    valueType: string
     props:
       - OfxParamPropStringMode
       - OfxParamPropStringFilePathExists
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsBytes
+/** @propset ParamBytes
     write: plugin
+    valueType: pointer
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsRGB
+/** @propset ParamRGB
     write: plugin
+    valueType: double
+    valueStruct: rgb
     props:
-      - OfxParamPropColourManagement
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - OfxParamPropColourManagement | host_optional=true
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
 */
 
-/** @propset ParamsRGBA
+/** @propset ParamRGBA
     write: plugin
+    valueType: double
+    valueStruct: rgba
     props:
-      - OfxParamPropColourManagement
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-      - ParamsNumeric_REF
+      - OfxParamPropColourManagement | host_optional=true
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+      - ParamNumeric_REF
 */
 
-/** @propset ParamsChoice
+/** @propset ParamChoice
     write: plugin
-    props:
-      - OfxParamPropChoiceOption
-      - OfxParamPropChoiceOrder
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
-*/
-
-/** @propset ParamsStrChoice
-    write: plugin
+    valueType: int
     props:
       - OfxParamPropChoiceOption
-      - OfxParamPropChoiceEnum
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - OfxParamPropChoiceOrder | host_optional=true
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsCustom
+/** @propset ParamStrChoice
     write: plugin
+    valueType: string
+    props:
+      - OfxParamPropChoiceOption
+      - OfxParamPropChoiceEnum | host_optional=true
+      - OfxParamPropChoiceOrder | host_optional=true
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
+*/
+
+/** @propset ParamCustom
+    write: plugin
+    valueType: string
     props:
       - OfxParamPropCustomCallbackV1
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValue_REF
 */
 
-/** @propset ParamsPage
+/** @propset ParamPage
     write: plugin
     props:
       - OfxParamPropPageChild
-      - ParamsCommon_REF
+      - ParamCommon_REF
 */
 
-/** @propset ParamsPushButton
+/** @propset ParamPushButton
     write: plugin
     props:
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
 */
 
-/** @propset ParamsParametric
+/** @propset ParamParametric
     write: plugin
     props:
-      - OfxParamPropAnimates
-      - OfxParamPropIsAnimating
-      - OfxParamPropIsAutoKeying
-      - OfxParamPropPersistant
-      - OfxParamPropEvaluateOnChange
-      - OfxParamPropPluginMayWrite
-      - OfxParamPropCacheInvalidation
-      - OfxParamPropCanUndo
       - OfxParamPropParametricDimension
       - OfxParamPropParametricUIColour
       - OfxParamPropParametricInteractBackground
       - OfxParamPropParametricRange
-      - ParamsCommon_REF
-      - ParamsAllButGroupPage_REF
-      - ParamsValue_REF
+      - ParamCommon_REF
+      - ParamAllButGroupPage_REF
+      - ParamValueHandling_REF
 */
 
 #endif

@@ -18,6 +18,14 @@ if(APPLE)
   set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64")
 endif()
 
+# Whether OpenFX is the project being built, and not a subdirectory of another
+# one. (CMake 3.21 and later have PROJECT_IS_TOP_LEVEL for this.)
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+  set(OFX_IS_TOP_LEVEL ON)
+else()
+  set(OFX_IS_TOP_LEVEL OFF)
+endif()
+
 option(OFX_SUPPORTS_OPENGLRENDER
        "Build with support for GPU rendering (OpenGL/CUDA/Metal/OpenCL)" ON)
 option(BUILD_EXAMPLE_PLUGINS "Build example plugins" OFF)
@@ -27,6 +35,11 @@ option(OFX_SUPPORTS_CUDARENDER
        "Build examples with support for CUDA GPU rendering" OFF)
 option(PLUGIN_INSTALLDIR "Location to install plugins (default depends on OS)"
        "")
+option(OFX_BUILD_OPENFX_CPP_CHECK
+       "Compile-check the openfx-cpp C++ bindings" ${OFX_IS_TOP_LEVEL})
+option(OFX_BUILD_OPENFX_CPP_TESTS
+       "Build the openfx-cpp unit tests and ofxtesthost, with CTest tests"
+       ${OFX_IS_TOP_LEVEL})
 
 if(APPLE)
   set(OFX_SUPPORTS_CUDARENDER OFF)
@@ -71,6 +84,17 @@ endif()
 include(OpenFX)
 set_property(GLOBAL PROPERTY OFX_PROJECT_SOURCE_DIR "${PROJECT_SOURCE_DIR}")
 
+# Where the plugin bundles go in the build tree (see add_ofx_plugin). A host
+# such as ofxtesthost can load the bundles from there without installing them.
+if(NOT DEFINED OFX_PLUGIN_BUILD_DIR)
+  get_property(OFX_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+  if(OFX_MULTI_CONFIG)
+    set(OFX_PLUGIN_BUILD_DIR "${PROJECT_BINARY_DIR}/plugins/$<CONFIG>")
+  else()
+    set(OFX_PLUGIN_BUILD_DIR "${PROJECT_BINARY_DIR}/plugins")
+  endif()
+endif()
+
 # C Headers
 set(OFX_HEADER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/include")
 file(GLOB_RECURSE OFX_HEADER_FILES "${OFX_HEADER_DIR}/*.h")
@@ -82,9 +106,13 @@ endif()
 
 # Build
 enable_testing()
+add_subdirectory(openfx-cpp)
 add_subdirectory(HostSupport)
 add_subdirectory(Support)
 add_subdirectory(contrib/colour)
 if(BUILD_EXAMPLE_PLUGINS)
   add_subdirectory(Examples)
+endif()
+if(OFX_BUILD_OPENFX_CPP_TESTS)
+  add_subdirectory(TestHost)
 endif()

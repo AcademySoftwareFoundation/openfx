@@ -41,6 +41,7 @@ links such parameters to the interact.
 The interact can be slaved to multiple parameters (setting index 0, then index 1 etc...)
    
    - Valid Values - the name of any parameter associated with this interact.
+   - Default - no values
    @propdef
    type: string
    dimension: N
@@ -52,6 +53,7 @@ The interact can be slaved to multiple parameters (setting index 0, then index 1
    @propdef
    type: double
    dimension: 2
+   struct: point
  */
 #define kOfxInteractPropPixelScale "OfxInteractPropPixelScale"
 
@@ -65,6 +67,7 @@ The components are in the order red, green then blue.
     @propdef
     type: double
     dimension: 3
+    struct: rgb
  */
 #define kOfxInteractPropBackgroundColour "OfxInteractPropBackgroundColour"
 
@@ -80,6 +83,7 @@ If a host does not support such a colour, it should return kOfxStatReplyDefault
     @propdef
     type: double
     dimension: 3
+    struct: rgb
 */
 #define kOfxInteractPropSuggestedColour "OfxInteractPropSuggestedColour"
 
@@ -90,6 +94,7 @@ This value passes the position of the pen into an interact. This is in the inter
    @propdef
    type: double
    dimension: 2
+   struct: point
  */
 #define kOfxInteractPropPenPosition "OfxInteractPropPenPosition"
 
@@ -100,6 +105,7 @@ This value passes the position of the pen into an interact. This is in the inter
    @propdef
    type: int
    dimension: 2
+   struct: point
  */
 #define kOfxInteractPropPenViewportPosition "OfxInteractPropPenViewportPosition"
 
@@ -660,7 +666,7 @@ typedef struct OfxInteractSuiteV1 {
       - OfxInteractPropHasAlpha
       - OfxInteractPropBitDepth
       - OfxInteractPropSlaveToParam | write=plugin
-      - OfxInteractPropSuggestedColour
+      - OfxInteractPropSuggestedColour | optional
 */
 
 #endif

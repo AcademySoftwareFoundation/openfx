@@ -88,6 +88,7 @@ Where...
    -  ``Linux-x86`` - for Linux on x86 CPUs (compiled 32 bit)
    -  ``Linux-x86-64`` - for Linux on x86 CPUs running AMD's 64 bit
       extensions
+   -  ``Linux-aarch64`` - for Linux on 64 bit Arm CPUs
 
 Note that not all the above architectures need be supported, only the
 architectures supported by the host product itself.
@@ -150,12 +151,12 @@ Note that Linux does not support universal binaries. Each
 .ofx file is for one architecture, so a host must check the proper
 architecture-specific subdir. Windows on Arm64 processors is similar.
 
-When OpenFX apps on Linux support alternative processor architectures
-such as arm64, hosts should look in appropriately-named subdirs for
-the proper .ofx plugin file. On Linux, hosts should look in the subdir
-named by ``Linux-${uname -m}`` which for arm64 should be
-``Linux-aarch64``. Using ``uname -m`` rather than a hard-coded list
-allows for transparently supporting any future architectures.
+When OpenFX apps on Linux support further processor architectures,
+hosts should look in appropriately-named subdirs for the proper .ofx
+plugin file. On Linux, hosts should look in the subdir named by
+``Linux-${uname -m}``, as ``Linux-aarch64`` is. Using ``uname -m``
+rather than a hard-coded list allows for transparently supporting any
+future architectures.
 
 On Windows, when native Arm64 or Arm64X OpenFX hosts appear, the
 standard expects to add ``Win-arm64`` and ``Win-arm64x`` folders
