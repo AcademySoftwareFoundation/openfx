@@ -979,6 +979,8 @@ If set to 1, this indicates the plugin has been made obsolete by a different ver
     @propdef
     type: bool
     dimension: 1
+    default: 0
+    introduced: "1.6"
 */
 #define kOfxImageEffectPluginPropObsolete "OfxImageEffectPluginPropObsolete"
 
@@ -1016,6 +1018,7 @@ The entry point pointed to must be one that handles custom interaction actions.
  @propdef
  type: pointer
  dimension: 1
+ introduced: "1.5"
 */
 #define kOfxImageEffectPluginPropOverlayInteractV2 "OfxImageEffectPluginPropOverlayInteractV2"
 
@@ -1175,6 +1178,7 @@ existing hosts and plugins.
    @propdef
    type: double
    dimension: 1
+   introduced: "1.6"
 */
 #define kOfxImageClipPropDisplayTimeOffset "kOfxImageClipPropDisplayTimeOffset"
 
@@ -1474,6 +1478,7 @@ If the plugin descriptor has this property set to "true", the plugin is expected
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.5.1"
     default: "false"
     values:
       - "false"
@@ -1840,6 +1845,7 @@ If \ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.6"
     values:
       - OfxUnlicensedContinue
       - OfxUnlicensedFail
@@ -2232,7 +2238,7 @@ They range from 1000 until 1999
       - OfxPropPluginDescription | host_optional=true
       - OfxImageEffectPropSupportedContexts
       - OfxImageEffectPluginPropGrouping
-      - OfxImageEffectPluginPropObsolete
+      - OfxImageEffectPluginPropObsolete | host_optional=true
       - OfxImageEffectPluginPropSingleInstance
       - OfxImageEffectPluginRenderThreadSafety
       - OfxImageEffectPluginPropHostFrameThreading
@@ -2256,7 +2262,7 @@ They range from 1000 until 1999
       - OfxImageEffectInstancePropSequentialRender | host_optional=true
       - OfxPluginPropFilePath | write=host
       - OfxOpenGLPropPixelDepth | host_optional=true
-      - OfxImageEffectPluginPropOverlayInteractV2
+      - OfxImageEffectPluginPropOverlayInteractV2 | host_optional=true
       - OfxImageEffectPropColourManagementAvailableConfigs | host_optional=true
       - OfxImageEffectPropColourManagementStyle | host_optional=true
       - OfxImageEffectPropNoSpatialAwareness | host_optional=true

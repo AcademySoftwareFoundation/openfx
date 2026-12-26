@@ -512,7 +512,7 @@ to ::kOfxParamColourManagementNone, so existing plug-ins are unaffected.
     type: enum
     dimension: 1
     default: OfxParamColourManagementNone
-    introduced: "1.5.1"
+    introduced: "1.6"
     values:
       - OfxParamColourManagementNone
       - OfxParamColourManagementManaged
@@ -1645,7 +1645,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     valueType: double
     valueStruct: rgb
     props:
-      - OfxParamPropColourManagement
+      - OfxParamPropColourManagement | host_optional=true
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
       - ParamValue_REF
@@ -1657,7 +1657,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     valueType: double
     valueStruct: rgba
     props:
-      - OfxParamPropColourManagement
+      - OfxParamPropColourManagement | host_optional=true
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
       - ParamValue_REF
@@ -1669,7 +1669,7 @@ changes a keyframe.  The keyframe indices will not change within a single action
     valueType: int
     props:
       - OfxParamPropChoiceOption
-      - OfxParamPropChoiceOrder
+      - OfxParamPropChoiceOrder | host_optional=true
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
       - ParamValue_REF
@@ -1680,8 +1680,8 @@ changes a keyframe.  The keyframe indices will not change within a single action
     valueType: string
     props:
       - OfxParamPropChoiceOption
-      - OfxParamPropChoiceEnum
-      - OfxParamPropChoiceOrder
+      - OfxParamPropChoiceEnum | host_optional=true
+      - OfxParamPropChoiceOrder | host_optional=true
       - ParamCommon_REF
       - ParamAllButGroupPage_REF
       - ParamValue_REF

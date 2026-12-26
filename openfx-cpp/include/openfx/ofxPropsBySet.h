@@ -142,7 +142,7 @@ inline constexpr Prop EffectDescriptor[] = {
   { "OfxPropPluginDescription", prop_defs[PropId::OfxPropPluginDescription], 1, false, true, true },
   { "OfxImageEffectPropSupportedContexts", prop_defs[PropId::OfxImageEffectPropSupportedContexts], 0, false, true, false },
   { "OfxImageEffectPluginPropGrouping", prop_defs[PropId::OfxImageEffectPluginPropGrouping], 1, false, true, false },
-  { "OfxImageEffectPluginPropObsolete", prop_defs[PropId::OfxImageEffectPluginPropObsolete], 1, false, true, false },
+  { "OfxImageEffectPluginPropObsolete", prop_defs[PropId::OfxImageEffectPluginPropObsolete], 1, false, true, true },
   { "OfxImageEffectPluginPropSingleInstance", prop_defs[PropId::OfxImageEffectPluginPropSingleInstance], 1, false, true, false },
   { "OfxImageEffectPluginRenderThreadSafety", prop_defs[PropId::OfxImageEffectPluginRenderThreadSafety], 1, false, true, false },
   { "OfxImageEffectPluginPropHostFrameThreading", prop_defs[PropId::OfxImageEffectPluginPropHostFrameThreading], 1, false, true, false },
@@ -166,7 +166,7 @@ inline constexpr Prop EffectDescriptor[] = {
   { "OfxImageEffectInstancePropSequentialRender", prop_defs[PropId::OfxImageEffectInstancePropSequentialRender], 1, false, true, true },
   { "OfxPluginPropFilePath", prop_defs[PropId::OfxPluginPropFilePath], 1, true, false, false },
   { "OfxOpenGLPropPixelDepth", prop_defs[PropId::OfxOpenGLPropPixelDepth], 0, false, true, true },
-  { "OfxImageEffectPluginPropOverlayInteractV2", prop_defs[PropId::OfxImageEffectPluginPropOverlayInteractV2], 1, false, true, false },
+  { "OfxImageEffectPluginPropOverlayInteractV2", prop_defs[PropId::OfxImageEffectPluginPropOverlayInteractV2], 1, false, true, true },
   { "OfxImageEffectPropColourManagementAvailableConfigs", prop_defs[PropId::OfxImageEffectPropColourManagementAvailableConfigs], 0, false, true, true },
   { "OfxImageEffectPropColourManagementStyle", prop_defs[PropId::OfxImageEffectPropColourManagementStyle], 1, false, true, true },
   { "OfxImageEffectPropNoSpatialAwareness", prop_defs[PropId::OfxImageEffectPropNoSpatialAwareness], 1, false, true, true } };
@@ -343,7 +343,7 @@ inline constexpr Prop ParamBytes[] = {
   { "OfxParamPropCanUndo", prop_defs[PropId::OfxParamPropCanUndo], 1, false, true, false } };
 inline constexpr Prop ParamChoice[] = {
   { "OfxParamPropChoiceOption", prop_defs[PropId::OfxParamPropChoiceOption], 0, false, true, false },
-  { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], 0, false, true, false },
+  { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], 0, false, true, true },
   { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxPropName", prop_defs[PropId::OfxPropName], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },
@@ -710,7 +710,7 @@ inline constexpr Prop ParamPushButton[] = {
   { "OfxParamPropHasHostOverlayHandle", prop_defs[PropId::OfxParamPropHasHostOverlayHandle], 1, true, false, false },
   { "kOfxParamPropUseHostOverlayHandle", prop_defs[PropId::OfxParamPropUseHostOverlayHandle], 1, false, true, false } };
 inline constexpr Prop ParamRGB[] = {
-  { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], 1, false, true, false },
+  { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], 1, false, true, true },
   { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxPropName", prop_defs[PropId::OfxPropName], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },
@@ -745,7 +745,7 @@ inline constexpr Prop ParamRGB[] = {
   { "OfxParamPropDisplayMin", prop_defs[PropId::OfxParamPropDisplayMin], 3, false, true, false },
   { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], 3, false, true, false } };
 inline constexpr Prop ParamRGBA[] = {
-  { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], 1, false, true, false },
+  { "OfxParamPropColourManagement", prop_defs[PropId::OfxParamPropColourManagement], 1, false, true, true },
   { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxPropName", prop_defs[PropId::OfxPropName], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },
@@ -781,8 +781,8 @@ inline constexpr Prop ParamRGBA[] = {
   { "OfxParamPropDisplayMax", prop_defs[PropId::OfxParamPropDisplayMax], 4, false, true, false } };
 inline constexpr Prop ParamStrChoice[] = {
   { "OfxParamPropChoiceOption", prop_defs[PropId::OfxParamPropChoiceOption], 0, false, true, false },
-  { "OfxParamPropChoiceEnum", prop_defs[PropId::OfxParamPropChoiceEnum], 0, false, true, false },
-  { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], 0, false, true, false },
+  { "OfxParamPropChoiceEnum", prop_defs[PropId::OfxParamPropChoiceEnum], 0, false, true, true },
+  { "OfxParamPropChoiceOrder", prop_defs[PropId::OfxParamPropChoiceOrder], 0, false, true, true },
   { "OfxPropType", prop_defs[PropId::OfxPropType], 1, true, false, false },
   { "OfxPropName", prop_defs[PropId::OfxPropName], 1, true, false, false },
   { "OfxPropLabel", prop_defs[PropId::OfxPropLabel], 1, false, true, false },

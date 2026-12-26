@@ -628,6 +628,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.5"
     default: "false"
     values:
       - "false"
@@ -656,6 +657,7 @@ the current action
     @propdef
     type: bool
     dimension: 1
+    introduced: "1.5"
 */
 #define kOfxImageEffectPropCudaEnabled "OfxImageEffectPropCudaEnabled"
 
@@ -675,6 +677,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.5"
     default: "false"
     values:
       - "false"
@@ -707,6 +710,7 @@ If not set:
     @propdef
     type: pointer
     dimension: 1
+    introduced: "1.5"
 */
 #define kOfxImageEffectPropCudaStream "OfxImageEffectPropCudaStream"
 
@@ -838,6 +842,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.6"
     default: "false"
     values:
       - "false"
@@ -901,6 +906,7 @@ the current action
     @propdef
     type: bool
     dimension: 1
+    introduced: "1.6"
 */
 #define kOfxImageEffectPropMetalTextureEnabled "OfxImageEffectPropMetalTextureEnabled"
 /** @}*/ // end MetalRender doc group

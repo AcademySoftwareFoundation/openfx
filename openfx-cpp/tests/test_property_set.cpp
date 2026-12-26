@@ -113,7 +113,6 @@ TEST_CASE(propertyset_creates_an_optional_property_when_the_plugin_writes_it) {
   PropertySet desc("EffectDescriptor");
   const OfxPropertySuiteV1* suite = PropertySet::suite();
   CHECK(!desc.has(kOfxPropVersionLabel));
-  CHECK(!desc.has(kOfxOpenGLPropPixelDepth));
   const std::size_t before = desc.writes();
   CHECK(suite->propSetString(desc.handle(), kOfxPropVersionLabel, 0, "1.2") ==
         kOfxStatOK);
@@ -126,6 +125,16 @@ TEST_CASE(propertyset_creates_an_optional_property_when_the_plugin_writes_it) {
   CHECK(desc.dimension(kOfxOpenGLPropPixelDepth, &n) == kOfxStatOK);
   CHECK(n == 2);
   CHECK(desc.getString(kOfxOpenGLPropPixelDepth, 1) == kOfxBitDepthFloat);
+}
+
+TEST_CASE(propertyset_starts_a_plugins_optional_list_empty) {
+  const OfxPropertySuiteV1* suite = PropertySet::suite();
+  PropertySet choice("ParamStrChoice");
+  for (const char* name : {kOfxParamPropChoiceOrder, kOfxParamPropChoiceEnum}) {
+    int n = -1;
+    CHECK(suite->propGetDimension(choice.handle(), name, &n) == kOfxStatOK);
+    CHECK(n == 0);
+  }
 }
 
 TEST_CASE(propertyset_seeds_an_optional_property_that_has_a_default) {

@@ -36,6 +36,7 @@
         "double"
       ],
       "dimension": 1,
+      "introduced": "1.6",
       "doc": "Clip property which indicates the display start frame of the clip\n\n- Default - 0\n\nThis is the frame number the host shows the user for time 0, in the same units\nas ::kOfxPropTime. For example, a host whose session starts at frame 1001 sets\nthis to 1001.\n\nPlugins should add this value to internal OFX frame numbers when displayed in a\nplugin user interface, so the user will see the same frame numbers as they see\nin the host's UI, and subtract it from frame numbers the user enters.\n\nThe property's string value keeps its leading \"k\" for compatibility with\nexisting hosts and plugins."
     },
     "kOfxImageClipPropFieldExtraction": {
@@ -288,6 +289,10 @@
         "bool"
       ],
       "dimension": 1,
+      "default": [
+        0
+      ],
+      "introduced": "1.6",
       "doc": "Indicates whether the plugin should be hidden in the host's OFX browser UI.\n\nIf set to 1, this indicates the plugin has been made obsolete by a different version of the same plugin contained in the same bundle (i.e. same pluginIdentifier but different pluginVersionMajor and/or pluginVersionMinor). At least one version of the plugin in the bundle (typically the newest) must have this property omitted or set to 0.\n\n- Valid Values -\n- 0 - the host will show the plugin in its OFX browser UI,\n- 1 - the host will not show the plugin in its OFX browser UI."
     },
     "kOfxImageEffectPluginPropOverlayInteractV1": {
@@ -304,6 +309,7 @@
         "pointer"
       ],
       "dimension": 1,
+      "introduced": "1.5",
       "doc": "Sets the entry for an effect's overlay interaction. Unlike\nkOfxImageEffectPluginPropOverlayInteractV1, the overlay interact in the plug-in is expected\nto implement the kOfxInteractActionDraw using the OfxDrawSuiteV1.\n\nThe entry point pointed to must be one that handles custom interaction actions.\n\n- Valid Values - must point to an ::OfxPluginEntryPoint\n- Default - NULL"
     },
     "kOfxImageEffectPluginPropSingleInstance": {
@@ -360,6 +366,7 @@
         }
       ],
       "enum": "UnlicensedBehaviour",
+      "introduced": "1.6",
       "doc": "The host's behaviour when the plug-in is unlicensed\n\nIf the plug-in determines that it is unlicensed during a \\ref\nkOfxImageEffectActionBeginSequenceRender or \\ref kOfxImageEffectActionRender\naction, it should check this property.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is not set\n(indicating the host has not implemented this functionality):\n\n- plug-in should render an image (typically watermarked or\na placeholder) and return \\ref kOfxStatOK.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to\n\\ref kOfxUnlicensedContinue:\n\n- plug-in should render an image (typically watermarked or a\nplaceholder) and return \\ref kOfxStatUnlicensed, which allows the\nhost to (for example) warn the user, or fail an offline render.\n\nIf \\ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to\n\\ref kOfxUnlicensedFail:\n\n- plug-in should return \\ref kOfxStatUnlicensed and may do this\nwithout any rendering, because it knows the host will fail the\nrender."
     },
     "kOfxImageEffectPropCPURenderSupported": {
@@ -513,6 +520,7 @@
         "bool"
       ],
       "dimension": 1,
+      "introduced": "1.5",
       "doc": "Indicates that a plug-in SHOULD use CUDA render in\nthe current action\n\nIf a plug-in and host have both set\nkOfxImageEffectPropCudaRenderSupported=\"true\" then the host MAY set\nthis property to indicate that it is passing images as CUDA memory\npointers.\n\n- Valid Values\n- 0 indicates that the kOfxImagePropData of each image of each clip\nis a CPU memory pointer.\n- 1 indicates that the kOfxImagePropData of each image of each clip\nis a CUDA memory pointer.\n\nCUDA images are stored bottom-up, as CPU images are: see\n::kOfxImagePropData."
     },
     "kOfxImageEffectPropCudaRenderSupported": {
@@ -534,6 +542,7 @@
       "default": [
         "false"
       ],
+      "introduced": "1.5",
       "doc": "Indicates whether a host or plug-in can support CUDA render\n\n- Valid Values -\n- \"false\"  - the host or plug-in does not support CUDA render\n- \"true\"   - the host or plug-in can support CUDA render\n\nUnlike ::kOfxImageEffectPropOpenGLRenderSupported, this property has no\n\"needed\" value: a plug-in that cannot render without CUDA sets\n::kOfxImageEffectPropCPURenderSupported to \"false\". A host treats a\nplug-in's \"needed\" as \"true\".\n\nAn instance inherits the value set on the plug-in descriptor until the plug-in sets this property on the instance; a host must not substitute its own default at the instance level."
     },
     "kOfxImageEffectPropCudaStream": {
@@ -542,6 +551,7 @@
         "pointer"
       ],
       "dimension": 1,
+      "introduced": "1.5",
       "doc": "The CUDA stream to be used for rendering\n\nThis property will only be set if the host and plug-in both support CUDA streams.\n\nIf set:\n\n- this property contains a pointer to the stream of CUDA render (cudaStream_t).\nIn order to use it, reinterpret_cast<cudaStream_t>(pointer) is needed.\n\n- the plug-in SHOULD ensure that its render action enqueues any\nasynchronous CUDA operations onto the supplied queue.\n\n- the plug-in SHOULD NOT wait for final asynchronous operations to\ncomplete before returning from the render action, and SHOULD NOT\ncall cudaDeviceSynchronize() at any time.\n\nIf not set:\n\n- the plug-in SHOULD ensure that any asynchronous operations it\nenqueues have completed before returning from the render action."
     },
     "kOfxImageEffectPropCudaStreamSupported": {
@@ -563,6 +573,7 @@
       "default": [
         "false"
       ],
+      "introduced": "1.5",
       "doc": "Indicates whether a host or plug-in can support CUDA streams\n\n- Valid Values -\n- \"false\"  - in which case the host or plug-in does not support CUDA streams\n- \"true\"   - which means a host or plug-in can support CUDA streams\n\nThis property has no \"needed\" value: a plug-in that renders with CUDA\nalso renders when it is given no stream (see\n::kOfxImageEffectPropCudaStream). A host treats a plug-in's \"needed\" as\n\"true\".\n\nAn instance inherits the value set on the plug-in descriptor until the plug-in sets this property on the instance; a host must not substitute its own default at the instance level."
     },
     "kOfxImageEffectPropDisplayColourspace": {
@@ -692,6 +703,7 @@
         "bool"
       ],
       "dimension": 1,
+      "introduced": "1.6",
       "doc": "Indicates that a plug-in SHOULD use Metal texture render in\nthe current action\n\nIf a plug-in and host have both set\n::kOfxImageEffectPropMetalTextureSupported=\"true\" then the host MAY\nset this property to indicate that it is passing images as Metal\ntextures. ::kOfxImageEffectPropMetalRenderSupported does not need to\nbe set for this.\n\nThis property is in the inArgs of ::kOfxImageEffectActionRender,\n::kOfxImageEffectActionBeginSequenceRender and\n::kOfxImageEffectActionEndSequenceRender.\n\n- Valid Values\n- 0 indicates that ::kOfxImagePropData of each image of each clip is\nto be interpreted according to ::kOfxImageEffectPropMetalEnabled:\na Metal id<MTLBuffer> when that property is 1, otherwise a CPU\nmemory pointer.\n- 1 indicates that ::kOfxImagePropData of each image of each clip\nis a Metal id<MTLTexture>. ::kOfxImageEffectPropMetalEnabled MUST\nbe 0 in this case; a host MUST NOT set both properties to 1.\n\nWhen this property is 1:\n\n- ::kOfxImageEffectPropMetalCommandQueue holds the id<MTLCommandQueue>\nthe plug-in SHOULD encode its work onto, with the same rules as for\nMetal buffers.\n- The host owns the textures. The plug-in MUST NOT release them and\nMUST NOT assume that the same textures are passed in the next\nrender. The host MUST keep them alive until the work the plug-in\nenqueued on the command queue has completed.\n- The textures follow the OpenFX coordinate convention: their origin is\nthe bottom left with y increasing upwards, consistent with\n::kOfxImagePropBounds, ::kOfxImagePropRegionOfDefinition, the regions\nof interest and the render window. A plug-in works in OpenFX\ncoordinates throughout and does not need to flip.\n- The MTLPixelFormat of a texture corresponds to\n::kOfxImageEffectPropPixelDepth and ::kOfxImageEffectPropComponents of\nthe image, as the memory layout does for CPU memory and Metal buffers:\nfor RGBA images ::kOfxBitDepthByte is MTLPixelFormatRGBA8Unorm,\n::kOfxBitDepthShort is MTLPixelFormatRGBA16Unorm, ::kOfxBitDepthHalf\nis MTLPixelFormatRGBA16Float and ::kOfxBitDepthFloat is\nMTLPixelFormatRGBA32Float; alpha-only images use the single-channel\nR formats. Metal has no three-channel texture formats, so a host MUST\nNOT pass ::kOfxImageComponentRGB images as textures. A host MUST NOT\npass a texture whose format does not match the depth and components\nit reports. The plug-in MAY additionally read the format, dimensions\nand usage from the MTLTexture.\n- ::kOfxImagePropRowBytes has no meaning for a texture and is 0.\n- Source textures MUST be readable from shaders; the output texture\nMUST be writable from shaders."
     },
     "kOfxImageEffectPropMetalTextureSupported": {
@@ -713,6 +725,7 @@
       "default": [
         "false"
       ],
+      "introduced": "1.6",
       "doc": "Indicates whether a host or plug-in can support Metal texture render\n\n- Valid Values -\n- \"false\"  - the host or plug-in does not support Metal texture render\n- \"true\"   - the host or plug-in can support Metal texture render\n\nThis property adds a second way of passing images to a Metal plug-in: as\nMetal textures (id<MTLTexture>) instead of Metal buffers (id<MTLBuffer>).\nIt is independent of ::kOfxImageEffectPropMetalRenderSupported, which\ncovers Metal buffers only. A plug-in may declare buffers, textures, both or\nneither, and so may a host:\n\n- buffers only: the host MAY set ::kOfxImageEffectPropMetalEnabled.\n- textures only: the host MAY set ::kOfxImageEffectPropMetalTextureEnabled.\n- both: the host chooses one of the two per action.\n- neither: images are passed as CPU memory.\n\nFor a given action the host MUST set at most one of the two enabled\nproperties, and only for a path that both host and plug-in declared as\nsupported. A host that does not know this property ignores it and keeps\npassing images as before, as CPU memory or Metal buffers, so declaring\ntexture support does not change how a plug-in works with existing hosts.\nA plug-in that supports only textures appears to such a host as a plug-in\nwithout Metal support.\n\nThe plug-in sets this property on its descriptor in ::kOfxActionDescribe; it\ndefaults to \"false\". The host sets it on the host descriptor.\n\nAn instance inherits the value set on the plug-in descriptor until the plug-in sets this property on the instance; a host must not substitute its own default at the instance level."
     },
     "kOfxImageEffectPropNoSpatialAwareness": {
@@ -734,6 +747,7 @@
       "default": [
         "false"
       ],
+      "introduced": "1.5.1",
       "doc": "Indicates that the plugin can render without spatial awareness, either inherently or by\ndisabling certain parameters at render time.\n\nIf the plugin descriptor has this property set to \"true\", the plugin is expected to disable spatial effects when the host sets this property to \"true\" in the arguments passed to kOfxImageEffectActionBeginSequenceRender and kOfxImageEffectActionRender.\n\n@version added in version 1.5.1.\n\n- Valid Values - This must be one of\n- \"false\"  - the plugin cannot render without spatial awareness and the host should bypass it for renders that require no spatial awareness.\n- \"true\"   - the plugin can render without spatial awareness. The host will indicate this type of render by setting kOfxImageEffectPropNoSpatialAwareness to \"true\" in the arguments passed to kOfxImageEffectActionBeginSequenceRender and kOfxImageEffectActionRender."
     },
     "kOfxImageEffectPropOCIOConfig": {
@@ -1346,6 +1360,7 @@
         "pointer"
       ],
       "dimension": 1,
+      "introduced": "1.5",
       "doc": "The Draw Context handle"
     },
     "kOfxInteractPropHasAlpha": {
@@ -1637,7 +1652,7 @@
       "default": [
         "OfxParamColourManagementNone"
       ],
-      "introduced": "1.5.1",
+      "introduced": "1.6",
       "doc": "Declares how an RGB or RGBA parameter's colour values are encoded,\nso that a host can interpret, convert and display them correctly.\n\nThis property applies only to parameters of type ::kOfxParamTypeRGB and\n::kOfxParamTypeRGBA. It governs the colourspace of *every* value exchanged for\nthe parameter through the parameter suite, including its default\n(::kOfxParamPropDefault), its current value, and any keyframes. It does not\nchange the parameter's type, dimension, or numeric API: values are still 3 or 4\ndoubles passed through the ordinary ::OfxParameterSuiteV1 calls.\n\n- Valid Values - This must be one of\n- ::kOfxParamColourManagementNone - the parameter is not colour-managed;\nits values are interpreted as they always have been (the legacy,\nunmanaged behaviour). This is the default.\n- ::kOfxParamColourManagementManaged - the parameter's values are in the\nACES2065-1 (AP0) reference colourspace. The values are scene-linear and\nare not constrained to the [0..1] range.\n- ::kOfxParamColourManagementSRGB - the parameter's values are in the sRGB\ncolourspace (IEC 61966-2-1, i.e. \"web\" RGB, with the sRGB transfer\nfunction), constrained to the [0..1] range. This is intended for\ndisplay-referred user-interface colours such as overlay and on-screen\ncontrol colours drawn with the Draw Suite, not for processing image\npixels.\n\nACES2065-1 is the reference colourspace of the OFX native colour management\nconfig (see @ref ofxColour.h), chosen because it is a single, well-specified,\nscene-referred linear space wide enough to carry any colour the host or plug-in\nmay need without clamping. Restricting the managed encoding to this one space\n(rather than an arbitrary colourspace name) keeps both hosts and plug-ins simple\nand makes stored colours portable between applications.\n\nA plug-in MUST set this property, if at all, only during the describe-in-context\n/ parameter-definition stage, before the parameter instance exists. A plug-in\nMUST NOT change it on a parameter instance, and in particular MUST NOT change it\nduring a render or other action in order to influence a subsequent read: hosts\nmay evaluate parameters concurrently, and the encoding is a fixed property of\nthe parameter, not a per-read mode.\n\nA plug-in MUST check the status returned when setting this property. A host that\ndoes not implement it will fail the set; in that case the plug-in MUST fall back\nto ::kOfxParamColourManagementNone behaviour (old-style, unmanaged values). A\nplug-in that sets ::kOfxParamColourManagementManaged or\n::kOfxParamColourManagementSRGB MUST supply every value it sets (defaults\nincluded) in the declared colourspace, and MUST interpret every value it reads\nas being in that colourspace.\n\nThis property does not require the host to advertise any particular\n::kOfxImageEffectPropColourManagementStyle: the managed and sRGB encodings are\nfully specified by this spec and need no OCIO config. A host that supports this\nproperty MUST accept all three values; a host SHOULD convert the parameter's\ncolour from its declared encoding into whatever space it needs (for example to\ndraw an accurate swatch, to feed the value to the Draw Suite, or to hand a\nwide-gamut colour to the plug-in at render time).\n\nA host SHOULD store ::kOfxParamColourManagementManaged values as ACES2065-1 and\n::kOfxParamColourManagementSRGB values as sRGB in its project files, so that\ncolour params are portable between applications and across versions. When a host\nfirst loads a project saved before the parameter became colour-managed, it\nSHOULD convert the previously stored values into the parameter's declared\ncolourspace (assuming the legacy values were sRGB if it has no better\ninformation).\n\nThe property is ignored on parameter types other than RGB and RGBA. It defaults\nto ::kOfxParamColourManagementNone, so existing plug-ins are unaffected."
     },
     "kOfxParamPropCustomInterpCallbackV1": {
@@ -3013,7 +3028,8 @@
         },
         {
           "name": "kOfxImageEffectPluginPropObsolete",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxImageEffectPluginPropSingleInstance",
@@ -3118,7 +3134,8 @@
         },
         {
           "name": "kOfxImageEffectPluginPropOverlayInteractV2",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxImageEffectPropColourManagementAvailableConfigs",
@@ -3896,7 +3913,8 @@
         },
         {
           "name": "kOfxParamPropChoiceOrder",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxPropType",
@@ -5440,7 +5458,8 @@
       "props": [
         {
           "name": "kOfxParamPropColourManagement",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxPropType",
@@ -5589,7 +5608,8 @@
       "props": [
         {
           "name": "kOfxParamPropColourManagement",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxPropType",
@@ -5740,11 +5760,13 @@
         },
         {
           "name": "kOfxParamPropChoiceEnum",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxParamPropChoiceOrder",
-          "write": "plugin"
+          "write": "plugin",
+          "hostOptional": true
         },
         {
           "name": "kOfxPropType",

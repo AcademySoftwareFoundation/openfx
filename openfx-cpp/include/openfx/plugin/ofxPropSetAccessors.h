@@ -716,7 +716,7 @@ public:
         return *this;
     }
 
-    // kOfxImageEffectPluginPropObsolete
+    // kOfxImageEffectPluginPropObsolete (optional)
     bool obsolete() const {
         return props_.get<PropId::OfxImageEffectPluginPropObsolete>();
     }
@@ -1108,7 +1108,7 @@ public:
         return *this;
     }
 
-    // kOfxImageEffectPluginPropOverlayInteractV2
+    // kOfxImageEffectPluginPropOverlayInteractV2 (optional)
     void* overlayInteractV2() const {
         return props_.get<PropId::OfxImageEffectPluginPropOverlayInteractV2>();
     }
@@ -3503,7 +3503,7 @@ public:
         return *this;
     }
 
-    // kOfxParamPropChoiceOrder
+    // kOfxParamPropChoiceOrder (optional)
     int choiceOrder(int index = 0) const {
         return props_.get<PropId::OfxParamPropChoiceOrder>(index);
     }
@@ -8269,7 +8269,7 @@ class ParamRGB : public PropertySetAccessor<ParamRGB> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
-    // kOfxParamPropColourManagement
+    // kOfxParamPropColourManagement (optional)
     CStringView colourManagement() const {
         return props_.get<PropId::OfxParamPropColourManagement>();
     }
@@ -8771,7 +8771,7 @@ class ParamRGBA : public PropertySetAccessor<ParamRGBA> {
 public:
     using PropertySetAccessor::PropertySetAccessor;
 
-    // kOfxParamPropColourManagement
+    // kOfxParamPropColourManagement (optional)
     CStringView colourManagement() const {
         return props_.get<PropId::OfxParamPropColourManagement>();
     }
@@ -9308,7 +9308,7 @@ public:
         return *this;
     }
 
-    // kOfxParamPropChoiceEnum
+    // kOfxParamPropChoiceEnum (optional)
     CStringView choiceEnum(int index = 0) const {
         return props_.get<PropId::OfxParamPropChoiceEnum>(index);
     }
@@ -9343,7 +9343,7 @@ public:
         return *this;
     }
 
-    // kOfxParamPropChoiceOrder
+    // kOfxParamPropChoiceOrder (optional)
     int choiceOrder(int index = 0) const {
         return props_.get<PropId::OfxParamPropChoiceOrder>(index);
     }

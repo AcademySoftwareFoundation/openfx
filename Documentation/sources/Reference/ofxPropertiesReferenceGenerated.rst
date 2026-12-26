@@ -117,6 +117,8 @@ Integer (Boolean) Properties
 - **Type**: bool
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Default**: ``0``
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropObsolete`.
 
 .. _prop_OfxImageEffectPluginPropSingleInstance:
@@ -139,6 +141,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCudaEnabled`
 - **Type**: bool
 - **Dimension**: 1
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaEnabled`.
 
 .. _prop_OfxImageEffectPropInAnalysis:
@@ -182,6 +185,7 @@ Integer (Boolean) Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropMetalTextureEnabled`
 - **Type**: bool
 - **Dimension**: 1
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropMetalTextureEnabled`.
 
 .. _prop_OfxImageEffectPropMultipleClipDepths:
@@ -945,6 +949,7 @@ Double Properties
 - **Type**: double
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`ClipInstance <propset_ClipInstance>` (host)
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageClipPropDisplayTimeOffset`.
 
 
@@ -1067,6 +1072,7 @@ Enumeration Properties
 - **Valid Values**:
   - ``OfxUnlicensedContinue`` (``UnlicensedBehaviour::Continue``)
   - ``OfxUnlicensedFail`` (``UnlicensedBehaviour::Fail``)
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropBehaviourWhenUnlicensed`.
 
 .. _prop_OfxImageEffectPropCPURenderSupported:
@@ -1154,6 +1160,7 @@ Enumeration Properties
   - ``false``
   - ``true``
 - **Default**: ``false``
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaRenderSupported`.
 
 .. _prop_OfxImageEffectPropCudaStreamSupported:
@@ -1169,6 +1176,7 @@ Enumeration Properties
   - ``false``
   - ``true``
 - **Default**: ``false``
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaStreamSupported`.
 
 .. _prop_OfxImageEffectPropFieldToRender:
@@ -1216,6 +1224,7 @@ Enumeration Properties
   - ``false``
   - ``true``
 - **Default**: ``false``
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropMetalTextureSupported`.
 
 .. _prop_OfxImageEffectPropNoSpatialAwareness:
@@ -1231,6 +1240,7 @@ Enumeration Properties
   - ``false``
   - ``true``
 - **Default**: ``false``
+- **Introduced in**: version 1.5.1
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropNoSpatialAwareness`.
 
 .. _prop_OfxImageEffectPropOpenCLRenderSupported:
@@ -1451,7 +1461,7 @@ Enumeration Properties
   - ``OfxParamColourManagementManaged`` (``ParamColourManagement::Managed``)
   - ``OfxParamColourManagementSRGB`` (``ParamColourManagement::SRGB``)
 - **Default**: ``OfxParamColourManagementNone``
-- **Introduced in**: version 1.5.1
+- **Introduced in**: version 1.6
 - **Doc**: For detailed doc, see :c:macro:`kOfxParamPropColourManagement`.
 
 .. _prop_OfxParamPropDefaultCoordinateSystem:
@@ -1787,6 +1797,7 @@ Pointer Properties
 - **Type**: pointer
 - **Dimension**: 1
 - **Used in Property Sets**: :ref:`EffectDescriptor <propset_EffectDescriptor>` (plugin)
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPluginPropOverlayInteractV2`.
 
 .. _prop_OfxImageEffectPropCudaStream:
@@ -1797,6 +1808,7 @@ Pointer Properties
 - **C #define**: :c:macro:`kOfxImageEffectPropCudaStream`
 - **Type**: pointer
 - **Dimension**: 1
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxImageEffectPropCudaStream`.
 
 .. _prop_OfxImageEffectPropMetalCommandQueue:
@@ -1863,6 +1875,7 @@ Pointer Properties
 - **C #define**: :c:macro:`kOfxInteractPropDrawContext`
 - **Type**: pointer
 - **Dimension**: 1
+- **Introduced in**: version 1.5
 - **Doc**: For detailed doc, see :c:macro:`kOfxInteractPropDrawContext`.
 
 .. _prop_OfxParamPropCustomCallbackV1:

@@ -337,11 +337,12 @@ class PropertySet {
 
   // Whether a set created from the metadata starts with this property. A
   // multi-typed property (e.g. OfxParamPropDefault) takes the type of its first
-  // write, and an optional property without a default stays absent until
-  // written.
+  // write. An optional property without a default stays absent until written,
+  // except for a list that the plugin writes, which starts empty.
   static bool preDefined(const Prop& prop) {
+    const bool pluginList = prop.plugin_write && prop.dimension == 0;
     return prop.def.supportedTypes.size() == 1 &&
-           !(prop.host_optional && prop.def.defaults.empty());
+           (!prop.host_optional || !prop.def.defaults.empty() || pluginList);
   }
 
   // Converts between the two numeric types, dropping a double's fraction. Returns

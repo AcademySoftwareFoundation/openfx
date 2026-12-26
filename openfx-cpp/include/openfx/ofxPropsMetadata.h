@@ -315,6 +315,8 @@ inline constexpr std::array OfxImageEffectPluginPropGrouping =
   {""};
 inline constexpr std::array OfxImageEffectPluginPropHostFrameThreading =
   {"1"};
+inline constexpr std::array OfxImageEffectPluginPropObsolete =
+  {"0"};
 inline constexpr std::array OfxImageEffectPluginPropSingleInstance =
   {"0"};
 inline constexpr std::array OfxImageEffectPluginRenderThreadSafety =
@@ -688,7 +690,8 @@ inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropHostFrameThreading_types, 1), 1, openfx::span<const char* const>(),
   openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropHostFrameThreading.data(), prop_default_values::OfxImageEffectPluginPropHostFrameThreading.size())},
 { "OfxImageEffectPluginPropObsolete",
-  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropObsolete_types, 1), 1, openfx::span<const char* const>()},
+  openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropObsolete_types, 1), 1, openfx::span<const char* const>(),
+  openfx::span<const char* const>(prop_default_values::OfxImageEffectPluginPropObsolete.data(), prop_default_values::OfxImageEffectPluginPropObsolete.size())},
 { "OfxImageEffectPluginPropOverlayInteractV1",
   openfx::span<const PropType>(prop_type_arrays::OfxImageEffectPluginPropOverlayInteractV1_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImageEffectPluginPropOverlayInteractV2",
