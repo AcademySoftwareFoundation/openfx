@@ -23,6 +23,15 @@ namespace OFX {
 
   /** @brief forward declaration */
   class ImageEffect;
+  class Interact;
+
+  namespace Private
+  {
+    /** @brief Library side: update the keyboard modifiers of \p interact, and of its effect,
+        before the interact action \p action with the arguments \p inArgs. Called by the
+        interact dispatch, see Interact::getKeyModifiers(). */
+    void updateKeyModifiers(Interact &interact, const std::string &action, const PropertySet &inArgs);
+  }
 
   /// all image effect interacts have these arguments
   struct InteractArgs {
@@ -30,6 +39,21 @@ namespace OFX {
     InteractArgs(const PropertySet &props);
     double          time;              /**< @brief The current effect time to draw at */
     OfxPointD       renderScale;       /**< @brief The current render scale being applied to any image that would be fetched */
+
+    /** @brief The keyboard modifiers when the action was called, a bitmask of kOfxKeyModifierShift,
+        kOfxKeyModifierControl, kOfxKeyModifierAlt and kOfxKeyModifierMeta (OFX 1.6, see
+        kOfxInteractPropKeyModifiers).
+
+        This is the value of Interact::getKeyModifiers() for the interact that gets the action:
+        the host's kOfxInteractPropKeyModifiers if it passed it in this action, else the state that
+        the Support library tracked from the modifier key actions of that interact. That is set by
+        the Support library's interact dispatch; args built elsewhere from inArgs only hold the
+        host's value, or 0 if the host didn't pass it. */
+    int             keyModifiers;
+
+    /** @brief True if the host passed kOfxInteractPropKeyModifiers in the inArgs of this action;
+        otherwise keyModifiers is the tracked state. */
+    bool            hasKeyModifiers;
   };
 
   /** @brief struct to pass arguments into OFX::Interact::draw */
@@ -89,12 +113,52 @@ namespace OFX {
     std::list<Param *> _slaveParams;        /**< @brief List of params we are currently slaved to */
     ImageEffect *_effect;                   /**< @brief The instance we are associated with */
 
+  private :
+    friend void Private::updateKeyModifiers(Interact &interact, const std::string &action, const PropertySet &inArgs);
+
+    /** @brief The modifier keys that are down, see getKeyModifiers(): bit 2*i is the left key and
+        bit 2*i+1 the right key of the i-th modifier (Shift, Control, Alt, Meta) */
+    int _modifierKeysDown;
+
   public : 
     /** @brief ctor */
     Interact(OfxInteractHandle handle);
 
     /** @brief virtual destructor */
     virtual ~Interact(); 
+
+    /** @brief The effect instance this interact belongs to */
+    ImageEffect *getEffect() const { return _effect; }
+
+    /** @brief The state of the keyboard modifiers for this interact, a bitmask of
+        kOfxKeyModifierShift, kOfxKeyModifierControl, kOfxKeyModifierAlt and kOfxKeyModifierMeta
+        (OFX 1.6, see kOfxInteractPropKeyModifiers).
+
+        Plug-ins should use this (or InteractArgs::keyModifiers in the action arguments) instead of
+        counting the key actions of the modifier keys: it works the same on hosts with and without
+        kOfxInteractPropKeyModifiers. It is the state as of the last action of this interact:
+        - if the host passed kOfxInteractPropKeyModifiers in the inArgs of that action, it is that
+          value;
+        - otherwise, it is tracked from the kOfxInteractActionKeyDown, kOfxInteractActionKeyRepeat
+          and kOfxInteractActionKeyUp actions of the modifier keys (kOfxKey_Shift_L/R,
+          kOfxKey_Control_L/R, kOfxKey_Alt_L/R, kOfxKey_Meta_L/R) that this interact got, and
+          cleared by kOfxInteractActionLoseFocus. The left and right keys are tracked separately.
+          A modifier that was pressed or released while this interact didn't have the input focus
+          is missed.
+
+        It is not a live query of the keyboard, and it is 0 until the interact gets an action.
+        Only call it from the main thread, where the host calls the interact actions.
+     */
+    int getKeyModifiers() const;
+
+    /** @brief true if kOfxKeyModifierShift is set in getKeyModifiers() */
+    bool isShiftDown() const { return (getKeyModifiers() & kOfxKeyModifierShift) != 0; }
+    /** @brief true if kOfxKeyModifierControl is set in getKeyModifiers() (Command on macOS hosts built with Qt) */
+    bool isControlDown() const { return (getKeyModifiers() & kOfxKeyModifierControl) != 0; }
+    /** @brief true if kOfxKeyModifierAlt is set in getKeyModifiers() */
+    bool isAltDown() const { return (getKeyModifiers() & kOfxKeyModifierAlt) != 0; }
+    /** @brief true if kOfxKeyModifierMeta is set in getKeyModifiers() (Control on macOS hosts built with Qt) */
+    bool isMetaDown() const { return (getKeyModifiers() & kOfxKeyModifierMeta) != 0; }
 
     PropertySet &getProperties() { return _interactProperties; }
 

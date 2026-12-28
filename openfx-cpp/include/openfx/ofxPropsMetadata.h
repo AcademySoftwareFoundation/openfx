@@ -126,101 +126,103 @@ enum class PropId {
   OfxImagePropRegionOfDefinition, // 91
   OfxImagePropRowBytes, // 92
   OfxImagePropUniqueIdentifier, // 93
-  OfxInteractPropBackgroundColour, // 94
-  OfxInteractPropBitDepth, // 95
-  OfxInteractPropDrawContext, // 96
-  OfxInteractPropHasAlpha, // 97
-  OfxInteractPropPenPosition, // 98
-  OfxInteractPropPenPressure, // 99
-  OfxInteractPropPenViewportPosition, // 100
-  OfxInteractPropPixelScale, // 101
-  OfxInteractPropSlaveToParam, // 102
-  OfxInteractPropSuggestedColour, // 103
-  OfxInteractPropViewport, // 104
-  OfxOpenGLPropPixelDepth, // 105
-  OfxParamHostPropMaxPages, // 106
-  OfxParamHostPropMaxParameters, // 107
-  OfxParamHostPropPageRowColumnCount, // 108
-  OfxParamHostPropSupportsBooleanAnimation, // 109
-  OfxParamHostPropSupportsChoiceAnimation, // 110
-  OfxParamHostPropSupportsCustomAnimation, // 111
-  OfxParamHostPropSupportsCustomInteract, // 112
-  OfxParamHostPropSupportsParametricAnimation, // 113
-  OfxParamHostPropSupportsStrChoice, // 114
-  OfxParamHostPropSupportsStrChoiceAnimation, // 115
-  OfxParamHostPropSupportsStringAnimation, // 116
-  OfxParamPropAnimates, // 117
-  OfxParamPropCacheInvalidation, // 118
-  OfxParamPropCanUndo, // 119
-  OfxParamPropChoiceEnum, // 120
-  OfxParamPropChoiceOption, // 121
-  OfxParamPropChoiceOrder, // 122
-  OfxParamPropColourManagement, // 123
-  OfxParamPropCustomCallbackV1, // 124
-  OfxParamPropCustomValue, // 125
-  OfxParamPropDataPtr, // 126
-  OfxParamPropDefault, // 127
-  OfxParamPropDefaultCoordinateSystem, // 128
-  OfxParamPropDigits, // 129
-  OfxParamPropDimensionLabel, // 130
-  OfxParamPropDisplayMax, // 131
-  OfxParamPropDisplayMin, // 132
-  OfxParamPropDoubleType, // 133
-  OfxParamPropEnabled, // 134
-  OfxParamPropEvaluateOnChange, // 135
-  OfxParamPropGroupOpen, // 136
-  OfxParamPropHasHostOverlayHandle, // 137
-  OfxParamPropHint, // 138
-  OfxParamPropIncrement, // 139
-  OfxParamPropInteractMinimumSize, // 140
-  OfxParamPropInteractPreferedSize, // 141
-  OfxParamPropInteractSize, // 142
-  OfxParamPropInteractSizeAspect, // 143
-  OfxParamPropInteractV1, // 144
-  OfxParamPropInterpolationAmount, // 145
-  OfxParamPropInterpolationTime, // 146
-  OfxParamPropIsAnimating, // 147
-  OfxParamPropIsAutoKeying, // 148
-  OfxParamPropMax, // 149
-  OfxParamPropMin, // 150
-  OfxParamPropPageChild, // 151
-  OfxParamPropParametricDimension, // 152
-  OfxParamPropParametricInteractBackground, // 153
-  OfxParamPropParametricRange, // 154
-  OfxParamPropParametricUIColour, // 155
-  OfxParamPropParent, // 156
-  OfxParamPropPersistant, // 157
-  OfxParamPropPluginMayWrite, // 158
-  OfxParamPropScriptName, // 159
-  OfxParamPropSecret, // 160
-  OfxParamPropShowTimeMarker, // 161
-  OfxParamPropStringFilePathExists, // 162
-  OfxParamPropStringMode, // 163
-  OfxParamPropType, // 164
-  OfxPluginPropFilePath, // 165
-  OfxPluginPropParamPageOrder, // 166
-  OfxPropAPIVersion, // 167
-  OfxPropChangeReason, // 168
-  OfxPropEffectInstance, // 169
-  OfxPropHostOSHandle, // 170
-  OfxPropIcon, // 171
-  OfxPropInstanceData, // 172
-  OfxPropIsInteractive, // 173
-  OfxPropLabel, // 174
-  OfxPropLongLabel, // 175
-  OfxPropName, // 176
-  OfxPropParamSetNeedsSyncing, // 177
-  OfxPropPluginDescription, // 178
-  OfxPropShortLabel, // 179
-  OfxPropTime, // 180
-  OfxPropType, // 181
-  OfxPropVersion, // 182
-  OfxPropVersionLabel, // 183
-  OfxImageClipPropDisplayTimeOffset, // 184 (orig name: OfxImageClipPropDisplayTimeOffset)
-  OfxParamPropUseHostOverlayHandle, // 185 (orig name: OfxParamPropUseHostOverlayHandle)
-  OfxPropKeyString, // 186 (orig name: OfxPropKeyString)
-  OfxPropKeySym, // 187 (orig name: OfxPropKeySym)
-  NProps // 188
+  OfxInteractHostPropSupportsKeyModifiers, // 94
+  OfxInteractPropBackgroundColour, // 95
+  OfxInteractPropBitDepth, // 96
+  OfxInteractPropDrawContext, // 97
+  OfxInteractPropHasAlpha, // 98
+  OfxInteractPropKeyModifiers, // 99
+  OfxInteractPropPenPosition, // 100
+  OfxInteractPropPenPressure, // 101
+  OfxInteractPropPenViewportPosition, // 102
+  OfxInteractPropPixelScale, // 103
+  OfxInteractPropSlaveToParam, // 104
+  OfxInteractPropSuggestedColour, // 105
+  OfxInteractPropViewport, // 106
+  OfxOpenGLPropPixelDepth, // 107
+  OfxParamHostPropMaxPages, // 108
+  OfxParamHostPropMaxParameters, // 109
+  OfxParamHostPropPageRowColumnCount, // 110
+  OfxParamHostPropSupportsBooleanAnimation, // 111
+  OfxParamHostPropSupportsChoiceAnimation, // 112
+  OfxParamHostPropSupportsCustomAnimation, // 113
+  OfxParamHostPropSupportsCustomInteract, // 114
+  OfxParamHostPropSupportsParametricAnimation, // 115
+  OfxParamHostPropSupportsStrChoice, // 116
+  OfxParamHostPropSupportsStrChoiceAnimation, // 117
+  OfxParamHostPropSupportsStringAnimation, // 118
+  OfxParamPropAnimates, // 119
+  OfxParamPropCacheInvalidation, // 120
+  OfxParamPropCanUndo, // 121
+  OfxParamPropChoiceEnum, // 122
+  OfxParamPropChoiceOption, // 123
+  OfxParamPropChoiceOrder, // 124
+  OfxParamPropColourManagement, // 125
+  OfxParamPropCustomCallbackV1, // 126
+  OfxParamPropCustomValue, // 127
+  OfxParamPropDataPtr, // 128
+  OfxParamPropDefault, // 129
+  OfxParamPropDefaultCoordinateSystem, // 130
+  OfxParamPropDigits, // 131
+  OfxParamPropDimensionLabel, // 132
+  OfxParamPropDisplayMax, // 133
+  OfxParamPropDisplayMin, // 134
+  OfxParamPropDoubleType, // 135
+  OfxParamPropEnabled, // 136
+  OfxParamPropEvaluateOnChange, // 137
+  OfxParamPropGroupOpen, // 138
+  OfxParamPropHasHostOverlayHandle, // 139
+  OfxParamPropHint, // 140
+  OfxParamPropIncrement, // 141
+  OfxParamPropInteractMinimumSize, // 142
+  OfxParamPropInteractPreferedSize, // 143
+  OfxParamPropInteractSize, // 144
+  OfxParamPropInteractSizeAspect, // 145
+  OfxParamPropInteractV1, // 146
+  OfxParamPropInterpolationAmount, // 147
+  OfxParamPropInterpolationTime, // 148
+  OfxParamPropIsAnimating, // 149
+  OfxParamPropIsAutoKeying, // 150
+  OfxParamPropMax, // 151
+  OfxParamPropMin, // 152
+  OfxParamPropPageChild, // 153
+  OfxParamPropParametricDimension, // 154
+  OfxParamPropParametricInteractBackground, // 155
+  OfxParamPropParametricRange, // 156
+  OfxParamPropParametricUIColour, // 157
+  OfxParamPropParent, // 158
+  OfxParamPropPersistant, // 159
+  OfxParamPropPluginMayWrite, // 160
+  OfxParamPropScriptName, // 161
+  OfxParamPropSecret, // 162
+  OfxParamPropShowTimeMarker, // 163
+  OfxParamPropStringFilePathExists, // 164
+  OfxParamPropStringMode, // 165
+  OfxParamPropType, // 166
+  OfxPluginPropFilePath, // 167
+  OfxPluginPropParamPageOrder, // 168
+  OfxPropAPIVersion, // 169
+  OfxPropChangeReason, // 170
+  OfxPropEffectInstance, // 171
+  OfxPropHostOSHandle, // 172
+  OfxPropIcon, // 173
+  OfxPropInstanceData, // 174
+  OfxPropIsInteractive, // 175
+  OfxPropLabel, // 176
+  OfxPropLongLabel, // 177
+  OfxPropName, // 178
+  OfxPropParamSetNeedsSyncing, // 179
+  OfxPropPluginDescription, // 180
+  OfxPropShortLabel, // 181
+  OfxPropTime, // 182
+  OfxPropType, // 183
+  OfxPropVersion, // 184
+  OfxPropVersionLabel, // 185
+  OfxImageClipPropDisplayTimeOffset, // 186 (orig name: OfxImageClipPropDisplayTimeOffset)
+  OfxParamPropUseHostOverlayHandle, // 187 (orig name: OfxParamPropUseHostOverlayHandle)
+  OfxPropKeyString, // 188 (orig name: OfxPropKeyString)
+  OfxPropKeySym, // 189 (orig name: OfxPropKeySym)
+  NProps // 190
 }; // PropId
 
 // Separate arrays for enum-values for enum props, to keep everything constexpr
@@ -392,10 +394,12 @@ static constexpr PropType OfxImagePropPixelAspectRatio_types[] = {PropType::Doub
 static constexpr PropType OfxImagePropRegionOfDefinition_types[] = {PropType::Int};
 static constexpr PropType OfxImagePropRowBytes_types[] = {PropType::Int};
 static constexpr PropType OfxImagePropUniqueIdentifier_types[] = {PropType::String};
+static constexpr PropType OfxInteractHostPropSupportsKeyModifiers_types[] = {PropType::Bool};
 static constexpr PropType OfxInteractPropBackgroundColour_types[] = {PropType::Double};
 static constexpr PropType OfxInteractPropBitDepth_types[] = {PropType::Int};
 static constexpr PropType OfxInteractPropDrawContext_types[] = {PropType::Pointer};
 static constexpr PropType OfxInteractPropHasAlpha_types[] = {PropType::Bool};
+static constexpr PropType OfxInteractPropKeyModifiers_types[] = {PropType::Int};
 static constexpr PropType OfxInteractPropPenPosition_types[] = {PropType::Double};
 static constexpr PropType OfxInteractPropPenPressure_types[] = {PropType::Double};
 static constexpr PropType OfxInteractPropPenViewportPosition_types[] = {PropType::Int};
@@ -705,6 +709,8 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span(prop_type_arrays::OfxImagePropRowBytes_types, 1), 1, openfx::span<const char* const>()},
 { "OfxImagePropUniqueIdentifier",
   openfx::span(prop_type_arrays::OfxImagePropUniqueIdentifier_types, 1), 1, openfx::span<const char* const>()},
+{ "OfxInteractHostPropSupportsKeyModifiers",
+  openfx::span(prop_type_arrays::OfxInteractHostPropSupportsKeyModifiers_types, 1), 1, openfx::span<const char* const>()},
 { "OfxInteractPropBackgroundColour",
   openfx::span(prop_type_arrays::OfxInteractPropBackgroundColour_types, 1), 3, openfx::span<const char* const>()},
 { "OfxInteractPropBitDepth",
@@ -713,6 +719,8 @@ static inline constexpr PropDefsArray<PropDef> prop_defs = {
   openfx::span(prop_type_arrays::OfxInteractPropDrawContext_types, 1), 1, openfx::span<const char* const>()},
 { "OfxInteractPropHasAlpha",
   openfx::span(prop_type_arrays::OfxInteractPropHasAlpha_types, 1), 1, openfx::span<const char* const>()},
+{ "OfxInteractPropKeyModifiers",
+  openfx::span(prop_type_arrays::OfxInteractPropKeyModifiers_types, 1), 1, openfx::span<const char* const>()},
 { "OfxInteractPropPenPosition",
   openfx::span(prop_type_arrays::OfxInteractPropPenPosition_types, 1), 2, openfx::span<const char* const>()},
 { "OfxInteractPropPenPressure",
@@ -1006,10 +1014,12 @@ DEFINE_PROP_TRAITS(OfxImagePropPixelAspectRatio, double, false);
 DEFINE_PROP_TRAITS(OfxImagePropRegionOfDefinition, int, false);
 DEFINE_PROP_TRAITS(OfxImagePropRowBytes, int, false);
 DEFINE_PROP_TRAITS(OfxImagePropUniqueIdentifier, const char *, false);
+DEFINE_PROP_TRAITS(OfxInteractHostPropSupportsKeyModifiers, bool, false);
 DEFINE_PROP_TRAITS(OfxInteractPropBackgroundColour, double, false);
 DEFINE_PROP_TRAITS(OfxInteractPropBitDepth, int, false);
 DEFINE_PROP_TRAITS(OfxInteractPropDrawContext, void *, false);
 DEFINE_PROP_TRAITS(OfxInteractPropHasAlpha, bool, false);
+DEFINE_PROP_TRAITS(OfxInteractPropKeyModifiers, int, false);
 DEFINE_PROP_TRAITS(OfxInteractPropPenPosition, double, false);
 DEFINE_PROP_TRAITS(OfxInteractPropPenPressure, double, false);
 DEFINE_PROP_TRAITS(OfxInteractPropPenViewportPosition, int, false);
@@ -1200,10 +1210,12 @@ static_assert(string_view("OfxImagePropPixelAspectRatio") == string_view(kOfxIma
 static_assert(string_view("OfxImagePropRegionOfDefinition") == string_view(kOfxImagePropRegionOfDefinition));
 static_assert(string_view("OfxImagePropRowBytes") == string_view(kOfxImagePropRowBytes));
 static_assert(string_view("OfxImagePropUniqueIdentifier") == string_view(kOfxImagePropUniqueIdentifier));
+static_assert(string_view("OfxInteractHostPropSupportsKeyModifiers") == string_view(kOfxInteractHostPropSupportsKeyModifiers));
 static_assert(string_view("OfxInteractPropBackgroundColour") == string_view(kOfxInteractPropBackgroundColour));
 static_assert(string_view("OfxInteractPropBitDepth") == string_view(kOfxInteractPropBitDepth));
 static_assert(string_view("OfxInteractPropDrawContext") == string_view(kOfxInteractPropDrawContext));
 static_assert(string_view("OfxInteractPropHasAlpha") == string_view(kOfxInteractPropHasAlpha));
+static_assert(string_view("OfxInteractPropKeyModifiers") == string_view(kOfxInteractPropKeyModifiers));
 static_assert(string_view("OfxInteractPropPenPosition") == string_view(kOfxInteractPropPenPosition));
 static_assert(string_view("OfxInteractPropPenPressure") == string_view(kOfxInteractPropPenPressure));
 static_assert(string_view("OfxInteractPropPenViewportPosition") == string_view(kOfxInteractPropPenViewportPosition));

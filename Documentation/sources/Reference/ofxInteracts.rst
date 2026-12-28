@@ -38,6 +38,10 @@ at description time so as to determine its own behaviour. These are:
 -  :c:macro:`kOfxImageEffectPropSupportsOverlays`
 -  :c:macro:`kOfxParamHostPropSupportsCustomInteract`
 
+A third host property, :c:macro:`kOfxInteractHostPropSupportsKeyModifiers`,
+tells whether the host passes the state of the keyboard modifiers to the
+interact actions (see :ref:`InteractKeyModifiers`).
+
 Interacts are separate objects from the effect they are associated with.
 They have their own descriptor and instance handles passed into their
 separate main entry point.
@@ -189,3 +193,72 @@ so it gets created after the effect and destroyed before the effect.
 An interact instance should be issued a "gain focus" action before
 any key or pen actions are issued, and a "lose focus" action when it
 goes.
+
+.. _InteractKeyModifiers:
+
+Keyboard Modifiers
+------------------
+
+Since version 1.6, a host can pass the state of the keyboard modifiers
+(Shift, Control, Alt and Meta) to the interact actions, in the
+:c:macro:`kOfxInteractPropKeyModifiers` property of their inArgs. Its
+value is a bitmask of :c:macro:`kOfxKeyModifierShift`,
+:c:macro:`kOfxKeyModifierControl`, :c:macro:`kOfxKeyModifierAlt` and
+:c:macro:`kOfxKeyModifierMeta`. Plug-ins use it, for example, to
+constrain a drag while Shift is held.
+
+Before this, a plug-in had to track the
+:c:macro:`kOfxInteractActionKeyDown` and
+:c:macro:`kOfxInteractActionKeyUp` actions of the modifier keys. Key
+actions only go to the interact that has the input focus, so tracking
+misses the modifiers that were pressed or released while the interact
+did not have it.
+
+-  The host sets the property in the inArgs of
+   :c:macro:`kOfxInteractActionDraw`,
+   :c:macro:`kOfxInteractActionPenMotion`,
+   :c:macro:`kOfxInteractActionPenDown`,
+   :c:macro:`kOfxInteractActionPenUp`,
+   :c:macro:`kOfxInteractActionKeyDown`,
+   :c:macro:`kOfxInteractActionKeyUp`,
+   :c:macro:`kOfxInteractActionKeyRepeat`,
+   :c:macro:`kOfxInteractActionGainFocus` and
+   :c:macro:`kOfxInteractActionLoseFocus`, for both overlay interacts and
+   parameter interacts.
+-  Each bit stands for a logical modifier key (Shift, Control, Alt or
+   Option, Meta) and has the meaning of the host's key symbols: for
+   example, :c:macro:`kOfxKeyModifierShift` is set while a key that the
+   host would report as ``kOfxKey_Shift_L`` or ``kOfxKey_Shift_R`` is
+   down, whether or not it sends key actions for it. Which physical key
+   is reported with which key symbol is up to the host, but the bits
+   must be consistent with the key symbols it reports. For example, on
+   macOS, hosts built with Qt, by default (unless
+   ``Qt::AA_MacDontSwapCtrlAndMeta`` is set), report the Command key as
+   ``kOfxKey_Control_L``/``R``, so for them
+   :c:macro:`kOfxKeyModifierControl` is set while Command is down.
+-  In the key actions, the value is the state after the event: on the
+   key down of Shift, :c:macro:`kOfxKeyModifierShift` is set; on its key
+   up, it is cleared.
+-  In the draw and focus actions, which have no input event, it is the
+   current state as known by the host.
+-  Hosts are not required to redraw interacts when only the modifiers
+   change: a plug-in whose drawing depends on them should request a
+   redraw from its key actions for the modifier keys.
+
+Detection is per action, by presence. Hosts that don't support
+:c:macro:`kOfxInteractPropKeyModifiers` don't set it in the inArgs, so a
+plug-in checks for it in each action (``propGetInt`` returns
+:c:macro:`kOfxStatErrUnknown` if it is missing) and otherwise falls back
+to tracking the modifier keys from the key actions, resetting the
+tracked state on :c:macro:`kOfxInteractActionLoseFocus`. The C++ Support
+library does this for the plug-in: see
+``OFX::Interact::getKeyModifiers()``, ``OFX::InteractArgs::keyModifiers``
+and ``OFX::ImageEffect::getKeyModifiers()``.
+
+A host that sets :c:macro:`kOfxInteractPropKeyModifiers` must also set
+:c:macro:`kOfxInteractHostPropSupportsKeyModifiers` to 1 on the host
+descriptor. That host property is not used for detection in the
+actions; it lets a plug-in decide at describe or create instance time,
+before any interact exists, e.g. whether to offer a modifier-based or a
+button-based way of switching a tool, or how to word its parameter
+hints.

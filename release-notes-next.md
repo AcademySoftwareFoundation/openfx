@@ -17,6 +17,7 @@ This is version NEXT of the OpenFX API.
 - **Clip display time offset**: Added `kOfxImageClipPropDisplayTimeOffset`, the frame number the host displays for time 0 (e.g. 1001), so a plugin's own UI can show the same frame numbers as the host. Its string value keeps a leading `k` for compatibility with hosts and plugins that already use it (issue #58).
 - **Colour-Managed Colour Params**: Added `kOfxParamPropColourManagement`. Lets a plugin declare the colourspace of an RGB/RGBA parameter's values (including its default): `Managed` (ACES2065-1, scene-linear, unclamped) for processing colours, or `SRGB` (sRGB, [0..1]) for display-referred UI colours such as Draw Suite overlays, so a host can interpret and convert them correctly (issue #158).
 - **Metal texture rendering**: Added `kOfxImageEffectPropMetalTextureSupported` and `kOfxImageEffectPropMetalTextureEnabled` so a host can pass images to Metal plug-ins as `id<MTLTexture>` instead of `id<MTLBuffer>`, negotiated alongside the existing Metal buffer path. Proposed by Greg Cotten (Video Village); already implemented by Pomfort Livegrade (host) and Video Village Scatter (plug-in) (issue #283).
+- **Keyboard modifiers in interacts**: Added `kOfxInteractPropKeyModifiers`, a bitmask of `kOfxKeyModifierShift`, `Control`, `Alt` and `Meta`, and the host property `kOfxInteractHostPropSupportsKeyModifiers`. A host can pass the bitmask to the draw, pen, key and focus actions of overlay and parameter interacts, so plug-ins no longer have to count modifier key events. The Support library and HostSupport implement it, with key tracking as the fallback (issue #292).
 
 ## Behaviour Changes
 
@@ -71,6 +72,7 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - Fixed about 60 broken cross-references in the Reference docs, including the "Properties on ..." links, which now go to the generated Property Sets reference, and the links to the multi-type parameter properties such as `kOfxParamPropDefault`. `Documentation/build.sh` no longer hides undefined-label warnings.
 - Documented that GPU images are bottom-up like CPU images: row 0 is the bottom row and positive Y points upwards (issue #295).
 - Fixed the swapped OpenCL Buffers/Images labels in the `kOfxImageEffectPropOpenCLEnabled` doc (issue #295).
+- The generated Property Sets reference marks the optional input arguments of each action.
 
 ## Deprecations
 

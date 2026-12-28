@@ -15,6 +15,11 @@ For nearly all the actions the ``handle`` passed to to main entry point
 for an interact will be either NULL, or a value that should be cast to
 an :cpp:type:`OfxInteractHandle`.
 
+Since version 1.6, the inArgs of the draw, pen, key and focus actions may
+also hold :c:macro:`kOfxInteractPropKeyModifiers`, the state of the
+keyboard modifiers, if the host supports it. Plug-ins detect it by its
+presence in each action (see :ref:`InteractKeyModifiers`).
+
 .. doxygendefine:: kOfxActionDescribeInteract
 
 .. doxygendefine:: kOfxActionCreateInstanceInteract

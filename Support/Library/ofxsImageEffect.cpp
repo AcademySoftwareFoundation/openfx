@@ -1212,6 +1212,7 @@ namespace OFX {
     , _effectProps(0)
     , _context(eContextNone)
     , _progressStartSuccess(false)
+    , _keyModifiers(0)
   {
     // get the property handle
     _effectProps = OFX::Private::fetchEffectProps(handle);
@@ -1858,6 +1859,8 @@ namespace OFX {
         gHostDescription.sequentialRender           = hostProps.propGetInt(kOfxImageEffectInstancePropSequentialRender, false); // appeared in OFX 1.2
         gHostDescription.supportsStringAnimation    = hostProps.propGetInt(kOfxParamHostPropSupportsStringAnimation) != 0;
         gHostDescription.supportsCustomInteract     = hostProps.propGetInt(kOfxParamHostPropSupportsCustomInteract) != 0;
+        // As of 1.6
+        gHostDescription.supportsInteractKeyModifiers = hostProps.propGetInt(kOfxInteractHostPropSupportsKeyModifiers, false) != 0;
         gHostDescription.supportsChoiceAnimation    = hostProps.propGetInt(kOfxParamHostPropSupportsChoiceAnimation) != 0;
         // As of 1.5
         gHostDescription.supportsStrChoice          = hostProps.propGetInt(kOfxParamHostPropSupportsStrChoice, false) != 0;

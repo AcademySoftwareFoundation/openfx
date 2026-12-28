@@ -243,6 +243,9 @@ namespace OFX {
     int sequentialRender;
     bool supportsStringAnimation;
     bool supportsCustomInteract;
+    /** @brief Does the host pass kOfxInteractPropKeyModifiers to the interact actions (OFX 1.6)?
+        Informative only: Interact::getKeyModifiers() and ImageEffect::getKeyModifiers() work on all hosts. */
+    bool supportsInteractKeyModifiers;
     bool supportsChoiceAnimation;
     bool supportsStrChoice;
     bool supportsStrChoiceAnimation;
@@ -1001,6 +1004,11 @@ namespace OFX {
 
     /** @brief cached result of whether progress start succeeded. */
     bool _progressStartSuccess;
+
+    /** @brief the keyboard modifiers last seen by the interacts of this instance, see getKeyModifiers() */
+    int _keyModifiers;
+
+    friend void Private::updateKeyModifiers(Interact &interact, const std::string &action, const PropertySet &inArgs);
   public :
     /** @brief ctor */
     ImageEffect(OfxImageEffectHandle handle);
@@ -1084,6 +1092,32 @@ namespace OFX {
 
     /** @brief force all overlays on this interact to be redrawn */
     void redrawOverlays(void);
+
+    /** @brief The state of the keyboard modifiers last seen by the interacts of this instance, a
+        bitmask of kOfxKeyModifierShift, kOfxKeyModifierControl, kOfxKeyModifierAlt and
+        kOfxKeyModifierMeta (OFX 1.6, see kOfxInteractPropKeyModifiers).
+
+        This is the value of Interact::getKeyModifiers() for the interact of this instance (overlay
+        or parameter interact) that got the last action that gave the modifiers: an action where the
+        host passed kOfxInteractPropKeyModifiers, or, on hosts that don't pass it, a key action or a
+        kOfxInteractActionLoseFocus (draw, pen and gain focus actions without the property don't
+        change it). In an interact action, prefer InteractArgs::keyModifiers, which is the state for
+        that interact. This is for code outside the interact actions that is called because of them,
+        e.g. changedParam() for a parameter that an overlay sets on a pen action.
+
+        It is not a live query of the keyboard, and it is 0 until an interact of this instance gets
+        an action. Only call it from the main thread, never from a render thread.
+     */
+    int getKeyModifiers() const { return _keyModifiers; }
+
+    /** @brief true if kOfxKeyModifierShift is set in getKeyModifiers() */
+    bool isShiftDown() const { return (getKeyModifiers() & kOfxKeyModifierShift) != 0; }
+    /** @brief true if kOfxKeyModifierControl is set in getKeyModifiers() (Command on macOS hosts built with Qt) */
+    bool isControlDown() const { return (getKeyModifiers() & kOfxKeyModifierControl) != 0; }
+    /** @brief true if kOfxKeyModifierAlt is set in getKeyModifiers() */
+    bool isAltDown() const { return (getKeyModifiers() & kOfxKeyModifierAlt) != 0; }
+    /** @brief true if kOfxKeyModifierMeta is set in getKeyModifiers() (Control on macOS hosts built with Qt) */
+    bool isMetaDown() const { return (getKeyModifiers() & kOfxKeyModifierMeta) != 0; }
 
 #ifdef OFX_SUPPORTS_OPENGLRENDER
     bool flushOpenGLResources(void);

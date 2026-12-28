@@ -208,7 +208,8 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
     
     action_section.append("\n" + rst_heading("Actions Property Sets", "-") + "\n")
     action_section.append("Actions in OFX have input and output property sets that are used to pass data between the host and plugin.\n")
-    action_section.append("For each action, the required input properties (passed from host to plugin) and output properties ")
+    action_section.append("For each action, the input properties (passed from host to plugin; ")
+    action_section.append("those that the host may omit are marked optional) and output properties ")
     action_section.append("(set by the plugin for the host to read) are documented.\n\n")
     
     # Add a quick reference table of contents for all actions
@@ -229,7 +230,9 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
             action_section.append(f"**Input Arguments**\n\n")
             
             for entry in action_data[action_name]['inArgs']:
-                prop = parse_prop_entry(entry)[0]
+                prop, options = parse_prop_entry(entry)
+                optional = options.get("host_optional") == "true"
+                optional_str = " (optional)" if optional else ""
                 metadata = props_metadata.get(prop)
                 if not metadata:
                     action_section.append(f"- ``{prop}`` - (No metadata available)\n")
@@ -252,7 +255,7 @@ def generate_action_args_documentation(action_data, props_metadata, props_by_set
                 cname = get_cname(prop, props_metadata)
 
                 # Write property entry with link to full definition and Doxygen reference
-                action_section.append(f"- :ref:`{prop} <prop_{prop}>` - Type: {type_str}, Dimension: {dim_str} (:c:macro:`{cname}`)\n")
+                action_section.append(f"- :ref:`{prop} <prop_{prop}>` - Type: {type_str}, Dimension: {dim_str} (:c:macro:`{cname}`){optional_str}\n")
                 
                 action_section.append("\n")
         
