@@ -20,9 +20,14 @@ based around an infinite 2D plane on which we are filling in pixels.
 Firstly, there is some subsection of this infinite plane that the user
 wants to be the end result of their work, call this the project extent.
 The project extent is always rooted, on its bottom left, at the origin
-of the image plane. The project extent defines the upper right hand
-corner of the project window. For example a PAL sized project spans (0,
-0) to (768, 576) on the image plane.
+of the image plane, so it is given by its upper right hand corner. For
+example, the extent of a PAL sized project spans (0, 0) to (768, 576) on
+the image plane.
+
+The project window is the part of the extent that holds the project's
+imagery. Its bottom left corner is at the project offset, and its width
+and height are the project size. It is the same as the extent unless the
+project is, for example, letterboxed. See :ref:`CoordinateSystems`.
 
 We define an image effect as something that can fill in a rectangle of
 pixels in this infinite plane, possibly using images defined at other

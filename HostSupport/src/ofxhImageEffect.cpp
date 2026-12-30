@@ -23,9 +23,7 @@
 #ifdef OFX_SUPPORTS_PARAMETRIC
 #include "ofxhParametricParam.h"
 #endif
-#ifdef OFX_SUPPORTS_OPENGLRENDER
 #include "ofxGPURender.h"
-#endif
 #include "ofxOld.h" // old plugins may rely on deprecated properties being present
 
 #include <string.h>
@@ -71,15 +69,15 @@ namespace OFX {
         { kOfxPluginPropFilePath, Property::eString, 1, true, ""},
 #ifdef OFX_SUPPORTS_OPENGLRENDER
         { kOfxImageEffectPropOpenGLRenderSupported, Property::eString, 1, false, "false"}, // OFX 1.3
-	{ kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxOpenGLPropPixelDepth, Property::eString, 0, false, "" },
+#endif
+        { kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropOpenCLSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, false, "false" },
         { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, false, "true" },
-        { kOfxOpenGLPropPixelDepth, Property::eString, 0, false, "" },
-#endif
 
         Property::propSpecEnd
       };
@@ -331,11 +329,13 @@ namespace OFX {
         { kOfxImageEffectPropSupportsTiles,     Property::eInt,        1, false, "1" }, // OFX 1.4
 #ifdef OFX_SUPPORTS_OPENGLRENDER
         { kOfxImageEffectPropOpenGLRenderSupported, Property::eString, 1, false, "false"}, // OFX 1.4
-	{ kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
 #endif
+        { kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, false, "true" }, // OFX 1.5.1
         Property::propSpecEnd
       };
 
@@ -370,17 +370,19 @@ namespace OFX {
         };
         for (const char *name : inheritedIntProps)
           _properties.setIntProperty(name, other.getProps().getIntProperty(name));
-#ifdef OFX_SUPPORTS_OPENGLRENDER
         static const char *const inheritedStringProps[] = {
+#ifdef OFX_SUPPORTS_OPENGLRENDER
           kOfxImageEffectPropOpenGLRenderSupported,
+#endif
           kOfxImageEffectPropCudaRenderSupported,
           kOfxImageEffectPropCudaStreamSupported,
           kOfxImageEffectPropMetalRenderSupported,
+          kOfxImageEffectPropMetalTextureSupported,
           kOfxImageEffectPropOpenCLRenderSupported,
+          kOfxImageEffectPropCPURenderSupported,
         };
         for (const char *name : inheritedStringProps)
           _properties.setStringProperty(name, other.getProps().getStringProperty(name));
-#endif
 
         while(effectInstanceStuff[i].name) {
           
@@ -1027,6 +1029,18 @@ namespace OFX {
         return st;
       }
 
+      /// the project window, in canonical coordinates
+      static OfxRectD projectWindow(const Instance& instance)
+      {
+        OfxRectD rod;
+        double width, height;
+        instance.getProjectOffset(rod.x1, rod.y1);
+        instance.getProjectSize(width, height);
+        rod.x2 = rod.x1 + width;
+        rod.y2 = rod.y1 + height;
+        return rod;
+      }
+
       /// calculate the default rod for this effect instance
       OfxRectD Instance::calcDefaultRegionOfDefinition(OfxTime  time,
                                                        OfxPointD   /*renderScale*/) const
@@ -1036,9 +1050,8 @@ namespace OFX {
         // figure out the default contexts
         if(
            _context == kOfxImageEffectContextGenerator) {
-          // generator is the extent
-          rod.x1 = rod.y1 = 0;
-          getProjectExtent(rod.x2, rod.y2);
+          // generator is the project window
+          rod = projectWindow(*this);
         }                                     
         else if(_context == kOfxImageEffectContextFilter ||
                 _context == kOfxImageEffectContextPaint) {
@@ -1063,13 +1076,15 @@ namespace OFX {
         }
         else if(_context == kOfxImageEffectContextGeneral
                 ) {
-          // general context is the union of all the non optional clips
+          // general context is the union of the connected clips that are not
+          // optional, and of Source if it is connected
           bool gotOne = false;
           for(std::map<std::string, ClipInstance*>::const_iterator it=_clips.begin();
               it!=_clips.end();
               ++it) {
             ClipInstance *clip = it->second;
-            if(!clip->isOutput() && (!clip->isOptional() || (clip->getConnected() && clip->getName() == kOfxImageEffectSimpleSourceClipName))) {
+            if(!clip->isOutput() && clip->getConnected() &&
+               (!clip->isOptional() || clip->getName() == kOfxImageEffectSimpleSourceClipName)) {
               if(!gotOne)
                 rod = clip->getRegionOfDefinition(time);
               else
@@ -1079,9 +1094,8 @@ namespace OFX {
           }
             
           if(!gotOne) {
-            /// no non optionals? then be the extent
-            rod.x1 = rod.y1 = 0;
-            getProjectExtent(rod.x2, rod.y2);
+            /// none connected? then be the project window
+            rod = projectWindow(*this);
           }
             
         }
@@ -1091,8 +1105,14 @@ namespace OFX {
           if(clip) {
             Param::DoubleInstance *param = dynamic_cast<Param::DoubleInstance *>(getParam(kOfxImageEffectRetimerParamName));
             if(param) {
-              rod = clip->getRegionOfDefinition(floor(time));
-              rod = Union(rod, clip->getRegionOfDefinition(floor(time) + 1));
+              // the frames on either side of SourceTime
+              double sourceTime;
+              OfxStatus stat = param->get(time, sourceTime);
+              if(stat != kOfxStatOK)
+                throw Property::Exception(stat);
+              double before = floor(sourceTime);
+              rod = clip->getRegionOfDefinition(before);
+              rod = Union(rod, clip->getRegionOfDefinition(before + 1));
             } else {
                 throw Property::Exception(kOfxStatFailed);
             }
@@ -2721,11 +2741,14 @@ namespace OFX {
         { kOfxImageEffectInstancePropSequentialRender, Property::eInt, 1, true, "0" }, // OFX 1.2
 #ifdef OFX_SUPPORTS_OPENGLRENDER
         { kOfxImageEffectPropOpenGLRenderSupported, Property::eString, 1, true, "false"}, // OFX 1.3
-	{ kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, false, "false" },
-	{ kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, false, "false" },
 #endif
+        { kOfxImageEffectPropCudaRenderSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropCudaStreamSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropMetalRenderSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropMetalTextureSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropOpenCLRenderSupported, Property::eString, 1, true, "false" },
+        { kOfxImageEffectPropOpenCLSupported, Property::eString, 1, true, "false" }, // OFX 1.5
+        { kOfxImageEffectPropCPURenderSupported, Property::eString, 1, true, "true" }, // OFX 1.5.1
         { kOfxImageEffectPropRenderQualityDraft, Property::eInt, 1, true, "0" }, // OFX 1.4
         { kOfxImageEffectHostPropNativeOrigin, Property::eString, 0, true, kOfxHostNativeOriginBottomLeft }, // OFX 1.4
         Property::propSpecEnd

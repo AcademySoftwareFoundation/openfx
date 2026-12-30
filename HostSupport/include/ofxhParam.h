@@ -95,7 +95,7 @@ namespace OFX {
       };
 
       /// the Descriptor of a plugin parameter
-      class Descriptor : public Base {
+      class Descriptor : public Base, private Property::NotifyHook {
         Descriptor();
        
       public:
@@ -113,6 +113,10 @@ namespace OFX {
 
         /// add standard properties to a value holding param
         void addNumericParamProps(const std::string &type, Property::TypeEnum valueType, int dim);
+
+      private:
+        /// keeps a choice param's order complete as the plugin sets its options
+        void notify(const std::string &name, bool single, int num) override;
       };
       
       /// base class to the param set instance and param set descriptor

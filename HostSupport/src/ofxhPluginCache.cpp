@@ -43,7 +43,9 @@ static const char *getArchStr()
 #endif
   }
   else {
-#if defined(__linux__)
+#if defined(__linux__) && defined(__aarch64__)
+    return  "Linux-aarch64";
+#elif defined(__linux__)
     return  "Linux-x86-64";
 #else
     return  "FreeBSD-x86-64";
@@ -118,7 +120,10 @@ void PluginBinary::loadPluginInfo(PluginCache *cache) {
       OfxPlugin *plug = (*getPlug)(i);
       
       APICache::PluginAPICacheI *api = cache->findApiHandler(plug->pluginApi, plug->apiVersion);
-      assert(api);
+      if (!api) {
+        // not a plug-in this host can use, so skip it
+        continue;
+      }
       
       _plugins.push_back(api->newPlugin(this, i, plug));
     }
@@ -304,7 +309,9 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
       std::string name = findData.cFileName;
       bool isdir = (findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 #endif
-      if (name.find(".ofx.bundle") != std::string::npos) {
+      if (name[0] == '@') {
+        // the packaging specification says to ignore such bundles and directories
+      } else if (name.find(".ofx.bundle") != std::string::npos) {
         std::string barename = name.substr(0, name.length() - strlen(".bundle"));
         std::string bundlename = dir + DIRSEP + name;
         std::string binpath = dir + DIRSEP + name + DIRSEP "Contents" DIRSEP + ARCHSTR + DIRSEP + barename;
@@ -366,7 +373,7 @@ void PluginCache::scanDirectory(std::set<std::string> &foundBinFiles, const std:
         // insert final path (universal or not) in the list of found files
         foundBinFiles.insert(binpath);
       } else {
-        if (isdir && (recurse && name[0] != '@' && name != "." && name != "..")) {
+        if (isdir && recurse && name != "." && name != "..") {
           scanDirectory(foundBinFiles, dir + DIRSEP + name, recurse);
         }
       }

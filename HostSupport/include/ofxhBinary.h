@@ -14,8 +14,6 @@
 #define I386
 #elif defined(__amd64__)
 #define AMD64
-#else
-#error cannot detect architecture
 #endif
 #elif defined( __APPLE__)
 #define UNIX
