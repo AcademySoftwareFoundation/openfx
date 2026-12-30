@@ -30,8 +30,8 @@ Variables (VAR=value on the command line; each persists per build dir):
     BUILD_PLUGINS     build every plugin bundle (default: false)
     BUILD_UNIVERSAL   macOS x86_64 + arm64 binaries (default: false)
     MACOS_MIN         the oldest macOS the binaries run on (default: 11.0)
-    BUILD_OPENCL      OpenCL support in GPUGain (default: false)
-    BUILD_CUDA        CUDA support in GPUGain; needs nvcc (default: false)
+    BUILD_OPENCL      OpenCL support in GPUGain and gpu-gain (default: false)
+    BUILD_CUDA        CUDA support in GPUGain and gpu-gain; needs nvcc (default: false)
     PLUGIN_INSTALLDIR where `install` puts the bundles
                       (default: the OS plugin directory, as CMake uses)
     SANITIZE          build everything with AddressSanitizer and
@@ -599,6 +599,40 @@ if BUILD_PLUGINS:
             link=[ofxsupport],
         )
     )
+
+    # The openfx-cpp example plugins: one bundle for each directory with sources,
+    # called example-<directory>-cpp. gpu-gain gets Metal on macOS, and OpenCL and
+    # CUDA if they are enabled.
+    for example_dir in sorted((root / "openfx-cpp" / "examples").glob("*/")):
+        example_sources = sorted(example_dir.glob("*.cpp"))
+        if not example_sources:
+            continue
+        gpu = example_dir.name == "gpu-gain"
+        example_env = plugin_env(
+            env,
+            opengl=example_dir.name == "param-types",
+            opencl=gpu and BUILD_OPENCL,
+        )
+        example_env.cxx.set_standard("c++20")
+        if gpu and BUILD_OPENCL:
+            example_env.cxx.defines.append("OFX_SUPPORTS_OPENCLRENDER")
+        if gpu and BUILD_CUDA and not platform.is_macos:
+            example_env.add_toolchain("cuda")
+            example_env.cxx.defines.append("OFX_SUPPORTS_CUDARENDER")
+            example_sources += sorted(example_dir.glob("*.cu"))
+        mm = sorted(example_dir.glob("*.mm")) if platform.is_macos else []
+        if mm:
+            example_sources += mm
+            example_env.cxx.flags.append("-fobjc-arc")
+            example_env.Framework("Metal", "Foundation", "QuartzCore")
+        plugins.append(
+            ofx_plugin(
+                f"example-{example_dir.name}-cpp",
+                example_dir,
+                env=example_env,
+                sources=example_sources,
+            )
+        )
 
     # Tests: the test host driving the plugins just built (`pcons test`).
     # Tests run in the build directory, so the bundle paths are relative to it.
@@ -1671,7 +1705,6 @@ if BUILD_PLUGINS:
         "--expect-draws",
         "3",
     )
-
     # `pcons test` builds the programs under test first; make the test host
     # depend on the bundles so that they are built too.
     testhost.depends(*[b for _, b, _ in plugins], on_change=False)
@@ -1928,8 +1961,9 @@ def coverage() -> None:
 
 @project.cli_command(name="format")
 def format_sources() -> None:
-    """Run clang-format over the openfx-cpp bindings, the test host and their
-    example plugins. The rest of the repository is not covered."""
+    """Run clang-format over the openfx-cpp bindings, the test host, and
+    the example plugins that use the bindings. The rest of the repository is not
+    covered."""
     openfx_cpp = root / "openfx-cpp" / "include" / "openfx"
     sources = [
         p
@@ -1945,7 +1979,9 @@ def format_sources() -> None:
         "TestHost/tests/*.cpp",
         "openfx-cpp/tests/*.h",
         "openfx-cpp/tests/*.cpp",
-        "openfx-cpp/examples/minimal-plugin/*.cpp",
+        "openfx-cpp/examples/*/*.h",
+        "openfx-cpp/examples/*/*.cpp",
+        "openfx-cpp/examples/*/*.mm",
         "Examples/CppGain/*.h",
         "Examples/CppGain/*.cpp",
         "Examples/CppGain/*.mm",
