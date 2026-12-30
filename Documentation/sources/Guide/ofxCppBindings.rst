@@ -123,7 +123,11 @@ pass the host's suites and a host can pass its own. ``plugin/`` and ``host/``
 each have an ``ofxPropSetAccessors.h`` with the same class names; the
 namespace tells them apart.
 
-Four programs in the OpenFX tree use the bindings and serve as their tests:
+``openfx-cpp/examples/`` has example plugins to start your own from. Its
+``README.md`` lists what each one shows, and which to read first.
+
+These programs in the OpenFX tree also use the bindings, and serve as their
+tests:
 ``TestHost/`` (a command-line host built on the host side),
 ``Examples/TestProps/`` (a plugin that checks a host's property sets against
 the metadata), ``Examples/CppGain/`` (a gain filter that uses only the
@@ -171,6 +175,14 @@ A minimal filter needs three actions:
     values with ``params.get<DoubleParam>(name).getValueAtTime(time)``, and
     gets images with ``effect.clip(name).getImage(time)``. ``Image`` releases
     itself, so an early ``return`` cannot leak an image.
+
+To set a parameter, for example from an overlay or a button, call
+``setAt(param, time, value)``. If the parameter already has keys, it sets a
+key at that time; otherwise it sets the current value, so it doesn't start an
+animation. ``valueOf(param, time)`` is the matching way to read a value. The
+contexts and actions themselves are described in :doc:`ofxImageEffectContexts
+</Reference/ofxImageEffectContexts>` and :doc:`ofxImageEffectActions
+</Reference/ofxImageEffectActions>`.
 
 Here is the complete plugin, a brightness filter on float RGBA images, from
 ``openfx-cpp/examples/minimal-plugin/minimal.cpp``:
@@ -798,8 +810,39 @@ Most of the Support library has a direct counterpart:
    * - ``abort()``
      - ``effect.abort()``, or the processor's own check
 
-A ported plugin should behave the same as the original, with two differences
-that you may see in a host's log:
+Each of the Support library's example plugins has a counterpart that uses the
+bindings, in ``openfx-cpp/examples/``. The counterparts were written afresh, so
+their parameters and results can differ.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Support library
+     - ``openfx-cpp/examples/``
+   * - ``Basic``
+     - ``gain-with-mask``
+   * - ``ChoiceParams``
+     - ``choice-params``
+   * - ``Field``
+     - ``interlaced-fields``
+   * - ``Generator``
+     - ``noise-generator``
+   * - ``GPUGain``
+     - ``gpu-gain``
+   * - ``Invert``
+     - ``invert``
+   * - ``MultiBundle``
+     - ``gamma-and-dot``
+   * - ``PropTester``
+     - ``param-types``
+   * - ``Retimer``
+     - ``retimer``
+   * - ``Tester``
+     - ``param-behaviour``
+   * - ``Transition``
+     - ``cross-fade``
+
+When you port a plugin, you may see two differences in a host's log:
 
 * An action that the plugin doesn't implement returns
   ``kOfxStatReplyDefault``, as the specification requires. For some actions,
