@@ -30,7 +30,7 @@ __global__ void GainAdjustKernel(int p_Width, int p_Height,
    }
 }
 
-void RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
+bool RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
                    int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
                    int p_DstX, int p_DstY, int p_DstStride,
                    float* p_Gain, const float* p_Input, float* p_Output)
@@ -42,4 +42,5 @@ void RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
     GainAdjustKernel<<<blocks, threads, 0, stream>>>(p_Width, p_Height, p_SrcX, p_SrcY, p_SrcWidth, p_SrcHeight, p_SrcStride,
                                                      p_DstX, p_DstY, p_DstStride,
                                                      p_Gain[0], p_Gain[1], p_Gain[2], p_Gain[3], p_Input, p_Output);
+    return cudaGetLastError() == cudaSuccess;
 }

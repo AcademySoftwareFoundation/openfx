@@ -42,10 +42,10 @@ std::mutex s_PipelineQueueMutex;
 typedef std::unordered_map<id<MTLCommandQueue>, id<MTLComputePipelineState>> PipelineQueueMap;
 PipelineQueueMap s_PipelineQueueMap;
 
-void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
-                    int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
-                    int p_DstX, int p_DstY, int p_DstStride,
-                    float* p_Gain, const float* p_Input, float* p_Output)
+static bool runKernel(void* p_CmdQ, int p_Width, int p_Height,
+                      int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                      int p_DstX, int p_DstY, int p_DstStride,
+                      float* p_Gain, const float* p_Input, float* p_Output)
 {
     const char* kernelName = "GainAdjustKernel";
 
@@ -70,21 +70,21 @@ void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
         if (!(metalLibrary    = [device newLibraryWithSource:@(kernelSource) options:options error:&err]))
         {
             fprintf(stderr, "Failed to load metal library, %s\n", err.localizedDescription.UTF8String);
-            return;
+            return false;
         }
         [options release];
         if (!(kernelFunction  = [metalLibrary newFunctionWithName:[NSString stringWithUTF8String:kernelName]/* constantValues : constantValues */]))
         {
             fprintf(stderr, "Failed to retrieve kernel\n");
             [metalLibrary release];
-            return;
+            return false;
         }
         if (!(pipelineState   = [device newComputePipelineStateWithFunction:kernelFunction error:&err]))
         {
             fprintf(stderr, "Unable to compile, %s\n", err.localizedDescription.UTF8String);
             [metalLibrary release];
             [kernelFunction release];
-            return;
+            return false;
         }
 
         s_PipelineQueueMap[queue] = pipelineState;
@@ -133,4 +133,18 @@ void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
 
     [computeEncoder endEncoding];
     [commandBuffer commit];
+    return true;
+}
+
+bool RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
+                    int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                    int p_DstX, int p_DstY, int p_DstStride,
+                    float* p_Gain, const float* p_Input, float* p_Output)
+{
+    // Metal's calls autorelease objects, and the host's thread may have no pool to free them.
+    @autoreleasepool
+    {
+        return runKernel(p_CmdQ, p_Width, p_Height, p_SrcX, p_SrcY, p_SrcWidth, p_SrcHeight, p_SrcStride,
+                         p_DstX, p_DstY, p_DstStride, p_Gain, p_Input, p_Output);
+    }
 }

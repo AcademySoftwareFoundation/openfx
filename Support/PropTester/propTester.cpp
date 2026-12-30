@@ -81,8 +81,9 @@ public:
   }
   void positionFromColour(double r, double g, double b, double& x, double& y) const
   {
-    x = (b/(g+b)) * 100.0 - 0.5;
-    y = (r/(g+r)) * 100.0 - 0.5;
+    // a ratio of two zeros counts as zero
+    x = (g+b > 0.0 ? b/(g+b) : 0.0) * 100.0 - 0.5;
+    y = (g+r > 0.0 ? r/(g+r) : 0.0) * 100.0 - 0.5;
   }
   void colourFromPosition(double x, double y, double& r, double& g, double& b) const
   {
