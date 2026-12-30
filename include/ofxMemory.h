@@ -4,6 +4,7 @@
 // Copyright OpenFX and contributors to the OpenFX project.
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "ofxCore.h"
 
 #ifdef __cplusplus
 extern "C" {

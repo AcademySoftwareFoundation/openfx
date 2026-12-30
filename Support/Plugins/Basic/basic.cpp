@@ -245,6 +245,9 @@ public :
   // override the roi call
   virtual void getRegionsOfInterest(const OFX::RegionsOfInterestArguments &args, OFX::RegionOfInterestSetter &rois);
 
+  /* get the scale of each component at the given time, for render and isIdentity */
+  void getScales(double time, double &r, double &g, double &b, double &a);
+
   /* set up and run a processor */
   void
     setupAndProcess(ImageScalerBase &, const OFX::RenderArguments &args);
@@ -257,6 +260,22 @@ public :
 ////////////////////////////////////////////////////////////////////////////////
 // basic plugin render function, just a skelington to instantiate templates from
 
+
+/* get the scale of each component at the given time, for render and isIdentity */
+void
+BasicPlugin::getScales(double time, double &r, double &g, double &b, double &a)
+{
+  r = g = b = scale_->getValueAtTime(time);
+  a = 1;
+
+  // see if the individual component scales are enabled
+  if(componentScalesEnabled_->getValueAtTime(time)) {
+    r *= rScale_->getValueAtTime(time);
+    g *= gScale_->getValueAtTime(time);
+    b *= bScale_->getValueAtTime(time);
+    a = aScale_->getValueAtTime(time);
+  }
+}
 
 /* set up and run a processor */
 void
@@ -293,15 +312,8 @@ BasicPlugin::setupAndProcess(ImageScalerBase &processor, const OFX::RenderArgume
   }
 
   // get the scale parameter values...
-  double r, g, b, a = aScale_->getValueAtTime(args.time);
-  r = g = b = scale_->getValueAtTime(args.time);
-
-  // see if the individual component scales are enabled
-  if(componentScalesEnabled_->getValueAtTime(args.time)) {
-    r *= rScale_->getValueAtTime(args.time);
-    g *= gScale_->getValueAtTime(args.time);
-    b *= bScale_->getValueAtTime(args.time);
-  }
+  double r, g, b, a;
+  getScales(args.time, r, g, b, a);
 
   // set the images
   processor.setDstImg(dst.get());
@@ -403,18 +415,12 @@ bool
 BasicPlugin:: isIdentity(const OFX::IsIdentityArguments &args, OFX::Clip * &identityClip, double &identityTime)
 {
   // get the scale parameters
-  double scale = scale_->getValueAtTime(args.time);
-  double rScale = 1, gScale = 1, bScale = 1, aScale = 1;
-  if(componentScalesEnabled_->getValueAtTime(args.time)) {
-    rScale = rScale_->getValueAtTime(args.time);
-    gScale = gScale_->getValueAtTime(args.time);
-    bScale = bScale_->getValueAtTime(args.time);
-    aScale = aScale_->getValueAtTime(args.time);
-  }
-  rScale *= scale; gScale *= scale; bScale *= scale;
+  double r, g, b, a;
+  getScales(args.time, r, g, b, a);
 
-  // do we do any scaling ?
-  if(rScale == 1 && gScale == 1 && bScale == 1 && aScale == 1) {
+  // do we do any scaling ? An alpha image uses only the alpha scale.
+  bool isRGBA = dstClip_->getPixelComponents() == OFX::ePixelComponentRGBA;
+  if(a == 1 && (!isRGBA || (r == 1 && g == 1 && b == 1))) {
     identityClip = srcClip_;
     identityTime = args.time;
     return true;

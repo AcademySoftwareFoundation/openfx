@@ -209,6 +209,12 @@ namespace OFX {
         bool getHostHasNativeOverlayHandle() const;
         
         void setUseHostNativeOverlayHandle(bool use);
+
+        /** @brief set the size hints for the param's custom interact, see setInteractDescriptor.
+            A host may ignore them. */
+        void setInteractSizeAspect(double aspect);
+        void setInteractMinimumSize(double x, double y);
+        void setInteractPreferredSize(int x, int y);
     };
 
     ////////////////////////////////////////////////////////////////////////////////
@@ -253,6 +259,7 @@ namespace OFX {
         /// @brief Set whether the param should appear on any undo stack
         void setCanUndo(bool v);
 
+        /** @brief give the param a custom interact. This takes ownership of desc. */
         void setInteractDescriptor(ParamInteractDescriptor* desc);
     };
 
@@ -713,6 +720,7 @@ namespace OFX {
         
         void setIdentity();
         
+        /** @brief give the param a custom background interact. This takes ownership of desc. */
         void setInteractDescriptor( ParamInteractDescriptor* desc );
         
     };
@@ -885,7 +893,10 @@ namespace OFX {
 
         /** @brief get name */
         const std::string &getName(void) const;
-    
+
+        /** @brief Get the property set */
+        const PropertySet& getPropertySet() const { return _paramProps; }
+
         /** @brief, set the label property in a param */
         void setLabel(const std::string &label);
 
@@ -1500,7 +1511,7 @@ namespace OFX {
         int getNOptions(void);
 
         /** @brief append an option, default is to have not there */
-        void appendOption(const std::string &v, const std::string& label = "", const int order = -1);
+        void appendOption(const std::string &v, const std::string& label = "", const int order = INT_MIN);
     
         /** @brief set an option */
         void setOption(int item, const std::string &str);

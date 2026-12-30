@@ -259,7 +259,7 @@ namespace OFX {
     OfxPropertySetHandle propSetHandle(void) const {return _propHandle;}
 
     int  propGetDimension(const char* property, bool throwOnFailure = true) const;
-    void propReset(const char* property);
+    void propReset(const char* property, bool throwOnFailure = true);
 
     // set single values
     void propSetPointer(const char* property, void *value, int idx, bool throwOnFailure = true);
