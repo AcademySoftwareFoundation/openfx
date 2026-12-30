@@ -19,6 +19,7 @@
     @propdef
     type: bool
     dimension: 1
+    default: 0
     deprecated: "1.4"
 */
 #define kOfxImageEffectPropInAnalysis "OfxImageEffectPropInAnalysis"
@@ -60,7 +61,7 @@ V1.4: Removed
     @propdef
     type: int
     dimension: 2
-    cname: kOfxInteractPropViewportSize
+    struct: point
     deprecated: "1.3"
  */
 #define kOfxInteractPropViewportSize "OfxInteractPropViewport"

@@ -25,7 +25,6 @@ the UTF8 value.
   @propdef
   type: int
   dimension: 1
-  cname: kOfxPropKeySym
  */
 #define kOfxPropKeySym "kOfxPropKeySym"
 
@@ -44,7 +43,6 @@ the UTF8 value.
   @propdef
   type: string
   dimension: 1
-  cname: kOfxPropKeyString
 */
 #define kOfxPropKeyString "kOfxPropKeyString"
 
