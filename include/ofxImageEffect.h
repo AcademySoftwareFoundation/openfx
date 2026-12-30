@@ -508,7 +508,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -578,7 +577,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -645,7 +643,6 @@ These are the list of actions passed to an image effect plugin's main function. 
       - OfxImageEffectPropMetalTextureEnabled | optional
       - OfxImageEffectPropOpenCLCommandQueue | optional
       - OfxImageEffectPropOpenCLEnabled | optional
-      - OfxImageEffectPropOpenCLImage | optional
       - OfxImageEffectPropOpenCLRenderSupported | optional
       - OfxImageEffectPropOpenCLSupported | optional
       - OfxImageEffectPropOpenGLEnabled | optional
@@ -722,6 +719,7 @@ These are the list of properties used by the Image Effects API.
       - ::kOfxImageEffectContextPaint
       - ::kOfxImageEffectContextGeneral
       - ::kOfxImageEffectContextRetimer
+   - Default - none; a plugin must set this
    @propdef
    type: enum
    dimension: N
@@ -732,6 +730,7 @@ These are the list of properties used by the Image Effects API.
      - OfxImageEffectContextPaint
      - OfxImageEffectContextGeneral
      - OfxImageEffectContextRetimer
+   enum: Context
 */
 #define kOfxImageEffectPropSupportedContexts "OfxImageEffectPropSupportedContexts"
 
@@ -766,6 +765,7 @@ Some plugins, for whatever reason, may only be able to have a single instance in
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPluginPropSingleInstance "OfxImageEffectPluginPropSingleInstance"
 
@@ -778,10 +778,12 @@ Some plugins, for whatever reason, may only be able to have a single instance in
    @propdef
    type: enum
    dimension: 1
+   default: OfxImageEffectRenderInstanceSafe
    values:
      - OfxImageEffectRenderUnsafe
      - OfxImageEffectRenderInstanceSafe
      - OfxImageEffectRenderFullySafe
+   enum: RenderThreadSafety
 */
 #define kOfxImageEffectPluginRenderThreadSafety "OfxImageEffectPluginRenderThreadSafety"
 
@@ -800,6 +802,7 @@ Some plugins, for whatever reason, may only be able to have a single instance in
    @propdef
    type: bool
    dimension: 1
+   default: 1
 */
 #define kOfxImageEffectPluginPropHostFrameThreading "OfxImageEffectPluginPropHostFrameThreading"
 
@@ -814,7 +817,7 @@ the output clip's pixel depth in the ::kOfxImageEffectActionGetClipPreferences a
    @propdef
    type: bool
    dimension: 1
-   cname: kOfxImageEffectPropSupportsMultipleClipDepths
+   default: 0
 */
 #define kOfxImageEffectPropSupportsMultipleClipDepths "OfxImageEffectPropMultipleClipDepths"
 
@@ -829,6 +832,7 @@ the output clip's aspect ratio in the ::kOfxImageEffectActionGetClipPreferences 
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPropSupportsMultipleClipPARs "OfxImageEffectPropSupportsMultipleClipPARs"
 
@@ -840,6 +844,7 @@ The plugin uses this to inform the host of the subset of parameters that affect 
 The plugin can be slaved to multiple parameters (setting index 0, then index 1 etc...)
    
    - Valid Values - the name of any described parameter
+   - Default - none set
    @propdef
    type: string
    dimension: N
@@ -884,6 +889,10 @@ However if a host caches output, any frame frame generated in random temporal or
 
 In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag to indicate its sequential render status.
 
+A host sets this property on the host descriptor to say what it supports. A plugin that needs or prefers sequential rendering sets it on the effect instance, for example in ::kOfxActionCreateInstance. It should also set the same value on the effect descriptor in ::kOfxActionDescribe, since some hosts read it only from there. In such a host, an effect cannot request sequential rendering dynamically, based on its parameter values or other context. Even a host that reads the instance's value may not notice a change made after ::kOfxActionCreateInstance.
+
+A host should provide this property on the host descriptor, the effect descriptor and the effect instance, but some hosts do not. A plugin should treat a missing value on the host descriptor as 0, and should not fail if it cannot set the property.
+
    - Valid Values -
      - 0 - for a plugin, indicates that a plugin does not need to be sequentially rendered to be correct, for a host, indicates that it cannot ever guarantee sequential rendering,
      - 1 - for a plugin, indicates that it needs to be sequentially rendered to be correct, for a host, indicates that it can always support sequential rendering of plugins that are sequentially rendered,
@@ -891,6 +900,7 @@ In all cases, a host will set the kOfxImageEffectPropSequentialRenderStatus flag
    @propdef
    type: int
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectInstancePropSequentialRender "OfxImageEffectInstancePropSequentialRender"
 
@@ -930,6 +940,7 @@ This property is set to kOfxHostNativeOriginBottomLeft pre V1.4 and was to be di
      - kOfxImageEffectHostPropNativeOriginBottomLeft
      - kOfxImageEffectHostPropNativeOriginTopLeft
      - kOfxImageEffectHostPropNativeOriginCenter
+   enum: NativeOrigin
 */
 #define kOfxImageEffectHostPropNativeOrigin  "OfxImageEffectHostPropNativeOrigin"
 
@@ -954,6 +965,7 @@ This is purely a user interface hint for the host so it can group related effect
    @propdef
    type: string
    dimension: 1
+   default: ""
 */
 #define kOfxImageEffectPluginPropGrouping "OfxImageEffectPluginPropGrouping"
 
@@ -967,6 +979,8 @@ If set to 1, this indicates the plugin has been made obsolete by a different ver
     @propdef
     type: bool
     dimension: 1
+    default: 0
+    introduced: "1.6"
 */
 #define kOfxImageEffectPluginPropObsolete "OfxImageEffectPluginPropObsolete"
 
@@ -986,6 +1000,7 @@ If set to 1, this indicates the plugin has been made obsolete by a different ver
 The entry point pointed to must be one that handles custom interaction actions.
    
    - Valid Values - must point to an ::OfxPluginEntryPoint
+   - Default - NULL
    @propdef
    type: pointer
    dimension: 1
@@ -999,9 +1014,11 @@ The entry point pointed to must be one that handles custom interaction actions.
 The entry point pointed to must be one that handles custom interaction actions.
  
    - Valid Values - must point to an ::OfxPluginEntryPoint
+ - Default - NULL
  @propdef
  type: pointer
  dimension: 1
+ introduced: "1.5"
 */
 #define kOfxImageEffectPluginPropOverlayInteractV2 "OfxImageEffectPluginPropOverlayInteractV2"
 
@@ -1016,6 +1033,7 @@ any size and can be offset from the origin.
    @propdef
    type: bool
    dimension: 1
+   default: 1
 */
 #define kOfxImageEffectPropSupportsMultiResolution "OfxImageEffectPropSupportsMultiResolution"
 
@@ -1031,6 +1049,7 @@ An instance inherits the value set on the plug-in descriptor until the plug-in s
    @propdef
    type: bool
    dimension: 1
+   default: 1
 */
 #define kOfxImageEffectPropSupportsTiles "OfxImageEffectPropSupportsTiles"
 
@@ -1046,6 +1065,7 @@ On a clip, it indicates that the clip needs temporal access to images.
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageEffectPropTemporalClipAccess "OfxImageEffectPropTemporalClipAccess"
 
@@ -1068,6 +1088,7 @@ On a clip, it indicates that the clip needs temporal access to images.
      - OfxImageEffectContextPaint
      - OfxImageEffectContextGeneral
      - OfxImageEffectContextRetimer
+   enum: Context
  */
 #define kOfxImageEffectPropContext "OfxImageEffectPropContext"
 
@@ -1090,6 +1111,13 @@ Note that for a clip, this is the value set by the clip preferences action, not 
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
+   enumerators:
+     - OfxBitDepthByte
+     - OfxBitDepthShort
+     - OfxBitDepthFloat
+     - OfxBitDepthHalf
+     - OfxBitDepthNone
 */
 #define kOfxImageEffectPropPixelDepth "OfxImageEffectPropPixelDepth"
 
@@ -1110,6 +1138,12 @@ Note that for a clip, this is the value set by the clip preferences action, not 
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
+   enumerators:
+     - OfxImageComponentRGBA
+     - OfxImageComponentRGB
+     - OfxImageComponentAlpha
+     - OfxImageComponentNone
 */
 #define kOfxImageEffectPropComponents "OfxImageEffectPropComponents"
 
@@ -1144,6 +1178,7 @@ existing hosts and plugins.
    @propdef
    type: double
    dimension: 1
+   introduced: "1.6"
 */
 #define kOfxImageClipPropDisplayTimeOffset "kOfxImageClipPropDisplayTimeOffset"
 
@@ -1158,6 +1193,7 @@ errors the frame rate should then be set to 0.
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropContinuousSamples "OfxImageClipPropContinuousSamples"
 
@@ -1180,6 +1216,7 @@ This is the actual value of the component depth, before any mapping by clip pref
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
 */
 #define kOfxImageClipPropUnmappedPixelDepth "OfxImageClipPropUnmappedPixelDepth"
 
@@ -1198,6 +1235,7 @@ This is the actual value of the component depth, before any mapping by clip pref
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
 */
 #define kOfxImageClipPropUnmappedComponents "OfxImageClipPropUnmappedComponents"
 
@@ -1216,6 +1254,7 @@ See the documentation on clip preferences for more details on how this is used w
      - OfxImageOpaque
      - OfxImageAlphaPremultiplied
      - OfxImageAlphaUnPremultiplied
+   enum: PreMultiplication
 */
 #define kOfxImageEffectPropPreMultiplication "OfxImageEffectPropPreMultiplication"
 
@@ -1243,6 +1282,7 @@ The default for a plugin is to have none set, the plugin \em must define at leas
        - kOfxBitDepthShort
        - kOfxBitDepthHalf
        - kOfxBitDepthFloat
+   - Default - none set on a plugin's descriptor
    @propdef
    type: enum
    dimension: N
@@ -1252,6 +1292,7 @@ The default for a plugin is to have none set, the plugin \em must define at leas
      - OfxBitDepthShort
      - OfxBitDepthHalf
      - OfxBitDepthFloat
+   enum: PixelDepth
 */
 #define kOfxImageEffectPropSupportedPixelDepths "OfxImageEffectPropSupportedPixelDepths"
 
@@ -1274,6 +1315,7 @@ The default for a clip descriptor is to have none set, the plugin \em must defin
      - OfxImageComponentRGBA
      - OfxImageComponentRGB
      - OfxImageComponentAlpha
+   enum: PixelComponents
 */
 #define kOfxImageEffectPropSupportedComponents "OfxImageEffectPropSupportedComponents"
 
@@ -1282,6 +1324,7 @@ The default for a clip descriptor is to have none set, the plugin \em must defin
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropOptional "OfxImageClipPropOptional"
 
@@ -1294,6 +1337,7 @@ This property acts as a hint to hosts indicating that they could feed the effect
    @propdef
    type: bool
    dimension: 1
+   default: 0
 */
 #define kOfxImageClipPropIsMask "OfxImageClipPropIsMask"
    
@@ -1351,6 +1395,7 @@ Dimension 1 is the last frame for which the clip can produce valid data.
    @propdef
    type: double
    dimension: 2
+   struct: range
 */
 #define kOfxImageEffectPropFrameRange "OfxImageEffectPropFrameRange"
 
@@ -1367,6 +1412,7 @@ of the output clip, this property allows a plugin to get to the original value.
    @propdef
    type: double
    dimension: 2
+   struct: range
 */
 #define kOfxImageEffectPropUnmappedFrameRange "OfxImageEffectPropUnmappedFrameRange"
 
@@ -1390,6 +1436,7 @@ or input image changes. For example a generator that creates random noise pixel 
    @propdef
    type: bool
    dimension: 1
+   default: 0
  */
 #define kOfxImageEffectFrameVarying "OfxImageEffectFrameVarying"
 
@@ -1400,6 +1447,7 @@ This should be applied to any spatial parameters to position them correctly. Not
     @propdef
     type: double
     dimension: 2
+    struct: point
 */
 #define kOfxImageEffectPropRenderScale "OfxImageEffectPropRenderScale"
 
@@ -1413,6 +1461,7 @@ Also note that some hosts do implement kOfxImageEffectPropRenderScale - these tw
    @propdef
    type: bool
    dimension: 1
+   default: 0
  */
 #define kOfxImageEffectPropRenderQualityDraft "OfxImageEffectPropRenderQualityDraft"
 
@@ -1429,9 +1478,12 @@ If the plugin descriptor has this property set to "true", the plugin is expected
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.5.1"
+    default: "false"
     values:
       - "false"
       - "true"
+    enum: none
  */
 #define kOfxImageEffectPropNoSpatialAwareness "OfxImageEffectPropNoSpatialAwareness"
 
@@ -1451,9 +1503,11 @@ A plugin could react to this property by
     @propdef
     type: enum
     dimension: 1
+    default: "false"
     values:
       - "false"
       - "true"
+    enum: none
     introduced: "1.5.1"
  */
 #define kOfxImageEffectPropThumbnailRender "OfxImageEffectPropThumbnailRender"
@@ -1469,6 +1523,7 @@ For example a PAL SD project would have an extent of 768, 576.
     @propdef
     type: double
     dimension: 2
+    struct: point
  */
 #define kOfxImageEffectPropProjectExtent "OfxImageEffectPropProjectExtent"
 
@@ -1483,6 +1538,7 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 2
+    struct: point
  */
 #define kOfxImageEffectPropProjectSize "OfxImageEffectPropProjectSize"
 
@@ -1499,6 +1555,7 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 2
+    struct: point
 */
 #define kOfxImageEffectPropProjectOffset "OfxImageEffectPropProjectOffset"
 
@@ -1507,7 +1564,6 @@ See \ref NormalisedCoordinateSystem for more information on the project extent.
     @propdef
     type: double
     dimension: 1
-    cname: kOfxImageEffectPropProjectPixelAspectRatio
  */
 #define kOfxImageEffectPropProjectPixelAspectRatio "OfxImageEffectPropPixelAspectRatio"
 
@@ -1534,6 +1590,7 @@ This contains the duration of the plug-in effect, in frames.
       - OfxFieldNone
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
  */
 #define kOfxImageClipPropFieldOrder "OfxImageClipPropFieldOrder"
 
@@ -1578,6 +1635,7 @@ For less than full frame images, the pixel bounds will be contained by the ::kOf
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImagePropBounds "OfxImagePropBounds"
 
@@ -1595,6 +1653,7 @@ The ::kOfxImagePropBounds property contains the actual addressable pixels in an 
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImagePropRegionOfDefinition "OfxImagePropRegionOfDefinition"
 
@@ -1630,6 +1689,14 @@ Row bytes is not supported for OpenCL Images or Metal textures (see ::kOfxImageE
       - OfxFieldBoth
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
+    enumerators:
+      - OfxFieldNone
+      - OfxFieldBoth
+      - OfxFieldLower
+      - OfxFieldUpper
+      - OfxFieldSingle
+      - OfxFieldDoubled
  */
 #define kOfxImagePropField "OfxImagePropField"
 
@@ -1641,6 +1708,7 @@ Row bytes is not supported for OpenCL Images or Metal textures (see ::kOfxImageE
     @propdef
     type: bool
     dimension: 1
+    default: 1
 */
 #define kOfxImageEffectPluginPropFieldRenderTwiceAlways "OfxImageEffectPluginPropFieldRenderTwiceAlways"
 
@@ -1657,6 +1725,7 @@ Note that if it fetches kOfxImageFieldSingle and the host stores images natively
     @propdef
     type: enum
     dimension: 1
+    default: OfxFieldDoubled
     values:
       - OfxFieldNone
       - OfxFieldLower
@@ -1664,6 +1733,7 @@ Note that if it fetches kOfxImageFieldSingle and the host stores images natively
       - OfxFieldBoth
       - OfxFieldSingle
       - OfxFieldDoubled
+    enum: Field
  */
 #define kOfxImageClipPropFieldExtraction "OfxImageClipPropFieldExtraction"
 
@@ -1682,6 +1752,7 @@ Note that if it fetches kOfxImageFieldSingle and the host stores images natively
       - OfxFieldBoth
       - OfxFieldLower
       - OfxFieldUpper
+    enum: Field
  */
 #define kOfxImageEffectPropFieldToRender "OfxImageEffectPropFieldToRender"
 
@@ -1691,9 +1762,11 @@ The order of the values is x1, y1, x2, y2.
 
 This will be in \ref CanonicalCoordinates
     
+    - Default - see ::kOfxImageEffectActionGetRegionOfDefinition
     @propdef
     type: double
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRegionOfDefinition "OfxImageEffectPropRegionOfDefinition"
 
@@ -1708,6 +1781,7 @@ This will be in \ref CanonicalCoordinates.
     @propdef
     type: double
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRegionOfInterest "OfxImageEffectPropRegionOfInterest"
 
@@ -1720,6 +1794,7 @@ This will be in \ref PixelCoordinates
     @propdef
     type: int
     dimension: 4
+    struct: rect
  */
 #define kOfxImageEffectPropRenderWindow "OfxImageEffectPropRenderWindow"
 
@@ -1770,9 +1845,11 @@ If \ref kOfxImageEffectPropBehaviourWhenUnlicensed is set to
     @propdef
     type: enum
     dimension: 1
+    introduced: "1.6"
     values:
       - OfxUnlicensedContinue
       - OfxUnlicensedFail
+    enum: UnlicensedBehaviour
 */
 #define kOfxImageEffectPropBehaviourWhenUnlicensed "OfxImageEffectPropBehaviourWhenUnlicensed"
 
@@ -2117,9 +2194,10 @@ They range from 1000 until 1999
       - OfxImageEffectPropTemporalClipAccess
       - OfxImageEffectPropSupportedComponents
       - OfxImageEffectPropSupportedContexts
+      - OfxImageEffectPropSupportedPixelDepths
       - OfxImageEffectPropMultipleClipDepths
-      - OfxImageEffectPropOpenCLSupported | host_optional=true
-      - OfxImageEffectPropMetalTextureSupported | host_optional=true
+      - OfxImageEffectPropOpenCLSupported | optional
+      - OfxImageEffectPropMetalTextureSupported | optional
       - OfxImageEffectPropSupportsMultipleClipPARs
       - OfxImageEffectPropSetableFrameRate
       - OfxImageEffectPropSetableFielding
@@ -2128,26 +2206,30 @@ They range from 1000 until 1999
       - OfxParamHostPropSupportsChoiceAnimation
       - OfxParamHostPropSupportsBooleanAnimation
       - OfxParamHostPropSupportsCustomAnimation
-      - OfxParamHostPropSupportsStrChoice | host_optional=true
-      - OfxParamHostPropSupportsStrChoiceAnimation | host_optional=true
+      - OfxParamHostPropSupportsStrChoice | optional
+      - OfxParamHostPropSupportsStrChoiceAnimation | optional
       - OfxParamHostPropMaxParameters
       - OfxParamHostPropMaxPages
       - OfxParamHostPropPageRowColumnCount
-      - OfxPropHostOSHandle | host_optional=true
-      - OfxParamHostPropSupportsParametricAnimation | host_optional=true
-      - OfxImageEffectInstancePropSequentialRender | host_optional=true
+      - OfxPropHostOSHandle | optional
+      - OfxParamHostPropSupportsParametricAnimation | optional
+      - OfxImageEffectInstancePropSequentialRender | optional
       - OfxImageEffectPropOpenGLRenderSupported
-      - OfxImageEffectPropCPURenderSupported | host_optional=true
-      - OfxImageEffectPropRenderQualityDraft | host_optional=true
-      - OfxImageEffectHostPropNativeOrigin | host_optional=true
-      - OfxImageEffectPropColourManagementAvailableConfigs | host_optional=true
-      - OfxImageEffectPropColourManagementStyle | host_optional=true
+      - OfxImageEffectPropCudaRenderSupported | optional
+      - OfxImageEffectPropCudaStreamSupported | optional
+      - OfxImageEffectPropMetalRenderSupported | optional
+      - OfxImageEffectPropOpenCLRenderSupported | optional
+      - OfxImageEffectPropCPURenderSupported | optional
+      - OfxImageEffectPropRenderQualityDraft | optional
+      - OfxImageEffectHostPropNativeOrigin | optional
+      - OfxImageEffectPropColourManagementAvailableConfigs | optional
+      - OfxImageEffectPropColourManagementStyle | optional
 */
 
 /** @propset EffectDescriptor
     write: plugin
     props:
-      - OfxPropType
+      - OfxPropType | write=host
       - OfxPropLabel
       - OfxPropShortLabel
       - OfxPropLongLabel
@@ -2156,7 +2238,7 @@ They range from 1000 until 1999
       - OfxPropPluginDescription | host_optional=true
       - OfxImageEffectPropSupportedContexts
       - OfxImageEffectPluginPropGrouping
-      - OfxImageEffectPluginPropObsolete
+      - OfxImageEffectPluginPropObsolete | host_optional=true
       - OfxImageEffectPluginPropSingleInstance
       - OfxImageEffectPluginRenderThreadSafety
       - OfxImageEffectPluginPropHostFrameThreading
@@ -2170,14 +2252,17 @@ They range from 1000 until 1999
       - OfxImageEffectPluginPropFieldRenderTwiceAlways
       - OfxImageEffectPropMultipleClipDepths
       - OfxImageEffectPropSupportsMultipleClipPARs
-      - OfxImageEffectPluginRenderThreadSafety
       - OfxImageEffectPropClipPreferencesSlaveParam
       - OfxImageEffectPropOpenGLRenderSupported
+      - OfxImageEffectPropCudaRenderSupported | host_optional=true
+      - OfxImageEffectPropCudaStreamSupported | host_optional=true
+      - OfxImageEffectPropMetalRenderSupported | host_optional=true
+      - OfxImageEffectPropOpenCLRenderSupported | host_optional=true
       - OfxImageEffectPropCPURenderSupported | host_optional=true
-      - OfxImageEffectInstancePropSequentialRender
+      - OfxImageEffectInstancePropSequentialRender | host_optional=true
       - OfxPluginPropFilePath | write=host
       - OfxOpenGLPropPixelDepth | host_optional=true
-      - OfxImageEffectPluginPropOverlayInteractV2
+      - OfxImageEffectPluginPropOverlayInteractV2 | host_optional=true
       - OfxImageEffectPropColourManagementAvailableConfigs | host_optional=true
       - OfxImageEffectPropColourManagementStyle | host_optional=true
       - OfxImageEffectPropNoSpatialAwareness | host_optional=true
@@ -2194,26 +2279,31 @@ They range from 1000 until 1999
       - OfxImageEffectPropProjectExtent
       - OfxImageEffectPropPixelAspectRatio
       - OfxImageEffectInstancePropEffectDuration
-      - OfxImageEffectInstancePropSequentialRender
-      - OfxImageEffectPropSupportsTiles
-      - OfxImageEffectPropOpenGLRenderSupported
-      - OfxImageEffectPropCPURenderSupported | host_optional=true
+      - OfxImageEffectInstancePropSequentialRender | write=all, host_optional=true
+      - OfxImageEffectPropSupportsTiles | write=all
+      - OfxImageEffectPropOpenGLRenderSupported | write=all
+      - OfxImageEffectPropCPURenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropCudaRenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropCudaStreamSupported | write=all, host_optional=true
+      - OfxImageEffectPropMetalRenderSupported | write=all, host_optional=true
+      - OfxImageEffectPropMetalTextureSupported | write=all, host_optional=true
+      - OfxImageEffectPropOpenCLRenderSupported | write=all, host_optional=true
       - OfxImageEffectPropFrameRate
       - OfxPropIsInteractive
-      - OfxImageEffectPropOCIOConfig | host_optional=true
-      - OfxImageEffectPropOCIODisplay | host_optional=true
-      - OfxImageEffectPropOCIOView | host_optional=true
-      - OfxImageEffectPropColourManagementConfig | host_optional=true
-      - OfxImageEffectPropColourManagementStyle | host_optional=true
-      - OfxImageEffectPropDisplayColourspace | host_optional=true
-      - OfxImageEffectPropPluginHandle | host_optional=true
+      - OfxImageEffectPropOCIOConfig | optional
+      - OfxImageEffectPropOCIODisplay | optional
+      - OfxImageEffectPropOCIOView | optional
+      - OfxImageEffectPropColourManagementConfig | optional
+      - OfxImageEffectPropColourManagementStyle | optional
+      - OfxImageEffectPropDisplayColourspace | optional
+      - OfxImageEffectPropPluginHandle | optional
 */
 
 /** @propset ClipDescriptor
     write: plugin
     props:
-      - OfxPropType
-      - OfxPropName
+      - OfxPropType | write=host
+      - OfxPropName | write=host
       - OfxPropLabel
       - OfxPropShortLabel
       - OfxPropLongLabel
@@ -2235,8 +2325,8 @@ They range from 1000 until 1999
       - OfxPropLongLabel
       - OfxImageEffectPropSupportedComponents
       - OfxImageEffectPropTemporalClipAccess
-      - OfxImageClipPropColourspace | host_optional=true
-      - OfxImageClipPropPreferredColourspaces | host_optional=true
+      - OfxImageClipPropColourspace | optional
+      - OfxImageClipPropPreferredColourspaces | optional
       - OfxImageClipPropOptional
       - OfxImageClipPropFieldExtraction
       - OfxImageClipPropIsMask
@@ -2254,7 +2344,7 @@ They range from 1000 until 1999
       - OfxImageEffectPropUnmappedFrameRange
       - OfxImageEffectPropUnmappedFrameRate
       - OfxImageClipPropContinuousSamples
-      - kOfxImageClipPropDisplayTimeOffset | host_optional=true
+      - kOfxImageClipPropDisplayTimeOffset | optional
 */
 
 /** @propset Image
@@ -2266,12 +2356,13 @@ They range from 1000 until 1999
       - OfxImageEffectPropPreMultiplication
       - OfxImageEffectPropRenderScale
       - OfxImagePropPixelAspectRatio
-      - OfxImagePropData
+      - OfxImagePropData | optional
       - OfxImagePropBounds
       - OfxImagePropRegionOfDefinition
-      - OfxImagePropRowBytes
+      - OfxImagePropRowBytes | optional
       - OfxImagePropField
       - OfxImagePropUniqueIdentifier
+      - OfxImageEffectPropOpenCLImage | optional
 */
 
 #endif

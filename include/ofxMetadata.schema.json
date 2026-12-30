@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenFX header metadata",
+  "description": "The metadata in the OpenFX headers, written to include/ofxMetadata.json by scripts/gen-props.py. Properties, property sets, fragments, actions and parameter types are keyed by C name (kOfx...); each gives its string value as 'value'. See Documentation/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "generatedBy",
+    "properties",
+    "enums",
+    "propertySets",
+    "fragments",
+    "actions",
+    "paramTypes",
+    "suites",
+    "statusCodes",
+    "nativeColourConfig"
+  ],
+  "properties": {
+    "formatVersion": {
+      "description": "Raised when a key is removed or renamed, or a value changes meaning or type. Adding a key does not raise it, so readers should ignore keys they do not know.",
+      "const": 1
+    },
+    "generatedBy": { "type": "string" },
+    "properties": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/cname" },
+      "additionalProperties": { "$ref": "#/$defs/property" }
+    },
+    "enums": {
+      "description": "The enums that enum properties' values belong to, by name.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/enumName" },
+      "additionalProperties": { "$ref": "#/$defs/enum" }
+    },
+    "propertySets": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/setName" },
+      "additionalProperties": { "$ref": "#/$defs/propertySet" }
+    },
+    "fragments": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/setName" },
+      "additionalProperties": { "$ref": "#/$defs/fragment" }
+    },
+    "actions": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/actionName" },
+      "additionalProperties": { "$ref": "#/$defs/action" }
+    },
+    "paramTypes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/cname" },
+      "additionalProperties": { "$ref": "#/$defs/paramType" }
+    },
+    "suites": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suite" }
+    },
+    "statusCodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/statusCode" }
+    },
+    "nativeColourConfig": { "$ref": "#/$defs/nativeColourConfig" }
+  },
+  "$defs": {
+    "cname": {
+      "description": "The C name of a #define in the headers.",
+      "type": "string",
+      "pattern": "^kOfx[A-Za-z0-9_]+$"
+    },
+    "setName": {
+      "description": "The name of a property set or fragment, as in @propset and @propsetdef.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9_]*$"
+    },
+    "actionName": {
+      "description": "The C name of an action, or a name for an action-like call that has no #define (such as CustomParamInterpFunc).",
+      "type": "string",
+      "pattern": "^(kOfx[A-Za-z0-9_]+|[A-Z][A-Za-z0-9]*)$"
+    },
+    "enumName": {
+      "description": "The name of an enum, as a property's @propdef gives it in its enum key.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*$"
+    },
+    "enum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["properties", "values"],
+      "properties": {
+        "properties": {
+          "description": "The C names of the properties whose values belong to the enum.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/cname" },
+          "uniqueItems": true
+        },
+        "values": {
+          "description": "The enum's values, the union of its properties' values, in enumerator order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "name", "enumerator"],
+            "properties": {
+              "value": { "type": "string" },
+              "name": {
+                "description": "The C name of the value's #define, or null if it has none.",
+                "oneOf": [{ "$ref": "#/$defs/cname" }, { "type": "null" }]
+              },
+              "enumerator": {
+                "description": "The enumerator's name: the C name without the prefix that the C names of the enum's values share, unless the metadata names it.",
+                "type": "string",
+                "pattern": "^[A-Z][A-Za-z0-9_]*$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)*$"
+    },
+    "propType": {
+      "enum": ["int", "double", "string", "enum", "bool", "pointer"]
+    },
+    "valueType": {
+      "description": "The type of a parameter type's values (see typeFrom for how dependent props reference this).",
+      "enum": ["int", "double", "string", "bool", "pointer"]
+    },
+    "valueStruct": {
+      "description": "The struct a multi-dimensional parameter's value is read and written as.",
+      "enum": ["point", "point3D", "rgb", "rgba"]
+    },
+    "write": {
+      "description": "Who writes the property: the host, the plugin, or both.",
+      "enum": ["host", "plugin", "all"]
+    },
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "type", "dimension", "doc"],
+      "properties": {
+        "value": {
+          "description": "The property's string value, which is what crosses the API.",
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "description": "The property's type, or for a property with typeFrom, every type it takes.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/propType" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "typeFrom": {
+          "description": "If present, use the valueType of the related param type (as for kOfxParamPropDefault).",
+          "const": "valueType"
+        },
+        "dimension": {
+          "description": "The number of values, or 0 for any number.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "dimensionFrom": {
+          "description": "If present, the property has one value for each member of the valueStruct of the related param type, or one value if it has none (as for kOfxParamPropDefault).",
+          "const": "valueStruct"
+        },
+        "values": {
+          "description": "The valid values of an enum property.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {
+                "description": "The C name of the value's #define, or null if it has none (such as \"true\" and \"false\").",
+                "oneOf": [{ "$ref": "#/$defs/cname" }, { "type": "null" }]
+              },
+              "value": { "type": "string" }
+            }
+          }
+        },
+        "enum": {
+          "description": "The enum, in enums, that the values of an enum property belong to. An enum property without one has no enum.",
+          "$ref": "#/$defs/enumName"
+        },
+        "default": {
+          "description": "The default value: one element per dimension, or one element for all.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": ["string", "number"] }
+        },
+        "introduced": { "$ref": "#/$defs/version" },
+        "deprecated": { "$ref": "#/$defs/version" },
+        "hostOptional": {
+          "description": "True if a host need not support the property.",
+          "const": true
+        },
+        "struct": {
+          "description": "The C struct a multi-dimensional property is read and written as.",
+          "enum": ["point", "range", "rect", "rgb"]
+        },
+        "doc": { "type": "string" }
+      }
+    },
+    "setEntry": {
+      "description": "A property in a set, fragment or action's arguments.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/cname" },
+        "write": { "$ref": "#/$defs/write" },
+        "hostOptional": {
+          "description": "True if the property may be absent from the set.",
+          "const": true
+        }
+      }
+    },
+    "includes": {
+      "description": "The fragments whose properties a set or fragment includes.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/setName" },
+      "uniqueItems": true
+    },
+    "propertySet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["write", "includes", "props"],
+      "properties": {
+        "write": {
+          "description": "Who writes the set's properties unless an entry says otherwise.",
+          "enum": ["host", "plugin"]
+        },
+        "valueType": { "$ref": "#/$defs/valueType" },
+        "valueStruct": { "$ref": "#/$defs/valueStruct" },
+        "includes": { "$ref": "#/$defs/includes" },
+        "props": {
+          "description": "Every property in the set, with included fragments expanded.",
+          "type": "array",
+          "items": {
+            "allOf": [{ "$ref": "#/$defs/setEntry" }, { "required": ["write"] }]
+          }
+        }
+      }
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["includes", "props", "users"],
+      "properties": {
+        "includes": { "$ref": "#/$defs/includes" },
+        "props": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/setEntry" }
+        },
+        "users": {
+          "description": "The property sets that include the fragment.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/setName" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "inArgs", "outArgs"],
+      "properties": {
+        "value": {
+          "description": "The action's string value, or null for a call that has no #define.",
+          "type": ["string", "null"]
+        },
+        "inArgs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/setEntry" }
+        },
+        "outArgs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/setEntry" }
+        }
+      }
+    },
+    "paramType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "propertySet"],
+      "properties": {
+        "value": { "type": "string" },
+        "propertySet": { "$ref": "#/$defs/setName" },
+        "valueType": { "$ref": "#/$defs/valueType" },
+        "valueStruct": { "$ref": "#/$defs/valueStruct" }
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["struct", "name", "value", "version", "header"],
+      "properties": {
+        "struct": { "type": "string", "pattern": "^Ofx[A-Za-z0-9]+V[0-9]+$" },
+        "name": { "$ref": "#/$defs/cname" },
+        "value": { "type": "string" },
+        "version": { "type": "integer", "minimum": 1 },
+        "header": { "type": "string", "pattern": "^ofx[A-Za-z0-9]*\\.h$" }
+      }
+    },
+    "statusCode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "header"],
+      "properties": {
+        "name": { "$ref": "#/$defs/cname" },
+        "value": { "type": "integer" },
+        "header": { "type": "string", "pattern": "^ofx[A-Za-z0-9]*\\.h$" }
+      }
+    },
+    "nativeColourConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier", "header", "colourspaces"],
+      "properties": {
+        "identifier": { "type": "string" },
+        "header": { "type": "string" },
+        "colourspaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value",
+              "role",
+              "label",
+              "encoding",
+              "isData",
+              "isBasic",
+              "isCore",
+              "isDisplay"
+            ],
+            "properties": {
+              "name": { "$ref": "#/$defs/cname" },
+              "value": { "type": "string" },
+              "role": {
+                "description": "True for a role, which has no label, encoding, data or display flags.",
+                "type": "boolean"
+              },
+              "label": { "type": ["string", "null"] },
+              "encoding": {
+                "enum": ["scene-linear", "log", "sdr-video", "hdr-video", "", null]
+              },
+              "isData": { "type": ["boolean", "null"] },
+              "isBasic": { "type": "boolean" },
+              "isCore": { "type": "boolean" },
+              "isDisplay": { "type": ["boolean", "null"] }
+            },
+            "if": { "properties": { "role": { "const": true } } },
+            "then": {
+              "properties": {
+                "label": { "type": "null" },
+                "encoding": { "type": "null" },
+                "isData": { "type": "null" },
+                "isDisplay": { "type": "null" }
+              }
+            },
+            "else": {
+              "properties": {
+                "label": { "type": "string" },
+                "encoding": { "type": "string" },
+                "isData": { "type": "boolean" },
+                "isDisplay": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
