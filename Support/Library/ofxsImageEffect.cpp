@@ -278,6 +278,8 @@ namespace OFX {
         return kOfxImageComponentRGB;
       case ePixelComponentAlpha:
         return kOfxImageComponentAlpha;
+      case ePixelComponentNone:
+        return kOfxImageComponentNone;
       case ePixelComponentCustom:
         return "OfxImageComponentCustom";
       default:
@@ -844,7 +846,7 @@ namespace OFX {
       _field = eFieldLower;
     }
     else if(str == kOfxImageFieldUpper) {
-      _field = eFieldLower;
+      _field = eFieldUpper;
     }
     else {
       OFX::Log::error(true, "Unknown field state '%s' reported on an image", str.c_str());
@@ -1032,7 +1034,7 @@ namespace OFX {
     BitDepthEnum e;
     try {
       e = mapStrToBitDepthEnum(str);
-      if(e == eBitDepthNone && !isConnected()) {
+      if (e == eBitDepthNone && isConnected()) {
         OFX::Log::error(true, "Clip %s is connected and has no unmapped pixel depth.", _clipName.c_str());
       }
     }
@@ -1051,7 +1053,7 @@ namespace OFX {
     PixelComponentEnum e;
     try {
       e = mapStrToPixelComponentEnum(str);
-      if(e == ePixelComponentNone && !isConnected()) {
+      if (e == ePixelComponentNone && isConnected()) {
         OFX::Log::error(true, "Clip %s is connected and has no unmapped pixel component type!", _clipName.c_str());
       }
     }
@@ -1329,6 +1331,30 @@ namespace OFX {
   bool ImageEffect::getSupportsTiles(void) const
   {
     return _effectProps.propGetInt(kOfxImageEffectPropSupportsTiles) != 0;
+  }
+
+  /** @brief Does the plugin support OpenCL Buffers Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsOpenCLBuffersRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropOpenCLRenderSupported, (v ? "true" : "false"), false);
+  }
+
+  /** @brief Does the plugin support CUDA Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsCudaRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropCudaRenderSupported, (v ? "true" : "false"), false);
+  }
+
+  /** @brief Does the plugin support CUDA Stream ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsCudaStream(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropCudaStreamSupported, (v ? "true" : "false"), false);
+  }
+
+  /** @brief Does the plugin support Metal Render ? Can only be called from changedParam or changedClip. */
+  void ImageEffect::setSupportsMetalRender(bool v)
+  {
+    _effectProps.propSetString(kOfxImageEffectPropMetalRenderSupported, (v ? "true" : "false"), false);
   }
 
 
@@ -1975,9 +2001,6 @@ namespace OFX {
         if(OFX::gHostDescription.supportsOverlays || OFX::gHostDescription.supportsCustomInteract)
           gInteractSuite  = (OfxInteractSuiteV1 *)    fetchSuite(kOfxInteractSuite, 1);
       }
-
-      // initialise the validation code
-      OFX::Validation::initialise();
 
       // validate the host
       OFX::Validation::validateHostProperties(gHost);

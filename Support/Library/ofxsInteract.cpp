@@ -356,30 +356,68 @@ namespace OFX {
 
   void ParamInteractDescriptor::setInteractSizeAspect(double asp)
   {
-    _props->propSetDouble(kOfxParamPropInteractSizeAspect , asp);
+    _props->propSetDouble(kOfxParamPropInteractSizeAspect, asp, false);
   }
 
   void ParamInteractDescriptor::setInteractMinimumSize(int x, int y)
   {
-    _props->propSetInt(kOfxParamPropInteractMinimumSize, x, 0);
-    _props->propSetInt(kOfxParamPropInteractMinimumSize, y, 1);
+    _props->propSetDouble(kOfxParamPropInteractMinimumSize, x, 0, false);
+    _props->propSetDouble(kOfxParamPropInteractMinimumSize, y, 1, false);
   }
 
   void ParamInteractDescriptor::setInteractPreferredSize(int x, int y)
   {
-    _props->propSetInt(kOfxParamPropInteractPreferedSize, x, 0);
-    _props->propSetInt(kOfxParamPropInteractPreferedSize, y, 1);
+    _props->propSetInt(kOfxParamPropInteractPreferedSize, x, 0, false);
+    _props->propSetInt(kOfxParamPropInteractPreferedSize, y, 1, false);
   }
 
   ParamInteract::ParamInteract(OfxInteractHandle handle, ImageEffect* effect):Interact(handle), _effect(effect)
   {}
 
+  ParamInteract::ParamInteract(OfxInteractHandle handle, ImageEffect* effect,
+                               const std::string& paramName)
+      : Interact(handle), _effect(effect), _paramName(paramName) {}
+
+  const PropertySet* ParamInteract::getParamProps() const
+  {
+    return _paramName.empty() ? 0 : &_effect->getParam(_paramName)->getPropertySet();
+  }
+
+  /** @brief a size held as two doubles, or (0,0) without a property set */
+  static OfxPointI getSizeFromDoubles(const PropertySet* props, const char* name)
+  {
+    OfxPointI ret = {0, 0};
+    if (props) {
+      ret.x = (int)props->propGetDouble(name, 0);
+      ret.y = (int)props->propGetDouble(name, 1);
+    }
+    return ret;
+  }
+
+  double ParamInteract::getInteractSizeAspect() const
+  {
+    const PropertySet* props = getParamProps();
+    return props ? props->propGetDouble(kOfxParamPropInteractSizeAspect) : 0;
+  }
+
+  OfxPointI ParamInteract::getInteractMinimumSize() const
+  {
+    return getSizeFromDoubles(getParamProps(), kOfxParamPropInteractMinimumSize);
+  }
+
+  OfxPointI ParamInteract::getInteractPreferredSize() const
+  {
+    OfxPointI ret = {0, 0};
+    if (const PropertySet* props = getParamProps()) {
+      ret.x = props->propGetInt(kOfxParamPropInteractPreferedSize, 0);
+      ret.y = props->propGetInt(kOfxParamPropInteractPreferedSize, 1);
+    }
+    return ret;
+  }
+
   OfxPointI ParamInteract::getInteractSize() const
   {
-    OfxPointI ret;
-    ret.x =  _interactProperties.propGetInt(kOfxParamPropInteractSize, 0);
-    ret.y =  _interactProperties.propGetInt(kOfxParamPropInteractSize, 1);
-    return ret;
+    return getSizeFromDoubles(getParamProps(), kOfxParamPropInteractSize);
   }
 
   namespace Private {

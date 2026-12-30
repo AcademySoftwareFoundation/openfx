@@ -148,7 +148,8 @@ NoisePlugin::setupAndProcess(NoiseGeneratorBase &processor, const OFX::RenderArg
   processor.setNoiseLevel((float)noise_->getValueAtTime(args.time));
 
   // set the seed based on the current time, and double it we get difference seeds on different fields
-  processor.setSeed(uint32_t(args.time * 2.0f + 2000.0f));
+  // convert by way of a signed integer, since a negative double to an unsigned one is undefined
+  processor.setSeed(uint32_t(int64_t(args.time * 2.0f + 2000.0f)));
 
   // Call the base class process member, this will call the derived templated process code
   processor.process();

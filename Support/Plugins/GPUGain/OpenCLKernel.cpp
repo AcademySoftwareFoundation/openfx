@@ -16,55 +16,83 @@
 #endif
 
 const char *KernelSourceBuffers = "\n" \
-"__kernel void GainAdjustKernelBuffers(                                 \n" \
-"   int p_Width,                                                        \n" \
-"   int p_Height,                                                       \n" \
-"   float p_GainR,                                                      \n" \
-"   float p_GainG,                                                      \n" \
-"   float p_GainB,                                                      \n" \
-"   float p_GainA,                                                      \n" \
-"   __global const float* p_Input,                                      \n" \
-"   __global float* p_Output)                                           \n" \
-"{                                                                      \n" \
-"   const int x = get_global_id(0);                                     \n" \
-"   const int y = get_global_id(1);                                     \n" \
-"                                                                       \n" \
-"   if ((x < p_Width) && (y < p_Height))                                \n" \
-"   {                                                                   \n" \
-"       const int index = ((y * p_Width) + x) * 4;                      \n" \
-"                                                                       \n" \
-"       p_Output[index + 0] = p_Input[index + 0] * p_GainR;             \n" \
-"       p_Output[index + 1] = p_Input[index + 1] * p_GainG;             \n" \
-"       p_Output[index + 2] = p_Input[index + 2] * p_GainB;             \n" \
-"       p_Output[index + 3] = p_Input[index + 3] * p_GainA;             \n" \
-"   }                                                                   \n" \
-"}                                                                      \n" \
+"__kernel void GainAdjustKernelBuffers(                                                 \n" \
+"   int p_Width,                                                                        \n" \
+"   int p_Height,                                                                       \n" \
+"   int p_SrcX,                                                                         \n" \
+"   int p_SrcY,                                                                         \n" \
+"   int p_SrcWidth,                                                                     \n" \
+"   int p_SrcHeight,                                                                    \n" \
+"   int p_SrcStride,                                                                    \n" \
+"   int p_DstX,                                                                         \n" \
+"   int p_DstY,                                                                         \n" \
+"   int p_DstStride,                                                                    \n" \
+"   float p_GainR,                                                                      \n" \
+"   float p_GainG,                                                                      \n" \
+"   float p_GainB,                                                                      \n" \
+"   float p_GainA,                                                                      \n" \
+"   __global const float* p_Input,                                                      \n" \
+"   __global float* p_Output)                                                           \n" \
+"{                                                                                      \n" \
+"   const int x = get_global_id(0);                                                     \n" \
+"   const int y = get_global_id(1);                                                     \n" \
+"                                                                                       \n" \
+"   if ((x < p_Width) && (y < p_Height))                                                \n" \
+"   {                                                                                   \n" \
+"       const int srcX = x + p_SrcX;                                                    \n" \
+"       const int srcY = y + p_SrcY;                                                    \n" \
+"       __global float* out = p_Output + (y + p_DstY) * p_DstStride + (x + p_DstX) * 4; \n" \
+"                                                                                       \n" \
+"       if ((srcX >= 0) && (srcX < p_SrcWidth) && (srcY >= 0) && (srcY < p_SrcHeight))  \n" \
+"       {                                                                               \n" \
+"           __global const float* in = p_Input + srcY * p_SrcStride + srcX * 4;         \n" \
+"           out[0] = in[0] * p_GainR;                                                   \n" \
+"           out[1] = in[1] * p_GainG;                                                   \n" \
+"           out[2] = in[2] * p_GainB;                                                   \n" \
+"           out[3] = in[3] * p_GainA;                                                   \n" \
+"       }                                                                               \n" \
+"       else                                                                            \n" \
+"       {                                                                               \n" \
+"           out[0] = out[1] = out[2] = out[3] = 0.0f;                                   \n" \
+"       }                                                                               \n" \
+"   }                                                                                   \n" \
+"}                                                                                      \n" \
 "\n";
 
 const char *KernelSourceImages = "\n" \
-"__constant sampler_t imageSampler = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_CLAMP | CLK_FILTER_NEAREST;  \n" \
-"                                                                                                           \n" \
-"__kernel void GainAdjustKernelImages(                                                                      \n" \
-"   int p_Width,                                                                                            \n" \
-"   int p_Height,                                                                                           \n" \
-"   float p_GainR,                                                                                          \n" \
-"   float p_GainG,                                                                                          \n" \
-"   float p_GainB,                                                                                          \n" \
-"   float p_GainA,                                                                                          \n" \
-"   __read_only  image2d_t p_Input,                                                                         \n" \
-"   __write_only image2d_t p_Output)                                                                        \n" \
-"{                                                                                                          \n" \
-"   const int x = get_global_id(0);                                                                         \n" \
-"   const int y = get_global_id(1);                                                                         \n" \
-"                                                                                                           \n" \
-"   if ((x < p_Width) && (y < p_Height))                                                                    \n" \
-"   {                                                                                                       \n" \
-"       int2 coord = (int2)(x, y);                                                                          \n" \
-"       float4 out = read_imagef(p_Input, imageSampler, coord);                                             \n" \
-"       out *= (float4)(p_GainR, p_GainG, p_GainB, p_GainA);                                                \n" \
-"       write_imagef(p_Output, coord, out);                                                                 \n" \
-"   }                                                                                                       \n" \
-"}                                                                                                          \n" \
+"__constant sampler_t imageSampler = CLK_NORMALIZED_COORDS_FALSE | CLK_ADDRESS_CLAMP | CLK_FILTER_NEAREST; \n" \
+"                                                                                                          \n" \
+"__kernel void GainAdjustKernelImages(                                                                     \n" \
+"   int p_Width,                                                                                           \n" \
+"   int p_Height,                                                                                          \n" \
+"   int p_SrcX,                                                                                            \n" \
+"   int p_SrcY,                                                                                            \n" \
+"   int p_SrcWidth,                                                                                        \n" \
+"   int p_SrcHeight,                                                                                       \n" \
+"   int p_DstX,                                                                                            \n" \
+"   int p_DstY,                                                                                            \n" \
+"   float p_GainR,                                                                                         \n" \
+"   float p_GainG,                                                                                         \n" \
+"   float p_GainB,                                                                                         \n" \
+"   float p_GainA,                                                                                         \n" \
+"   __read_only  image2d_t p_Input,                                                                        \n" \
+"   __write_only image2d_t p_Output)                                                                       \n" \
+"{                                                                                                         \n" \
+"   const int x = get_global_id(0);                                                                        \n" \
+"   const int y = get_global_id(1);                                                                        \n" \
+"                                                                                                          \n" \
+"   if ((x < p_Width) && (y < p_Height))                                                                   \n" \
+"   {                                                                                                      \n" \
+"       const int2 src = (int2)(x + p_SrcX, y + p_SrcY);                                                   \n" \
+"       float4 out = (float4)(0.0f);                                                                       \n" \
+"       if ((src.x >= 0) && (src.x < p_SrcWidth) && (src.y >= 0) && (src.y < p_SrcHeight))                 \n" \
+"       {                                                                                                  \n" \
+"           out = read_imagef(p_Input, imageSampler, src);                                                 \n" \
+"           out *= (float4)(p_GainR, p_GainG, p_GainB, p_GainA);                                           \n" \
+"       }                                                                                                  \n" \
+"       write_imagef(p_Output, (int2)(x + p_DstX, y + p_DstY), out);                                       \n" \
+"   }                                                                                                      \n" \
+"}                                                                                                         \n" \
 "\n";
 
 void CheckError(cl_int p_Error, const char* p_Msg)
@@ -122,7 +150,10 @@ private:
 #endif
 };
 
-void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output)
+void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
+                            int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
+                            int p_DstX, int p_DstY, int p_DstStride,
+                            float* p_Gain, const float* p_Input, float* p_Output)
 {
     cl_int error;
 
@@ -179,6 +210,14 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height, float* p_Ga
     int count = 0;
     error  = clSetKernelArg(kernel, count++, sizeof(int), &p_Width);
     error |= clSetKernelArg(kernel, count++, sizeof(int), &p_Height);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcX);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcY);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcWidth);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcHeight);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcStride);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_DstX);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_DstY);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_DstStride);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[0]);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[1]);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[2]);
@@ -196,11 +235,25 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height, float* p_Ga
     clEnqueueNDRangeKernel(cmdQ, kernel, 2, NULL, globalWorkSize, localWorkSize, 0, NULL, NULL);
 }
 
-void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height, float* p_Gain, const float* p_Input, float* p_Output)
+void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
+                           int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight,
+                           int p_DstX, int p_DstY,
+                           float* p_Gain, const float* p_Input, float* p_Output)
 {
     cl_int error;
 
     cl_command_queue cmdQ = static_cast<cl_command_queue>(p_CmdQ);
+
+    // with no source image to bind, clear the render window of the output
+    if (!p_Input)
+    {
+        const cl_float4 black = {{0.0f, 0.0f, 0.0f, 0.0f}};
+        const size_t origin[3] = {static_cast<size_t>(p_DstX), static_cast<size_t>(p_DstY), 0};
+        const size_t region[3] = {static_cast<size_t>(p_Width), static_cast<size_t>(p_Height), 1};
+        error = clEnqueueFillImage(cmdQ, (cl_mem)p_Output, &black, origin, region, 0, NULL, NULL);
+        CheckError(error, "Unable to clear the output image");
+        return;
+    }
 
     // store device id and kernel per command queue (required for multi-GPU systems)
     static std::map<cl_command_queue, cl_device_id> deviceIdMap;
@@ -253,6 +306,12 @@ void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height, float* p_Gai
     int count = 0;
     error = clSetKernelArg(kernel, count++, sizeof(int), &p_Width);
     error |= clSetKernelArg(kernel, count++, sizeof(int), &p_Height);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcX);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcY);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcWidth);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_SrcHeight);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_DstX);
+    error |= clSetKernelArg(kernel, count++, sizeof(int), &p_DstY);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[0]);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[1]);
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[2]);
