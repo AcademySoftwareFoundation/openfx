@@ -69,9 +69,9 @@ public :
   OfxStatus propGet(const char *property, double &value, int idx = 0) const;
   OfxStatus propGet(const char *property, int &value, int idx = 0) const;
   OfxStatus propGet(const char *property, std::string  &value, int idx = 0) const;
-  OfxStatus propGetN(const char *property, int *values, int N) const;
-  OfxStatus propGetN(const char *property, double *values, int N) const;
-  OfxStatus propGetN(const char *property, std::string *values, int N) const;
+  OfxStatus propGetN(const char *property, int *values, int count) const;
+  OfxStatus propGetN(const char *property, double *values, int count) const;
+  OfxStatus propGetN(const char *property, std::string *values, int count) const;
   
   // these check for existence and dimensionality
   OfxStatus propGetDimension(const char *property, int &size) const;
@@ -343,13 +343,13 @@ PropertySet::propGet(const char *property, double &value, int idx) const
 }
 
 OfxStatus 
-PropertySet::propGetN(const char *property, double *values, int N) const
+PropertySet::propGetN(const char *property, double *values, int count) const
 {
-  OfxStatus stat = gPropSuite->propGetDoubleN(_propHandle, property, N, values);
-  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple double property %s X %d, host returned status %s;", property, N, mapStatus(stat));
+  OfxStatus stat = gPropSuite->propGetDoubleN(_propHandle, property, count, values);
+  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple double property %s X %d, host returned status %s;", property, count, mapStatus(stat));
   if(stat == kOfxStatOK && _propLogMessages <= 0) {
-    OFX::logPrint("Fetched multiple double property %s X %d;", property, N);
-    for(int i = 0; i < N; i++) {      
+    OFX::logPrint("Fetched multiple double property %s X %d;", property, count);
+    for(int i = 0; i < count; i++) {
       OFX::logPrint("  %s[%d] = %g;", property, i, values[i]);
     }
   }
@@ -357,13 +357,13 @@ PropertySet::propGetN(const char *property, double *values, int N) const
 }
 
 OfxStatus 
-PropertySet::propGetN(const char *property, int *values, int N) const
+PropertySet::propGetN(const char *property, int *values, int count) const
 {
-  OfxStatus stat = gPropSuite->propGetIntN(_propHandle, property, N, values);
-  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple int property %s X %d, host returned status %s;", property, N, mapStatus(stat));
+  OfxStatus stat = gPropSuite->propGetIntN(_propHandle, property, count, values);
+  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple int property %s X %d, host returned status %s;", property, count, mapStatus(stat));
   if(stat == kOfxStatOK && _propLogMessages <= 0) {
-    OFX::logPrint("Fetched multiple int property %s X %d;", property, N);
-    for(int i = 0; i < N; i++) {      
+    OFX::logPrint("Fetched multiple int property %s X %d;", property, count);
+    for(int i = 0; i < count; i++) {
       OFX::logPrint("  %s[%d] = %d;", property, i, values[i]);
     }
   }
@@ -399,23 +399,23 @@ PropertySet::propGet(const char *property, std::string  &value, int idx) const
 }
 
 OfxStatus 
-PropertySet::propGetN(const char *property, std::string *values, int N) const
+PropertySet::propGetN(const char *property, std::string *values, int count) const
 {
-  char **strs = new char * [N];
+  char **strs = new char * [count];
   
-  OfxStatus stat = gPropSuite->propGetStringN(_propHandle, property, N, strs);
+  OfxStatus stat = gPropSuite->propGetStringN(_propHandle, property, count, strs);
   
-  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple string property %s X %d, host returned status %s;", property, N, mapStatus(stat));
+  OFX::logError(stat != kOfxStatOK, "Failed on fetching multiple string property %s X %d, host returned status %s;", property, count, mapStatus(stat));
   
   if(kOfxStatOK == stat) {
-    if(_propLogMessages <= 0) OFX::logPrint("Fetched multiple string property %s X %d;", property, N);
-    for(int i = 0; i < N; i++) {      
+    if(_propLogMessages <= 0) OFX::logPrint("Fetched multiple string property %s X %d;", property, count);
+    for(int i = 0; i < count; i++) {
       values[i] = strs[i];
       if(_propLogMessages <= 0) OFX::logPrint("  %s[%d] = '%s';", property, i, strs[i]);
     }
   }
   else {
-    for(int i = 0; i < N; i++) {      
+    for(int i = 0; i < count; i++) {
       values[i] = "";
     }
   }
