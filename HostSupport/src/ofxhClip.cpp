@@ -312,7 +312,8 @@ namespace OFX {
       // get the virtuals for viewport size, pixel scale, background colour
       void ClipInstance::getIntPropertyN(const std::string &name, int *values, int n) const
       {
-        if(n!=0) throw Property::Exception(kOfxStatErrValue);
+        if (n == 0) return;
+        if (n != 1) throw Property::Exception(kOfxStatErrValue);
         *values = getIntProperty(name, 0);
       }
 
