@@ -152,7 +152,7 @@ namespace OFX {
         virtual double getDoubleProperty(const std::string &name, int index) const;
 
         /// for pixel scale and background colour
-        virtual void getDoublePropertyN(const std::string &name, double *first, int n) const;
+        virtual void getDoublePropertyN(const std::string &name, double *values, int count) const;
 
         /// call create instance
         virtual OfxStatus createInstanceAction();

@@ -238,67 +238,46 @@ namespace OFX {
       }
        
       // get the virtuals for viewport size, pixel scale, background colour
-      void ClipInstance::getDoublePropertyN(const std::string &name, double *values, int n) const
+      void ClipInstance::getDoublePropertyN(const std::string &name, double *values, int count) const
       {
-        if(name==kOfxImagePropPixelAspectRatio){
-          if(n>1) throw Property::Exception(kOfxStatErrValue);
-          *values = getAspectRatio();
-        }
-        else if(name==kOfxImageEffectPropFrameRate){
-          if(n>1) throw Property::Exception(kOfxStatErrValue);
-          *values = getFrameRate();
-        }
-        else if(name==kOfxImageEffectPropFrameRange){
-          if(n>2) throw Property::Exception(kOfxStatErrValue);
-          getFrameRange(values[0], values[1]);
-        }
-        else if(name==kOfxImageEffectPropUnmappedFrameRate){
-          if(n>1) throw Property::Exception(kOfxStatErrValue);
-          *values =  getUnmappedFrameRate();
-        }
-        else if(name==kOfxImageEffectPropUnmappedFrameRange){
-          if(n>2) throw Property::Exception(kOfxStatErrValue);
-          getUnmappedFrameRange(values[0], values[1]);
-        }
-        else
-          throw Property::Exception(kOfxStatErrValue);
+        GetHook::getDoublePropertyN(name, values, count);
       }
 
       // get the virtuals for viewport size, pixel scale, background colour
-      double ClipInstance::getDoubleProperty(const std::string &name, int n) const
+      double ClipInstance::getDoubleProperty(const std::string &name, int index) const
       {
         if(name==kOfxImagePropPixelAspectRatio){
-          if(n!=0) throw Property::Exception(kOfxStatErrValue);
+          if(index!=0) throw Property::Exception(kOfxStatErrValue);
           return getAspectRatio();
         }
         else if(name==kOfxImageEffectPropFrameRate){
-          if(n!=0) throw Property::Exception(kOfxStatErrValue);
+          if(index!=0) throw Property::Exception(kOfxStatErrValue);
           return getFrameRate();
         }
         else if(name==kOfxImageEffectPropFrameRange){
-          if(n>1) throw Property::Exception(kOfxStatErrValue);
+          if(index>1) throw Property::Exception(kOfxStatErrValue);
           double range[2];
           getFrameRange(range[0], range[1]);
-          return range[n];
+          return range[index];
         }
         else if(name==kOfxImageEffectPropUnmappedFrameRate){
-          if(n>0) throw Property::Exception(kOfxStatErrValue);
+          if(index>0) throw Property::Exception(kOfxStatErrValue);
           return getUnmappedFrameRate();
         }
         else if(name==kOfxImageEffectPropUnmappedFrameRange){
-          if(n>1) throw Property::Exception(kOfxStatErrValue);
+          if(index>1) throw Property::Exception(kOfxStatErrValue);
           double range[2];
           getUnmappedFrameRange(range[0], range[1]);
-          return range[n];
+          return range[index];
         }
         else
           throw Property::Exception(kOfxStatErrValue);
       }
 
       // get the virtuals for viewport size, pixel scale, background colour
-      int ClipInstance::getIntProperty(const std::string &name, int n) const
+      int ClipInstance::getIntProperty(const std::string &name, int index) const
       {
-        if(n!=0) throw Property::Exception(kOfxStatErrValue);
+        if(index!=0) throw Property::Exception(kOfxStatErrValue);
         if(name==kOfxImageClipPropConnected){
           return getConnected();
         }
@@ -310,17 +289,15 @@ namespace OFX {
       }
 
       // get the virtuals for viewport size, pixel scale, background colour
-      void ClipInstance::getIntPropertyN(const std::string &name, int *values, int n) const
+      void ClipInstance::getIntPropertyN(const std::string &name, int *values, int count) const
       {
-        if (n == 0) return;
-        if (n != 1) throw Property::Exception(kOfxStatErrValue);
-        *values = getIntProperty(name, 0);
+        GetHook::getIntPropertyN(name, values, count);
       }
 
       // get the virtuals for viewport size, pixel scale, background colour
-      const std::string &ClipInstance::getStringProperty(const std::string &name, int n) const
+      const std::string &ClipInstance::getStringProperty(const std::string &name, int index) const
       {
-        if(n!=0) throw Property::Exception(kOfxStatErrValue);
+        if(index!=0) throw Property::Exception(kOfxStatErrValue);
         if(name==kOfxImageEffectPropPixelDepth){
           return getPixelDepth();
         }
@@ -346,30 +323,7 @@ namespace OFX {
       // fetch  multiple values in a multi-dimension property
       void ClipInstance::getStringPropertyN(const std::string &name, const char** values, int count) const
       {
-          if (count == 0) {
-              return;
-          }
-          if(count!=1) throw Property::Exception(kOfxStatErrValue);
-          if(name==kOfxImageEffectPropPixelDepth){
-              values[0] = getPixelDepth().c_str();
-          }
-          else if(name==kOfxImageEffectPropComponents){
-              values[0] = getComponents().c_str();
-          }
-          else if(name==kOfxImageClipPropUnmappedComponents){
-              values[0] = getUnmappedComponents().c_str();
-          }
-          else if(name==kOfxImageClipPropUnmappedPixelDepth){
-              values[0] = getUnmappedBitDepth().c_str();
-          }
-          else if(name==kOfxImageEffectPropPreMultiplication){
-              values[0] = getPremult().c_str();
-          }
-          else if(name==kOfxImageClipPropFieldOrder){
-              values[0] = getFieldOrder().c_str();
-          }
-          else
-              throw Property::Exception(kOfxStatErrValue);
+        GetHook::getStringPropertyN(name, values, count);
       }
 
       // notify override properties

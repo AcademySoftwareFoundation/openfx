@@ -11,7 +11,6 @@
 #include "ofxhUtilities.h"
 
 #include <iostream>
-#include <string.h>
 
 namespace OFX {
   namespace Host {
@@ -118,30 +117,27 @@ namespace OFX {
       }
       
       /// override this to fetch a multiple values in a multi-dimension property
-      void GetHook::getDoublePropertyN(const std::string &/*name*/, double *values, int count) const
+      void GetHook::getDoublePropertyN(const std::string &name, double *values, int count) const
       {
-#       ifdef OFX_DEBUG_PROPERTIES
-        std::cout << "OFX: Calling un-overridden GetHook::getDoublePropertyN!!!! " << std::endl;
-#       endif
-        memset(values, 0, sizeof(double) * count);
+        for (int i = 0; i < count; ++i) {
+          values[i] = getDoubleProperty(name, i);
+        }
       }
 
       /// override this to fetch a multiple values in a multi-dimension property
-      void GetHook::getIntPropertyN(const std::string &/*name*/, int *values, int count) const
+      void GetHook::getIntPropertyN(const std::string &name, int *values, int count) const
       {
-#       ifdef OFX_DEBUG_PROPERTIES
-        std::cout << "OFX: Calling un-overridden GetHook::getIntPropertyN!!!! " << std::endl;
-#       endif
-        memset(values, 0, sizeof(int) * count);
+        for (int i = 0; i < count; ++i) {
+          values[i] = getIntProperty(name, i);
+        }
       }
 
       /// override this to fetch a multiple values in a multi-dimension property
-      void GetHook::getPointerPropertyN(const std::string &/*name*/, void **values, int count) const
+      void GetHook::getPointerPropertyN(const std::string &name, void **values, int count) const
       {
-#       ifdef OFX_DEBUG_PROPERTIES
-        std::cout << "OFX: Calling un-overridden GetHook::getPointerPropertyN!!!! " << std::endl;
-#       endif
-        memset(values, 0, sizeof(void *) * count);
+        for (int i = 0; i < count; ++i) {
+          values[i] = getPointerProperty(name, i);
+        }
       }
 
 
@@ -232,6 +228,9 @@ namespace OFX {
       const typename T::ReturnType PropertyTemplate<T>::getValue(int index) const 
       {
         if (_getHook) {
+          if (index < 0) {
+            throw Exception(kOfxStatErrBadIndex);
+          }
           return _getHook->getProperty<T>(_name, index);
         } 
         else {
@@ -271,12 +270,7 @@ namespace OFX {
       template<class T> 
       void PropertyTemplate<T>::getValueNRaw(APIType *value, int count) const
       {
-        size_t size = count;
-        if (size > _value.size()) {
-          size = _value.size();
-        }
-
-        for (size_t i=0;i<size;i++) {
+        for (int i=0;i<count && i<(int)_value.size();i++) {
           value[i] = castToAPIType(_value[i]);
         }
       }
@@ -665,9 +659,9 @@ namespace OFX {
       }
         
       /// get the value of a particular double property
-      void Set::getIntPropertyN(const std::string &property,  int *v, int N) const
+      void Set::getIntPropertyN(const std::string &property,  int *v, int count) const
       {
-        return getPropertyN<OFX::Host::Property::IntValue>(property, N, v);
+        return getPropertyN<OFX::Host::Property::IntValue>(property, count, v);
       }
 
       /// get a particular double property
@@ -677,9 +671,9 @@ namespace OFX {
       }
 
       /// get the value of a particular double property
-      void Set::getDoublePropertyN(const std::string &property,  double *v, int N) const
+      void Set::getDoublePropertyN(const std::string &property,  double *v, int count) const
       {
-        return getPropertyN<OFX::Host::Property::DoubleValue>(property, N, v);
+        return getPropertyN<OFX::Host::Property::DoubleValue>(property, count, v);
       }
 
       /// get a particular double property
@@ -707,9 +701,9 @@ namespace OFX {
       }
       
       /// get a particular double property
-      void Set::setIntPropertyN(const std::string &property, const int *v, int N)
+      void Set::setIntPropertyN(const std::string &property, const int *v, int count)
       {
-        setPropertyN<OFX::Host::Property::IntValue>(property, N, v);
+        setPropertyN<OFX::Host::Property::IntValue>(property, count, v);
       }
 
       /// get a particular double property
@@ -719,9 +713,9 @@ namespace OFX {
       }
       
       /// get a particular double property
-      void Set::setDoublePropertyN(const std::string &property, const double *v, int N)
+      void Set::setDoublePropertyN(const std::string &property, const double *v, int count)
       {
-        setPropertyN<OFX::Host::Property::DoubleValue>(property, N, v);
+        setPropertyN<OFX::Host::Property::DoubleValue>(property, count, v);
       }
 
       /// get a particular double property

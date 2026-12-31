@@ -129,25 +129,29 @@ namespace OFX {
         /// override this to fetch a single value at the given index.
         virtual const std::string& getStringProperty(const std::string &name, int index = 0) const;
           
-        /// override this to fetch a multiple values in a multi-dimension property
+        /// fetch the first count values of a multi-dimension property. By default this calls the
+        /// single value function for each; an override must write no more than count values.
         virtual void getStringPropertyN(const std::string &name, const char** values, int count) const;
 
         /// override this to fetch a single value at the given index.
         virtual int getIntProperty(const std::string &name, int index = 0) const;
 
-        /// override this to fetch a multiple values in a multi-dimension property
+        /// fetch the first count values of a multi-dimension property. By default this calls the
+        /// single value function for each; an override must write no more than count values.
         virtual void getIntPropertyN(const std::string &name, int *values, int count) const;
 
         /// override this to fetch a single value at the given index.
         virtual double getDoubleProperty(const std::string &name, int index = 0) const;
 
-        /// override this to fetch a multiple values in a multi-dimension property
+        /// fetch the first count values of a multi-dimension property. By default this calls the
+        /// single value function for each; an override must write no more than count values.
         virtual void getDoublePropertyN(const std::string &name, double *values, int count) const;
 
         /// override this to fetch a single value at the given index.
         virtual void *getPointerProperty(const std::string &name, int index = 0) const;
         
-        /// override this to fetch a multiple values in a multi-dimension property
+        /// fetch the first count values of a multi-dimension property. By default this calls the
+        /// single value function for each; an override must write no more than count values.
         virtual void getPointerPropertyN(const std::string &name, void **values, int count) const;
 
         /// override this to fetch the dimension size.
@@ -383,14 +387,14 @@ namespace OFX {
         /// set a particular property
         template<class T> void setProperty(const std::string &property, int index, const typename T::Type &value);
 
-        /// set the first N of a particular property
+        /// set the first count values of a particular property
         template<class T> void setPropertyN(const std::string &property, int count, const typename T::APIType *value);
 
         /// get a particular property
         template<class T> typename T::ReturnType getProperty(const std::string &property, int index)  const;
 
-        /// get the first N of a particular property
-        template<class T> void getPropertyN(const std::string &property, int index, typename T::APIType *v)  const;
+        /// get the first count values of a particular property
+        template<class T> void getPropertyN(const std::string &property, int count, typename T::APIType *v)  const;
 
         /// get a particular property without going through any getHook
         template<class T> typename T::ReturnType getPropertyRaw(const std::string &property, int index)  const;
@@ -481,13 +485,13 @@ namespace OFX {
         int getIntProperty(const std::string &property, int index = 0) const;
         
         /// get the value of a particular double property
-        void getIntPropertyN(const std::string &property,  int *v, int N) const;
+        void getIntPropertyN(const std::string &property,  int *v, int count) const;
 
         /// get the value of a particular double property
         double getDoubleProperty(const std::string &property, int index = 0) const;
 
         /// get the value of a particular double property
-        void getDoublePropertyN(const std::string &property,  double *v, int N) const;
+        void getDoublePropertyN(const std::string &property,  double *v, int count) const;
 
         /// get the value of a particular pointer property
         void *getPointerProperty(const std::string &property, int index = 0) const;
@@ -501,13 +505,13 @@ namespace OFX {
         void setIntProperty(const std::string &property, int v, int index = 0);
 
         /// get a particular double property
-        void setIntPropertyN(const std::string &property, const int *v, int N);
+        void setIntPropertyN(const std::string &property, const int *v, int count);
         
         /// get a particular double property
         void setDoubleProperty(const std::string &property, double v, int index = 0);
 
         /// get a particular double property
-        void setDoublePropertyN(const std::string &property, const double *v, int N);
+        void setDoublePropertyN(const std::string &property, const double *v, int count);
 
         /// get a particular double property
         void setPointerProperty(const std::string &property,  void *v, int index = 0);

@@ -210,30 +210,9 @@ namespace OFX {
           throw Property::Exception(kOfxStatErrUnknown);
       }
 
-      void Instance::getDoublePropertyN(const std::string &name, double *first, int n) const
+      void Instance::getDoublePropertyN(const std::string &name, double *values, int count) const
       {
-        if(name == kOfxInteractPropPixelScale){
-          if(n>2) throw Property::Exception(kOfxStatErrBadIndex);
-          getPixelScale(first[0],first[1]);
-        }
-        else if(name == kOfxInteractPropBackgroundColour){
-          if(n>3) throw Property::Exception(kOfxStatErrBadIndex);
-          getBackgroundColour(first[0],first[1],first[2]);
-        }
-        else if(name == kOfxInteractPropSuggestedColour
-                ){
-          if(n>3) throw Property::Exception(kOfxStatErrBadIndex);
-          bool stat = getSuggestedColour(first[0],first[1],first[2]);
-          if (!stat) throw Property::Exception(kOfxStatReplyDefault);
-        }
-#ifdef kOfxInteractPropViewportSize // removed in OFX 1.4
-        else if(name == kOfxInteractPropViewportSize){
-          if(n>2) throw Property::Exception(kOfxStatErrBadIndex);
-          getViewportSize(first[0],first[1]);
-        }
-#endif
-        else
-          throw Property::Exception(kOfxStatErrUnknown);
+        GetHook::getDoublePropertyN(name, values, count);
       }
 
       void Instance::getSlaveToParam(std::vector<std::string>& params) const
