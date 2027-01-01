@@ -59,11 +59,12 @@ inline T Clamp(T v, int min, int max)
 class DotGeneratorBase : public OFX::ImageProcessor 
 {  
 public :
-  DotGeneratorBase(OFX::ImageEffect &instance) : OFX::ImageProcessor(instance), _radius(0.0f), _positionx(0.0f), _positiony(0.0f)
+  DotGeneratorBase(OFX::ImageEffect &instance) : OFX::ImageProcessor(instance), _radiusx(0.0f), _radiusy(0.0f), _positionx(0.0f), _positiony(0.0f)
   {
     _colour[0] = _colour[1] = _colour[2] = _colour[3] = 0;
   }
-  void setRadius(float v) { _radius = v; }
+  /** @brief the radius in pixels, which can differ in x and y */
+  void setRadius(float x, float y) { _radiusx = x; _radiusy = y; }
   void setR(float v) { _colour[0] = v;}
   void setG(float v) { _colour[1] = v;}
   void setB(float v) { _colour[2] = v;}
@@ -81,7 +82,8 @@ public :
     _positiony = y; 
   }
 protected:
-  float _radius;
+  float _radiusx;
+  float _radiusy;
   float _colour[4];
   float _positionx;
   float _positiony;
@@ -93,7 +95,6 @@ public :
   DotGenerator(OFX::ImageEffect &instance): DotGeneratorBase(instance){}
   void multiThreadProcessImages(OfxRectI procWindow)
   {
-    float radiusSq = _radius * _radius;
     for(int y = procWindow.y1; y < procWindow.y2; y++) 
     {
       if(_effect.abort()) 
@@ -101,8 +102,9 @@ public :
       PIX *dstPix = (PIX *) _dstImg->getPixelAddress(procWindow.x1, y);
       for(int x = procWindow.x1; x < procWindow.x2; x++) 
       {
-        float radsq = (x - _positionx)*(x - _positionx) + (y - _positiony)*(y - _positiony);
-        float val = radsq/radiusSq;
+        float dx = (x - _positionx)/_radiusx;
+        float dy = (y - _positiony)/_radiusy;
+        float val = dx*dx + dy*dy;
         for(int c = 0; c < nComponents; c++) 
         {
           PIX dot = val < 1.0f ? PIX((1.0f-val)*max) : PIX(0);
@@ -121,19 +123,22 @@ public :
 class DotExamplePlugin : public OFX::ImageEffect 
 {
 protected:
+  OFX::Clip *srcClip_;
   OFX::Clip *dstClip_;
   OFX::DoubleParam  *radius_;
   OFX::RGBAParam *colour_;
   OFX::Double2DParam* position_;
 public:
-  DotExamplePlugin(OfxImageEffectHandle handle): ImageEffect(handle), dstClip_(0), radius_(0) , colour_(0), position_(0)
+  DotExamplePlugin(OfxImageEffectHandle handle): ImageEffect(handle), srcClip_(0), dstClip_(0), radius_(0) , colour_(0), position_(0)
   {
+    srcClip_ = fetchClip(kOfxImageEffectSimpleSourceClipName);
     dstClip_ = fetchClip(kOfxImageEffectOutputClipName);
     radius_   = fetchDoubleParam("radius");
     colour_ = fetchRGBAParam("colour");
     position_ = fetchDouble2DParam("position");
   }
   virtual void render(const OFX::RenderArguments &args);
+  virtual void getClipPreferences(OFX::ClipPreferencesSetter &clipPreferences);
   void setupAndProcess(DotGeneratorBase &, const OFX::RenderArguments &args);
   bool getRegionOfDefinition(const OFX::RegionOfDefinitionArguments &args, OfxRectD &rod);
   template<class ARGS>
@@ -163,7 +168,6 @@ void DotExamplePlugin::setupAndProcess(DotGeneratorBase &processor, const OFX::R
   //OFX::BitDepthEnum         dstBitDepth    = dst->getPixelDepth();
   //OFX::PixelComponentEnum   dstComponents  = dst->getPixelComponents();
   double rad = radius_->getValueAtTime(args.time);
-  processor.setRadius((float)(rad));
   double r, g, b, a;
   colour_->getValueAtTime(args.time, r, g, b, a);
   processor.setColour(r,g,b,a);
@@ -173,10 +177,19 @@ void DotExamplePlugin::setupAndProcess(DotGeneratorBase &processor, const OFX::R
   getPositionInPixels(xpospixel, ypospixel, args);
   float fieldScaler = (args.fieldToRender == OFX::eFieldLower || args.fieldToRender == OFX::eFieldUpper)? 0.5f: 1.0f;
   ypospixel *= fieldScaler;
+  processor.setRadius((float)(rad * args.renderScale.x / getProjectPixelAspectRatio()),
+                      (float)(rad * args.renderScale.y * fieldScaler));
   processor.setPosition((float)xpospixel, (float)ypospixel);
   processor.process();
 }
 
+
+// With no source to take them from, the plugin chooses the output's components.
+void DotExamplePlugin::getClipPreferences(OFX::ClipPreferencesSetter &clipPreferences)
+{
+  if(!srcClip_->isConnected())
+    clipPreferences.setClipComponents(*dstClip_, OFX::ePixelComponentRGBA);
+}
 
 bool DotExamplePlugin::getRegionOfDefinition(const OFX::RegionOfDefinitionArguments &args, OfxRectD &rod)
 {

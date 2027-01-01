@@ -95,12 +95,14 @@ const char *KernelSourceImages = "\n" \
 "}                                                                                                         \n" \
 "\n";
 
-void CheckError(cl_int p_Error, const char* p_Msg)
+// Prints a message for an error. Returns whether the call succeeded.
+bool CheckError(cl_int p_Error, const char* p_Msg)
 {
     if (p_Error != CL_SUCCESS)
     {
         fprintf(stderr, "%s [%d]\n", p_Msg, p_Error);
     }
+    return p_Error == CL_SUCCESS;
 }
 
 class Locker
@@ -150,7 +152,21 @@ private:
 #endif
 };
 
-void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
+// Locks a Locker until the end of the scope.
+class Guard
+{
+public:
+    explicit Guard(Locker& p_Locker) : locker(p_Locker) { locker.Lock(); }
+    ~Guard() { locker.Unlock(); }
+
+private:
+    Guard(const Guard&);
+    Guard& operator=(const Guard&);
+
+    Locker& locker;
+};
+
+bool RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
                             int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
                             int p_DstX, int p_DstY, int p_DstStride,
                             float* p_Gain, const float* p_Input, float* p_Output)
@@ -163,9 +179,10 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
     static std::map<cl_command_queue, cl_device_id> deviceIdMap;
     static std::map<cl_command_queue, cl_kernel> kernelMap;
 
-    static Locker locker; // simple lock to control access to the above maps from multiple threads
+    static Locker locker; // simple lock to control access to the above maps and their kernels from multiple threads
 
-    locker.Lock();
+    // hold the lock until the kernel is enqueued, since another render could change its arguments
+    const Guard guard(locker);
 
     // find the device id corresponding to the command queue
     cl_device_id deviceId = NULL;
@@ -205,7 +222,10 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
         kernel = kernelMap[cmdQ];
     }
 
-    locker.Unlock();
+    if (!kernel)
+    {
+        return false;
+    }
 
     int count = 0;
     error  = clSetKernelArg(kernel, count++, sizeof(int), &p_Width);
@@ -224,7 +244,10 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[3]);
     error |= clSetKernelArg(kernel, count++, sizeof(cl_mem), &p_Input);
     error |= clSetKernelArg(kernel, count++, sizeof(cl_mem), &p_Output);
-    CheckError(error, "Unable to set kernel arguments");
+    if (!CheckError(error, "Unable to set kernel arguments"))
+    {
+        return false;
+    }
 
     size_t localWorkSize[2], globalWorkSize[2];
     clGetKernelWorkGroupInfo(kernel, deviceId, CL_KERNEL_WORK_GROUP_SIZE, sizeof(size_t), localWorkSize, NULL);
@@ -232,10 +255,11 @@ void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
     globalWorkSize[0] = ((p_Width + localWorkSize[0] - 1) / localWorkSize[0]) * localWorkSize[0];
     globalWorkSize[1] = p_Height;
 
-    clEnqueueNDRangeKernel(cmdQ, kernel, 2, NULL, globalWorkSize, localWorkSize, 0, NULL, NULL);
+    error = clEnqueueNDRangeKernel(cmdQ, kernel, 2, NULL, globalWorkSize, localWorkSize, 0, NULL, NULL);
+    return CheckError(error, "Unable to run the kernel");
 }
 
-void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
+bool RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
                            int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight,
                            int p_DstX, int p_DstY,
                            float* p_Gain, const float* p_Input, float* p_Output)
@@ -251,17 +275,17 @@ void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
         const size_t origin[3] = {static_cast<size_t>(p_DstX), static_cast<size_t>(p_DstY), 0};
         const size_t region[3] = {static_cast<size_t>(p_Width), static_cast<size_t>(p_Height), 1};
         error = clEnqueueFillImage(cmdQ, (cl_mem)p_Output, &black, origin, region, 0, NULL, NULL);
-        CheckError(error, "Unable to clear the output image");
-        return;
+        return CheckError(error, "Unable to clear the output image");
     }
 
     // store device id and kernel per command queue (required for multi-GPU systems)
     static std::map<cl_command_queue, cl_device_id> deviceIdMap;
     static std::map<cl_command_queue, cl_kernel> kernelMap;
 
-    static Locker locker; // simple lock to control access to the above maps from multiple threads
+    static Locker locker; // simple lock to control access to the above maps and their kernels from multiple threads
 
-    locker.Lock();
+    // hold the lock until the kernel is enqueued, since another render could change its arguments
+    const Guard guard(locker);
 
     // find the device id corresponding to the command queue
     cl_device_id deviceId = NULL;
@@ -301,7 +325,10 @@ void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
         kernel = kernelMap[cmdQ];
     }
 
-    locker.Unlock();
+    if (!kernel)
+    {
+        return false;
+    }
 
     int count = 0;
     error = clSetKernelArg(kernel, count++, sizeof(int), &p_Width);
@@ -318,7 +345,10 @@ void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
     error |= clSetKernelArg(kernel, count++, sizeof(float), &p_Gain[3]);
     error |= clSetKernelArg(kernel, count++, sizeof(cl_mem), &p_Input);
     error |= clSetKernelArg(kernel, count++, sizeof(cl_mem), &p_Output);
-    CheckError(error, "Unable to set kernel arguments");
+    if (!CheckError(error, "Unable to set kernel arguments"))
+    {
+        return false;
+    }
 
     size_t localWorkSize[2], globalWorkSize[2];
     clGetKernelWorkGroupInfo(kernel, deviceId, CL_KERNEL_WORK_GROUP_SIZE, sizeof(size_t), localWorkSize, NULL);
@@ -326,5 +356,6 @@ void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
     globalWorkSize[0] = ((p_Width + localWorkSize[0] - 1) / localWorkSize[0]) * localWorkSize[0];
     globalWorkSize[1] = p_Height;
 
-    clEnqueueNDRangeKernel(cmdQ, kernel, 2, NULL, globalWorkSize, localWorkSize, 0, NULL, NULL);
+    error = clEnqueueNDRangeKernel(cmdQ, kernel, 2, NULL, globalWorkSize, localWorkSize, 0, NULL, NULL);
+    return CheckError(error, "Unable to run the kernel");
 }

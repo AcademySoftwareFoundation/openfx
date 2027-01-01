@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 
+#include "ofxGPURender.h"
 #include "ofxsImageEffect.h"
 #include "ofxsMultiThread.h"
 #include "ofxsProcessing.h"
@@ -60,6 +61,11 @@ static KernelImage kernelImage(const OFX::Image* p_Img, const OfxRectI& p_Window
     KernelImage k = {0, 0, 0, 0, 0};
     if (p_Img)
     {
+        // the kernels need rows of whole floats; the host renders other images on the CPU
+        if (p_Img->getRowBytes() % static_cast<int>(sizeof(float)) != 0)
+        {
+            OFX::throwSuiteStatusException(kOfxStatGPURenderFailed);
+        }
         const OfxRectI& bounds = p_Img->getBounds();
         k.x = p_Window.x1 - bounds.x1;
         k.y = p_Window.y1 - bounds.y1;
@@ -71,7 +77,7 @@ static KernelImage kernelImage(const OFX::Image* p_Img, const OfxRectI& p_Window
 }
 
 #ifdef OFX_SUPPORTS_CUDARENDER
-extern void RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
+extern bool RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
                           int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
                           int p_DstX, int p_DstY, int p_DstStride,
                           float* p_Gain, const float* p_Input, float* p_Output);
@@ -79,6 +85,7 @@ extern void RunCudaKernel(void* p_Stream, int p_Width, int p_Height,
 
 void GainExample::processImagesCuda()
 {
+    bool ran = false;
 #ifdef OFX_SUPPORTS_CUDARENDER
     const int width = _renderWindow.x2 - _renderWindow.x1;
     const int height = _renderWindow.y2 - _renderWindow.y1;
@@ -88,13 +95,18 @@ void GainExample::processImagesCuda()
     float* input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
     float* output = static_cast<float*>(_dstImg->getPixelData());
 
-    RunCudaKernel(_pCudaStream, width, height, src.x, src.y, src.width, src.height, src.stride,
-                  dst.x, dst.y, dst.stride, _scales, input, output);
+    ran = RunCudaKernel(_pCudaStream, width, height, src.x, src.y, src.width, src.height, src.stride,
+                        dst.x, dst.y, dst.stride, _scales, input, output);
 #endif
+    // the host renders again on the CPU
+    if (!ran)
+    {
+        OFX::throwSuiteStatusException(kOfxStatGPURenderFailed);
+    }
 }
 
 #ifdef __APPLE__
-extern void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
+extern bool RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
                            int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
                            int p_DstX, int p_DstY, int p_DstStride,
                            float* p_Gain, const float* p_Input, float* p_Output);
@@ -102,6 +114,7 @@ extern void RunMetalKernel(void* p_CmdQ, int p_Width, int p_Height,
 
 void GainExample::processImagesMetal()
 {
+    bool ran = false;
 #ifdef __APPLE__
     const int width = _renderWindow.x2 - _renderWindow.x1;
     const int height = _renderWindow.y2 - _renderWindow.y1;
@@ -111,22 +124,28 @@ void GainExample::processImagesMetal()
     float* input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
     float* output = static_cast<float*>(_dstImg->getPixelData());
 
-    RunMetalKernel(_pMetalCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
-                   dst.x, dst.y, dst.stride, _scales, input, output);
+    ran = RunMetalKernel(_pMetalCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
+                         dst.x, dst.y, dst.stride, _scales, input, output);
 #endif
+    // the host renders again on the CPU
+    if (!ran)
+    {
+        OFX::throwSuiteStatusException(kOfxStatGPURenderFailed);
+    }
 }
 
-extern void RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
+extern bool RunOpenCLKernelBuffers(void* p_CmdQ, int p_Width, int p_Height,
                                    int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight, int p_SrcStride,
                                    int p_DstX, int p_DstY, int p_DstStride,
                                    float* p_Gain, const float* p_Input, float* p_Output);
-extern void RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
+extern bool RunOpenCLKernelImages(void* p_CmdQ, int p_Width, int p_Height,
                                   int p_SrcX, int p_SrcY, int p_SrcWidth, int p_SrcHeight,
                                   int p_DstX, int p_DstY,
                                   float* p_Gain, const float* p_Input, float* p_Output);
 
 void GainExample::processImagesOpenCL()
 {
+    bool ran = false;
 #ifdef OFX_SUPPORTS_OPENCLRENDER
     const int width = _renderWindow.x2 - _renderWindow.x1;
     const int height = _renderWindow.y2 - _renderWindow.y1;
@@ -140,18 +159,23 @@ void GainExample::processImagesOpenCL()
     // the plugin must determine which based on whether kOfxImageEffectPropOpenCLImage or kOfxImagePropData is set
     if (input || output)
     {
-        RunOpenCLKernelImages(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height,
-                              dst.x, dst.y, _scales, input, output);
+        ran = RunOpenCLKernelImages(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height,
+                                    dst.x, dst.y, _scales, input, output);
     }
     else
     {
         input = static_cast<float*>(_srcImg ? _srcImg->getPixelData() : nullptr);
         output = static_cast<float*>(_dstImg->getPixelData());
 
-        RunOpenCLKernelBuffers(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
-                               dst.x, dst.y, dst.stride, _scales, input, output);
+        ran = RunOpenCLKernelBuffers(_pOpenCLCmdQ, width, height, src.x, src.y, src.width, src.height, src.stride,
+                                     dst.x, dst.y, dst.stride, _scales, input, output);
 }
 #endif
+    // the host renders again on the CPU
+    if (!ran)
+    {
+        OFX::throwSuiteStatusException(kOfxStatGPURenderFailed);
+    }
 }
 
 void GainExample::multiThreadProcessImages(OfxRectI p_ProcWindow)
@@ -404,12 +428,13 @@ void GPUGainFactory::describe(OFX::ImageEffectDescriptor& p_Desc)
     p_Desc.setRenderTwiceAlways(false);
     p_Desc.setSupportsMultipleClipPARs(kSupportsMultipleClipPARs);
 
-    // Setup OpenCL render capability flags
+    // Setup render capability flags for the GPU APIs that the plugin was built with
+#ifdef OFX_SUPPORTS_OPENCLRENDER
     p_Desc.setSupportsOpenCLBuffersRender(true);
     p_Desc.setSupportsOpenCLImagesRender(true);
+#endif
 
-    // Setup CUDA render capability flags on non-Apple system
-#ifndef __APPLE__
+#ifdef OFX_SUPPORTS_CUDARENDER
     p_Desc.setSupportsCudaRender(true);
     p_Desc.setSupportsCudaStream(true);
 #endif

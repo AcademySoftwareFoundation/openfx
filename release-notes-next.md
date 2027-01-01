@@ -86,6 +86,14 @@ Changes that existing hosts, plugins or SDK users may need to act on:
 - GPUGain example: the image processor's constructor now initialises its source image and scales, as the other Support examples do. The plugin already set them before each render, so its output is unchanged.
 - Fixed the Gamma example (MultiBundle) making every image opaque with its default settings: the default alpha gamma was 0, and is now 1. With its defaults the effect now leaves the image unchanged.
 
+- Fixed the Support Tester example's overlay changing size on screen as the view is zoomed: it divided by the pixel scale instead of multiplying by it.
+- Fixed the Support GPUGain example declaring OpenCL and CUDA support when it was built without them, and returning `kOfxStatOK` for a GPU render that it didn't do. It now declares only the GPU APIs it was built with, and returns `kOfxStatGPURenderFailed` if a kernel can't run, so the host renders on the CPU.
+- Fixed the Support Dot example (MultiBundle) drawing a dot of the wrong size at a render scale other than 1, where its radius was not scaled. The radius now also allows for the pixel aspect ratio and for a field's half height, as the position already did.
+- Fixed the Support Noise and Dot examples failing to render in a host that gives their output no components when no source is connected. They now ask for RGBA.
+- Fixed the Support GPUGain example letting renders on different threads change each other's OpenCL kernel arguments: its lock covered only finding the kernel, and now covers setting the arguments and starting it. Its Metal kernel no longer leaks memory on a host thread that has no autorelease pool, and it leaves an image whose rows aren't a whole number of floats to the CPU instead of rendering it wrongly.
+- Fixed the Support Tester example's Analyse button leaving out the last frame, and the PropTester example's colour control dividing zero by zero for black and for pure red or blue.
+- Fixed the Support Retimer example's Duration giving the wrong number of frames: it scaled the source's last frame number rather than its length, so ten frames at a duration of 2 became 19.
+
 ## Documentation Improvements
 
 - Removed the outdated "Properties by object reference" page; the generated Property Sets reference replaces it (issue #173).

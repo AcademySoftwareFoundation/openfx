@@ -203,8 +203,10 @@ RetimerPlugin::getTimeDomain(OfxRangeD &range)
         // how many frames on the input clip
         OfxRangeD srcRange = srcClip_->getFrameRange();
         
-        range.min = 0;
-        range.max = srcRange.max * duration;
+        // the range includes the last frame, so 0 to 9 is ten frames
+        double frames = floor((srcRange.max - srcRange.min + 1) * duration + 0.5);
+        range.min = srcRange.min;
+        range.max = srcRange.min + (frames > 1 ? frames : 1) - 1;
         return true;
     }
 

@@ -134,6 +134,17 @@ ofx_host_test(generator-infinite-rod $<TARGET_FILE:example-Generator-support>
 # output with no components.
 ofx_host_test(generator-output-components $<TARGET_FILE:example-Generator-support>
   --context OfxImageEffectContextGenerator --output-components none --size 16x16)
+ofx_host_test(generator-general-output-components $<TARGET_FILE:example-Generator-support>
+  --context OfxImageEffectContextGeneral --output-components none --no-input
+  --size 16x16)
+ofx_host_test(dot-output-components $<TARGET_FILE:example-MultiBundle-support>
+  --plugin net.sf.openfx.dotexample --context OfxImageEffectContextGenerator
+  --output-components none --size 16x16)
+# A dot keeps its size relative to the frame at a proxy scale.
+ofx_host_test(dot-render-scale $<TARGET_FILE:example-MultiBundle-support>
+  --plugin net.sf.openfx.dotexample --context OfxImageEffectContextGenerator
+  --param position=32,32 --param radius=16 --render-scale 0.5
+  --expect 16,16,1,1,1,1 --expect 23,16,0.2344,0.2344,0.2344,0.2344)
 ofx_host_test(generator-keeps-no-components $<TARGET_FILE:example-Rectangle>
   --context OfxImageEffectContextGenerator --output-components none --size 16x16)
 set_tests_properties(host.generator-keeps-no-components PROPERTIES WILL_FAIL TRUE)
@@ -188,6 +199,9 @@ if(APPLE)
   ofx_host_test(gpugain-metal $<TARGET_FILE:example-GPUGain-support>
     --gpu metal --param scaleR=2 --fill 0.5,0.25,1,1 --size 32x16
     --expect 4,4,1,0.25,1,1 --expect 30,14,1,0.25,1,1)
+  ofx_host_test(gpugain-metal-row-padding $<TARGET_FILE:example-GPUGain-support>
+    --gpu metal --row-padding 3 --param scaleR=2 --fill 0.5,0.25,1,1
+    --expect 4,4,1,0.25,1,1)
 elseif(OFX_SUPPORTS_CUDARENDER AND OFX_TESTHOST_CUDA)
   # GPUGain's CUDA path, given device memory and the host's stream.
   ofx_host_test(gpugain-cuda $<TARGET_FILE:example-GPUGain-support>

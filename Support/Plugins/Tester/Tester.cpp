@@ -74,8 +74,8 @@ bool PositionInteract::draw(const OFX::DrawArgs &args)
   }
 
   // make the box a constant size on screen by scaling by the pixel scale
-  float dx = (float)(kBoxSize.x / args.pixelScale.x);
-  float dy = (float)(kBoxSize.y / args.pixelScale.y);
+  float dx = (float)(kBoxSize.x * args.pixelScale.x);
+  float dy = (float)(kBoxSize.y * args.pixelScale.y);
 
   // Draw a cross hair, the current coordinate system aligns with the image plane.
   glPushMatrix();
@@ -111,8 +111,8 @@ bool PositionInteract::draw(const OFX::DrawArgs &args)
 bool PositionInteract::penMotion(const OFX::PenArgs &args)
 {
   // figure the size of the box in canonical coords
-  float dx = (float)(kBoxSize.x / args.pixelScale.x);
-  float dy = (float)(kBoxSize.y / args.pixelScale.y);
+  float dx = (float)(kBoxSize.x * args.pixelScale.x);
+  float dy = (float)(kBoxSize.y * args.pixelScale.y);
 
   OfxPointD pos = getCanonicalPosition(args.time);
 
@@ -227,7 +227,7 @@ public:
   Analyser(OFX::Clip* srcClip, OFX::DoubleParam* dbl)
   {
     OfxRangeD range = srcClip->getFrameRange();
-    for(double d = range.min; d< range.max; ++d)
+    for(double d = range.min; d <= range.max; ++d)
     {
       std::unique_ptr<OFX::Image> src(srcClip->fetchImage(d));
       dbl->setValueAtTime(d, d);

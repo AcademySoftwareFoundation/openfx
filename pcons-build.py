@@ -763,6 +763,48 @@ if BUILD_PLUGINS:
         "16x16",
     )
     host_test(
+        "generator-general-output-components",
+        bundle("example-Generator-support"),
+        "--context",
+        "OfxImageEffectContextGeneral",
+        "--output-components",
+        "none",
+        "--no-input",
+        "--size",
+        "16x16",
+    )
+    host_test(
+        "dot-output-components",
+        bundle("example-MultiBundle-support"),
+        "--plugin",
+        "net.sf.openfx.dotexample",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--output-components",
+        "none",
+        "--size",
+        "16x16",
+    )
+    # A dot keeps its size relative to the frame at a proxy scale.
+    host_test(
+        "dot-render-scale",
+        bundle("example-MultiBundle-support"),
+        "--plugin",
+        "net.sf.openfx.dotexample",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--param",
+        "position=32,32",
+        "--param",
+        "radius=16",
+        "--render-scale",
+        "0.5",
+        "--expect",
+        "16,16,1,1,1,1",
+        "--expect",
+        "23,16,0.2344,0.2344,0.2344,0.2344",
+    )
+    host_test(
         "generator-keeps-no-components",
         bundle("example-Rectangle"),
         "--context",
@@ -958,6 +1000,20 @@ if BUILD_PLUGINS:
             "4,4,1,0.25,1,1",
             "--expect",
             "30,14,1,0.25,1,1",
+        )
+        host_test(
+            "gpugain-metal-row-padding",
+            bundle("example-GPUGain-support"),
+            "--gpu",
+            "metal",
+            "--row-padding",
+            "3",
+            "--param",
+            "scaleR=2",
+            "--fill",
+            "0.5,0.25,1,1",
+            "--expect",
+            "4,4,1,0.25,1,1",
         )
     elif BUILD_CUDA and cuda_include:
         # GPUGain's CUDA path, using the CUDA runtime. The host gives the plugin

@@ -93,6 +93,7 @@ public :
 class NoisePlugin : public OFX::ImageEffect {
 protected :
   // do not need to delete these, the ImageEffect is managing them for us
+  OFX::Clip *srcClip_;
   OFX::Clip *dstClip_;
 
   OFX::DoubleParam  *noise_;
@@ -101,9 +102,11 @@ public :
   /** @brief ctor */
   NoisePlugin(OfxImageEffectHandle handle)
     : ImageEffect(handle)
+    , srcClip_(0)
     , dstClip_(0)
     , noise_(0)
   {
+    srcClip_ = fetchClip(kOfxImageEffectSimpleSourceClipName);
     dstClip_ = fetchClip(kOfxImageEffectOutputClipName);
     noise_   = fetchDoubleParam("Noise");
   }
@@ -160,6 +163,9 @@ void
 NoisePlugin::getClipPreferences(OFX::ClipPreferencesSetter &clipPreferences)
 {
   clipPreferences.setOutputFrameVarying(true);
+  // with no source to take them from, choose the output's components
+  if(!srcClip_->isConnected())
+    clipPreferences.setClipComponents(*dstClip_, OFX::ePixelComponentRGBA);
 }
 
 /** @brief The get RoD action.  We flag an infinite rod */
