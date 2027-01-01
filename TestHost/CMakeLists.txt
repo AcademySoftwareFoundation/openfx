@@ -381,3 +381,106 @@ ofx_host_test(interact-cppgain $<TARGET_FILE:example-CppGain>
   --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
 ofx_host_test(interact-slaved-param $<TARGET_FILE:example-CppGain>
   --size 32x32 --interact --param centre=8,8 --expect-draws 3)
+
+# The openfx-cpp example plugins, which are built only with C++20: a
+# render of each, and a drag of the overlay.
+if(TARGET example-gain-with-mask-cpp)
+  ofx_host_test(cpp-minimal-plugin $<TARGET_FILE:example-minimal-plugin-cpp>
+      --param brightness=2 --fill 0.25,0.25,0.25,1 --expect 3,3,0.5,0.5,0.5,1)
+  ofx_host_test(cpp-invert $<TARGET_FILE:example-invert-cpp>
+      --tiles 3 --check-tiles --fill 0.25,0.5,0.75,1 --expect 3,3,0.75,0.5,0.25,1)
+  ofx_host_test(cpp-invert-premultiplied $<TARGET_FILE:example-invert-cpp>
+      --fill 0.25,0.1,0.5,0.5 --expect 3,3,0.25,0.4,0,0.5)
+  ofx_host_test(cpp-invert-alpha $<TARGET_FILE:example-invert-cpp>
+      --components Alpha --depth Byte --fill 0,0,0,0.25
+      --expect 3,3,0.749,0.749,0.749,0.749)
+  ofx_host_test(cpp-interlaced-fields $<TARGET_FILE:example-interlaced-fields-cpp>
+      --fill 0.25,0.5,0.75,1 --expect 3,3,0.25,0.5,0.75,1)
+  ofx_host_test(cpp-noise $<TARGET_FILE:example-noise-generator-cpp>
+      --context OfxImageEffectContextGenerator --size 16x16 --tiles 3 --check-tiles
+      --expect 4,4,0.1881,0.0271,0.0374,1)
+  ofx_host_test(cpp-noise-negative-time $<TARGET_FILE:example-noise-generator-cpp>
+      --context OfxImageEffectContextGenerator --time -1500 --size 16x16
+      --expect 4,4,0.0105,0.0502,0.0055,1)
+  ofx_host_test(cpp-noise-no-input $<TARGET_FILE:example-noise-generator-cpp>
+      --context OfxImageEffectContextGeneral --output-components none --size 16x16
+      --expect 4,4,0.1881,0.0271,0.0374,1)
+  ofx_host_test(cpp-cross-fade $<TARGET_FILE:example-cross-fade-cpp>
+      --context OfxImageEffectContextTransition --param Transition=0.25
+      --clip SourceTo=fill:1,1,1,1 --fill 0.2,0.2,0.2,1 --expect 4,4,0.4,0.4,0.4,1)
+  ofx_host_test(cpp-retimer $<TARGET_FILE:example-retimer-cpp>
+      --context OfxImageEffectContextRetimer --param SourceTime=1.5 --frames 0-3
+      --fill 0.25,0.5,0.75,1 --expect 4,4,0.25,0.5,0.75,1)
+  ofx_host_test(cpp-retimer-holds-last-frame $<TARGET_FILE:example-retimer-cpp>
+      --param speed=1.5 --frames 0-3 --fill 0.25,0.5,0.75,1
+      --expect 3:4,4,0.25,0.5,0.75,1)
+  ofx_host_test(cpp-gain-with-mask $<TARGET_FILE:example-gain-with-mask-cpp>
+      --context OfxImageEffectContextGeneral --param scale=2 --clip Mask=fill:0,0,0,0.5
+      --fill 0.25,0.25,0.25,1 --expect 5,5,0.375,0.375,0.375,1)
+  ofx_host_test(cpp-gain-with-mask-components-off $<TARGET_FILE:example-gain-with-mask-cpp>
+      --param scale=2 --param scaleComponents=false --param scaleR=0.5
+      --fill 0.25,0.25,0.25,1 --expect 5,5,0.5,0.5,0.5,1)
+  ofx_host_test(cpp-gain-with-mask-clamps $<TARGET_FILE:example-gain-with-mask-cpp>
+      --depth Byte --param scale=3 --fill 0.5,0.25,0,1 --expect 5,5,1,0.75,0,1)
+  ofx_host_test(cpp-gain-with-mask-components $<TARGET_FILE:example-gain-with-mask-cpp>
+      --param scale=2 --param scaleR=0.5 --fill 0.25,0.25,0.25,0.5
+      --expect 5,5,0.25,0.5,0.5,0.5)
+  ofx_host_test(cpp-choice-params $<TARGET_FILE:example-choice-params-cpp>
+      --param red_choice=1 --param green_choice=2 --param blue_choice=blue_0.5
+      --fill 0.5,1,0.5,1 --expect 4,4,0.25,0.5,0.25,1)
+  ofx_host_test(cpp-choice-params-defaults $<TARGET_FILE:example-choice-params-cpp>
+      --fill 0.5,0.25,0.75,1 --expect 4,4,0.5,0.25,0.75,1)
+  ofx_host_test(cpp-gamma $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.gamma --param gamma=0.5 --fill 0.5,0.5,0.5,1
+      --expect 4,4,0.25,0.25,0.25,1)
+  ofx_host_test(cpp-gamma-byte $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.gamma --depth Byte --param gamma=0.5
+      --fill 0.5,0.5,0.5,1 --expect 4,4,0.251,0.251,0.251,1)
+  ofx_host_test(cpp-gamma-premultiplied $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.gamma --param gamma=0.5 --fill 0.25,0.5,0,0.5
+      --expect 4,4,0.125,0.5,0,0.5)
+  ofx_host_test(cpp-dot $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.dot
+      --context OfxImageEffectContextGenerator --param position=4.5,4.5 --param radius=3
+      --param colour=1,0.5,0.25,0.5 --size 16x16 --expect 4,4,0.5,0.25,0.125,0.5)
+  ofx_host_test(cpp-dot-clamps $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.dot
+      --context OfxImageEffectContextGenerator --depth Byte --param position=4.5,4.5
+      --param radius=3 --param colour=2,-1,3,0.5 --size 16x16 --expect 4,4,1,0,1,0.5)
+  ofx_host_test(cpp-dot-render-scale $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.dot
+      --context OfxImageEffectContextGenerator --param position=32,32 --param radius=16
+      --render-scale 0.5 --expect 16,16,0.9922,0.9922,0.9922,0.9922
+      --expect 23,16,0.1172,0.1172,0.1172,0.1172)
+  ofx_host_test(cpp-dot-no-input $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.dot
+      --context OfxImageEffectContextGeneral --output-components none
+      --param position=4.5,4.5 --param radius=3 --expect 4,4,1,1,1,1)
+  ofx_host_test(cpp-dot-overlay $<TARGET_FILE:example-gamma-and-dot-cpp>
+      --plugin org.openeffects.cpp.dot
+      --context OfxImageEffectContextGenerator --param position=32,32 --pen down 35,30
+      --pen move 45,40 --pen up 45,40 --expect-param position=42,42 --draw
+      --expect-draws 2)
+  ofx_host_test(cpp-param-behaviour $<TARGET_FILE:example-param-behaviour-cpp>
+      --press push --fill 0.25,0.5,0.75,1 --expect 4,4,0.25,0.5,0.75,1)
+  ofx_host_test(cpp-param-types $<TARGET_FILE:example-param-types-cpp>
+      --fill 0.25,0.5,0.75,1 --expect 4,4,0.25,0.5,0.75,1)
+  ofx_host_test(cpp-param-types-generator $<TARGET_FILE:example-param-types-cpp>
+      --context OfxImageEffectContextGenerator --output-components none
+      --expect 4,4,0,0,0,0)
+  ofx_host_test(cpp-gpu-gain $<TARGET_FILE:example-gpu-gain-cpp>
+      --param gain=2,1,1 --fill 0.5,0.25,1,1 --size 32x16 --row-padding 16 --origin 3,5
+      --tiles 2 --expect 6,8,1,0.25,1,1 --expect 34,20,1,0.25,1,1)
+  if(APPLE)
+    ofx_host_test(cpp-gpu-gain-metal $<TARGET_FILE:example-gpu-gain-cpp>
+        --gpu metal --param gain=2,1,1 --fill 0.5,0.25,1,1 --size 32x16 --row-padding 16
+        --origin 3,5 --tiles 2 --expect 6,8,1,0.25,1,1 --expect 34,20,1,0.25,1,1)
+    ofx_host_test(cpp-gpu-gain-metal-row-padding $<TARGET_FILE:example-gpu-gain-cpp>
+        --gpu metal --row-padding 3 --param gain=2,1,1 --fill 0.5,0.25,1,1
+        --expect 6,8,1,0.25,1,1)
+  elseif(OFX_SUPPORTS_CUDARENDER AND OFX_TESTHOST_CUDA)
+    ofx_host_test(cpp-gpu-gain-cuda $<TARGET_FILE:example-gpu-gain-cpp>
+        --gpu cuda --param gain=2,1,1 --fill 0.5,0.25,1,1 --size 32x16 --row-padding 16
+        --origin 3,5 --tiles 2 --expect 6,8,1,0.25,1,1 --expect 34,20,1,0.25,1,1)
+  endif()
+endif()

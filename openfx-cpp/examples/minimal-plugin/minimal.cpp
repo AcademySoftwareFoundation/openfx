@@ -82,10 +82,11 @@ class MinimalPlugin : public ofx::ImageEffectPlugin {
       float* d = rowOf(dst, dstBounds, y);
       for (int x = window.x1; x < window.x2; ++x) {
         const bool inSrc = s && x >= srcBounds.x1 && x < srcBounds.x2;
-        for (int c = 0; c < 4; ++c)
+        for (int c = 0; c < 4; ++c) {
+          const double scale = c < 3 ? brightness : 1.0;  // alpha stays the same
           d[(x - dstBounds.x1) * 4 + c] =
-              inSrc ? static_cast<float>(s[(x - srcBounds.x1) * 4 + c] * brightness)
-                    : 0.0f;
+              inSrc ? static_cast<float>(s[(x - srcBounds.x1) * 4 + c] * scale) : 0.0f;
+        }
       }
     }
     return kOfxStatOK;

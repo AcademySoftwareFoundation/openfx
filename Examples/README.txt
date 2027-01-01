@@ -21,6 +21,9 @@ The current examples are all written in C++ and are...
      - Rectangle - example generator and filter that shows how to deal with spatial
                  parameters.
 
+To write a new plugin in C++, start from the examples in openfx-cpp/examples
+instead. They use the C++ bindings, and its README.md says what each one shows.
+
 The directory include contains the file ofxUtilities.H which contains some code 
 shared by all the examples.
 

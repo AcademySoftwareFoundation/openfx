@@ -30,8 +30,8 @@ Variables (VAR=value on the command line; each persists per build dir):
     BUILD_PLUGINS     build every plugin bundle (default: false)
     BUILD_UNIVERSAL   macOS x86_64 + arm64 binaries (default: false)
     MACOS_MIN         the oldest macOS the binaries run on (default: 11.0)
-    BUILD_OPENCL      OpenCL support in GPUGain (default: false)
-    BUILD_CUDA        CUDA support in GPUGain; needs nvcc (default: false)
+    BUILD_OPENCL      OpenCL support in GPUGain and gpu-gain (default: false)
+    BUILD_CUDA        CUDA support in GPUGain and gpu-gain; needs nvcc (default: false)
     PLUGIN_INSTALLDIR where `install` puts the bundles
                       (default: the OS plugin directory, as CMake uses)
     SANITIZE          build everything with AddressSanitizer and
@@ -599,6 +599,40 @@ if BUILD_PLUGINS:
             link=[ofxsupport],
         )
     )
+
+    # The openfx-cpp example plugins: one bundle for each directory with sources,
+    # called example-<directory>-cpp. gpu-gain gets Metal on macOS, and OpenCL and
+    # CUDA if they are enabled.
+    for example_dir in sorted((root / "openfx-cpp" / "examples").glob("*/")):
+        example_sources = sorted(example_dir.glob("*.cpp"))
+        if not example_sources:
+            continue
+        gpu = example_dir.name == "gpu-gain"
+        example_env = plugin_env(
+            env,
+            opengl=example_dir.name == "param-types",
+            opencl=gpu and BUILD_OPENCL,
+        )
+        example_env.cxx.set_standard("c++20")
+        if gpu and BUILD_OPENCL:
+            example_env.cxx.defines.append("OFX_SUPPORTS_OPENCLRENDER")
+        if gpu and BUILD_CUDA and not platform.is_macos:
+            example_env.add_toolchain("cuda")
+            example_env.cxx.defines.append("OFX_SUPPORTS_CUDARENDER")
+            example_sources += sorted(example_dir.glob("*.cu"))
+        mm = sorted(example_dir.glob("*.mm")) if platform.is_macos else []
+        if mm:
+            example_sources += mm
+            example_env.cxx.flags.append("-fobjc-arc")
+            example_env.Framework("Metal", "Foundation", "QuartzCore")
+        plugins.append(
+            ofx_plugin(
+                f"example-{example_dir.name}-cpp",
+                example_dir,
+                env=example_env,
+                sources=example_sources,
+            )
+        )
 
     # Tests: the test host driving the plugins just built (`pcons test`).
     # Tests run in the build directory, so the bundle paths are relative to it.
@@ -1672,6 +1706,449 @@ if BUILD_PLUGINS:
         "3",
     )
 
+    # The openfx-cpp example plugins.
+    host_test(
+        "cpp-minimal-plugin",
+        bundle("example-minimal-plugin-cpp"),
+        "--param",
+        "brightness=2",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "3,3,0.5,0.5,0.5,1",
+    )
+    host_test(
+        "cpp-invert",
+        bundle("example-invert-cpp"),
+        "--tiles",
+        "3",
+        "--check-tiles",
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "3,3,0.75,0.5,0.25,1",
+    )
+    host_test(
+        "cpp-invert-premultiplied",
+        bundle("example-invert-cpp"),
+        "--fill",
+        "0.25,0.1,0.5,0.5",
+        "--expect",
+        "3,3,0.25,0.4,0,0.5",
+    )
+    host_test(
+        "cpp-invert-alpha",
+        bundle("example-invert-cpp"),
+        "--components",
+        "Alpha",
+        "--depth",
+        "Byte",
+        "--fill",
+        "0,0,0,0.25",
+        "--expect",
+        "3,3,0.749,0.749,0.749,0.749",
+    )
+    host_test(
+        "cpp-interlaced-fields",
+        bundle("example-interlaced-fields-cpp"),
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "3,3,0.25,0.5,0.75,1",
+    )
+    host_test(
+        "cpp-noise",
+        bundle("example-noise-generator-cpp"),
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--size",
+        "16x16",
+        "--tiles",
+        "3",
+        "--check-tiles",
+        "--expect",
+        "4,4,0.1881,0.0271,0.0374,1",
+    )
+    host_test(
+        "cpp-noise-negative-time",
+        bundle("example-noise-generator-cpp"),
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--time",
+        "-1500",
+        "--size",
+        "16x16",
+        "--expect",
+        "4,4,0.0105,0.0502,0.0055,1",
+    )
+    host_test(
+        "cpp-noise-no-input",
+        bundle("example-noise-generator-cpp"),
+        "--context",
+        "OfxImageEffectContextGeneral",
+        "--output-components",
+        "none",
+        "--size",
+        "16x16",
+        "--expect",
+        "4,4,0.1881,0.0271,0.0374,1",
+    )
+    host_test(
+        "cpp-cross-fade",
+        bundle("example-cross-fade-cpp"),
+        "--context",
+        "OfxImageEffectContextTransition",
+        "--param",
+        "Transition=0.25",
+        "--clip",
+        "SourceTo=fill:1,1,1,1",
+        "--fill",
+        "0.2,0.2,0.2,1",
+        "--expect",
+        "4,4,0.4,0.4,0.4,1",
+    )
+    host_test(
+        "cpp-retimer",
+        bundle("example-retimer-cpp"),
+        "--context",
+        "OfxImageEffectContextRetimer",
+        "--param",
+        "SourceTime=1.5",
+        "--frames",
+        "0-3",
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "4,4,0.25,0.5,0.75,1",
+    )
+    host_test(
+        "cpp-retimer-holds-last-frame",
+        bundle("example-retimer-cpp"),
+        "--param",
+        "speed=1.5",
+        "--frames",
+        "0-3",
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "3:4,4,0.25,0.5,0.75,1",
+    )
+    host_test(
+        "cpp-gain-with-mask",
+        bundle("example-gain-with-mask-cpp"),
+        "--context",
+        "OfxImageEffectContextGeneral",
+        "--param",
+        "scale=2",
+        "--clip",
+        "Mask=fill:0,0,0,0.5",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "5,5,0.375,0.375,0.375,1",
+    )
+    host_test(
+        "cpp-gain-with-mask-components-off",
+        bundle("example-gain-with-mask-cpp"),
+        "--param",
+        "scale=2",
+        "--param",
+        "scaleComponents=false",
+        "--param",
+        "scaleR=0.5",
+        "--fill",
+        "0.25,0.25,0.25,1",
+        "--expect",
+        "5,5,0.5,0.5,0.5,1",
+    )
+    host_test(
+        "cpp-gain-with-mask-clamps",
+        bundle("example-gain-with-mask-cpp"),
+        "--depth",
+        "Byte",
+        "--param",
+        "scale=3",
+        "--fill",
+        "0.5,0.25,0,1",
+        "--expect",
+        "5,5,1,0.75,0,1",
+    )
+    host_test(
+        "cpp-gain-with-mask-components",
+        bundle("example-gain-with-mask-cpp"),
+        "--param",
+        "scale=2",
+        "--param",
+        "scaleR=0.5",
+        "--fill",
+        "0.25,0.25,0.25,0.5",
+        "--expect",
+        "5,5,0.25,0.5,0.5,0.5",
+    )
+    host_test(
+        "cpp-choice-params",
+        bundle("example-choice-params-cpp"),
+        "--param",
+        "red_choice=1",
+        "--param",
+        "green_choice=2",
+        "--param",
+        "blue_choice=blue_0.5",
+        "--fill",
+        "0.5,1,0.5,1",
+        "--expect",
+        "4,4,0.25,0.5,0.25,1",
+    )
+    host_test(
+        "cpp-choice-params-defaults",
+        bundle("example-choice-params-cpp"),
+        "--fill",
+        "0.5,0.25,0.75,1",
+        "--expect",
+        "4,4,0.5,0.25,0.75,1",
+    )
+    host_test(
+        "cpp-gamma",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.gamma",
+        "--param",
+        "gamma=0.5",
+        "--fill",
+        "0.5,0.5,0.5,1",
+        "--expect",
+        "4,4,0.25,0.25,0.25,1",
+    )
+    host_test(
+        "cpp-gamma-byte",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.gamma",
+        "--depth",
+        "Byte",
+        "--param",
+        "gamma=0.5",
+        "--fill",
+        "0.5,0.5,0.5,1",
+        "--expect",
+        "4,4,0.251,0.251,0.251,1",
+    )
+    host_test(
+        "cpp-gamma-premultiplied",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.gamma",
+        "--param",
+        "gamma=0.5",
+        "--fill",
+        "0.25,0.5,0,0.5",
+        "--expect",
+        "4,4,0.125,0.5,0,0.5",
+    )
+    host_test(
+        "cpp-dot",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.dot",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--param",
+        "position=4.5,4.5",
+        "--param",
+        "radius=3",
+        "--param",
+        "colour=1,0.5,0.25,0.5",
+        "--size",
+        "16x16",
+        "--expect",
+        "4,4,0.5,0.25,0.125,0.5",
+    )
+    host_test(
+        "cpp-dot-clamps",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.dot",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--depth",
+        "Byte",
+        "--param",
+        "position=4.5,4.5",
+        "--param",
+        "radius=3",
+        "--param",
+        "colour=2,-1,3,0.5",
+        "--size",
+        "16x16",
+        "--expect",
+        "4,4,1,0,1,0.5",
+    )
+    host_test(
+        "cpp-dot-render-scale",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.dot",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--param",
+        "position=32,32",
+        "--param",
+        "radius=16",
+        "--render-scale",
+        "0.5",
+        "--expect",
+        "16,16,0.9922,0.9922,0.9922,0.9922",
+        "--expect",
+        "23,16,0.1172,0.1172,0.1172,0.1172",
+    )
+    host_test(
+        "cpp-dot-no-input",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.dot",
+        "--context",
+        "OfxImageEffectContextGeneral",
+        "--output-components",
+        "none",
+        "--param",
+        "position=4.5,4.5",
+        "--param",
+        "radius=3",
+        "--expect",
+        "4,4,1,1,1,1",
+    )
+    host_test(
+        "cpp-dot-overlay",
+        bundle("example-gamma-and-dot-cpp"),
+        "--plugin",
+        "org.openeffects.cpp.dot",
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--param",
+        "position=32,32",
+        "--pen",
+        "down",
+        "35,30",
+        "--pen",
+        "move",
+        "45,40",
+        "--pen",
+        "up",
+        "45,40",
+        "--expect-param",
+        "position=42,42",
+        "--draw",
+        "--expect-draws",
+        "2",
+    )
+    host_test(
+        "cpp-param-behaviour",
+        bundle("example-param-behaviour-cpp"),
+        "--press",
+        "push",
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "4,4,0.25,0.5,0.75,1",
+    )
+    host_test(
+        "cpp-param-types",
+        bundle("example-param-types-cpp"),
+        "--fill",
+        "0.25,0.5,0.75,1",
+        "--expect",
+        "4,4,0.25,0.5,0.75,1",
+    )
+    host_test(
+        "cpp-param-types-generator",
+        bundle("example-param-types-cpp"),
+        "--context",
+        "OfxImageEffectContextGenerator",
+        "--output-components",
+        "none",
+        "--expect",
+        "4,4,0,0,0,0",
+    )
+    host_test(
+        "cpp-gpu-gain",
+        bundle("example-gpu-gain-cpp"),
+        "--param",
+        "gain=2,1,1",
+        "--fill",
+        "0.5,0.25,1,1",
+        "--size",
+        "32x16",
+        "--row-padding",
+        "16",
+        "--origin",
+        "3,5",
+        "--tiles",
+        "2",
+        "--expect",
+        "6,8,1,0.25,1,1",
+        "--expect",
+        "34,20,1,0.25,1,1",
+    )
+    if platform.is_macos:
+        host_test(
+            "cpp-gpu-gain-metal",
+            bundle("example-gpu-gain-cpp"),
+            "--gpu",
+            "metal",
+            "--param",
+            "gain=2,1,1",
+            "--fill",
+            "0.5,0.25,1,1",
+            "--size",
+            "32x16",
+            "--row-padding",
+            "16",
+            "--origin",
+            "3,5",
+            "--tiles",
+            "2",
+            "--expect",
+            "6,8,1,0.25,1,1",
+            "--expect",
+            "34,20,1,0.25,1,1",
+        )
+        host_test(
+            "cpp-gpu-gain-metal-row-padding",
+            bundle("example-gpu-gain-cpp"),
+            "--gpu",
+            "metal",
+            "--row-padding",
+            "3",
+            "--param",
+            "gain=2,1,1",
+            "--fill",
+            "0.5,0.25,1,1",
+            "--expect",
+            "6,8,1,0.25,1,1",
+        )
+    elif BUILD_CUDA and cuda_include:
+        host_test(
+            "cpp-gpu-gain-cuda",
+            bundle("example-gpu-gain-cpp"),
+            "--gpu",
+            "cuda",
+            "--param",
+            "gain=2,1,1",
+            "--fill",
+            "0.5,0.25,1,1",
+            "--size",
+            "32x16",
+            "--row-padding",
+            "16",
+            "--origin",
+            "3,5",
+            "--tiles",
+            "2",
+            "--expect",
+            "6,8,1,0.25,1,1",
+            "--expect",
+            "34,20,1,0.25,1,1",
+        )
     # `pcons test` builds the programs under test first; make the test host
     # depend on the bundles so that they are built too.
     testhost.depends(*[b for _, b, _ in plugins], on_change=False)
@@ -1928,8 +2405,9 @@ def coverage() -> None:
 
 @project.cli_command(name="format")
 def format_sources() -> None:
-    """Run clang-format over the openfx-cpp bindings, the test host and their
-    example plugins. The rest of the repository is not covered."""
+    """Run clang-format over the openfx-cpp bindings, the test host, and
+    the example plugins that use the bindings. The rest of the repository is not
+    covered."""
     openfx_cpp = root / "openfx-cpp" / "include" / "openfx"
     sources = [
         p
@@ -1945,7 +2423,9 @@ def format_sources() -> None:
         "TestHost/tests/*.cpp",
         "openfx-cpp/tests/*.h",
         "openfx-cpp/tests/*.cpp",
-        "openfx-cpp/examples/minimal-plugin/*.cpp",
+        "openfx-cpp/examples/*/*.h",
+        "openfx-cpp/examples/*/*.cpp",
+        "openfx-cpp/examples/*/*.mm",
         "Examples/CppGain/*.h",
         "Examples/CppGain/*.cpp",
         "Examples/CppGain/*.mm",

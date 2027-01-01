@@ -39,6 +39,8 @@ the headers also need [tcb-span](https://github.com/tcbrindle/span).
 
 ## Examples
 
+- [Example plugins](../../examples): what each one shows, and how to start your own
+  plugin from one
 - [minimal.cpp](../../examples/minimal-plugin/minimal.cpp): a complete plugin in one
   short file
 - [CppGain](../../../Examples/CppGain/cppgain.cpp): a gain filter with every pixel
