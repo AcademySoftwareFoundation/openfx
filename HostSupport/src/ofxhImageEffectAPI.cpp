@@ -212,6 +212,9 @@ namespace OFX {
         OFX::Host::Property::Set inarg(inargspec);
 
         PluginHandle *ph = getPluginHandle();
+        if (!ph) {
+          return nullptr;
+        }
         std::unique_ptr<ImageEffect::Descriptor> newContext( gImageEffectHost->makeDescriptor(getDescriptor(), this));
 
         OfxStatus stat;
@@ -239,7 +242,9 @@ namespace OFX {
         /// (not because we are expecting the results to change, but because plugin
         /// might get confused otherwise), then a describe_in_context
 
-        getPluginHandle();
+        if (!getPluginHandle()) {
+          return 0;
+        }
 
         Descriptor *desc = getContext(context);
         
@@ -377,6 +382,9 @@ namespace OFX {
         assert(p);
 
         PluginHandle plug(p, _host);
+        if (!plug.getOfxPlugin()) {
+          return;
+        }
 
         OfxStatus stat;
         try {
